@@ -7,7 +7,7 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"ignore": ["app/components/ui/"]
+		"ignore": ["app/components/ui/", ".next/", "coverage/"]
 	},
 	"formatter": {
 		"enabled": true,
