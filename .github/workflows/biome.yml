@@ -26,6 +26,10 @@ jobs:
 
       - name: Setup Biome CLI
         uses: biomejs/setup-biome@v2
+        with:
+          # Same version as the dev dependency in client/package.json.
+          version: 1.9.4
 
       - name: Run Biome
-        run: biome ci ./client/app
+        working-directory: client
+        run: biome ci .
