@@ -28,7 +28,7 @@ class UserSerializer(ModelSerializer):
             validate_password(validated_data["password"], user=user)
 
         except exceptions.ValidationError as e:
-            raise exceptions.ValidationError({"password": e.messages})
+            raise exceptions.ValidationError({"password": e.messages}) from e
 
         user.set_password(validated_data["password"])
         user.save()

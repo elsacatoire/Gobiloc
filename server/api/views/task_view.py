@@ -22,12 +22,12 @@ class TaskViewSet(CheckEmptyPatchMixin, ModelViewSet):
         try:
             todo = Todo.objects.get(pk=todo_id)
         except Todo.DoesNotExist:
-            raise NotFound(detail="No checklist with this ID.", code=404)
+            raise NotFound(detail="No checklist with this ID.", code=404) from None
 
         try:
             flat = FlatShare.objects.get(pk=flat_id)
         except FlatShare.DoesNotExist:
-            raise NotFound("No flat share with this ID.", code=404)
+            raise NotFound("No flat share with this ID.", code=404) from None
 
         if flat != todo.flat_share:
             raise PermissionDenied(

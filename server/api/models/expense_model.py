@@ -1,4 +1,11 @@
-from django.db.models import CASCADE, DecimalField, ForeignKey, Model, TextField, DateTimeField
+from django.db.models import (
+    CASCADE,
+    DateTimeField,
+    DecimalField,
+    ForeignKey,
+    Model,
+    TextField,
+)
 
 from api.models.user_model import User
 

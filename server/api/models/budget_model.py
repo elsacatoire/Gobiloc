@@ -1,7 +1,8 @@
 # api/models/budget_model.py
 
-from django.db.models import CASCADE, ForeignKey, Model, CharField
-from api.models import FlatShare
+from django.db.models import CASCADE, CharField, ForeignKey, Model
+
+from api.models.flat_share_model import FlatShare
 
 
 class Budget(Model):

@@ -17,7 +17,9 @@ class BudgetModelTest(TestCase):
         Test that a Budget instance can be created successfully.
         """
         # WHEN
-        budget = Budget.objects.create(name="Monthly Budget", flat_share=self.flat_share)
+        budget = Budget.objects.create(
+            name="Monthly Budget", flat_share=self.flat_share
+        )
 
         # THEN
         self.assertEqual(budget.name, "Monthly Budget")
@@ -27,11 +29,15 @@ class BudgetModelTest(TestCase):
         """
         Test that the string representation of a Budget instance is correct.
         """
-        budget = Budget.objects.create(name="Monthly Budget", flat_share=self.flat_share)
+        budget = Budget.objects.create(
+            name="Monthly Budget", flat_share=self.flat_share
+        )
         self.assertEqual(str(budget), "Monthly Budget")
 
     def test_create_budget_without_flat_share(self):
         """Test that creating a Budget without a flat_share raises an IntegrityError."""
         with self.assertRaises(Exception) as context:
             Budget.objects.create(name="Monthly Budget")
-        self.assertTrue(isinstance(context.exception, Exception))  # Catch specific integrity error if needed
+        self.assertTrue(
+            isinstance(context.exception, Exception)
+        )  # Catch specific integrity error if needed

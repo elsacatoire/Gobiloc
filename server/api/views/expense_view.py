@@ -1,11 +1,11 @@
 # api/views/expense_view.py
 # Controller
 from rest_framework.exceptions import NotFound, PermissionDenied
+from rest_framework.mixins import CreateModelMixin, DestroyModelMixin
 from rest_framework.viewsets import GenericViewSet
 
 from api.models import Budget, Expense, FlatShare
 from api.serializers.expense_serializer import ExpenseSerializer
-from rest_framework.mixins import CreateModelMixin, DestroyModelMixin
 
 
 class ExpenseViewSet(GenericViewSet, CreateModelMixin, DestroyModelMixin):
@@ -21,12 +21,12 @@ class ExpenseViewSet(GenericViewSet, CreateModelMixin, DestroyModelMixin):
         try:
             budget = Budget.objects.get(pk=budget_id)
         except Budget.DoesNotExist:
-            raise NotFound(detail="No flat share with this ID.", code=404)
+            raise NotFound(detail="No flat share with this ID.", code=404) from None
 
         try:
             flat = FlatShare.objects.get(pk=flat_id)
         except FlatShare.DoesNotExist:
-            raise NotFound("No flat share with this ID.", code=404)
+            raise NotFound("No flat share with this ID.", code=404) from None
 
         if flat != budget.flat_share:
             raise PermissionDenied(

@@ -31,7 +31,7 @@ class User(AbstractUser):
         related_name="users",
         on_delete=models.SET_NULL,
         null=True,
-        blank=True
+        blank=True,
     )
     phone = models.CharField(max_length=20, null=True)
     date_updated = models.DateTimeField(auto_now=True)

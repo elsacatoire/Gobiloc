@@ -1,32 +1,32 @@
 # tests/flat_share/test_serializer.py
 
 from django.test import TestCase
+
 from api.models.flat_share_model import FlatShare
 from api.serializers.flat_share_serializer import FlatSerializer
 
 
 class TestFlatShareSerializer(TestCase):
-
     def setUp(self):
         self.valid_data = {
             "name": "Test Flat",
-            "description": "This is a test flat description"
+            "description": "This is a test flat description",
         }
-        self.invalid_data = {
-            "name": "a" * 51,
-            "description": "a" * 256
-        }
+        self.invalid_data = {"name": "a" * 51, "description": "a" * 256}
 
     # Tests that a valid FlatShare object is correctly serialized.
     def test_serialization(self):
         flat = FlatShare.objects.create(**self.valid_data)
         serializer = FlatSerializer(flat)
-        self.assertEqual(serializer.data, {
-            "id": flat.id,
-            "name": flat.name,
-            "description": flat.description,
-            "users": []  # Assuming no users initially
-        })
+        self.assertEqual(
+            serializer.data,
+            {
+                "id": flat.id,
+                "name": flat.name,
+                "description": flat.description,
+                "users": [],  # Assuming no users initially
+            },
+        )
 
     # Verifies that a valid JSON payload can be deserialized into a FlatShare instance.
     def test_deserialization(self):

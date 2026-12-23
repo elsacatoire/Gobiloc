@@ -1,6 +1,7 @@
 # api/serializers/expense_serializer.py
-from api.models.expense_model import Expense
 from rest_framework import serializers
+
+from api.models.expense_model import Expense
 
 
 class ExpenseSerializer(serializers.ModelSerializer):

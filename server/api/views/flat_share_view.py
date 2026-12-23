@@ -1,10 +1,10 @@
 # api/views/flat_share_view.py
 # Controller
+from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin, UpdateModelMixin
-from rest_framework.viewsets import GenericViewSet
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework.viewsets import GenericViewSet
 
 from api.models.flat_share_model import FlatShare
 from api.serializers.flat_share_serializer import FlatSerializer
@@ -12,10 +12,7 @@ from api.serializers.user_expense_serializer import UserExpensesSerializer
 
 
 class FlatShareViewSet(
-    GenericViewSet,
-    CreateModelMixin,
-    RetrieveModelMixin,
-    UpdateModelMixin
+    GenericViewSet, CreateModelMixin, RetrieveModelMixin, UpdateModelMixin
 ):
     serializer_class = FlatSerializer
 
@@ -25,7 +22,7 @@ class FlatShareViewSet(
         if has_already_a_flat:
             return Response(
                 {"error": "User is already in a flat."},
-                status=status.HTTP_400_BAD_REQUEST
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
         serializer = self.get_serializer(data=request.data)
@@ -37,9 +34,7 @@ class FlatShareViewSet(
         headers = self.get_success_headers(serializer.data)
 
         return Response(
-            serializer.data,
-            status=status.HTTP_201_CREATED,
-            headers=headers
+            serializer.data, status=status.HTTP_201_CREATED, headers=headers
         )
 
     def get_queryset(self):
@@ -49,12 +44,12 @@ class FlatShareViewSet(
         if self.request.user not in self.get_object().users.all():
             return Response(
                 {"error": "Only users in the flat can update it."},
-                status=status.HTTP_403_FORBIDDEN
+                status=status.HTTP_403_FORBIDDEN,
             )
 
         return super().perform_update(serializer)
 
-    @action(detail=True, methods=['get'])
+    @action(detail=True, methods=["get"])
     def users_with_expenses(self, request, pk=None):
         flat_share = self.get_object()
         users = flat_share.users.all()

@@ -1,10 +1,12 @@
+from datetime import timedelta
+
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
-from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
-from django.contrib.auth import get_user_model
-from api.models import Invitation, FlatShare
-from datetime import timedelta
+from rest_framework.test import APIClient, APITestCase
+
+from api.models import FlatShare, Invitation
 
 
 class AcceptInvitationIntegrationTest(APITestCase):
@@ -12,9 +14,7 @@ class AcceptInvitationIntegrationTest(APITestCase):
     def setUpTestData(cls):
         User = get_user_model()
         cls.owner = User.objects.create_user(
-            username="owner",
-            email="owner@test.com",
-            password="password"
+            username="owner", email="owner@test.com", password="password"
         )
         cls.flat = FlatShare.objects.create(name="Owner Flat")
         cls.owner.flat_share = cls.flat
@@ -25,7 +25,7 @@ class AcceptInvitationIntegrationTest(APITestCase):
             invited_by=cls.owner,
             flat_share=cls.flat,
             code="INVITE_123",
-            created_at=timezone.now()
+            created_at=timezone.now(),
         )
         # Endpoint accept-invite
         cls.accept_invite_url = reverse("accept-invite-list")
@@ -36,9 +36,7 @@ class AcceptInvitationIntegrationTest(APITestCase):
     def test_accept_invitation_success(self):
         """Vérifie qu'un user sans flat_share peut rejoindre avec un code valide."""
         user_no_flat = get_user_model().objects.create_user(
-            username="guest",
-            email="guest@test.com",
-            password="password"
+            username="guest", email="guest@test.com", password="password"
         )
         self.client.force_authenticate(user=user_no_flat)
         data = {"invitation_code": "INVITE_123"}
@@ -61,9 +59,7 @@ class AcceptInvitationIntegrationTest(APITestCase):
     def test_invalid_invitation_code(self):
         """Vérifie qu'un code invalide retourne une erreur 400."""
         user_no_flat = get_user_model().objects.create_user(
-            username="anotherUser",
-            email="another@test.com",
-            password="password"
+            username="anotherUser", email="another@test.com", password="password"
         )
         self.client.force_authenticate(user=user_no_flat)
         data = {"invitation_code": "WRONG_CODE"}
@@ -77,9 +73,7 @@ class AcceptInvitationIntegrationTest(APITestCase):
         self.invitation.save()
 
         user_no_flat = get_user_model().objects.create_user(
-            username="anotherUser2",
-            email="another2@test.com",
-            password="password2"
+            username="anotherUser2", email="another2@test.com", password="password2"
         )
         self.client.force_authenticate(user=user_no_flat)
         data = {"invitation_code": "INVITE_123"}
