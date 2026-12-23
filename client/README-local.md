@@ -41,36 +41,18 @@ Few unit frontend tests are present, in order to run them:
 npm run test
 ```
 
-## Quality : Biome Linter Commands
+## Quality: scripts
 
-### Format Files
-To format the files automatically:
-
-```bash
-npx biome format --write .
-```
-
-### Lint Files
-To lint the files:
+Every check has a script in `package.json`:
 
 ```bash
-npx biome lint .
+npm run typecheck      # TypeScript, no output files
+npm run lint           # ESLint (next lint)
+npm run format         # Biome: format, sort imports and apply safe fixes
+npm run format:check   # Biome: same checks without writing, as in CI
+npm run test           # Jest
+npm run build          # production build
+npm run check          # all of the above, in that order
 ```
 
-### Run Format, Lint, and Apply Safe Fixes
-To run format, lint, and apply safe corrections:
-
-```bash
-npx biome check --write .
-```
-
-### Check All Files for CI Environments
-For running checks (format, lint, etc.) in CI environments:
-
-```bash
-npx biome ci .
-```
-
----
-
-Gobiloc team
+From the repository root, `make check` runs these and the backend checks.
