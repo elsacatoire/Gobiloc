@@ -25,5 +25,5 @@ export const saveTokens = (access: string, refresh: string) => {
 
 export const unAuthenticatedURL = () => {
 	const router = useRouter();
-	router.push('/login')
-}
+	router.push("/login");
+};

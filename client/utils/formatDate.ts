@@ -7,7 +7,6 @@ export function formatDate(dateString: string) {
 
 	if (year === currentYear) {
 		return `${day}/${month}`;
-	} 
-		return `${day}/${month}/${year}`;
+	}
+	return `${day}/${month}/${year}`;
 }
-

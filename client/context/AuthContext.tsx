@@ -16,10 +16,10 @@ const AuthContext = createContext<{
 }>({
 	user: null,
 	flatshare: null,
-	loginUser: async () => { },
-	logoutUser: () => { },
-	refreshUserData: async () => { },
-	curentUserId: null
+	loginUser: async () => {},
+	logoutUser: () => {},
+	refreshUserData: async () => {},
+	curentUserId: null,
 });
 
 // /--- Component AuthProvider to wrap the app ---
@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const router = useRouter();
 	const [user, setUser] = useState<DecodedToken | null>(null);
 	const [curentUserId, setCurentUserId] = useState<number | null>(null);
-	const [flatshare, setFlatshare] = useState<FlatType | null>(null)
+	const [flatshare, setFlatshare] = useState<FlatType | null>(null);
 	const [authTokens, setAuthTokens] = useState<string | null>(null);
 
 	// Check if the user token is still valid
@@ -145,14 +145,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 				token_type: user?.token_type || "",
 				exp: user?.exp || 0,
 				iat: user?.iat || 0,
-				jti: user?.jti || ""
-			}
+				jti: user?.jti || "",
+			};
 			setUser(userData);
 			localStorage.setItem("user", JSON.stringify(userData));
 		} catch (error) {
 			console.error("error", error);
 		}
-	}
+	};
 
 	const refreshUserData = async () => {
 		await updateUser();
@@ -175,7 +175,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		loginUser,
 		logoutUser,
 		refreshUserData,
-		curentUserId
+		curentUserId,
 	};
 
 	return (

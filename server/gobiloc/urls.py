@@ -7,11 +7,11 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from api.views.budget_view import BudgetViewSet
 from api.views.expense_view import ExpenseViewSet
 from api.views.flat_share_view import FlatShareViewSet
+from api.views.invitation_view import AcceptInvitationViewSet, CreateInvitationViewSet
 from api.views.task_view import TaskViewSet
 from api.views.todo_view import TodoViewSet
 from api.views.token_view import MyTokenObtainPairView
 from api.views.user_view import UserViewSet
-from api.views.invitation_view import CreateInvitationViewSet, AcceptInvitationViewSet
 
 router = routers.SimpleRouter()
 
@@ -23,7 +23,9 @@ router.register("flat", FlatShareViewSet, basename="flat")
 
 # Create a NestedSimpleRouter for creating invite, nested under flats
 create_invite_router = NestedSimpleRouter(router, r"flat", lookup="flat")
-create_invite_router.register(r"create-invite", CreateInvitationViewSet, basename="create-invite")
+create_invite_router.register(
+    r"create-invite", CreateInvitationViewSet, basename="create-invite"
+)
 
 router.register("accept-invite", AcceptInvitationViewSet, basename="accept-invite")
 

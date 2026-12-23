@@ -47,28 +47,28 @@ npm run test
 To format the files automatically:
 
 ```bash
-npx @biomejs/biome format --write ./app
+npx biome format --write .
 ```
 
 ### Lint Files
 To lint the files:
 
 ```bash
-npx @biomejs/biome lint ./app
+npx biome lint .
 ```
 
 ### Run Format, Lint, and Apply Safe Fixes
 To run format, lint, and apply safe corrections:
 
 ```bash
-npx @biomejs/biome check --write ./app
+npx biome check --write .
 ```
 
 ### Check All Files for CI Environments
 For running checks (format, lint, etc.) in CI environments:
 
 ```bash
-npx @biomejs/biome ci ./app
+npx biome ci .
 ```
 
 ---

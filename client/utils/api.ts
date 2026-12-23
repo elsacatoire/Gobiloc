@@ -1,5 +1,10 @@
 import axios from "axios";
-import { getAuthToken, getRefreshToken, saveTokens, unAuthenticatedURL } from "./auth/authUtils";
+import {
+	getAuthToken,
+	getRefreshToken,
+	saveTokens,
+	unAuthenticatedURL,
+} from "./auth/authUtils";
 
 const apiClient = axios.create({
 	baseURL: "http://localhost:8000/api/v1",
@@ -38,7 +43,6 @@ apiClient.interceptors.response.use(
 			}
 
 			originalRequest._retry = true; // To prevent infint loop
-
 
 			try {
 				const refreshToken = getRefreshToken();

@@ -2,10 +2,11 @@
 
 import uuid
 from datetime import datetime, timedelta
+
 from django.utils import timezone
+from rest_framework import status
 from rest_framework.mixins import CreateModelMixin
 from rest_framework.response import Response
-from rest_framework import status
 from rest_framework.viewsets import GenericViewSet
 
 from api.models.invitation_model import Invitation
@@ -21,7 +22,7 @@ class CreateInvitationViewSet(GenericViewSet, CreateModelMixin):
         if not flat_share:
             return Response(
                 {"error": "User does not have a flat share"},
-                status=status.HTTP_403_FORBIDDEN
+                status=status.HTTP_403_FORBIDDEN,
             )
 
         invitation = Invitation(
@@ -39,8 +40,7 @@ class CreateInvitationViewSet(GenericViewSet, CreateModelMixin):
         invitation.save()
 
         return Response(
-            InvitationSerializer(invitation).data,
-            status=status.HTTP_201_CREATED
+            InvitationSerializer(invitation).data, status=status.HTTP_201_CREATED
         )
 
     @staticmethod
@@ -49,21 +49,29 @@ class CreateInvitationViewSet(GenericViewSet, CreateModelMixin):
 
 
 class AcceptInvitationViewSet(GenericViewSet, CreateModelMixin):
-
     def create(self, request, *args, **kwargs):
         user = request.user
         if user.flat_share:
-            return Response({"error": "User is already in a flat share"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"error": "User is already in a flat share"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-        invitation_code = request.data.get('invitation_code')
+        invitation_code = request.data.get("invitation_code")
 
         try:
             invitation = Invitation.objects.get(code=invitation_code)
         except Invitation.DoesNotExist:
-            return Response({"error": "Invalid invitation code"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"error": "Invalid invitation code"}, status=status.HTTP_400_BAD_REQUEST
+            )
 
-        if not invitation or invitation.created_at <= timezone.now() - timedelta(days=7):
-            return Response({"error": "Invitation expired"}, status=status.HTTP_400_BAD_REQUEST)
+        if not invitation or invitation.created_at <= timezone.now() - timedelta(
+            days=7
+        ):
+            return Response(
+                {"error": "Invitation expired"}, status=status.HTTP_400_BAD_REQUEST
+            )
 
         user.flat_share = invitation.flat_share
         user.save()

@@ -1,7 +1,9 @@
 import type { ChecklistDTO, ChecklistType } from "@/types/ChecklistType";
 import { apiFlatClient } from "@/utils/apiFlat";
 
-export const fetchChecklist = async (idList: number): Promise<ChecklistType> => {
+export const fetchChecklist = async (
+	idList: number,
+): Promise<ChecklistType> => {
 	try {
 		const response = await apiFlatClient.get(`/todo/${idList}/`);
 		return response.data;
@@ -42,7 +44,10 @@ export const deleteChecklist = async (idChecklist: number) => {
 	}
 };
 
-export const updateChecklistName = async (idChecklist: number, data: string) => {
+export const updateChecklistName = async (
+	idChecklist: number,
+	data: string,
+) => {
 	const newName = {
 		name: data,
 	};

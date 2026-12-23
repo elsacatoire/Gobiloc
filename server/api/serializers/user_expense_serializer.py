@@ -1,6 +1,7 @@
-from rest_framework import serializers
-from api.models import User, Expense
 from django.db.models import Sum
+from rest_framework import serializers
+
+from api.models import Expense, User
 
 
 class UserExpensesSerializer(serializers.ModelSerializer):
@@ -8,9 +9,11 @@ class UserExpensesSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'total_expenses']
+        fields = ["id", "username", "total_expenses"]
 
     def get_total_expenses(self, user):
         # Calculate the total amount of expenses for this user
-        total = Expense.objects.filter(user=user).aggregate(total_amount=Sum('amount'))['total_amount']
+        total = Expense.objects.filter(user=user).aggregate(total_amount=Sum("amount"))[
+            "total_amount"
+        ]
         return total if total is not None else 0

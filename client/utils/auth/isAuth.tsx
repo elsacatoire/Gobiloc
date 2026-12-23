@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "./useAuth";
 
 const isAuth = <P extends object>(WrappedComponent: React.ComponentType<P>) => {
-		const AuthenticatedComponent = (props: P) => {
+	const AuthenticatedComponent = (props: P) => {
 		const router = useRouter();
 		const { isAuthenticated } = useAuth();
 		const [mounted, setMounted] = useState(false);

@@ -1,8 +1,9 @@
-from django.urls import reverse
-from rest_framework.test import APITestCase, APIClient
-from rest_framework import status
 from django.contrib.auth import get_user_model
-from api.models import Invitation, FlatShare
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APIClient, APITestCase
+
+from api.models import FlatShare, Invitation
 
 
 class CreateInvitationIntegrationTest(APITestCase):
@@ -10,15 +11,15 @@ class CreateInvitationIntegrationTest(APITestCase):
     def setUpTestData(cls):
         User = get_user_model()
         cls.user = User.objects.create_user(
-            username="testuser",
-            email="testuser@test.com",
-            password="testpassword"
+            username="testuser", email="testuser@test.com", password="testpassword"
         )
         cls.flat = FlatShare.objects.create(name="Test Flat")
         cls.user.flat_share = cls.flat
         cls.user.save()
 
-        cls.create_invite_url = reverse("create-invite-list", kwargs={"flat_pk": cls.flat.pk})
+        cls.create_invite_url = reverse(
+            "create-invite-list", kwargs={"flat_pk": cls.flat.pk}
+        )
 
     def setUp(self):
         self.client = APIClient()
@@ -38,9 +39,7 @@ class CreateInvitationIntegrationTest(APITestCase):
 
     def test_error_no_flat_share(self):
         user2 = get_user_model().objects.create_user(
-            username="userNoFlat",
-            email="userNoFlat@test.com",
-            password="password"
+            username="userNoFlat", email="userNoFlat@test.com", password="password"
         )
         self.client.force_authenticate(user=user2)
         response = self.client.post(self.create_invite_url, {}, format="json")
