@@ -11,7 +11,8 @@ who-owes-whom, and invitations to join a flat. A Next.js client (`client/`) talk
 REST API (`server/`) backed by PostgreSQL.
 
 **Run it locally.** Three commands, detailed in [Quick start](#quick-start):
-`cp server/.env.example server/.env`, `make install`, `make dev`.
+`cp server/.env.example server/.env`, `make install`, `make dev`. Or, with Docker only:
+`docker compose up --build` ([details](docs/deployment.md#docker)).
 
 **Deployment.** Not deployed. There is no hosted instance and no deployment pipeline yet.
 

@@ -28,7 +28,8 @@ db: ## Start the database, unless one is already listening
 	else \
 		POSTGRES_USER="$$(sed -n 's/^DB_USER *= *//p' server/.env)" \
 		POSTGRES_PW="$$(sed -n 's/^DB_PASSWORD *= *//p' server/.env)" \
-		docker compose up --detach db; \
+		DB_PORT="$$(sed -n 's/^DB_PORT *= *//p' server/.env)" \
+		docker compose -f compose.yaml -f compose.db-port.yaml up --detach db; \
 	fi
 
 dev: db ## Database, then backend (:8000) and client (:3000) together

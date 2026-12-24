@@ -1,45 +1,71 @@
-services:
+# The whole app for local development: `docker compose up --build`.
+#   client   http://localhost:3000
+#   API      http://localhost:8000/api/v1/
+# Development only: Django runs with DEBUG on and both servers reload on change.
+# The values below have defaults that are not secrets; a root `.env` (see
+# `.env.example`) overrides them.
 
+name: gobiloc
+
+services:
   db:
-    container_name: postgres
-    image: postgres:16.2
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gobiloc}
+      POSTGRES_PASSWORD: ${POSTGRES_PW:-gobiloc-dev-only}
+      POSTGRES_DB: gobiloc
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    build:
-      context: ./docker/postgres
-    environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PW}
-      - POSTGRES_DB=gobiloc
-    ports:
-      - "5432:5432"
-    restart: always
-
-  pgadmin:
-    container_name: pgadmin
-    image: dpage/pgadmin4:latest
-    build:
-      context: ./docker/postgres
-    environment:
-      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_MAIL}
-      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PW}
-    ports:
-      - "5050:80"
-    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    # Not reachable from the host: `compose.db-port.yaml` publishes the port.
 
   backend:
     build:
       context: ./server
-      target: builder
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-dev-only-not-a-secret-padded-to-fifty-characters-long}
+      DEBUG: "True"
+      DB_NAME: gobiloc
+      DB_USER: ${POSTGRES_USER:-gobiloc}
+      DB_PASSWORD: ${POSTGRES_PW:-gobiloc-dev-only}
+      DB_HOST: db
+      DB_PORT: "5432"
+    volumes:
+      - ./server:/backend
     ports:
-      - '8000:8000'
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
 
   frontend:
     build:
       context: ./client
-    container_name: frontend
+    volumes:
+      - ./client:/frontend
+      # Keep the packages and the build output of the image, not those of the host.
+      - /frontend/node_modules
+      - /frontend/.next
     ports:
-      - "80:80"
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  # Optional: `docker compose --profile tools up`, then http://localhost:5050.
+  pgadmin:
+    image: dpage/pgadmin4:9
+    profiles: ["tools"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_MAIL:-}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PW:-}
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
 
 volumes:
   postgres_data:
