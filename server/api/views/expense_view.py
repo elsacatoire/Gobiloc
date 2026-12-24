@@ -1,43 +1,26 @@
-# api/views/expense_view.py
-# Controller
-from rest_framework.exceptions import NotFound, PermissionDenied
+from django.shortcuts import get_object_or_404
 from rest_framework.mixins import CreateModelMixin, DestroyModelMixin
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import GenericViewSet
 
-from api.models import Budget, Expense, FlatShare
+from api.models.budget_model import Budget
+from api.models.expense_model import Expense
+from api.permissions import IsFlatMember
 from api.serializers.expense_serializer import ExpenseSerializer
 
 
 class ExpenseViewSet(GenericViewSet, CreateModelMixin, DestroyModelMixin):
     serializer_class = ExpenseSerializer
+    permission_classes = [IsAuthenticated, IsFlatMember]
+
+    def get_budget(self):
+        """The budget named in the URL, which must belong to the flat of the URL."""
+        return get_object_or_404(
+            Budget, pk=self.kwargs["budget_pk"], flat_share_id=self.kwargs["flat_pk"]
+        )
 
     def get_queryset(self):
-        flat_id = self.kwargs["flat_pk"]
-        budget_id = self.kwargs["budget_pk"]
+        return Expense.objects.filter(budget=self.get_budget())
 
-        if not flat_id or not budget_id:
-            raise NotFound(detail="flat_id or budget_id is required", code=404)
-
-        try:
-            budget = Budget.objects.get(pk=budget_id)
-        except Budget.DoesNotExist:
-            raise NotFound(detail="No flat share with this ID.", code=404) from None
-
-        try:
-            flat = FlatShare.objects.get(pk=flat_id)
-        except FlatShare.DoesNotExist:
-            raise NotFound("No flat share with this ID.", code=404) from None
-
-        if flat != budget.flat_share:
-            raise PermissionDenied(
-                "You are not allowed to perform this action.", code=403
-            )
-
-        if self.request.user.flat_share != flat:
-            raise PermissionDenied(
-                "You are not allowed to perform this action.", code=403
-            )
-
-        return Expense.objects.filter(budget=budget)
-
-    # partial_update = PATCH (?)
+    def perform_create(self, serializer):
+        serializer.save(budget=self.get_budget())
