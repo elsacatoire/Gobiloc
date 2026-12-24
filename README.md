@@ -23,10 +23,10 @@ Gobiloc started as a learning project by the Gobisoft team (see [Team](#team)).
 | Feature | State |
 |---|---|
 | Sign up, log in (JWT) | Works |
-| Flat: join with an invitation code, list of flatmates | Works (no screen to create a flat yet) |
+| Flat: create, invite, join with a code, leave, list of flatmates | Works |
 | Checklists and tasks | Works |
 | Budget: expenses and balance between flatmates | Works |
-| Profile | Partly: display only |
+| Profile: username, avatar, delete the account | Works |
 | Agenda | Planned: placeholder page |
 | Messages between flatmates | Planned: placeholder page |
 | Shared documents | Planned |
