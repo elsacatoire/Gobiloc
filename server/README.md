@@ -143,25 +143,37 @@ To execute only tests of a specific file :
 py manage.py test api.path.to.test.file
 ```
 
-## Lint : Ruff for Python
+## Make targets
 
-This project uses Ruff to maintain quality, here are the commands:
+Every backend task has a target in `server/Makefile` (`make help` lists them). They create
+`.venv` and install `requirements-dev.txt` on first use, and read the database from `.env`.
+
 ```bash
-ruff check                  # Lint all files in the current directory.
-ruff check --fix            # Lint all files in the current directory, and fix any fixable errors.
-ruff check --watch          # Lint all files in the current directory, and re-lint on change.
-ruff check path/to/code/    # Lint all files in `path/to/code` (and any subdirectories).
-ruff format                 # Format all files in the current directory.
+make install    # create .venv and install the requirements
+make migrate    # apply the migrations
+make run        # start the development server on http://localhost:8000
+make test       # run the test suite
+make lint       # Ruff: lint and check the format
+make format     # Ruff: apply safe fixes and format
+make check      # lint, migrations check and tests: what CI checks
 ```
 
+From the repository root, `make check` also checks the client and `make dev` starts the
+database, the backend and the client together.
 
 ## Pre-commit
 
-- You can also run
+Ruff also runs as a pre-commit hook. The config is not at the repository root, so install it with:
+
 ```bash
-pre-commit run --all-files
+.venv/bin/pre-commit install --config server/.pre-commit-config.yaml
 ```
-at any time to run all configured hooks on all files
+
+Run every hook on every file at any time:
+
+```bash
+.venv/bin/pre-commit run --config server/.pre-commit-config.yaml --all-files
+```
 
 ## Contribution
 

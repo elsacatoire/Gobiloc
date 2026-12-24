@@ -1,0 +1,42 @@
+# Gobiloc: one entry point for the checks and the local stack.
+# Backend tasks live in server/Makefile, client tasks in client/package.json.
+
+.DEFAULT_GOAL := help
+.PHONY: help install check check-server check-client db dev dev-server dev-client
+
+help: ## List the targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+
+install: ## Install the backend and client dependencies
+	$(MAKE) -C server install
+	npm --prefix client ci
+
+check: check-server check-client ## Run every check (backend, then client)
+
+check-server: ## Ruff, migrations check and tests
+	$(MAKE) -C server check
+
+check-client: ## Type check, ESLint, Biome, Jest and build
+	npm --prefix client run check
+
+# The database is the one of server/.env. When nothing listens on its host and
+# port, the `db` service of compose.yaml is started with the same credentials.
+db: ## Start the database, unless one is already listening
+	@$(MAKE) -s -C server install
+	@if (cd server && .venv/bin/python scripts/wait_for_db.py --probe); then \
+		echo "Database already listening: Docker not started."; \
+	else \
+		POSTGRES_USER="$$(sed -n 's/^DB_USER *= *//p' server/.env)" \
+		POSTGRES_PW="$$(sed -n 's/^DB_PASSWORD *= *//p' server/.env)" \
+		docker compose up --detach db; \
+	fi
+
+dev: db ## Database, then backend (:8000) and client (:3000) together
+	$(MAKE) -C server migrate
+	$(MAKE) -j 2 dev-server dev-client
+
+dev-server:
+	$(MAKE) -C server run
+
+dev-client:
+	npm --prefix client run dev
