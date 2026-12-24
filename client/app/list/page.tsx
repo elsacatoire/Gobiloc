@@ -1,5 +1,6 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import {
 	deleteChecklist,
 	fetchChecklists,
@@ -33,9 +34,10 @@ export default function ChecklistPage() {
 				} else {
 					setError("Données reçues incorrectes.");
 				}
-				setLoading(false);
 			} catch (error) {
 				setError(handleError(error));
+			} finally {
+				setLoading(false);
 			}
 		};
 		getAllChecklist();
@@ -56,7 +58,7 @@ export default function ChecklistPage() {
 
 	/* ----- Render Loading or Error State ----- */
 	if (isLoading) return <p>Loading...</p>;
-	if (error) return <p>Error: {error}</p>;
+	if (error) return <p>Erreur : {error}</p>;
 
 	/* ----- Render when everything is cooooool ----- */
 	return (

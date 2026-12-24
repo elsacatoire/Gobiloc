@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { handleError } from "@/api/handleError";
 import {
 	fetchChecklist,
 	updateChecklistName,
@@ -144,7 +145,7 @@ export default function ChecklistPage() {
 	};
 
 	if (isLoading) return <p>Loading...</p>;
-	if (error) return <p>Error: {error}</p>;
+	if (error) return <p>Erreur : {error}</p>;
 
 	return (
 		<div className="flex flex-col">

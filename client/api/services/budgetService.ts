@@ -1,6 +1,6 @@
 import type { BudgetType, FlatmateBalanceType } from "@/types/BudgetType";
 import type { ExpenseDTO, ExpenseType } from "@/types/ExpenseType";
-import { apiFlatClient } from "@/utils/apiFlat";
+import { apiFlatClient } from "@/utils/api";
 
 export const fetchFlatBudget = async (): Promise<BudgetType> => {
 	try {
