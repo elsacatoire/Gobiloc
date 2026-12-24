@@ -43,7 +43,7 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 					<div className="flex flex-row justify-between items-center">
 						<Avatar
 							src={avatarSrc(avatar)}
-							alt={`${username}'s avatar`}
+							alt={`Avatar de ${username}`}
 							style="w-20 md:w-32 h-20 md:h-32"
 						/>
 						<div className="p-4">

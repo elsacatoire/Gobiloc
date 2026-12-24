@@ -58,11 +58,11 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 		<form onSubmit={handleSubmit}>
 			<div className="flex flex-col gap-4 py-4">
 				<div className="flex items-center gap-4">
-					<Label htmlFor="type" className="text-right">
+					<Label htmlFor="checklist-type" className="text-right">
 						Type
 					</Label>
 					<Select onValueChange={handleCategoryChange}>
-						<SelectTrigger>
+						<SelectTrigger id="checklist-type">
 							<SelectValue
 								placeholder={
 									category
@@ -88,7 +88,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 				</div>
 
 				<div className="flex items-center gap-4">
-					<Label htmlFor="name" className="text-right">
+					<Label htmlFor="checklist-title" className="text-right">
 						Titre
 					</Label>
 					<Input

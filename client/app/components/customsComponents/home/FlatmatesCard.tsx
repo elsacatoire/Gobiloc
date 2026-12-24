@@ -20,7 +20,7 @@ const FlatmatesCard = ({ flatmates }: FlatmatesCardProps) => {
 								<Button variant={"link"} className="flex gap-3">
 									<Avatar
 										src="/images/avatar5.jpg"
-										alt={`${mate}'s avatar`}
+										alt={`Avatar de ${mate}`}
 										style="w-8"
 									/>
 									<p className="">{mate}</p>

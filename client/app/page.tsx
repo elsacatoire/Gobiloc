@@ -72,7 +72,7 @@ const LandingPage: React.FC = () => {
 		return (
 			<div className="flex flex-col gap-4 md:gap-8 md:max-w-4xl md:m-auto">
 				<h1 className="text-4xl font-bold text-center">
-					Hello <span>{user?.username}</span>
+					Bonjour <span>{user?.username}</span>
 				</h1>
 				<p className="text-lg text-center">
 					Tu n&apos;as pas encore de colocation.
@@ -87,7 +87,7 @@ const LandingPage: React.FC = () => {
 		<div className="flex flex-col gap-4 md:gap-8 md:max-w-4xl md:m-auto">
 			<div className="flex flex-col items-center justify-center h-full">
 				<h1 className="text-4xl font-bold">
-					Hello <span>{user?.username}</span>
+					Bonjour <span>{user?.username}</span>
 				</h1>
 				<p className="text-lg mb-6">Ceci est ton espace</p>
 

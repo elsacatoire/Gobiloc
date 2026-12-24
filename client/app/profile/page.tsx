@@ -148,7 +148,7 @@ const ProfilePage: React.FC = () => {
 					)}
 
 					<Card>
-						<CardHeader className="font-bold">Gérér mon compte</CardHeader>
+						<CardHeader className="font-bold">Gérer mon compte</CardHeader>
 						<CardContent>
 							<div className="flex flex-col md:flex-row justify-center gap-4 md:gap-8">
 								<Button

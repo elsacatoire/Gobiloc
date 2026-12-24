@@ -61,7 +61,7 @@ function ChecklistPage() {
 	};
 
 	/* ----- Render Loading or Error State ----- */
-	if (isLoading) return <p>Loading...</p>;
+	if (isLoading) return <p>Chargement...</p>;
 	if (error) return <p>Erreur : {error}</p>;
 
 	/* ----- Render when everything is cooooool ----- */

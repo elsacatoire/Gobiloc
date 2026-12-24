@@ -45,6 +45,7 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 				<form className="flex flex-col gap-2">
 					<Input
 						type="text"
+						aria-label="Code d'invitation"
 						placeholder="Code d'invitation"
 						value={inviteCode ?? ""}
 						className="border border-slate-500"

@@ -15,9 +15,9 @@ export function FooterDesktop() {
 	return (
 		<div className="flex justify-between bg-gray-800 text-white p-4 items-center text-xs">
 			<div>
-				<p>© 2024. Gobisoft. All Rights Reserved.</p>
+				<p>© 2024 Gobisoft. Tous droits réservés.</p>
 				<p>
-					Crafted with love, Typescript, React/Next.js, TailwindCSS, shadcn/ui
+					Fait avec amour, TypeScript, React/Next.js, TailwindCSS, shadcn/ui
 				</p>
 				<p>Python, Django Rest Framework, PostgreSQL</p>
 			</div>
