@@ -2,6 +2,8 @@ import { fetchFlatshare } from "@/api/services/flatService";
 import { fetchCurrentUser } from "@/api/services/userService";
 import type { FlatType } from "@/types/FlatType";
 import type { DecodedToken } from "@/types/TokenType";
+import apiClient from "@/utils/api";
+import { getRefreshToken } from "@/utils/auth/authUtils";
 import { jwtDecode } from "jwt-decode";
 import { useRouter } from "next/navigation";
 import { createContext, useEffect, useState } from "react";
@@ -161,6 +163,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
 	// Method to logout the user
 	const logoutUser = () => {
+		// Revoke the refresh token on the server. The local logout does not wait
+		// for the answer and happens even when the request fails.
+		const refreshToken = getRefreshToken();
+		if (refreshToken) {
+			apiClient
+				.post("/token/logout/", { refresh: refreshToken })
+				.catch(() => undefined);
+		}
 		router.push("/login");
 		localStorage.removeItem("authTokens");
 		localStorage.removeItem("user");
