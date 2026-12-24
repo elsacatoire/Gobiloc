@@ -22,7 +22,7 @@ export const CreateList: React.FC = () => {
 		<Dialog>
 			<DialogTrigger asChild>
 				<span>
-					<Button size="icon">
+					<Button size="icon" aria-label="Créer une liste">
 						<Plus className="h-5 w-5" />
 					</Button>
 				</span>

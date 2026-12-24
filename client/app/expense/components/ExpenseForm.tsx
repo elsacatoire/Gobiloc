@@ -24,7 +24,6 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 
 	const addExpense = async (expense: ExpenseDTO) => {
 		try {
-			console.log("expense", expense);
 			const response = await createExpense(expense, budgetId);
 			onExpenseAdded(response);
 		} catch (error) {
@@ -34,7 +33,6 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
-		console.log("date", date);
 
 		if (curentUserId && amount) {
 			const newExpense: ExpenseDTO = {
@@ -60,7 +58,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 						<Input
 							type="text"
 							placeholder="Dépense"
-							alt="Description"
+							aria-label="Description de la dépense"
 							value={title}
 							onChange={(e) => setTitle(e.target.value)}
 							required
@@ -68,7 +66,9 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 						<div className="flex gap-1">
 							<Input
 								type="number"
-								alt="Amount"
+								aria-label="Montant en euros"
+								min="0.01"
+								step="0.01"
 								placeholder="Montant"
 								value={amount}
 								onChange={(e) => setAmount(e.target.value)}
@@ -76,6 +76,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 							/>
 							<Input
 								data-testid="Date"
+								aria-label="Date de la dépense"
 								type="date"
 								value={date}
 								onChange={(e) => setDate(e.target.value)}

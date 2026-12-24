@@ -1,11 +1,13 @@
 import type { BudgetType, FlatmateBalanceType } from "@/types/BudgetType";
 import type { ExpenseDTO, ExpenseType } from "@/types/ExpenseType";
-import { apiFlatClient } from "@/utils/apiFlat";
+import { apiFlatClient } from "@/utils/api";
 
-export const fetchFlatBudget = async (): Promise<BudgetType> => {
+// The budget of the flat, or null when it has none. The API answers a list,
+// and a flat has one budget, created with it.
+export const fetchFlatBudget = async (): Promise<BudgetType | null> => {
 	try {
 		const response = await apiFlatClient.get("/budget/");
-		return response.data[0]; //[0] because the response is an array but only one buget for a flat
+		return response.data[0] ?? null;
 	} catch (error) {
 		throw new Error(
 			"Erreur lors de la récupération du budget. Veuillez réessayer.",
