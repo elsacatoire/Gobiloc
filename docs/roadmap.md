@@ -10,7 +10,7 @@ All the work is followed in one place: the
 | Feature | State |
 |---|---|
 | Sign up, log in (JWT) | Works |
-| Flat: join with an invitation code, list of flatmates | Works. The API can create a flat; the client has no screen for it |
+| Flat: create one or join with an invitation code, list of flatmates | Works |
 | Checklists and tasks | Works |
 | Budget: expenses and balance between flatmates | Works. Each flat gets one budget when it is created |
 | Profile | Partly: display only |
