@@ -33,7 +33,8 @@ class CreateInvitationIntegrationTest(APITestCase):
         self.assertIn("invited_by", response.data)
         self.assertIn("flat_share", response.data)
         self.assertIn("created_at", response.data)
-        self.assertEqual(response.data["invited_by"], self.user.email)
+        self.assertEqual(response.data["invited_by"], self.user.username)
+        self.assertNotIn(self.user.email, str(response.data))
         self.assertEqual(response.data["flat_share"], self.flat.pk)
         self.assertTrue(Invitation.objects.filter(code=response.data["code"]).exists())
 
