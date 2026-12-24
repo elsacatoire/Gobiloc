@@ -7,7 +7,7 @@ VENV ?= .venv
 BIN := $(VENV)/bin
 
 .DEFAULT_GOAL := help
-.PHONY: help install lint format test migrate migrations-check wait-db run check
+.PHONY: help install lint format test migrate migrations-check wait-db run check seed probe audit
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -42,4 +42,13 @@ test: install ## Run the test suite (needs the database of .env)
 run: install ## Start the development server on http://localhost:8000
 	$(BIN)/python manage.py runserver
 
+seed: install ## Create the demo data: 2 flats, 3 accounts (needs DEMO_PASSWORD)
+	$(BIN)/python manage.py seed_demo
+
+probe: install ## List the /flat/<id>/ routes a non-member can use (rolled back)
+	$(BIN)/python manage.py access_probe
+
 check: lint migrations-check test ## Everything CI checks on the backend
+
+audit: install ## pip-audit: known vulnerabilities in the runtime requirements
+	$(BIN)/pip-audit -r requirements.txt
