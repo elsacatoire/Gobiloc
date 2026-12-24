@@ -565,7 +565,7 @@ Errors for all the task routes, on top of the shared errors of the flat routes:
 
 Viewset: `BudgetViewSet` (`server/api/views/budget_view.py`). Serializer: `BudgetSerializer`.
 The client only calls `GET /flat/{flat_id}/budget/` and uses the first budget of the array.
-Nothing creates a budget automatically: create one through this API or the admin site.
+A budget named "Budget commun" is created with each flat (`POST /api/v1/flat/`). The client uses the first budget of the flat.
 
 Budget fields:
 
