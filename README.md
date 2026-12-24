@@ -2,7 +2,7 @@
 
 [![Checks](https://github.com/elsacatoire/Gobiloc/actions/workflows/ci.yml/badge.svg)](https://github.com/elsacatoire/Gobiloc/actions/workflows/ci.yml)
 ![Next.js 14](https://img.shields.io/badge/Next.js-14-black?logo=nextdotjs)
-![Django 5.0](https://img.shields.io/badge/Django-5.0-092E20?logo=django)
+![Django 5.2](https://img.shields.io/badge/Django-5.2-092E20?logo=django)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![Node 24](https://img.shields.io/badge/Node-24-5FA04E?logo=nodedotjs&logoColor=white)
 
@@ -61,6 +61,7 @@ port, it starts the `db` service of `compose.yaml` with the same user and passwo
 | `npm --prefix client run check` | Client checks only (`typecheck`, `lint`, `format:check`, `test`, `build`) |
 | `make -C server format` / `npm --prefix client run format` | Apply the formatters |
 | `DEMO_PASSWORD=… make -C server seed` | Demo data for local development: 2 flats, 3 accounts (`alice@`, `bob@`, `carol@demo.gobiloc.test`) |
+| `make -C server audit` | `pip-audit` on the backend requirements |
 | `make -C server probe` | Access check: lists the `/flat/<id>/` routes a non-member can use. Writes nothing (rolled back); not part of `make check` |
 
 Ruff also runs as a pre-commit hook:

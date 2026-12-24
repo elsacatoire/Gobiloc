@@ -7,7 +7,7 @@ VENV ?= .venv
 BIN := $(VENV)/bin
 
 .DEFAULT_GOAL := help
-.PHONY: help install lint format test migrate migrations-check wait-db run check seed probe
+.PHONY: help install lint format test migrate migrations-check wait-db run check seed probe audit
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -49,3 +49,6 @@ probe: install ## List the /flat/<id>/ routes a non-member can use (rolled back)
 	$(BIN)/python manage.py access_probe
 
 check: lint migrations-check test ## Everything CI checks on the backend
+
+audit: install ## pip-audit: known vulnerabilities in the runtime requirements
+	$(BIN)/pip-audit -r requirements.txt
