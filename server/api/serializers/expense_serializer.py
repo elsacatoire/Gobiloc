@@ -10,3 +10,5 @@ class ExpenseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Expense
         fields = ["id", "budget", "description", "amount", "user", "username", "date"]
+        # The budget comes from the URL, never from the request body.
+        read_only_fields = ["budget"]

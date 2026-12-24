@@ -10,3 +10,5 @@ class TaskSerializer(ModelSerializer):
     class Meta:
         model = Task
         fields = ["id", "todo", "content", "done"]
+        # The list comes from the URL, never from the request body.
+        read_only_fields = ["todo"]
