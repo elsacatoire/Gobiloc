@@ -28,10 +28,12 @@ Read `.claude/rules/backend.md` and `.claude/rules/frontend.md` first. Work on a
 
 5. **View.** `server/api/views/<name>_view.py`, a viewset with only the actions the route has.
    The membership check runs for **every** method:
-   - the flat of the URL is `request.user.flat_share`;
-   - each parent of the URL (`todo_pk`, `budget_pk`) belongs to that flat;
-   - `get_queryset` is not called on `create`: put the check in a permission class, or call it
-     from `perform_create` too, and save the parent from the URL there.
+   - `permission_classes = [IsAuthenticated, IsFlatMember]` (`server/api/permissions.py`):
+     the flat of the URL is `request.user.flat_share`;
+   - each parent of the URL (`todo_pk`, `budget_pk`) belongs to that flat: load it with the
+     flat as a filter, as `TaskViewSet.get_todo` does (404 otherwise);
+   - `get_queryset` is not called on `create`: never rely on it for the check. In
+     `perform_create`, save the flat or the parent from the URL.
 
 6. **URL.** Register the viewset in `server/gobiloc/urls.py` on a `NestedSimpleRouter` under
    `flat` (or under `todo` / `budget`), with a `basename`, and include the router in

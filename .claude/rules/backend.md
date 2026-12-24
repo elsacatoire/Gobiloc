@@ -9,16 +9,22 @@
   (`rest_framework_nested`): the URL gives `flat_pk`, then `todo_pk` or `budget_pk`.
 - Tests: `api/tests/<subject>/test_*.py`, each folder with an `__init__.py`.
 - Authentication is JWT and `IsAuthenticated` is the default permission (`settings.py`).
+- Rate limits: `api/throttles.py`, with the rates in `THROTTLE_RATES` (`settings.py`). The
+  test runner (`gobiloc/test_runner.py`) turns them off; a test about a limit sets its own
+  with `override_settings(THROTTLE_RATES=...)`.
 
 ## A route is four things
 
 1. **A view**: a viewset that lists only the actions it supports (mixins rather than
    `ModelViewSet` when it does not do everything).
 2. **A serializer**: explicit `fields`, never `"__all__"`.
-3. **A membership check**: the flat of the URL must be `request.user.flat_share`, and each
-   parent of the URL (`todo_pk`, `budget_pk`) must belong to that flat. The check must run for
-   every method. `get_queryset` is not called on `create`: a check that lives only there leaves
-   POST open. Use a permission class, or repeat the check in `perform_create`.
+3. **A membership check**: `permission_classes = [IsAuthenticated, IsFlatMember]`
+   (`api/permissions.py`) on every viewset under `/flat/<id>/`. It refuses non-members (403)
+   and unknown flats (404) for every method. Each parent of the URL (`todo_pk`, `budget_pk`)
+   must belong to that flat: load it with the flat as a filter
+   (`get_object_or_404(Todo, pk=…, flat_share_id=…)`, as `TaskViewSet.get_todo` does). Never
+   put the check in `get_queryset` alone: it is not called on `create`, which leaves POST
+   open.
 4. **Tests**, with the "member of another flat" case for each method the route has: read
    (list and detail), create, update, delete. Expect 403 or 404, and assert that nothing was
    written.
@@ -29,9 +35,9 @@ Never trust an id from the body for ownership (`flat_share`, `user`, `budget`, `
 
 - Take the parent from the URL, after the membership check, and set it in `perform_create`
   (`serializer.save(flat_share=flat)`); make the field read-only in the serializer.
-- The author is `request.user`, not a `user` id sent by the client.
-- When an id must come from the body, check that the object belongs to the user's flat before
-  saving.
+- The author is `request.user` by default, not a `user` id sent by the client.
+- When an id must come from the body, check that the object belongs to the flat of the URL
+  before saving (`ExpenseSerializer.validate_user` does it for the payer of an expense).
 
 ## Checks
 
@@ -46,6 +52,7 @@ Never trust an id from the body for ownership (`flat_share`, `user`, `budget`, `
 ## Settings and data
 
 - Settings come from `server/.env` through `decouple`. A new setting goes in
-  `server/.env.example` with an empty value.
+  `server/.env.example` with an empty value. `DEBUG` is a real boolean (`cast=bool`), off by
+  default; off, it turns on the HTTPS redirect, secure cookies and HSTS.
 - `seed_demo` and `access_probe` are development commands: they refuse to run when `DEBUG` is
   off. Keep that guard (`api/management/debug_guard.py`) on any command that writes test data.
