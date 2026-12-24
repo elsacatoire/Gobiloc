@@ -1,5 +1,3 @@
-import { useRouter } from "next/router";
-
 export const getAuthToken = () => {
 	if (typeof window !== "undefined") {
 		const tokens = localStorage.getItem("authTokens");
@@ -23,7 +21,14 @@ export const saveTokens = (access: string, refresh: string) => {
 	}
 };
 
-export const unAuthenticatedURL = () => {
-	const router = useRouter();
-	router.push("/login");
+// End the local session and go back to the login page. Called from outside
+// React (the API client), so it cannot use the router hook.
+export const clearSession = () => {
+	if (typeof window === "undefined") return;
+	localStorage.removeItem("authTokens");
+	localStorage.removeItem("user");
+	localStorage.removeItem("flatmates");
+	if (window.location.pathname !== "/login") {
+		window.location.assign("/login");
+	}
 };

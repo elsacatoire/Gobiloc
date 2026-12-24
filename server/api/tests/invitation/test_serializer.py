@@ -21,7 +21,7 @@ class InvitationSerializerTest(TestCase):
         serializer = InvitationSerializer(invitation)
         data = serializer.data
 
-        self.assertEqual(data["invited_by"], self.user.email)  # StringRelatedField
+        self.assertEqual(data["invited_by"], self.user.username)
         self.assertEqual(data["flat_share"], self.flat.id)  # PrimaryKeyField par défaut
         self.assertEqual(data["code"], "01234567890123456789")
         self.assertIn("created_at", data)

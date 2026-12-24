@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { handleError } from "@/api/handleError";
 import {
 	fetchChecklist,
 	updateChecklistName,
@@ -16,11 +17,12 @@ import {
 	errorChecklist,
 } from "@/types/ChecklistType";
 import type { TaskType } from "@/types/TaskType";
+import isAuth from "@/utils/auth/isAuth";
 import TaskTable from "../components/TableTasks";
 import ChecklistHeader from "./components/ChecklistHeader";
 import TaskForm from "./components/TaskForm";
 
-export default function ChecklistPage() {
+function ChecklistPage() {
 	const [currentChecklist, setCurrentChecklist] =
 		useState<ChecklistType>(emptyChecklist);
 	const [allTasks, setAllTasks] = useState<TaskType[]>([]);
@@ -144,7 +146,7 @@ export default function ChecklistPage() {
 	};
 
 	if (isLoading) return <p>Loading...</p>;
-	if (error) return <p>Error: {error}</p>;
+	if (error) return <p>Erreur : {error}</p>;
 
 	return (
 		<div className="flex flex-col">
@@ -179,3 +181,5 @@ export default function ChecklistPage() {
 		</div>
 	);
 }
+
+export default isAuth(ChecklistPage);

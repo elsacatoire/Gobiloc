@@ -1,6 +1,6 @@
 "use client";
 
-import axios from "axios";
+import apiClient from "@/utils/api";
 import { useRouter } from "next/navigation";
 import type React from "react";
 import { type FormEvent, useState } from "react";
@@ -71,11 +71,11 @@ export const RegisterCard: React.FC = () => {
 		}
 
 		try {
-			const response = await axios.post(
-				"http://localhost:8000/api/v1/user/",
-				{ username, email, password },
-				{ withCredentials: true },
-			);
+			const response = await apiClient.post("/user/", {
+				username,
+				email,
+				password,
+			});
 
 			// Request success
 			console.log("Réponse du serveur:", response.data); // To delete when auth functionnal
