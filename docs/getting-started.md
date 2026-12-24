@@ -47,8 +47,9 @@ If you let `make dev` start the database with Docker, the container is created w
 and password of `server/.env`, and its database is named `gobiloc`. Set `DB_NAME` to
 `gobiloc` in that case.
 
-The client needs no settings file: it reads no environment variable. The API address
-(`http://localhost:8000`) is written in the client code.
+The client needs no settings file for local work: `client/.env.development` sets
+`NEXT_PUBLIC_API_URL` to `http://localhost:8000`. To use another server, copy
+`client/.env.example` to `client/.env.local` and set the address there.
 
 ### 2. Install the dependencies
 
@@ -114,12 +115,11 @@ from the client yet. Use the admin site, or the API, for these:
   1 to 5 to fixed names (`client/app/enums/ChecklistCategoryEnum.ts`). Create those rows in
   the admin if you want checklists with a category.
 
-The client reads the flat id from the token at login, and builds the flat URL once, when the
-page loads. After you change the flat of a user, log in again, reload the page, and log in
-once more (audit findings C3 and C4).
+The client reads the flat id from the token at login. After you change the flat of a user in
+the admin, log out and log in again.
 
-The client has other known bugs that you may meet while trying it, for example a page that
-stays on "Chargement…" after an API error. They are listed in the [audit](audit/AUDIT.md).
+The client has other known bugs that you may meet while trying it. They are listed in the
+[audit](audit/AUDIT.md).
 
 ## Commands
 
@@ -233,8 +233,7 @@ The import alias `@/` points to `client/`.
 | `client/app/<page>/components/` | Components used by one page only |
 | `client/app/enums/` | The checklist categories |
 | `client/api/services/` | The API calls, one file per resource (`budgetService.ts`, `checklistService.ts`, `flatInviteService.ts`, `flatService.ts`, `taskService.ts`, `userService.ts`) |
-| `client/utils/api.ts` | Axios client for routes under `/api/v1/` |
-| `client/utils/apiFlat.ts` | Axios client for routes under `/api/v1/flat/<id>/` |
+| `client/utils/api.ts` | The Axios clients: `apiClient` for `/api/v1/`, `apiFlatClient` for the routes of the user's flat |
 | `client/utils/auth/` | Token storage helpers (`authUtils.ts`), the `useAuth` hook, and `isAuth`, a wrapper that sends logged-out visitors to `/login` |
 | `client/utils/formatDate.ts` | Date formatting |
 | `client/context/AuthContext.tsx` | Login, logout and the current user, shared with every page |

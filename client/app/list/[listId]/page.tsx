@@ -17,11 +17,12 @@ import {
 	errorChecklist,
 } from "@/types/ChecklistType";
 import type { TaskType } from "@/types/TaskType";
+import isAuth from "@/utils/auth/isAuth";
 import TaskTable from "../components/TableTasks";
 import ChecklistHeader from "./components/ChecklistHeader";
 import TaskForm from "./components/TaskForm";
 
-export default function ChecklistPage() {
+function ChecklistPage() {
 	const [currentChecklist, setCurrentChecklist] =
 		useState<ChecklistType>(emptyChecklist);
 	const [allTasks, setAllTasks] = useState<TaskType[]>([]);
@@ -180,3 +181,5 @@ export default function ChecklistPage() {
 		</div>
 	);
 }
+
+export default isAuth(ChecklistPage);
