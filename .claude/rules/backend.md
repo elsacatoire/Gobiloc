@@ -1,0 +1,58 @@
+# Backend rules (`server/`)
+
+## How the code is organised
+
+- Models: `api/models/<name>_model.py`, re-exported in `api/models/__init__.py`.
+- Serializers: `api/serializers/<name>_serializer.py`.
+- Views: DRF viewsets, `api/views/<name>_view.py`.
+- Routes: all in `gobiloc/urls.py`, under `api/v1/`. Routes of a flat are nested routers
+  (`rest_framework_nested`): the URL gives `flat_pk`, then `todo_pk` or `budget_pk`.
+- Tests: `api/tests/<subject>/test_*.py`, each folder with an `__init__.py`.
+- Authentication is JWT and `IsAuthenticated` is the default permission (`settings.py`).
+- Rate limits: `api/throttles.py`, with the rates in `THROTTLE_RATES` (`settings.py`). The
+  test runner (`gobiloc/test_runner.py`) turns them off; a test about a limit sets its own
+  with `override_settings(THROTTLE_RATES=...)`.
+
+## A route is four things
+
+1. **A view**: a viewset that lists only the actions it supports (mixins rather than
+   `ModelViewSet` when it does not do everything).
+2. **A serializer**: explicit `fields`, never `"__all__"`.
+3. **A membership check**: `permission_classes = [IsAuthenticated, IsFlatMember]`
+   (`api/permissions.py`) on every viewset under `/flat/<id>/`. It refuses non-members (403)
+   and unknown flats (404) for every method. Each parent of the URL (`todo_pk`, `budget_pk`)
+   must belong to that flat: load it with the flat as a filter
+   (`get_object_or_404(Todo, pk=…, flat_share_id=…)`, as `TaskViewSet.get_todo` does). Never
+   put the check in `get_queryset` alone: it is not called on `create`, which leaves POST
+   open.
+4. **Tests**, with the "member of another flat" case for each method the route has: read
+   (list and detail), create, update, delete. Expect 403 or 404, and assert that nothing was
+   written.
+
+## Ids from the request body
+
+Never trust an id from the body for ownership (`flat_share`, `user`, `budget`, `todo`):
+
+- Take the parent from the URL, after the membership check, and set it in `perform_create`
+  (`serializer.save(flat_share=flat)`); make the field read-only in the serializer.
+- The author is `request.user` by default, not a `user` id sent by the client.
+- When an id must come from the body, check that the object belongs to the flat of the URL
+  before saving (`ExpenseSerializer.validate_user` does it for the payer of an expense).
+
+## Checks
+
+- A model change comes with its migration: `make -C server migrations-check`. Migrations are
+  generated (`manage.py makemigrations`), not written by hand, and not linted.
+- Ruff, lint and format: `make -C server lint` (fix with `make -C server format`). The rule set
+  is in `server/pyproject.toml`.
+- Tests: `make -C server test`. They need the database of `server/.env`.
+- Access: `make -C server probe` lists the routes of a flat that a non-member can use. It is
+  not part of `make check`.
+
+## Settings and data
+
+- Settings come from `server/.env` through `decouple`. A new setting goes in
+  `server/.env.example` with an empty value. `DEBUG` is a real boolean (`cast=bool`), off by
+  default; off, it turns on the HTTPS redirect, secure cookies and HSTS.
+- `seed_demo` and `access_probe` are development commands: they refuse to run when `DEBUG` is
+  off. Keep that guard (`api/management/debug_guard.py`) on any command that writes test data.

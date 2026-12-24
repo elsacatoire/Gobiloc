@@ -1,9 +1,15 @@
 "use client";
 
-import axios from "axios";
+import AuthContext from "@/context/AuthContext";
+import apiClient from "@/utils/api";
+import {
+	PASSWORD_RULES,
+	checkRegistration,
+	registrationError,
+} from "@/utils/registration";
 import { useRouter } from "next/navigation";
 import type React from "react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useContext, useState } from "react";
 
 import { Button } from "@/app/components/ui/button";
 import {
@@ -29,6 +35,8 @@ export const RegisterCard: React.FC = () => {
 	const [password, setPassword] = useState("");
 	const [consent, setConsent] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [isLoading, setIsLoading] = useState(false);
+	const { login } = useContext(AuthContext);
 
 	// Handeling input's changes
 	const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -50,45 +58,38 @@ export const RegisterCard: React.FC = () => {
 		e.preventDefault();
 		setError(null);
 
-		const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
-		const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i;
-
-		if (!emailRegex.test(email)) {
-			setError("Veuillez entrer une adresse email valide.");
-			return;
-		}
-		if (!passwordRegex.test(password)) {
-			setError(
-				"Le mot de passe doit contenir au moins 8 caractères, y compris des chiffres et des lettres.",
-			);
-			return;
-		}
-		if (!consent) {
-			setError(
-				"Vous devez accepter les conditions générales et la politique de confidentialité.",
-			);
+		const invalid = checkRegistration({ username, email, password, consent });
+		if (invalid) {
+			setError(invalid);
 			return;
 		}
 
+		setIsLoading(true);
 		try {
-			const response = await axios.post(
-				"http://localhost:8000/api/v1/user/",
-				{ username, email, password },
-				{ withCredentials: true },
-			);
-
-			// Request success
-			console.log("Réponse du serveur:", response.data); // To delete when auth functionnal
-			router.push("/");
+			await apiClient.post("/user/", {
+				username: username.trim(),
+				email: email.trim(),
+				password,
+			});
 		} catch (error) {
-			// Request errors
-			setError("Identifiants incorrects. Veuillez réessayer."); // TODO: Diplay erros on the page
+			setError(registrationError(error));
+			setIsLoading(false);
+			return;
 		}
 
-		// Reinit inputs
+		// The account exists: log in with it. On success the app opens.
+		const loginFailure = await login(email.trim(), password);
+		if (loginFailure) {
+			router.push("/login/user");
+		}
+	};
+
+	const clear = () => {
+		setUsername("");
 		setEmail("");
 		setPassword("");
 		setConsent(false);
+		setError(null);
 	};
 
 	return (
@@ -101,7 +102,7 @@ export const RegisterCard: React.FC = () => {
 						</div>
 						<CardTitle>Ouvrir un compte</CardTitle>
 						<CardDescription className="text-black">
-							Enregistre toi pour rejoindre ta colloc et profiter des
+							Enregistre toi pour rejoindre ta coloc et profiter des
 							fonctionnalités de gobiloc. Tu as déjà un compte ?
 							<Link
 								href="/login/user"
@@ -117,7 +118,7 @@ export const RegisterCard: React.FC = () => {
 					<CardContent>
 						<div className="grid w-full items-center gap-4">
 							<div className="flex flex-col gap-2">
-								<Label htmlFor="user name">Nom</Label>
+								<Label htmlFor="username">Nom</Label>
 								<Input
 									type="text"
 									id="username"
@@ -127,10 +128,10 @@ export const RegisterCard: React.FC = () => {
 								/>
 							</div>
 							<div className="flex flex-col gap-2">
-								<Label htmlFor="user email">Email</Label>
+								<Label htmlFor="register-email">Email</Label>
 								<Input
 									type="email"
-									id="userId"
+									id="register-email"
 									value={email}
 									onChange={handleUseremailChange}
 									placeholder="user@mail.com"
@@ -144,9 +145,11 @@ export const RegisterCard: React.FC = () => {
 									value={password}
 									onChange={handlePasswordChange}
 									placeholder="mot de passe"
-									className={`${error ? "bg-red-100 text-red-700" : ""}`}
+									aria-describedby="password-rules"
 								/>
-								<span className="text-red-700 text-xs">{error}</span>
+								<span id="password-rules" className="text-xs text-gray-600">
+									{PASSWORD_RULES}
+								</span>
 							</div>
 							<div className="flex items-center space-x-2">
 								<input
@@ -158,25 +161,34 @@ export const RegisterCard: React.FC = () => {
 								<Label htmlFor="consent">
 									J&lsquo;accepte les{" "}
 									<Link
-										href="/terms"
+										href="/gobiloc/terms"
 										className="text-teal-700 visited:text-teal-800 underline"
 									>
 										conditions générales
 									</Link>{" "}
 									et la{" "}
 									<Link
-										href="/privacy"
+										href="/gobiloc/privacy"
 										className="text-teal-700 visited:text-teal-800 underline"
 									>
 										politique de confidentialité
 									</Link>
 								</Label>
 							</div>
+							{error && (
+								<p className="text-red-700 text-sm" role="alert">
+									{error}
+								</p>
+							)}
 						</div>
 					</CardContent>
 					<CardFooter className="flex justify-between">
-						<Button variant="outline">Effacer</Button>
-						<Button type="submit">Créer mon compte</Button>
+						<Button type="button" variant="outline" onClick={clear}>
+							Effacer
+						</Button>
+						<Button type="submit" disabled={isLoading}>
+							{isLoading ? "Création..." : "Créer mon compte"}
+						</Button>
 					</CardFooter>
 				</form>
 			</Card>

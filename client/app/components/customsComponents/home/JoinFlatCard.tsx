@@ -25,7 +25,6 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 			try {
 				const code = { invitation_code: inviteCode };
 				await acceptFlatInvite(code);
-				console.log("Colocation rejointe avec succès.");
 				await refreshUserData();
 				setIsLoading(false);
 			} catch (error) {
@@ -46,6 +45,7 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 				<form className="flex flex-col gap-2">
 					<Input
 						type="text"
+						aria-label="Code d'invitation"
 						placeholder="Code d'invitation"
 						value={inviteCode ?? ""}
 						className="border border-slate-500"
