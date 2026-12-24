@@ -2,10 +2,10 @@
 # Backend tasks live in server/Makefile, client tasks in client/package.json.
 
 .DEFAULT_GOAL := help
-.PHONY: help install check check-server check-client db dev dev-server dev-client
+.PHONY: help install check check-server check-client db dev dev-server dev-client e2e
 
 help: ## List the targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
 install: ## Install the backend and client dependencies
 	$(MAKE) -C server install
@@ -41,3 +41,9 @@ dev-server:
 
 dev-client:
 	npm --prefix client run dev
+
+# Needs a running stack (`docker compose up` or `make dev`) and a browser for
+# Playwright: `npx --prefix e2e playwright install chromium`, once.
+e2e: ## End-to-end smoke test against the running app (client on :3000)
+	npm --prefix e2e ci
+	npm --prefix e2e test
