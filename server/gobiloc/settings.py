@@ -13,7 +13,7 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 from datetime import timedelta
 from pathlib import Path
 
-from decouple import config
+from decouple import Csv, config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,9 +25,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = config("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = config("DEBUG")
+# cast=bool is required: read as text, "False" is a non-empty string, so it is true.
+DEBUG = config("DEBUG", default=False, cast=bool)
 
-ALLOWED_HOSTS = []
+# Comma-separated host names this server answers to.
+ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
+
+# Outside debug mode the API is served over HTTPS only.
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000  # one year
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
 
 # Application definition
 
@@ -131,11 +142,11 @@ STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# List of domain:port allowed to access our API
+# Comma-separated origins (scheme://host:port) of the clients allowed to call the API.
 
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-]
+CORS_ALLOWED_ORIGINS = config(
+    "CORS_ALLOWED_ORIGINS", default="http://localhost:3000", cast=Csv()
+)
 
 # Allow cookies and other credentials to be sent/received
 
@@ -152,11 +163,23 @@ REST_FRAMEWORK = {
     ],
 }
 
+# Rate limits (api/throttles.py), as "<number>/<sec|min|hour|day>". Each can be
+# changed through the environment.
+THROTTLE_RATES = {
+    "login_ip": config("THROTTLE_LOGIN_IP", default="20/min"),
+    "login_account": config("THROTTLE_LOGIN_ACCOUNT", default="10/hour"),
+    "register_ip": config("THROTTLE_REGISTER_IP", default="10/hour"),
+    "accept_invite_ip": config("THROTTLE_ACCEPT_INVITE_IP", default="20/hour"),
+    "accept_invite_user": config("THROTTLE_ACCEPT_INVITE_USER", default="10/hour"),
+}
+
+TEST_RUNNER = "gobiloc.test_runner.GobilocTestRunner"
+
 SIMPLE_JWT = {  # Configure our JWT
-    "ACCESS_TOKEN_LIFETIME": timedelta(hours=20),
-    "REFRESH_TOKEN_LIFETIME": timedelta(
-        days=90
-    ),  # Allows the user to access the app without login too often
+    # Short access token: the client renews it with the refresh token.
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
+    # A user who does not open the app for 30 days logs in again.
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
     "ROTATE_REFRESH_TOKENS": True,  # refresh the refresh token is the user uses the app.
     # With that set up the refresh gives a new refresh token.
     # If the user don't access the app for the lifetime of the refresh token, it expires.

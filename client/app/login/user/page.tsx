@@ -19,7 +19,9 @@ import type React from "react";
 import { useContext, useState } from "react";
 
 export default function LoginCard() {
-	const { loginUser } = useContext(AuthContext);
+	const { login } = useContext(AuthContext);
+	const [error, setError] = useState<string | null>(null);
+	const [isLoading, setIsLoading] = useState(false);
 
 	// Local inputs's states
 	const [email, setEmail] = useState("");
@@ -33,17 +35,34 @@ export default function LoginCard() {
 		setPassword(e.target.value);
 	};
 
+	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+		e.preventDefault();
+		setError(null);
+		setIsLoading(true);
+		const message = await login(email, password);
+		if (message) {
+			setError(message);
+			setIsLoading(false);
+		}
+	};
+
+	const clear = () => {
+		setEmail("");
+		setPassword("");
+		setError(null);
+	};
+
 	return (
 		<div className="flex justify-center mt-1 md:mt-10">
 			<Card className="w-[350px]">
-				<form onSubmit={loginUser}>
+				<form onSubmit={handleSubmit}>
 					<CardHeader>
 						<div className="flex justify-center mb-5">
 							<LogoFullName />
 						</div>
-						<CardTitle>Login</CardTitle>
+						<CardTitle>Connexion</CardTitle>
 						<CardDescription>
-							Connecte toi pour accéder à ton espace et ta colloc. Pas encore de
+							Connecte toi pour accéder à ton espace et ta coloc. Pas encore de
 							compte ?
 							<Link
 								href="/register"
@@ -59,10 +78,11 @@ export default function LoginCard() {
 					<CardContent>
 						<div className="grid w-full items-center gap-4">
 							<div className="flex flex-col space-y-1.5">
-								<Label htmlFor="user email">Email</Label>
+								<Label htmlFor="login-email">Email</Label>
 								<Input
 									type="email"
-									id="userId"
+									id="login-email"
+									required
 									name="email"
 									value={email}
 									onChange={handleEmailChange}
@@ -70,21 +90,31 @@ export default function LoginCard() {
 								/>
 							</div>
 							<div className="flex flex-col space-y-1.5">
-								<Label htmlFor="password">Mot de passe</Label>
+								<Label htmlFor="login-password">Mot de passe</Label>
 								<Input
 									type="password"
-									id="password"
+									id="login-password"
 									name="password"
+									required
 									value={password}
 									onChange={handlePasswordChange}
 									placeholder="mot de passe"
 								/>
 							</div>
+							{error && (
+								<p className="text-red-700 text-sm" role="alert">
+									{error}
+								</p>
+							)}
 						</div>
 					</CardContent>
 					<CardFooter className="flex justify-between">
-						<Button variant="outline">Effacer</Button>
-						<Button type="submit">Se connecter</Button>
+						<Button type="button" variant="outline" onClick={clear}>
+							Effacer
+						</Button>
+						<Button type="submit" disabled={isLoading}>
+							{isLoading ? "Connexion..." : "Se connecter"}
+						</Button>
 					</CardFooter>
 				</form>
 			</Card>
