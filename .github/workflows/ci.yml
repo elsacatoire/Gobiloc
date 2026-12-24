@@ -40,7 +40,7 @@ jobs:
     # Values for this throwaway database only: no repository secret is needed, so the
     # checks also run on pull requests from forks and from Dependabot.
     env:
-      SECRET_KEY: ci-only-not-a-secret
+      SECRET_KEY: ci-only-not-a-secret-padded-to-fifty-characters-long
       DEBUG: "True"
       DB_NAME: gobiloc
       DB_USER: gobiloc
@@ -91,3 +91,23 @@ jobs:
       - run: npm run format:check
       - run: npm run test
       - run: npm run build
+
+  docker:
+    name: Docker (compose up, API and client answer)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: docker compose up --build --detach
+
+      # The API answers 405 to a GET on the login route: any answer means it is up.
+      - name: Wait for the API
+        run: curl --silent --show-error --output /dev/null --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8000/api/v1/token/
+
+      - name: Wait for the client
+        run: curl --silent --show-error --fail --output /dev/null --retry 30 --retry-delay 2 --retry-all-errors http://localhost:3000/login/user
+
+      - name: Show the logs
+        if: failure()
+        run: docker compose logs

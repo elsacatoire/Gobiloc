@@ -4,6 +4,9 @@ from django.db.models import CASCADE, CharField, ForeignKey, Model
 
 from api.models.flat_share_model import FlatShare
 
+# Name of the budget created with each flat.
+DEFAULT_BUDGET_NAME = "Budget commun"
+
 
 class Budget(Model):
     name = CharField(max_length=100)

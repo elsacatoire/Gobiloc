@@ -2,6 +2,7 @@
 
 import Avatar from "@/app/profile/components/Avatar";
 import { useAuth } from "@/utils/auth/useAuth";
+import { avatarSrc } from "@/utils/avatar";
 import Link from "next/link";
 import * as React from "react";
 import LogoLetter from "../design/LogoLetter";
@@ -11,8 +12,8 @@ type HeaderProps = {
 };
 
 export function HeaderMobile({ title }: HeaderProps) {
-	const profileImgSrc = "/images/avatar3.jpg";
-	const { isAuthenticated } = useAuth();
+	const { isAuthenticated, user } = useAuth();
+	const profileImgSrc = avatarSrc(user?.avatar);
 
 	return (
 		<div className="flex fixed  top-0 left-0 w-full shadow-md z-50 justify-between items-center bg-gradient-to-r from-yellow-200 to-amber-400 text-gray-800 p-2 md:p-4">
@@ -27,7 +28,7 @@ export function HeaderMobile({ title }: HeaderProps) {
 			</h1>
 			{isAuthenticated && (
 				<Link href="/profile">
-					<Avatar src={profileImgSrc} alt="Avatar" />
+					<Avatar src={profileImgSrc} alt="Mon profil" />
 				</Link>
 			)}
 		</div>

@@ -1,0 +1,17 @@
+# Kept out of the image build context.
+.env
+.env.*
+!.env.example
+.venv/
+env/
+__pycache__/
+staticfiles/
+*.pyc
+.ruff_cache/
+.git
+.gitignore
+.dockerignore
+Dockerfile
+compose.yaml
+Makefile
+*.md
