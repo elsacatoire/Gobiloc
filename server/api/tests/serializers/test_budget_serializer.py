@@ -35,7 +35,8 @@ class BudgetSerializerTest(TestCase):
         data = {"name": "New Test Budget", "flat_share": self.flat_share.id}
         serializer = BudgetSerializer(data=data)
         self.assertTrue(serializer.is_valid())
-        serializer.save()
+        # The view gives the flat of the URL to save().
+        serializer.save(flat_share=self.flat_share)
         self.assertEqual(Budget.objects.count(), 2)
 
     def test_budget_serializer_update(self):
@@ -54,21 +55,13 @@ class BudgetSerializerTest(TestCase):
         self.assertFalse(serializer.is_valid())
         self.assertIn("name", serializer.errors)  # 'name' is required
 
-    def test_budget_serializer_missing_flat_share(self):
-        """Test that the serializer raises a validation error with missing flat_share."""
-        data = {"name": "Test Budget"}
+    def test_budget_serializer_ignores_flat_share_from_the_body(self):
+        """The flat comes from the URL: a flat_share sent in the body is not read."""
+        other_flat = FlatShare.objects.create(name="Other FlatShare")
+        data = {"name": "Test Budget", "flat_share": other_flat.id}
         serializer = BudgetSerializer(data=data)
-        self.assertFalse(serializer.is_valid())
-        self.assertIn("flat_share", serializer.errors)  # 'flat_share' is required
-
-    def test_budget_serializer_invalid_flat_share(self):
-        """Test that the serializer raises a validation error with an invalid flat_share."""
-        data = {"name": "Test Budget", "flat_share": 9999}
-        serializer = BudgetSerializer(data=data)
-        self.assertFalse(serializer.is_valid())
-        self.assertIn(
-            "flat_share", serializer.errors
-        )  # 'flat_share' must point to a valid FlatShare object
+        self.assertTrue(serializer.is_valid())
+        self.assertNotIn("flat_share", serializer.validated_data)
 
     def test_budget_serializer_too_long_name(self):
         """Test that the serializer raises a validation error when the name exceeds max_length."""
