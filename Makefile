@@ -2,10 +2,10 @@
 # Backend tasks live in server/Makefile, client tasks in client/package.json.
 
 .DEFAULT_GOAL := help
-.PHONY: help install check check-server check-client db dev dev-server dev-client
+.PHONY: help install check check-server check-client db dev dev-server dev-client e2e
 
 help: ## List the targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
 install: ## Install the backend and client dependencies
 	$(MAKE) -C server install
@@ -28,7 +28,8 @@ db: ## Start the database, unless one is already listening
 	else \
 		POSTGRES_USER="$$(sed -n 's/^DB_USER *= *//p' server/.env)" \
 		POSTGRES_PW="$$(sed -n 's/^DB_PASSWORD *= *//p' server/.env)" \
-		docker compose up --detach db; \
+		DB_PORT="$$(sed -n 's/^DB_PORT *= *//p' server/.env)" \
+		docker compose -f compose.yaml -f compose.db-port.yaml up --detach db; \
 	fi
 
 dev: db ## Database, then backend (:8000) and client (:3000) together
@@ -40,3 +41,9 @@ dev-server:
 
 dev-client:
 	npm --prefix client run dev
+
+# Needs a running stack (`docker compose up` or `make dev`) and a browser for
+# Playwright: `npx --prefix e2e playwright install chromium`, once.
+e2e: ## End-to-end smoke test against the running app (client on :3000)
+	npm --prefix e2e ci
+	npm --prefix e2e test

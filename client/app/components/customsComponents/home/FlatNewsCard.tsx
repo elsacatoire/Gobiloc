@@ -23,8 +23,8 @@ const FlatNewsCard: React.FC<NewsProps> = ({
 		<Card className="w-full">
 			<CardHeader className="font-bold">Les nouvelles</CardHeader>
 			<CardContent>
-				{isLoading && <p>Loading...</p>}
-				{error && <p>Error: {error}</p>}
+				{isLoading && <p>Chargement...</p>}
+				{error && <p>Erreur : {error}</p>}
 				<ul className="flex flex-col gap-3 md:gap-8 align-middle md:flex-row">
 					{checklists.map((checklist) => (
 						<li key={checklist.id} className="w-full">

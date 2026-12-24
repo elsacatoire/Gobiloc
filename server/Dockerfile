@@ -1,24 +1,36 @@
-# syntax=docker/dockerfile:1.4
+# Two images of the API:
+#   dev         Django's development server, used by compose.yaml.
+#   production  Gunicorn, static files collected, non-root user. The default target.
 
-FROM --platform=$BUILDPLATFORM python:3.11-alpine AS builder
-EXPOSE 8000
+FROM python:3.11-slim AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
 WORKDIR /backend
-COPY requirements.txt /backend
-RUN pip3 install -r requirements.txt --no-cache-dir
-COPY . /backend
-ENTRYPOINT ["python3"]
-CMD ["manage.py", "runserver", "0.0.0.0:8000"]
 
-FROM builder as dev-envs
-RUN <<EOF
-apk update
-apk add git
-EOF
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-RUN <<EOF
-addgroup -S docker
-adduser -S --shell /bin/bash --ingroup docker vscode
-EOF
-# install Docker tools (cli, buildx, compose)
-COPY --from=gloursdocker/docker / /
-CMD ["manage.py", "runserver", "0.0.0.0:8000"]
+COPY . .
+
+EXPOSE 8000
+
+
+FROM base AS dev
+
+# Wait for the database, apply the migrations, then serve.
+CMD ["sh", "-c", "python scripts/wait_for_db.py && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"]
+
+
+FROM base AS production
+
+# The settings need these to load; collectstatic uses none of them, and they are not kept.
+RUN SECRET_KEY=build-only DB_NAME=x DB_USER=x DB_PASSWORD=x DB_HOST=x DB_PORT=5432 \
+    python manage.py collectstatic --noinput
+
+RUN useradd --system --no-create-home gobiloc
+USER gobiloc
+
+# Migrations are not applied here: run `python manage.py migrate` as a deploy step.
+CMD ["gunicorn", "gobiloc.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]

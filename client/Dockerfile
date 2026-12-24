@@ -1,53 +1,52 @@
-# 1. For build React app
-FROM node:lts AS development
+# Two images of the client:
+#   dev         `next dev`, used by compose.yaml.
+#   production  the standalone build run by Node, non-root user. The default target.
 
-# Set working directory
+FROM node:24-slim AS deps
+
 WORKDIR /frontend
 
-# 
-COPY package.json /frontend/package.json
-COPY package-lock.json /frontend/package-lock.json
-
-# Same as npm install
+COPY package.json package-lock.json ./
 RUN npm ci
 
-COPY . /frontend
 
-ENV CI=true
-ENV PORT=3000
+FROM deps AS dev
 
-CMD [ "npm", "start" ]
+COPY . .
 
-FROM development AS build
+EXPOSE 3000
 
+CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
+
+
+FROM deps AS build
+
+# Next.js writes this address into the JavaScript bundle: it is fixed when the image is built.
+ARG NEXT_PUBLIC_API_URL
+RUN test -n "$NEXT_PUBLIC_API_URL" || (echo "Set --build-arg NEXT_PUBLIC_API_URL=https://<api host>" && exit 1)
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_TELEMETRY_DISABLED=1
+
+COPY . .
 RUN npm run build
 
 
-FROM development as dev-envs
-RUN <<EOF
-apt-get update
-apt-get install -y --no-install-recommends git
-EOF
+FROM node:24-slim AS production
 
-RUN <<EOF
-useradd -s /bin/bash -m vscode
-groupadd docker
-usermod -aG docker vscode
-EOF
-# install Docker tools (cli, buildx, compose)
-COPY --from=gloursdocker/docker / /
-CMD [ "npm", "start" ]
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000
 
-# 2. For Nginx setup
-FROM nginx:alpine as production
+WORKDIR /frontend
 
-COPY --from=build /frontend/.next/static /usr/share/nginx/html/static
-COPY --from=build /frontend/.next/server /usr/share/nginx/html/server
+# The standalone build holds the server and only the packages it needs.
+COPY --from=build --chown=node:node /frontend/.next/standalone ./
+COPY --from=build --chown=node:node /frontend/.next/static ./.next/static
+COPY --from=build --chown=node:node /frontend/public ./public
 
-# Copy config nginx
-COPY --from=build /frontend/.nginx/nginx.conf /etc/nginx/conf.d/default.conf
+USER node
 
-EXPOSE 80
+EXPOSE 3000
 
-# Containers run nginx with global directives and daemon off
-ENTRYPOINT ["nginx", "-g", "daemon off;"]
+CMD ["node", "server.js"]

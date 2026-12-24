@@ -1,11 +1,5 @@
 import { useAuth } from "@/utils/auth/useAuth";
-import {
-	CalendarFold,
-	MessageCircleMore,
-	Pentagon,
-	PiggyBank,
-	SquareCheck,
-} from "lucide-react";
+import { Pentagon, PiggyBank, SquareCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
@@ -13,9 +7,7 @@ import React from "react";
 const menuItems = [
 	{ href: "/", icon: Pentagon, text: "Coloc" },
 	{ href: "/list", icon: SquareCheck, text: "Listes" },
-	{ href: "/agenda", icon: CalendarFold, text: "Agenda" },
 	{ href: "/expense", icon: PiggyBank, text: "Budget" },
-	{ href: "/messages", icon: MessageCircleMore, text: "Bulles" },
 ];
 
 export function NavigationBar() {
