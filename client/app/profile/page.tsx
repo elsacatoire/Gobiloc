@@ -1,20 +1,15 @@
 "use client";
 
 import { handleError } from "@/api/handleError";
-import { fetchCurrentUser } from "@/api/services/userService";
+import { leaveFlat } from "@/api/services/flatService";
+import { deleteAccount, fetchCurrentUser } from "@/api/services/userService";
 import AuthContext from "@/context/AuthContext";
 import isAuth from "@/utils/auth/isAuth";
 import { CircleAlertIcon, LogOut, Mail } from "lucide-react";
 import Link from "next/link";
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import type React from "react";
-import {
-	useContext,
-	useEffect,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import type { UserType } from "../../types/UserType";
 import { useAuth } from "../../utils/auth/useAuth";
 import JoinFlatCard from "../components/customsComponents/home/JoinFlatCard";
@@ -29,25 +24,16 @@ const ProfilePage: React.FC = () => {
 	const [isLoading, setLoading] = useState(true);
 	const [inviteCode, setInviteCode] = useState<string | null>(null);
 	const [currentUser, setCurrentUser] = useState<UserType | null>(null);
-	const { isAuthenticated, user } = useAuth();
+	const [actionError, setActionError] = useState<string | null>(null);
+	const { user, refreshUserData } = useAuth();
 	const { logoutUser } = useContext(AuthContext);
 	const router = useRouter();
 	const didMountRef = useRef(false);
 
-	useLayoutEffect(() => {
-		if (!isAuthenticated) {
-			redirect("/login");
-		}
-	}, [isAuthenticated]);
-
 	/* ----- GET user data ----- */
 	useEffect(() => {
-		if (!user) {
-			if (typeof window !== "undefined") {
-				window.location.href = "/login";
-			}
-			return;
-		}
+		// The page is behind isAuth: there is always a user here.
+		if (!user) return;
 		if (didMountRef.current) return;
 		didMountRef.current = true;
 		const getCurrentUser = async () => {
@@ -73,6 +59,41 @@ const ProfilePage: React.FC = () => {
 		logoutUser();
 	};
 
+	const handleLeaveFlat = async () => {
+		if (
+			!window.confirm(
+				"Quitter la colocation ? Tes dépenses restent visibles pour les autres. Si tu es la dernière personne, la colocation est supprimée.",
+			)
+		) {
+			return;
+		}
+		setActionError(null);
+		try {
+			await leaveFlat();
+			await refreshUserData();
+		} catch (error) {
+			setActionError(handleError(error));
+		}
+	};
+
+	const handleDeleteAccount = async () => {
+		if (!user) return;
+		if (
+			!window.confirm(
+				"Supprimer ton compte ? Cette action est définitive : ton compte et tes données personnelles sont effacés.",
+			)
+		) {
+			return;
+		}
+		setActionError(null);
+		try {
+			await deleteAccount(user.user_id);
+			logoutUser();
+		} catch (error) {
+			setActionError(handleError(error));
+		}
+	};
+
 	if (isLoading) {
 		return <p>Chargement...</p>;
 	}
@@ -92,6 +113,11 @@ const ProfilePage: React.FC = () => {
 					joinedDate={currentUser?.date_joined}
 				/>
 				<section className="flex flex-col gap-4 md:gap-8">
+					{actionError && (
+						<p className="text-red-500" role="alert">
+							{actionError}
+						</p>
+					)}
 					{!user?.flat_id ? (
 						<JoinFlatCard
 							inviteCode={inviteCode}
@@ -105,7 +131,11 @@ const ProfilePage: React.FC = () => {
 									<Mail className="min-w-10" />
 									Inviter à rejoindre
 								</Button>
-								<Button className="w-full md:w-1/2" variant={"destructive"}>
+								<Button
+									className="w-full md:w-1/2"
+									variant={"destructive"}
+									onClick={handleLeaveFlat}
+								>
 									<CircleAlertIcon className="min-w-10" />
 									Partir de la coloc
 								</Button>
@@ -128,10 +158,10 @@ const ProfilePage: React.FC = () => {
 								<Button
 									className="w-full md:w-1/2"
 									variant={"secondary"}
-									onClick={() => handleLogOut()}
+									onClick={handleDeleteAccount}
 								>
 									<CircleAlertIcon className="min-w-10" />
-									Suprimer mon compte
+									Supprimer mon compte
 								</Button>
 							</div>
 						</CardContent>

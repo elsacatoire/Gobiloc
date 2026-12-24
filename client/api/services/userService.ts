@@ -12,3 +12,13 @@ export const fetchCurrentUser = async () => {
 		throw new Error("Impossible de récupérer les données de l'utilisateur.");
 	}
 };
+
+export const deleteAccount = async (userId: number): Promise<void> => {
+	try {
+		await apiClient.delete(`/user/${userId}/`);
+	} catch (error) {
+		throw new Error(
+			"Erreur lors de la suppression du compte. Veuillez réessayer.",
+		);
+	}
+};

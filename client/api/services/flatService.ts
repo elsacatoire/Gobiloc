@@ -25,3 +25,14 @@ export const createFlat = async (flat: {
 		);
 	}
 };
+
+// The logged-in user leaves their flat. Their expenses stay in its budget.
+export const leaveFlat = async (): Promise<void> => {
+	try {
+		await apiFlatClient.post("/leave/");
+	} catch (error) {
+		throw new Error(
+			"Erreur lors du départ de la colocation. Veuillez réessayer.",
+		);
+	}
+};

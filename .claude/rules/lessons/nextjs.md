@@ -19,3 +19,7 @@
 - Next.js 16 has no `next lint`: the script is `eslint .` with a flat config
   (`eslint.config.mjs`) that spreads `eslint-config-next/core-web-vitals`, and ESLint 9 or
   later. (issue #104, 2026-12-24)
+- A Next.js upgrade can make `next build` rewrite `tsconfig.json`, without the project's
+  formatting. `npm run check` formats before it builds, so it passes locally and Biome fails
+  in CI: after an upgrade, build once, run `npm run format`, and commit. (issue #104,
+  2026-12-24)

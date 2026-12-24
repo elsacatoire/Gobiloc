@@ -3,9 +3,10 @@ export type ExpenseType = {
 	budget: number;
 	amount: string;
 	date: Date;
-	user: number;
+	// Both null when the account of the payer has been deleted.
+	user: number | null;
 	id: number;
-	username: string;
+	username: string | null;
 };
 
 export type ExpenseDTO = {

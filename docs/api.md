@@ -68,6 +68,7 @@ All paths are relative to `/api/v1/`.
 | POST | `flat/` | Create a flat | Yes |
 | GET, PUT, PATCH | `flat/{id}/` | Read, update a flat | Yes |
 | GET | `flat/{id}/users_with_expenses/` | Total expenses per flatmate | Yes |
+| POST | `flat/{id}/leave/` | Leave the flat | Yes |
 | POST | `flat/{flat_id}/create-invite/` | Create an invitation code | Yes |
 | POST | `accept-invite/` | Join a flat with a code | Yes |
 | GET, POST | `flat/{flat_id}/todo/` | List, create checklists | Yes |
@@ -279,6 +280,10 @@ other id returns 404.
 
 Other errors: 400 when the new username or e-mail is already taken by another user.
 
+`DELETE` removes the account and answers 204. The expenses it paid stay in the budget of the
+flat, with `user` and `username` set to `null`. A flat left with no member is deleted, with
+its checklists and budgets.
+
 ### POST /api/v1/user/{id}/change-password/
 
 Change the password of the current user. `{id}` must be the id of the current user: any other
@@ -364,6 +369,14 @@ Error: 404 when the flat does not exist, or exists but the user is not a member.
 Response, 200: the flat fields.
 
 Errors: 404 as for `GET`, 400 on validation errors.
+
+### POST /api/v1/flat/{id}/leave/
+
+The current user leaves the flat. No body. Answers 204; 404 when the user is not a member.
+
+- The expenses of the user stay in the budget, with their name.
+- The invitations the user sent for this flat are deleted.
+- When the last member leaves, the flat is deleted, with its checklists and budgets.
 
 ### GET /api/v1/flat/{id}/users_with_expenses/
 
@@ -660,6 +673,6 @@ Errors, on top of the shared errors of the flat routes:
 ## Not in the API
 
 - **No Swagger or OpenAPI route.**
-- **No password reset** (a forgotten password cannot be recovered), and no route to leave a flat.
+- **No password reset** (a forgotten password cannot be recovered).
 - **No route for categories.** `Category` rows are managed in the admin site.
 - A Postman collection is in `api-test/`. It was not checked against this page.

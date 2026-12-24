@@ -1,6 +1,7 @@
 # api/views/user_view.py
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -12,6 +13,7 @@ from rest_framework.viewsets import ModelViewSet
 from api.models import User
 from api.serializers.user_serializer import ChangePasswordSerializer, UserSerializer
 from api.throttles import RegisterIPThrottle
+from api.views.flat_share_view import delete_flat_if_empty
 
 
 class UserViewSet(ModelViewSet):
@@ -66,6 +68,17 @@ class UserViewSet(ModelViewSet):
             return Response(
                 {"password": e.messages}, status=status.HTTP_400_BAD_REQUEST
             )
+
+    def perform_destroy(self, instance):
+        """
+        Delete the account. The expenses it paid stay in the budget of the flat,
+        without a payer; a flat left with no member is deleted.
+        """
+        flat_share = instance.flat_share
+        with transaction.atomic():
+            instance.delete()
+            if flat_share is not None:
+                delete_flat_if_empty(flat_share)
 
     @action(detail=True, methods=["post"], url_path="change-password")
     def change_password(self, request, pk=None):

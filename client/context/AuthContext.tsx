@@ -145,14 +145,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 			};
 			setUser(userData);
 			localStorage.setItem("user", JSON.stringify(userData));
+			return userData.flat_id;
 		} catch (error) {
 			console.error("error", error);
+			return user?.flat_id ?? null;
 		}
 	};
 
+	// Read the user again after they created, joined or left a flat.
 	const refreshUserData = async () => {
-		await updateUser();
-		await fetchFlatshareData();
+		const flatId = await updateUser();
+		if (flatId) {
+			await fetchFlatshareData();
+		} else {
+			setFlatshare(null);
+			localStorage.removeItem("flatmates");
+		}
 	};
 
 	// Method to logout the user
