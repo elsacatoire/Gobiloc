@@ -118,7 +118,7 @@ Response, 200:
 | `access` | The access token |
 | `refresh` | The refresh token |
 
-The access token carries these claims: `user_id`, `username`, `flat_id` (`null` when the user
+The access token carries these claims: `user_id`, `username`, `avatar`, `flat_id` (`null` when the user
 has no flat), plus the standard `token_type`, `exp`, `iat` and `jti`.
 
 Errors:
@@ -206,6 +206,7 @@ User fields in responses:
 | `email` | string | Unique |
 | `date_joined` | datetime | Read only |
 | `flat_share_id` | integer or `null` | Read only |
+| `avatar` | `"avatar3"` or `"avatar5"` | One of the pictures shipped with the client. Default `"avatar3"` |
 
 `password` is accepted in requests and never returned. The user `id` is not in the response;
 it is in the `user_id` claim of the access token.

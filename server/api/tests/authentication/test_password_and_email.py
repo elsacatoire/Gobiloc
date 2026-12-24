@@ -136,3 +136,42 @@ class PasswordAndEmailTest(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("email", response.data)
+
+
+class ProfileUpdateTest(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="carol", email="carol@test.com", password=PASSWORD
+        )
+        self.detail_url = reverse("user-detail", kwargs={"pk": self.user.pk})
+        self.client.force_authenticate(user=self.user)
+
+    def test_username_and_avatar_are_saved(self):
+        response = self.client.patch(
+            self.detail_url, {"username": "caro", "avatar": "avatar5"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.username, self.user.avatar), ("caro", "avatar5"))
+        self.assertEqual(self.client.get(self.detail_url).data["avatar"], "avatar5")
+
+    def test_unknown_avatar_is_refused(self):
+        response = self.client.patch(
+            self.detail_url, {"avatar": "../../etc/passwd"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.avatar, "avatar3")
+
+    def test_username_of_someone_else_is_refused(self):
+        User.objects.create_user(
+            username="dave", email="dave@test.com", password=PASSWORD
+        )
+
+        response = self.client.patch(
+            self.detail_url, {"username": "dave"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)

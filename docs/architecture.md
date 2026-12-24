@@ -152,7 +152,7 @@ and logout.
 | `POST /api/v1/token/logout/` | simplejwt's `TokenBlacklistView` | Log out: blacklist the refresh token sent in the body |
 
 `MyTokenObtainPairView` lower-cases the e-mail before the check, as registration does. It adds
-two claims to the token, next to the standard `user_id`: `username` and `flat_id`. The client
+three claims to the token, next to the standard `user_id`: `username`, `avatar` and `flat_id`. The client
 decodes them to know who is logged in and which flat to call.
 
 The main values of `SIMPLE_JWT`, quoted from the settings:
