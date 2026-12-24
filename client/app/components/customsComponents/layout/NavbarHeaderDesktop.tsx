@@ -2,13 +2,8 @@
 
 import Avatar from "@/app/profile/components/Avatar";
 import { useAuth } from "@/utils/auth/useAuth";
-import {
-	CalendarFold,
-	MessageCircleMore,
-	Pentagon,
-	PiggyBank,
-	SquareCheck,
-} from "lucide-react";
+import { avatarSrc } from "@/utils/avatar";
+import { Pentagon, PiggyBank, SquareCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
@@ -17,14 +12,12 @@ import LogoLetter from "../design/LogoLetter";
 const menuItems = [
 	{ href: "/", icon: Pentagon, text: "Coloc" },
 	{ href: "/list", icon: SquareCheck, text: "Listes" },
-	{ href: "/agenda", icon: CalendarFold, text: "Agenda" },
 	{ href: "/expense", icon: PiggyBank, text: "Budget" },
-	{ href: "/messages", icon: MessageCircleMore, text: "Bulles" },
 ];
 
 export function NavBarDesktop() {
-	const { isAuthenticated } = useAuth();
-	const profileImgSrc = "/images/avatar3.jpg";
+	const { isAuthenticated, user } = useAuth();
+	const profileImgSrc = avatarSrc(user?.avatar);
 	const pathname = usePathname();
 
 	return (

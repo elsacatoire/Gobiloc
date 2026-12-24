@@ -1,5 +1,5 @@
 import type { TaskType } from "@/types/TaskType";
-import { apiFlatClient } from "@/utils/apiFlat";
+import { apiFlatClient } from "@/utils/api";
 
 const handleRequest = async <T>(
 	request: Promise<{ data: T }>,

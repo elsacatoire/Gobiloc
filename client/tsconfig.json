@@ -10,7 +10,8 @@
 		"moduleResolution": "bundler",
 		"resolveJsonModule": true,
 		"isolatedModules": true,
-		"jsx": "preserve",
+		"moduleDetection": "force",
+		"jsx": "react-jsx",
 		"incremental": true,
 		"plugins": [
 			{
@@ -19,7 +20,8 @@
 		],
 		"paths": {
 			"@/*": ["./*"]
-		}
+		},
+		"target": "ES2017"
 	},
 	"include": [
 		"next-env.d.ts",
@@ -27,7 +29,8 @@
 		"**/*.tsx",
 		".next/types/**/*.ts",
 		"context/AuthContext.tsx",
-		"context/AuthContext.tsx"
+		"context/AuthContext.tsx",
+		".next/dev/types/**/*.ts"
 	],
 	"exclude": ["node_modules"]
 }

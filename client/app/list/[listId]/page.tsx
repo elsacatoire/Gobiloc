@@ -1,8 +1,9 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { handleError } from "@/api/handleError";
 import {
 	fetchChecklist,
 	updateChecklistName,
@@ -16,15 +17,16 @@ import {
 	errorChecklist,
 } from "@/types/ChecklistType";
 import type { TaskType } from "@/types/TaskType";
+import isAuth from "@/utils/auth/isAuth";
 import TaskTable from "../components/TableTasks";
 import ChecklistHeader from "./components/ChecklistHeader";
 import TaskForm from "./components/TaskForm";
 
-export default function ChecklistPage() {
+function ChecklistPage() {
 	const [currentChecklist, setCurrentChecklist] =
 		useState<ChecklistType>(emptyChecklist);
 	const [allTasks, setAllTasks] = useState<TaskType[]>([]);
-	const [selectedTasks, setSelectedTasks] = useState<number[]>([]);
+	const [isMissing, setMissing] = useState(false);
 	const [isLoading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [isEditing, setEditing] = useState(false);
@@ -40,11 +42,15 @@ export default function ChecklistPage() {
 		didMountRef.current = true;
 
 		const getChecklistData = async () => {
-			if (!currentChecklistId) return;
-
 			try {
 				setLoading(true);
-				const data = await fetchChecklist(currentChecklistId);
+				const data = Number.isInteger(currentChecklistId)
+					? await fetchChecklist(currentChecklistId)
+					: null;
+				if (!data) {
+					setMissing(true);
+					return;
+				}
 				setCurrentChecklist(data);
 				setAllTasks(data.tasks || []);
 				setNewChecklistName(data.name);
@@ -79,11 +85,6 @@ export default function ChecklistPage() {
 					task.id === idToUpdate ? { ...task, done: !task.done } : task,
 				),
 			);
-			setSelectedTasks((prevSelected) =>
-				state
-					? prevSelected.filter((id) => id !== idToUpdate)
-					: [...prevSelected, idToUpdate],
-			);
 		} catch (error) {
 			setError(handleError(error));
 		}
@@ -100,6 +101,11 @@ export default function ChecklistPage() {
 		}
 	};
 
+	// The checked tasks, whenever they were checked.
+	const selectedTasks = allTasks
+		.filter((task) => task.done)
+		.map((task) => task.id);
+
 	const handleDeleteSelectedTasks = async () => {
 		try {
 			await Promise.all(
@@ -108,13 +114,15 @@ export default function ChecklistPage() {
 			setAllTasks((prevTasks) =>
 				prevTasks.filter((task) => !selectedTasks.includes(task.id)),
 			);
-			setSelectedTasks([]);
 		} catch (error) {
 			setError(handleError(error));
 		}
 	};
 
 	const handleDeleteAllTasks = async () => {
+		if (!window.confirm("Supprimer toutes les tâches de cette liste ?")) {
+			return;
+		}
 		try {
 			await Promise.all(
 				allTasks.map((task) => deleteTask(currentChecklistId, task.id)),
@@ -143,8 +151,9 @@ export default function ChecklistPage() {
 		}
 	};
 
-	if (isLoading) return <p>Loading...</p>;
-	if (error) return <p>Error: {error}</p>;
+	if (isMissing) notFound();
+	if (isLoading) return <p>Chargement...</p>;
+	if (error) return <p>Erreur : {error}</p>;
 
 	return (
 		<div className="flex flex-col">
@@ -179,3 +188,5 @@ export default function ChecklistPage() {
 		</div>
 	);
 }
+
+export default isAuth(ChecklistPage);

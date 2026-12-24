@@ -1,16 +1,18 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import {
 	deleteChecklist,
 	fetchChecklists,
 } from "@/api/services/checklistService";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { CreateList } from "@/app/list/components/CreateChecklist";
+import isAuth from "@/utils/auth/isAuth";
 import React, { useState, useEffect, useRef } from "react";
 import type { ChecklistType } from "../../types/ChecklistType";
 import ChecklistCard from "./components/ChecklistCard";
 
-export default function ChecklistPage() {
+function ChecklistPage() {
 	/* ----- GET all Checklists ----- */
 	const [checklist, setChecklists] = useState<ChecklistType[]>([]);
 	const [isLoading, setLoading] = useState(true);
@@ -33,9 +35,10 @@ export default function ChecklistPage() {
 				} else {
 					setError("Données reçues incorrectes.");
 				}
-				setLoading(false);
 			} catch (error) {
 				setError(handleError(error));
+			} finally {
+				setLoading(false);
 			}
 		};
 		getAllChecklist();
@@ -44,6 +47,9 @@ export default function ChecklistPage() {
 
 	/* ----- DELETE a checklist ----- */
 	const handleDeleteChecklist = async (idToDelete: number) => {
+		if (!window.confirm("Supprimer cette liste et toutes ses tâches ?")) {
+			return;
+		}
 		try {
 			await deleteChecklist(idToDelete);
 			setChecklists(
@@ -56,7 +62,7 @@ export default function ChecklistPage() {
 
 	/* ----- Render Loading or Error State ----- */
 	if (isLoading) return <p>Loading...</p>;
-	if (error) return <p>Error: {error}</p>;
+	if (error) return <p>Erreur : {error}</p>;
 
 	/* ----- Render when everything is cooooool ----- */
 	return (
@@ -92,3 +98,5 @@ export default function ChecklistPage() {
 		</div>
 	);
 }
+
+export default isAuth(ChecklistPage);

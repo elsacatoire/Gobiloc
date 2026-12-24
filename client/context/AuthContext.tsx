@@ -2,6 +2,8 @@ import { fetchFlatshare } from "@/api/services/flatService";
 import { fetchCurrentUser } from "@/api/services/userService";
 import type { FlatType } from "@/types/FlatType";
 import type { DecodedToken } from "@/types/TokenType";
+import apiClient, { API_URL } from "@/utils/api";
+import { getRefreshToken } from "@/utils/auth/authUtils";
 import { jwtDecode } from "jwt-decode";
 import { useRouter } from "next/navigation";
 import { createContext, useEffect, useState } from "react";
@@ -9,17 +11,19 @@ import { createContext, useEffect, useState } from "react";
 const AuthContext = createContext<{
 	user: DecodedToken | null;
 	flatshare: FlatType | null;
-	loginUser: (e: React.FormEvent<HTMLFormElement>) => Promise<void>;
+	login: (email: string, password: string) => Promise<string | null>;
 	logoutUser: () => void;
 	refreshUserData: () => Promise<void>;
 	curentUserId: number | null;
+	isReady: boolean;
 }>({
 	user: null,
 	flatshare: null,
-	loginUser: async () => {},
+	login: async () => null,
 	logoutUser: () => {},
 	refreshUserData: async () => {},
 	curentUserId: null,
+	isReady: false,
 });
 
 // /--- Component AuthProvider to wrap the app ---
@@ -29,58 +33,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const [curentUserId, setCurentUserId] = useState<number | null>(null);
 	const [flatshare, setFlatshare] = useState<FlatType | null>(null);
 	const [authTokens, setAuthTokens] = useState<string | null>(null);
-
-	// Check if the user token is still valid
-	/* 	useEffect(() => {
-			const checkTokenExpiration = () => {
-				if (authTokens) {
-					//updateUser(); // to fix
-					try {
-						const decodedToken = jwtDecode<DecodedToken>(
-							JSON.parse(authTokens).access,
-						);
-						const currentTime = Date.now() / 1000;
-	
-						if (decodedToken.exp < currentTime) {
-							// Token is expired, log the user out
-							console.log("Token expired, logging out");
-							logoutUser();
-						}
-					} catch (error) {
-						console.error("Failed to decode token", error);
-						logoutUser();
-					}
-				}
-			};
-	
-			if (typeof window !== "undefined") {
-				const storedTokens = localStorage.getItem("authTokens");
-				if (storedTokens) {
-					try {
-						const decoded = jwtDecode<DecodedToken>(
-							JSON.parse(storedTokens).access,
-						);
-						const currentTime = Date.now() / 1000;
-						if (decoded.exp > currentTime) {
-							setUser(decoded);
-							setCurentUserId(decoded.user_id);
-							setAuthTokens(storedTokens);
-						} else {
-							logoutUser();
-						}
-					} catch (error) {
-						console.error("Token decoding failed", error);
-						logoutUser();
-					}
-				}
-			}
-	
-			const interval = setInterval(() => {
-				checkTokenExpiration();
-			}, 60 * 1000); // Check every minute
-	
-			return () => clearInterval(interval);
-		}, [authTokens]); */
+	// False until the stored session has been read: guards wait for it.
+	const [isReady, setReady] = useState(false);
 
 	// Method to get the flatshare data
 	const fetchFlatshareData = async () => {
@@ -92,56 +46,90 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		}
 	};
 
-	// Method to log a user
-	const loginUser = async (e: React.FormEvent<HTMLFormElement>) => {
-		e.preventDefault();
-
-		const target = e.target as HTMLFormElement;
-		const email = (target.elements.namedItem("email") as HTMLInputElement)
-			.value;
-		const password = (target.elements.namedItem("password") as HTMLInputElement)
-			.value;
-
-		const response = await fetch("http://localhost:8000/api/v1/token/", {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({
-				email: email,
-				password: password,
-			}),
-		});
-
-		const data = await response.json();
-		if (response.status === 200) {
-			const decodedUser = jwtDecode<DecodedToken>(data.access);
-
-			setAuthTokens(data);
-			setUser(decodedUser);
-			setCurentUserId(decodedUser.user_id);
-			localStorage.setItem("authTokens", JSON.stringify(data));
-			localStorage.setItem("user", JSON.stringify(decodedUser));
-
-			fetchFlatshareData();
-
-			if (decodedUser.flat_id) {
-				router.push("/");
-			} else {
-				router.push("/profile");
+	// Restore the session after a reload: the tokens and the user are kept in
+	// localStorage. A session whose refresh token is expired is not restored.
+	// The state is set from an effect on purpose: localStorage does not exist
+	// while the server renders the page.
+	/* eslint-disable react-hooks/set-state-in-effect */
+	useEffect(() => {
+		try {
+			const storedTokens = localStorage.getItem("authTokens");
+			const storedUser = localStorage.getItem("user");
+			if (storedTokens && storedUser) {
+				const refresh = jwtDecode<{ exp: number }>(
+					JSON.parse(storedTokens).refresh,
+				);
+				if (refresh.exp > Date.now() / 1000) {
+					const restoredUser: DecodedToken = JSON.parse(storedUser);
+					setAuthTokens(storedTokens);
+					setUser(restoredUser);
+					setCurentUserId(restoredUser.user_id);
+					if (restoredUser.flat_id) {
+						fetchFlatshare()
+							.then(setFlatshare)
+							.catch(() => undefined);
+					}
+				} else {
+					localStorage.removeItem("authTokens");
+					localStorage.removeItem("user");
+				}
 			}
-		} else {
-			alert("Login failed");
+		} catch {
+			// Unreadable stored data: start logged out.
+			localStorage.removeItem("authTokens");
+			localStorage.removeItem("user");
 		}
+		setReady(true);
+	}, []);
+	/* eslint-enable react-hooks/set-state-in-effect */
+
+	// Log a user in. Returns null on success, or the message to show.
+	const login = async (email: string, password: string) => {
+		let response: Response;
+		let data: { access: string; refresh: string };
+		try {
+			response = await fetch(`${API_URL}/token/`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ email, password }),
+			});
+			data = await response.json();
+		} catch {
+			// The server did not answer, or not with JSON.
+			return "Connexion au serveur impossible. Veuillez réessayer plus tard.";
+		}
+
+		if (response.status === 429) {
+			return "Trop de tentatives. Veuillez patienter avant de réessayer.";
+		}
+		if (response.status !== 200) {
+			return "Email ou mot de passe incorrect.";
+		}
+
+		const decodedUser = jwtDecode<DecodedToken>(data.access);
+		setAuthTokens(JSON.stringify(data));
+		setUser(decodedUser);
+		setCurentUserId(decodedUser.user_id);
+		localStorage.setItem("authTokens", JSON.stringify(data));
+		localStorage.setItem("user", JSON.stringify(decodedUser));
+
+		if (decodedUser.flat_id) {
+			fetchFlatshareData();
+		}
+		router.push("/");
+		return null;
 	};
 
 	// Method to update the user data
 	const updateUser = async () => {
 		try {
 			const response = await fetchCurrentUser();
-			console.log("response", response);
+			// The user route does not send the id: keep the one of the token.
 			const userData = {
-				user_id: response[0].user_id,
+				user_id: user?.user_id ?? curentUserId ?? 0,
 				username: response[0].username,
 				flat_id: response[0].flat_share_id,
+				avatar: response[0].avatar,
 				token_type: user?.token_type || "",
 				exp: user?.exp || 0,
 				iat: user?.iat || 0,
@@ -149,33 +137,49 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 			};
 			setUser(userData);
 			localStorage.setItem("user", JSON.stringify(userData));
+			return userData.flat_id;
 		} catch (error) {
 			console.error("error", error);
+			return user?.flat_id ?? null;
 		}
 	};
 
+	// Read the user again after they created, joined or left a flat.
 	const refreshUserData = async () => {
-		await updateUser();
-		await fetchFlatshareData();
+		const flatId = await updateUser();
+		if (flatId) {
+			await fetchFlatshareData();
+		} else {
+			setFlatshare(null);
+			localStorage.removeItem("flatmates");
+		}
 	};
 
 	// Method to logout the user
 	const logoutUser = () => {
+		// Revoke the refresh token on the server. The local logout does not wait
+		// for the answer and happens even when the request fails.
+		const refreshToken = getRefreshToken();
+		if (refreshToken) {
+			apiClient
+				.post("/token/logout/", { refresh: refreshToken })
+				.catch(() => undefined);
+		}
 		router.push("/login");
 		localStorage.removeItem("authTokens");
 		localStorage.removeItem("user");
 		localStorage.removeItem("flatmates");
 		setUser(null);
-		console.log("Logged out");
 	};
 
 	const contextData = {
 		user,
 		flatshare,
-		loginUser,
+		login,
 		logoutUser,
 		refreshUserData,
 		curentUserId,
+		isReady,
 	};
 
 	return (
