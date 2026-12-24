@@ -1,7 +1,7 @@
 # Gobiloc
 
 [![Checks](https://github.com/elsacatoire/Gobiloc/actions/workflows/ci.yml/badge.svg)](https://github.com/elsacatoire/Gobiloc/actions/workflows/ci.yml)
-![Next.js 14](https://img.shields.io/badge/Next.js-14-black?logo=nextdotjs)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 ![Django 5.2](https://img.shields.io/badge/Django-5.2-092E20?logo=django)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![Node 24](https://img.shields.io/badge/Node-24-5FA04E?logo=nodedotjs&logoColor=white)
@@ -82,7 +82,7 @@ The details are in [`docs/`](docs/README.md):
 
 | Path | Content |
 |---|---|
-| `client/` | Next.js 14 app (App Router, TypeScript, Tailwind, shadcn/ui). Pages in `client/app/`, API calls in `client/api/` |
+| `client/` | Next.js 16 app (App Router, TypeScript, Tailwind, shadcn/ui). Pages in `client/app/`, API calls in `client/api/` |
 | `server/` | Django 5 project `gobiloc` and its `api` app (models, serializers, views, tests) |
 | `docs/` | The documentation: setup, architecture, API routes, deployment, roadmap, audit |
 | `compose.yaml`, `docker/` | Docker services (database, pgAdmin, API, client) |

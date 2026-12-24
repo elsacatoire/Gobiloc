@@ -4,7 +4,7 @@ Gobiloc has two parts that talk over HTTP:
 
 - **`server/`**: a Django 5 project with Django REST Framework. It owns the data, in
   PostgreSQL, and exposes a JSON API under `/api/v1/`.
-- **`client/`**: a Next.js 14 app (App Router, TypeScript). It runs in the browser and calls
+- **`client/`**: a Next.js 16 app (App Router, TypeScript). It runs in the browser and calls
   the API with a token.
 
 ```mermaid

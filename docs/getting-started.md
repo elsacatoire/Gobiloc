@@ -167,7 +167,7 @@ Run them as `npm --prefix client run <script>`, or as `npm run <script>` from `c
 | `build` | Production build |
 | `start` | Serves the production build |
 | `typecheck` | TypeScript, without output files |
-| `lint` | ESLint through `next lint` |
+| `lint` | ESLint (`eslint .`, config in `eslint.config.mjs`) |
 | `format` | Biome: fix and format |
 | `format:check` | Biome: check only, as CI does |
 | `test` | Jest |
@@ -192,7 +192,7 @@ the client: run `npm --prefix client run format` before you commit.
 
 | Path | Content |
 |---|---|
-| `client/` | The Next.js 14 client |
+| `client/` | The Next.js 16 client |
 | `server/` | The Django project |
 | `docs/` | This documentation |
 | `compose.yaml`, `docker/` | Docker services. See [deployment.md](deployment.md#docker) |
