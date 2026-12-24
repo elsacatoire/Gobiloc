@@ -1,0 +1,76 @@
+import { createFlat } from "@/api/services/flatService";
+import CreateFlatCard from "@/app/components/customsComponents/home/CreateFlatCard";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import "@testing-library/jest-dom";
+
+const refreshUserData = jest.fn();
+
+jest.mock("@/api/services/flatService", () => ({
+	createFlat: jest.fn(),
+}));
+jest.mock("@/utils/auth/useAuth", () => ({
+	useAuth: () => ({ refreshUserData }),
+}));
+
+const createFlatMock = createFlat as jest.Mock;
+
+const fill = (label: string, value: string) =>
+	fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const submit = () =>
+	fireEvent.click(screen.getByRole("button", { name: "Créer la colocation" }));
+
+describe("CreateFlatCard", () => {
+	it("creates the flat, then refreshes the user", async () => {
+		createFlatMock.mockResolvedValue({ id: 7, name: "Rue Malbec" });
+		render(<CreateFlatCard />);
+
+		fill("Nom de la colocation", "  Rue Malbec ");
+		fill("Description (facultatif)", "Trois chambres");
+		submit();
+
+		await waitFor(() => expect(refreshUserData).toHaveBeenCalledTimes(1));
+		expect(createFlatMock).toHaveBeenCalledWith({
+			name: "Rue Malbec",
+			description: "Trois chambres",
+		});
+	});
+
+	it("sends no description as null", async () => {
+		createFlatMock.mockResolvedValue({ id: 7, name: "Rue Malbec" });
+		render(<CreateFlatCard />);
+
+		fill("Nom de la colocation", "Rue Malbec");
+		submit();
+
+		await waitFor(() => expect(refreshUserData).toHaveBeenCalledTimes(1));
+		expect(createFlatMock).toHaveBeenCalledWith({
+			name: "Rue Malbec",
+			description: null,
+		});
+	});
+
+	it("asks for a name and sends nothing without one", () => {
+		render(<CreateFlatCard />);
+
+		fill("Nom de la colocation", "   ");
+		submit();
+
+		expect(screen.getByRole("alert")).toHaveTextContent(
+			"Donne un nom à ta colocation.",
+		);
+		expect(createFlatMock).not.toHaveBeenCalled();
+	});
+
+	it("shows the error and does not refresh when the creation fails", async () => {
+		createFlatMock.mockRejectedValue(new Error("Création impossible."));
+		render(<CreateFlatCard />);
+
+		fill("Nom de la colocation", "Rue Malbec");
+		submit();
+
+		expect(await screen.findByRole("alert")).toHaveTextContent(
+			"Création impossible.",
+		);
+		expect(refreshUserData).not.toHaveBeenCalled();
+	});
+});

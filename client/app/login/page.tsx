@@ -3,17 +3,11 @@
 import LogoFullName from "@/app/components/customsComponents/design/LogoFullName";
 import { Button } from "@/app/components/ui/button";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+
+// Decorative bubbles, placed and animated by the CSS.
+const bubbles = Array.from({ length: 10 }, (_, i) => i);
 
 export default function LandingPage() {
-	const [bubbles, setBubbles] = useState<number[]>([]);
-
-	useEffect(() => {
-		const bubbleCount = 10;
-		const bubbleArray = Array.from({ length: bubbleCount }, (_, i) => i);
-		setBubbles(bubbleArray);
-	}, []);
-
 	return (
 		<>
 			<div className="relative flex flex-col items-center justify-center">

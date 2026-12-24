@@ -51,7 +51,9 @@ const ExpenseList: React.FC<ExpenseListProps> = React.memo(({ expenses }) => {
 											{formatDate(new Date(expense.date))}
 										</span>
 									</TableCell>
-									<TableCell className="italic">{expense.username}</TableCell>
+									<TableCell className="italic">
+										{expense.username ?? "Ancien colocataire"}
+									</TableCell>
 									<TableCell>{expense.amount}€</TableCell>
 								</TableRow>
 							))}
