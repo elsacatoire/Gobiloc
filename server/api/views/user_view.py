@@ -2,6 +2,7 @@
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import status
+from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.permissions import AllowAny
@@ -9,7 +10,8 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from api.models import User
-from api.serializers.user_serializer import UserSerializer
+from api.serializers.user_serializer import ChangePasswordSerializer, UserSerializer
+from api.throttles import RegisterIPThrottle
 
 
 class UserViewSet(ModelViewSet):
@@ -31,6 +33,11 @@ class UserViewSet(ModelViewSet):
             return [AllowAny()]
         # For all other actions, apply default permissions (IsAuthenticated)
         return super().get_permissions()
+
+    def get_throttles(self):
+        if self.action == "create":
+            return [RegisterIPThrottle()]
+        return super().get_throttles()
 
     def create(self, request, **kwargs):
         """
@@ -59,3 +66,17 @@ class UserViewSet(ModelViewSet):
             return Response(
                 {"password": e.messages}, status=status.HTTP_400_BAD_REQUEST
             )
+
+    @action(detail=True, methods=["post"], url_path="change-password")
+    def change_password(self, request, pk=None):
+        """
+        Change the password of the logged-in user: the current password is
+        required, the new one is validated and hashed.
+        """
+        self.get_object()  # 404 for any id but the user's own
+        serializer = ChangePasswordSerializer(
+            data=request.data, context={"request": request}
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)

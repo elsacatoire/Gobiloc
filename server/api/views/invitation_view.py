@@ -6,15 +6,19 @@ from datetime import datetime, timedelta
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.mixins import CreateModelMixin
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
 from api.models.invitation_model import Invitation
+from api.permissions import IsFlatMember
 from api.serializers.invitation_serializer import InvitationSerializer
+from api.throttles import AcceptInviteIPThrottle, AcceptInviteUserThrottle
 
 
 class CreateInvitationViewSet(GenericViewSet, CreateModelMixin):
     serializer_class = InvitationSerializer
+    permission_classes = [IsAuthenticated, IsFlatMember]
 
     def create(self, request, *args, **kwargs):
         user = request.user
@@ -49,6 +53,8 @@ class CreateInvitationViewSet(GenericViewSet, CreateModelMixin):
 
 
 class AcceptInvitationViewSet(GenericViewSet, CreateModelMixin):
+    throttle_classes = [AcceptInviteIPThrottle, AcceptInviteUserThrottle]
+
     def create(self, request, *args, **kwargs):
         user = request.user
         if user.flat_share:
