@@ -26,6 +26,7 @@ services:
   backend:
     build:
       context: ./server
+      target: dev
     environment:
       SECRET_KEY: ${SECRET_KEY:-dev-only-not-a-secret-padded-to-fifty-characters-long}
       DEBUG: "True"
@@ -45,6 +46,7 @@ services:
   frontend:
     build:
       context: ./client
+      target: dev
     volumes:
       - ./client:/frontend
       # Keep the packages and the build output of the image, not those of the host.

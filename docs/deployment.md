@@ -3,7 +3,8 @@
 ## Current state
 
 **Gobiloc is not deployed.** There is no hosted instance, no deployment pipeline, and no
-hosting has been chosen. The application runs on a developer's machine only
+hosting has been chosen. Production images exist and were run locally: see
+[Production images](#production-images). The application runs on a developer's machine only
 (see [getting-started.md](getting-started.md)).
 
 It is also not ready to be deployed. What is left is in [Before going live](#before-going-live).
@@ -60,6 +61,7 @@ Optional, with a default made for local development:
 |---|---|---|
 | `DEBUG` | `False` | Debug mode, parsed as a boolean (`True`, `False`, `1`, `0`…). Off, it also turns on the HTTPS redirect, secure cookies and HSTS |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Host names the API answers to, separated by commas |
+| `TRUST_PROXY_HEADERS` | `False` | `True` behind a reverse proxy that ends HTTPS: Django then reads `X-Forwarded-Proto` to know the request was secure. Only when the proxy sets that header itself |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Origins of the clients allowed to call the API (`scheme://host:port`), separated by commas |
 | `THROTTLE_LOGIN_IP` | `20/min` | Logins per client address |
 | `THROTTLE_LOGIN_ACCOUNT` | `10/hour` | Logins per account, from any address |
@@ -105,8 +107,8 @@ Next.js writes the value into the JavaScript bundle when it builds: set it befor
 
 ## Docker
 
-The Docker files are for local development only. No production image exists yet
-([issue #111](https://github.com/elsacatoire/Gobiloc/issues/111)).
+`compose.yaml` is for local development only. Each Dockerfile also has a `production` stage:
+see [Production images](#production-images).
 
 ```bash
 docker compose up --build
@@ -121,8 +123,8 @@ migrations are applied each time the `backend` container starts.
 | Service | Image or build | Port on the host | Notes |
 |---|---|---|---|
 | `db` | `postgres:16` | None | Database `gobiloc`, kept in the volume `postgres_data`. Has a health check |
-| `backend` | Built from `server/Dockerfile` | 8000 | Waits for `db`, runs `migrate`, then `runserver`. `DEBUG` is on |
-| `frontend` | Built from `client/Dockerfile` | 3000 | `next dev` |
+| `backend` | Built from `server/Dockerfile`, stage `dev` | 8000 | Waits for `db`, runs `migrate`, then `runserver`. `DEBUG` is on |
+| `frontend` | Built from `client/Dockerfile`, stage `dev` | 3000 | `next dev` |
 | `pgadmin` | `dpage/pgadmin4:9` | 5050 | Only with `docker compose --profile tools up`. Needs `PGADMIN_MAIL` and `PGADMIN_PW` |
 
 `server/` and `client/` are mounted in their containers, so both servers reload when a file
@@ -147,13 +149,82 @@ docker compose exec -e DEMO_PASSWORD backend python manage.py seed_demo
 
 ### Dockerfiles
 
-- **`server/Dockerfile`**: `python:3.11-slim`, installs `requirements.txt`, and starts
-  Django's development server after the migrations.
-- **`client/Dockerfile`**: `node:24-slim`, `npm ci`, and `next dev`.
-- **`server/.dockerignore`** and **`client/.dockerignore`** keep `.env` files, installed
-  packages and caches out of the images.
+Each Dockerfile builds two images, chosen with `--target`:
 
-CI builds both images and starts the stack on each pull request (job `docker`).
+| File | Stage `dev` | Stage `production` (the default) |
+|---|---|---|
+| `server/Dockerfile` (`python:3.11-slim`) | `migrate`, then Django's development server | Gunicorn with 3 workers, static files collected, user `gobiloc` |
+| `client/Dockerfile` (`node:24-slim`) | `next dev` | `node server.js` on the standalone build, user `node` |
+
+`server/.dockerignore` and `client/.dockerignore` keep `.env` files, installed packages and
+caches out of the images.
+
+CI builds the `dev` images and starts the stack on each pull request (job `docker`). It does
+not build the `production` images.
+
+## Production images
+
+No host is chosen yet, so this part stops at the images and at what any host must provide.
+
+### What a host must provide
+
+- Two long-running processes (the API and the client), from Docker images or not.
+- A PostgreSQL database.
+- HTTPS in front of both, ended by the host's proxy.
+- Environment variables for the API, set outside the repository.
+
+A shared web hosting (PHP and static files) cannot run Gobiloc. A small virtual machine with
+Docker and a reverse proxy can, and so can a platform that runs containers with a managed
+PostgreSQL.
+
+### Build
+
+```bash
+docker build --target production --tag gobiloc-api server
+```
+
+```bash
+docker build --target production --build-arg NEXT_PUBLIC_API_URL=https://<api host> --tag gobiloc-client client
+```
+
+The address of the API is written into the client's JavaScript when the image is built: one
+client image per API address. The build stops when the argument is missing.
+
+### Run
+
+**API** (port 8000). Variables, all described [above](#serverenvexample--serverenv):
+
+| Variable | Value in production |
+|---|---|
+| `SECRET_KEY` | A new random value of 50 characters or more |
+| `DEBUG` | Absent, or `False` |
+| `ALLOWED_HOSTS` | The host name of the API |
+| `CORS_ALLOWED_ORIGINS` | The origin of the client, for example `https://gobiloc.example.org` |
+| `TRUST_PROXY_HEADERS` | `True` when the host's proxy ends HTTPS (the usual case). Without it the HTTPS redirect loops |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | The database of the host |
+
+**Client** (port 3000). No variable at run time.
+
+### Deploy steps
+
+1. Build and publish both images.
+2. Apply the migrations with the new API image, before starting it:
+   `python manage.py migrate` in a one-off container with the API variables. The image does
+   not run them at start, so that two instances never migrate at the same time.
+3. Start the API, then the client.
+4. First deployment only: create an administrator with `python manage.py createsuperuser`
+   in a container of the API.
+
+The API image serves its own static files (the admin site and the browsable API) with
+WhiteNoise: no separate static server is needed.
+
+### Checked, and not
+
+Both images were built and run on a developer's machine against a throwaway database, with
+`DEBUG` off: the migrations applied, a plain HTTP request was redirected to HTTPS, a request
+marked as HTTPS by `X-Forwarded-Proto` reached the API, the admin style sheet and a page and
+a picture of the client were served, and both containers ran as a non-root user. Nothing was
+run on a real host or behind a real proxy.
 
 ## Before going live
 
@@ -186,15 +257,17 @@ the first part below says what the code has fixed since.
 - [ ] `DEBUG` is absent or `False`.
 - [ ] `ALLOWED_HOSTS` holds the real host names, and `CORS_ALLOWED_ORIGINS` the real origin
   of the client. The defaults only allow a local machine.
-- [ ] The server is reached over HTTPS. Behind a proxy that ends TLS, Django must be told
-  which header marks a secure request: `settings.py` does not set
-  `SECURE_PROXY_SSL_HEADER`, and the HTTPS redirect loops without it.
+- [ ] The server is reached over HTTPS. Behind a proxy that ends TLS, set
+  `TRUST_PROXY_HEADERS=True`, or the HTTPS redirect loops.
 - [ ] HSTS with preload is a long commitment for the whole domain. Check that every
   subdomain serves HTTPS before the first production request.
-- [ ] `STATIC_ROOT` is not set, so the admin site's static files cannot be collected.
+- [x] The static files of the admin site are collected in the production image and served
+  by WhiteNoise.
+- [ ] A host is chosen ([issue #111](https://github.com/elsacatoire/Gobiloc/issues/111)).
 - [ ] **A shared cache for the rate limits.** The counters live in Django's cache, and the
   settings define none, so Django uses its in-memory cache: one counter per process. With
-  several workers, each one counts alone and the real limit is multiplied. Configure a shared
+  several workers, each one counts alone and the real limit is multiplied (the production
+image starts 3). Configure a shared
   cache (Redis, Memcached), as `server/api/throttles.py` says.
 - [ ] The address used for the per-address limits is the one Django sees. Behind a proxy,
   check that it is the client's and not the proxy's.
