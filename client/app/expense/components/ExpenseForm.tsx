@@ -1,3 +1,4 @@
+import { handleError } from "@/api/handleError";
 import { createExpense } from "@/api/services/budgetService";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
@@ -22,27 +23,31 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 	const [date, setDate] = useState("");
 	const { curentUserId } = useAuth();
 
-	const addExpense = async (expense: ExpenseDTO) => {
-		try {
-			const response = await createExpense(expense, budgetId);
-			onExpenseAdded(response);
-		} catch (error) {
-			console.error(error);
-		}
-	};
+	const [error, setError] = useState<string | null>(null);
 
-	const handleSubmit = (e: React.FormEvent) => {
+	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
+		setError(null);
 
-		if (curentUserId && amount) {
-			const newExpense: ExpenseDTO = {
-				description: title,
-				amount: Number.parseFloat(amount),
-				date: new Date(date),
-				user: curentUserId ?? 0,
-				budget: budgetId,
-			};
-			addExpense(newExpense);
+		const value = Number.parseFloat(amount);
+		if (!curentUserId || !title.trim() || !date || !(value > 0)) {
+			setError("Indique une description, un montant positif et une date.");
+			return;
+		}
+
+		const newExpense: ExpenseDTO = {
+			description: title.trim(),
+			amount: value,
+			date: new Date(date),
+			user: curentUserId,
+			budget: budgetId,
+		};
+		try {
+			onExpenseAdded(await createExpense(newExpense, budgetId));
+		} catch (error) {
+			// The fields are kept, so the user can try again.
+			setError(handleError(error));
+			return;
 		}
 		setTitle("");
 		setAmount("");
@@ -95,6 +100,11 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 						</Button>
 					</div>
 				</form>
+				{error && (
+					<p className="text-red-700 text-sm" role="alert">
+						{error}
+					</p>
+				)}
 			</CardContent>
 		</Card>
 	);
