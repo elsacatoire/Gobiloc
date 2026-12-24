@@ -1,0 +1,666 @@
+# API reference
+
+The routes of the Django REST API, checked against `server/gobiloc/urls.py`, the viewsets in
+`server/api/views/` and the serializers in `server/api/serializers/`.
+
+- [Conventions](#conventions)
+- [Route list](#route-list)
+- [Authentication](#authentication)
+- [Rate limits](#rate-limits)
+- [Users](#users)
+- [Flats](#flats)
+- [Invitations](#invitations)
+- [Checklists (todo)](#checklists-todo)
+- [Tasks](#tasks)
+- [Budgets](#budgets)
+- [Expenses](#expenses)
+- [Not in the API](#not-in-the-api)
+
+## Conventions
+
+- **Base URL.** Every route starts with `/api/v1/`. Locally: `http://localhost:8000/api/v1/`.
+- **Trailing slash.** Every path ends with `/`.
+- **Format.** Requests and responses are JSON.
+- **Authentication.** Every route needs an access token, except registration
+  (`POST /user/`), login (`POST /token/`), refresh (`POST /token/refresh/`) and logout
+  (`POST /token/logout/`). Send it in a header: `Authorization: Bearer <access token>`.
+- **No pagination, no filters.** List routes return a plain JSON array.
+- **Ids in paths.** `{flat_id}`, `{todo_id}`, `{budget_id}` and `{id}` are integer primary
+  keys.
+
+Errors shared by all protected routes:
+
+| Case | Status | Body |
+|---|---|---|
+| No `Authorization` header | 401 | `{"detail": "Authentication credentials were not provided."}` |
+| Invalid or expired access token | 401 | `detail` is `"Given token not valid for any token type"`, with `code` and `messages` |
+| Validation error | 400 | One key per field, each with a list of messages, for example `{"name": ["This field is required."]}` |
+| Rate limit reached, on the [limited routes](#rate-limits) | 429 | `detail` message, and a `Retry-After` header |
+
+Errors shared by the routes nested under `/flat/{flat_id}/` (create-invite, todo, task,
+budget, expense). The permission `IsFlatMember` (`server/api/permissions.py`) runs before
+every action, reads and writes alike:
+
+| Case | Status | Body |
+|---|---|---|
+| The flat does not exist | 404 | `{"detail": "No flat share with this ID."}` |
+| The flat exists but the user is not a member, or has no flat | 403 | `{"detail": "You are not a member of this flat."}` |
+| A parent named in the path (`{todo_id}`, `{budget_id}`) is not in this flat | 404 | |
+
+The wording of the other 404 `detail` messages belongs to Django REST Framework and changes
+between releases. Rely on the status code.
+
+The rule behind these checks is in [Per-flat isolation](architecture.md#per-flat-isolation).
+
+## Route list
+
+All paths are relative to `/api/v1/`.
+
+| Method | Path | Purpose | Auth |
+|---|---|---|---|
+| POST | `token/` | Log in | No |
+| POST | `token/refresh/` | Get a new token pair | No |
+| POST | `token/logout/` | Log out: blacklist a refresh token | No |
+| POST | `user/` | Register | No |
+| GET | `user/` | The current user, in a one-item array | Yes |
+| GET, PUT, PATCH, DELETE | `user/{id}/` | Read, update, delete the current user | Yes |
+| POST | `user/{id}/change-password/` | Change the password of the current user | Yes |
+| POST | `flat/` | Create a flat | Yes |
+| GET, PUT, PATCH | `flat/{id}/` | Read, update a flat | Yes |
+| GET | `flat/{id}/users_with_expenses/` | Total expenses per flatmate | Yes |
+| POST | `flat/{flat_id}/create-invite/` | Create an invitation code | Yes |
+| POST | `accept-invite/` | Join a flat with a code | Yes |
+| GET, POST | `flat/{flat_id}/todo/` | List, create checklists | Yes |
+| GET, PUT, PATCH, DELETE | `flat/{flat_id}/todo/{id}/` | One checklist | Yes |
+| GET, POST | `flat/{flat_id}/todo/{todo_id}/task/` | List, create tasks | Yes |
+| GET, PUT, PATCH, DELETE | `flat/{flat_id}/todo/{todo_id}/task/{id}/` | One task | Yes |
+| GET, POST | `flat/{flat_id}/budget/` | List, create budgets | Yes |
+| GET, PUT, PATCH, DELETE | `flat/{flat_id}/budget/{id}/` | One budget | Yes |
+| POST | `flat/{flat_id}/budget/{budget_id}/expense/` | Create an expense | Yes |
+| DELETE | `flat/{flat_id}/budget/{budget_id}/expense/{id}/` | Delete an expense | Yes |
+
+Outside `/api/v1/`, the Django admin site is served at `/admin/`.
+
+## Authentication
+
+Tokens are JSON Web Tokens issued by `djangorestframework-simplejwt`. The lifetimes come from
+`SIMPLE_JWT` in `server/gobiloc/settings.py`:
+
+```python
+"ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
+"REFRESH_TOKEN_LIFETIME": timedelta(days=30),
+"ROTATE_REFRESH_TOKENS": True,
+"BLACKLIST_AFTER_ROTATION": True,
+```
+
+So an access token lasts 15 minutes and a refresh token 30 days.
+
+### POST /api/v1/token/
+
+Log in. No authentication.
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `email` | string | Yes |
+| `password` | string | Yes |
+
+```json
+{ "email": "test@test.com", "password": "<password>" }
+```
+
+Response, 200:
+
+| Field | Content |
+|---|---|
+| `access` | The access token |
+| `refresh` | The refresh token |
+
+The access token carries these claims: `user_id`, `username`, `flat_id` (`null` when the user
+has no flat), plus the standard `token_type`, `exp`, `iat` and `jti`.
+
+Errors:
+
+| Case | Status | Body |
+|---|---|---|
+| `email` or `password` missing | 400 | `{"email": ["This field is required."]}` (one key per missing field) |
+| Wrong credentials | 401 | `{"detail": "No active account found with the given credentials"}` |
+| Too many requests | 429 | See [Rate limits](#rate-limits) |
+
+The e-mail is compared without case: it is trimmed and lower-cased before the check, as it is
+at registration.
+
+This route is rate limited, per address and per account. See [Rate limits](#rate-limits).
+
+### POST /api/v1/token/refresh/
+
+Exchange a refresh token for a new pair. No authentication.
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `refresh` | string | Yes |
+
+Response, 200: `access` and `refresh`. Because of `ROTATE_REFRESH_TOKENS`, the response holds a
+new refresh token. Because of `BLACKLIST_AFTER_ROTATION`, the refresh token that was sent is
+blacklisted and cannot be used again.
+
+Errors: 400 when `refresh` is missing, 401 when the refresh token is invalid, expired or
+blacklisted.
+
+### POST /api/v1/token/logout/
+
+Log out on the server: the refresh token that is sent goes to the blacklist and can no longer
+be exchanged. No authentication: the refresh token itself is the proof.
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `refresh` | string | Yes |
+
+Response, 200, with an empty JSON object.
+
+Errors: 400 when `refresh` is missing, 401 when the refresh token is invalid, expired or
+already blacklisted.
+
+The access token is not revoked: it stays valid until it expires, 15 minutes at most. The
+client calls this route when the user logs out, then deletes its stored tokens.
+
+## Rate limits
+
+Five limits protect the routes that accept guesses. They are declared in
+`server/api/throttles.py`; the rates are `THROTTLE_RATES` in `server/gobiloc/settings.py`.
+
+| Route | Counted per | Default | Environment variable |
+|---|---|---|---|
+| `POST token/` | Client address | 20 per minute | `THROTTLE_LOGIN_IP` |
+| `POST token/` | Account (the `email` sent, lower-cased), from any address | 10 per hour | `THROTTLE_LOGIN_ACCOUNT` |
+| `POST user/` | Client address | 10 per hour | `THROTTLE_REGISTER_IP` |
+| `POST accept-invite/` | Client address | 20 per hour | `THROTTLE_ACCEPT_INVITE_IP` |
+| `POST accept-invite/` | Logged-in user | 10 per hour | `THROTTLE_ACCEPT_INVITE_USER` |
+
+Every request to the route counts, successful or not.
+
+Over a limit, the response is 429 with a `Retry-After` header (seconds to wait) and a `detail`
+message.
+
+A rate is written `<number>/<sec|min|hour|day>`, for example `20/min`. The other routes,
+refresh and logout included, have no limit.
+
+The counters live in Django's cache. With the default in-memory cache they are per process:
+see [deployment.md](deployment.md#before-going-live). The test runner turns the limits off.
+
+## Users
+
+Viewset: `UserViewSet` (`server/api/views/user_view.py`). Serializer: `UserSerializer`.
+
+User fields in responses:
+
+| Field | Type | Notes |
+|---|---|---|
+| `username` | string | Unique, 150 characters at most |
+| `email` | string | Unique |
+| `date_joined` | datetime | Read only |
+| `flat_share_id` | integer or `null` | Read only |
+
+`password` is accepted in requests and never returned. The user `id` is not in the response;
+it is in the `user_id` claim of the access token.
+
+### POST /api/v1/user/
+
+Register. No authentication.
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `username` | string | Yes |
+| `email` | string | Yes |
+| `password` | string | Yes |
+
+Response, 201. The user is wrapped in a `user` key:
+
+```json
+{
+  "user": {
+    "username": "test",
+    "email": "test@test.com",
+    "date_joined": "2024-10-20T17:45:00.786275Z",
+    "flat_share_id": null
+  }
+}
+```
+
+The e-mail is trimmed and stored in lower case.
+
+Errors:
+
+| Case | Status | Body |
+|---|---|---|
+| Too many registrations from one address | 429 | See [Rate limits](#rate-limits) |
+| A field is missing | 400 | `{"username": ["This field is required."]}` |
+| A field is an empty string | 400 | `{"username": ["This field may not be blank."]}` |
+| Username already taken | 409 | `{"username": ["A user with that username already exists."]}` |
+| E-mail already taken | 409 | `{"email": ["user with this email already exists."]}` |
+| Password rejected | 400 | `{"password": [...]}` with one or more of the messages below |
+
+Password messages, from the four validators of `AUTH_PASSWORD_VALIDATORS`:
+
+- `The password is too similar to the username.`
+- `The password is too similar to the email.`
+- `This password is too short. It must contain at least 8 characters.`
+- `This password is too common.`
+- `This password is entirely numeric.`
+
+### GET /api/v1/user/
+
+Returns an array with one item: the current user. A user never sees other users here.
+
+### GET, PUT, PATCH, DELETE /api/v1/user/{id}/
+
+Read, update or delete the current user. `{id}` must be the id of the current user: any
+other id returns 404.
+
+- `GET` returns the user fields, 200.
+- `PATCH` takes `username`, `email` or both, and returns the user fields, 200. The e-mail is
+  trimmed and lower-cased.
+- `DELETE` returns 204.
+
+`password` cannot be changed here. A `PATCH` or `PUT` that holds `password` returns 400:
+
+```json
+{ "password": ["Use the change-password route to change a password."] }
+```
+
+`PUT` needs `username` and `email`; `PATCH` takes either.
+
+Other errors: 400 when the new username or e-mail is already taken by another user.
+
+### POST /api/v1/user/{id}/change-password/
+
+Change the password of the current user. `{id}` must be the id of the current user: any other
+id returns 404.
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `current_password` | string | Yes |
+| `new_password` | string | Yes |
+
+Response, 204, no body. The new password is validated by the same rules as at registration,
+then hashed.
+
+Errors, all 400:
+
+| Case | Body |
+|---|---|
+| A field is missing | `{"new_password": ["This field is required."]}` |
+| Wrong current password | `{"current_password": ["The current password is wrong."]}` |
+| New password rejected | `{"new_password": [...]}` with the password messages listed under registration |
+
+Tokens issued before the change stay valid.
+
+## Flats
+
+Viewset: `FlatShareViewSet` (`server/api/views/flat_share_view.py`). Serializer:
+`FlatSerializer`. There is no route to list flats and none to delete a flat.
+
+Flat fields in responses:
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | integer | Read only |
+| `name` | string | 50 characters at most |
+| `description` | string or `null` | 255 characters at most |
+| `users` | array of `{ "id", "username" }` | Read only |
+
+```json
+{
+  "id": 21,
+  "name": "Le Mordor",
+  "description": null,
+  "users": [{ "id": 7, "username": "Patrick" }]
+}
+```
+
+### POST /api/v1/flat/
+
+Create a flat. The current user becomes its first member.
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `name` | string | Yes |
+| `description` | string or `null` | No |
+
+Response, 201: the flat fields.
+
+The `flat_id` claim of a token is written at login. Tokens issued before the flat was created
+keep the old value, also after a refresh. `GET /user/` returns the current `flat_share_id`.
+
+Errors:
+
+| Case | Status | Body |
+|---|---|---|
+| The user is already in a flat | 400 | `{"error": "User is already in a flat."}` |
+| `name` missing | 400 | `{"name": ["This field is required."]}` |
+| `name` empty | 400 | `{"name": ["This field may not be blank."]}` |
+
+### GET /api/v1/flat/{id}/
+
+Response, 200: the flat fields.
+
+Error: 404 when the flat does not exist, or exists but the user is not a member.
+
+### PUT, PATCH /api/v1/flat/{id}/
+
+`PUT` needs `name`; `description` is optional. `PATCH` takes either or both.
+
+Response, 200: the flat fields.
+
+Errors: 404 as for `GET`, 400 on validation errors.
+
+### GET /api/v1/flat/{id}/users_with_expenses/
+
+Total amount of expenses per member of the flat, ordered by user id.
+
+Response, 200: an array.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | integer | User id |
+| `username` | string | |
+| `total_expenses` | number | Sum of the amounts this user paid in the budgets of this flat. `0.0` when there is none |
+
+```json
+[
+  { "id": 7, "username": "Patrick", "total_expenses": 50.0 },
+  { "id": 8, "username": "Bob", "total_expenses": 0.0 }
+]
+```
+
+`total_expenses` is always a JSON number, never a string. Expenses the user paid in another
+flat are not counted.
+
+Error: 404 when the flat does not exist, or exists but the user is not a member.
+
+## Invitations
+
+Viewsets: `CreateInvitationViewSet` and `AcceptInvitationViewSet`
+(`server/api/views/invitation_view.py`).
+
+### POST /api/v1/flat/{flat_id}/create-invite/
+
+Create an invitation code for the flat. No body. `{flat_id}` must be the flat of the current
+user.
+
+Response, 201:
+
+| Field | Type | Notes |
+|---|---|---|
+| `invited_by` | string | The username of the user who created the invitation. The e-mail is not sent |
+| `flat_share` | integer | Flat id |
+| `code` | string | 20 URL-safe characters (letters, digits, `-` and `_`), from Python's `secrets` module |
+| `created_at` | datetime | |
+| `expires_at` | datetime | `created_at` plus 7 days |
+
+```json
+{
+  "invited_by": "Patrick",
+  "flat_share": 24,
+  "code": "kJ3v9QxT_b7LmZp2Ra-W",
+  "created_at": "2024-10-20T17:45:00.786275Z",
+  "expires_at": "2024-10-27T17:45:00.786275Z"
+}
+```
+
+A code can be used by any number of people until it expires. An expired code is refused and
+deleted. Each call to this route also deletes all the expired invitations.
+
+Errors:
+
+| Case | Status |
+|---|---|
+| The flat does not exist | 404 |
+| The user is not a member of this flat, or has no flat | 403 |
+
+### POST /api/v1/accept-invite/
+
+Join the flat of an invitation.
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `invitation_code` | string | Yes |
+
+Response, 200: `{"message": "Invitation accepted"}`.
+
+As for flat creation, tokens issued before keep their old `flat_id` claim.
+
+This route is rate limited, per address and per user. See [Rate limits](#rate-limits).
+
+Errors:
+
+| Case | Status | Body |
+|---|---|---|
+| The user is already in a flat | 400 | `{"error": "User is already in a flat share"}` |
+| No invitation with this code, or no code sent | 400 | `{"error": "Invalid invitation code"}` |
+| The invitation is older than 7 days. It is deleted | 400 | `{"error": "Invitation expired"}` |
+| Too many requests | 429 | See [Rate limits](#rate-limits) |
+
+## Checklists (todo)
+
+Viewset: `TodoViewSet` (`server/api/views/todo_view.py`). Serializer: `TodoSerializer`. The
+client calls these "checklists"; the API calls them "todo".
+
+Checklist fields in responses:
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | integer | Read only |
+| `name` | string | 50 characters at most |
+| `category` | integer or `null` | Id of a `Category` |
+| `tasks` | array of tasks | Read only. See [Tasks](#tasks) |
+| `updateDate` | datetime | Read only, set on each save |
+
+```json
+{
+  "id": 20,
+  "name": "Courses",
+  "category": null,
+  "tasks": [
+    { "id": 1, "todo": 20, "content": "Tofu", "done": false },
+    { "id": 2, "todo": 20, "content": "Patate", "done": true }
+  ],
+  "updateDate": "2024-10-20T17:45:00.786275Z"
+}
+```
+
+The flat is not a field: it comes from `{flat_id}` in the path.
+
+### GET /api/v1/flat/{flat_id}/todo/
+
+Response, 200: an array of the checklists of the flat, each with its tasks. An empty array
+when there is none.
+
+Errors: the [shared errors](#conventions) of the flat routes.
+
+### POST /api/v1/flat/{flat_id}/todo/
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `name` | string | Yes |
+| `category` | integer or `null` | No. `null` when left out |
+
+Response, 201: the checklist fields, with an empty `tasks` array.
+
+Errors: 400 when `name` is missing or empty, plus the shared errors of the flat routes.
+
+### GET, PUT, PATCH, DELETE /api/v1/flat/{flat_id}/todo/{id}/
+
+- `GET` returns the checklist with its tasks, 200.
+- `PUT` needs `name`. `PATCH` takes `name`, `category` or both. Both return the checklist, 200.
+- `DELETE` returns 204. The tasks of the checklist are deleted with it.
+
+Errors: 404 when the checklist does not exist or belongs to another flat, plus the shared
+errors of the flat routes.
+
+## Tasks
+
+Viewset: `TaskViewSet` (`server/api/views/task_view.py`). Serializer: `TaskSerializer`.
+
+Task fields:
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | integer | Read only |
+| `todo` | integer | Read only. Id of the checklist, taken from `{todo_id}` in the path |
+| `content` | string | 127 characters at most |
+| `done` | boolean | `false` by default |
+
+`todo` is never read from a request body: a value sent there is ignored. A task cannot be
+moved to another checklist.
+
+### GET /api/v1/flat/{flat_id}/todo/{todo_id}/task/
+
+Response, 200: an array of the tasks of the checklist.
+
+### POST /api/v1/flat/{flat_id}/todo/{todo_id}/task/
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `content` | string | Yes |
+| `done` | boolean | No |
+
+Response, 201: the task fields.
+
+Error: 400 when `content` is missing.
+
+### GET, PUT, PATCH, DELETE /api/v1/flat/{flat_id}/todo/{todo_id}/task/{id}/
+
+- `GET` returns the task, 200.
+- `PUT` needs `content`. `PATCH` takes `content`, `done` or both, for example
+  `{"done": true}`. Both return the task, 200.
+- `DELETE` returns 204.
+
+Errors for all the task routes, on top of the shared errors of the flat routes:
+
+| Case | Status | Body |
+|---|---|---|
+| The checklist does not exist, or is not in this flat | 404 | |
+| The task does not exist in this checklist | 404 | |
+| `PATCH` with an empty body | 400 | `{"detail": "The request body is empty."}` |
+
+## Budgets
+
+Viewset: `BudgetViewSet` (`server/api/views/budget_view.py`). Serializer: `BudgetSerializer`.
+The client only calls `GET /flat/{flat_id}/budget/` and uses the first budget of the array.
+Nothing creates a budget automatically: create one through this API or the admin site.
+
+Budget fields:
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | integer | Read only |
+| `name` | string | 100 characters at most |
+| `flat_share` | integer | Read only. Flat id, taken from `{flat_id}` in the path |
+| `expenses` | array of expenses | Read only. See [Expenses](#expenses) |
+
+### GET /api/v1/flat/{flat_id}/budget/
+
+Response, 200: an array of the budgets of the flat, each with its expenses.
+
+Errors: the shared errors of the flat routes.
+
+### POST /api/v1/flat/{flat_id}/budget/
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `name` | string | Yes |
+
+A `flat_share` sent in the body is ignored.
+
+Response, 201: the budget fields.
+
+Errors: 400 when `name` is missing, plus the shared errors of the flat routes.
+
+### GET, PUT, PATCH, DELETE /api/v1/flat/{flat_id}/budget/{id}/
+
+- `GET` returns the budget with its expenses, 200.
+- `PUT` and `PATCH` take `name`. Both return the budget, 200.
+- `DELETE` returns 204. The expenses of the budget are deleted with it.
+
+Errors: 404 when the budget does not exist or belongs to another flat, plus the shared errors
+of the flat routes.
+
+## Expenses
+
+Viewset: `ExpenseViewSet` (`server/api/views/expense_view.py`). Serializer:
+`ExpenseSerializer`. Only create and delete exist. Expenses are read through their budget.
+
+Expense fields:
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | integer | Read only |
+| `budget` | integer | Read only. Budget id, taken from `{budget_id}` in the path |
+| `description` | string | |
+| `amount` | string | Decimal with 2 places, 10 digits at most, at least `0.01`, for example `"12.50"` |
+| `user` | integer | Id of the user who paid. A member of the flat |
+| `username` | string | Read only. Username of `user` |
+| `date` | datetime | |
+
+### POST /api/v1/flat/{flat_id}/budget/{budget_id}/expense/
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `description` | string | Yes |
+| `amount` | decimal | Yes. At least `0.01` |
+| `date` | datetime | Yes |
+| `user` | integer | No. The current user when left out |
+
+A `budget` sent in the body is ignored.
+
+Response, 201: the expense fields.
+
+Errors, on top of the shared errors of the flat routes:
+
+| Case | Status | Body |
+|---|---|---|
+| A required field is missing or invalid | 400 | One key per field |
+| `amount` is zero or negative | 400 | `{"amount": [...]}` |
+| `user` is not a member of this flat | 400 | `{"user": ["The payer is not a member of this flat."]}` |
+| The budget does not exist, or is not in this flat | 404 | |
+
+### DELETE /api/v1/flat/{flat_id}/budget/{budget_id}/expense/{id}/
+
+Response, 204.
+
+Errors, on top of the shared errors of the flat routes:
+
+| Case | Status |
+|---|---|
+| The budget does not exist, or is not in this flat | 404 |
+| The expense does not exist in this budget | 404 |
+
+## Not in the API
+
+- **No Swagger or OpenAPI route.** `drf-yasg` is listed in `server/requirements.txt`, but it
+  is not in `INSTALLED_APPS` and no URL serves it.
+- **No password reset** (a forgotten password cannot be recovered), and no route to leave a flat.
+- **No route for categories.** `Category` rows are managed in the admin site.
+- A Postman collection is in `api-test/`. It was not checked against this page.
