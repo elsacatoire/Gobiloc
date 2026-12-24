@@ -11,3 +11,5 @@ class BudgetSerializer(ModelSerializer):
     class Meta:
         model = Budget
         fields = "__all__"
+        # The flat comes from the URL, never from the request body.
+        read_only_fields = ["flat_share"]

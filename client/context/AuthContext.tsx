@@ -2,6 +2,8 @@ import { fetchFlatshare } from "@/api/services/flatService";
 import { fetchCurrentUser } from "@/api/services/userService";
 import type { FlatType } from "@/types/FlatType";
 import type { DecodedToken } from "@/types/TokenType";
+import apiClient, { API_URL } from "@/utils/api";
+import { getRefreshToken } from "@/utils/auth/authUtils";
 import { jwtDecode } from "jwt-decode";
 import { useRouter } from "next/navigation";
 import { createContext, useEffect, useState } from "react";
@@ -13,6 +15,7 @@ const AuthContext = createContext<{
 	logoutUser: () => void;
 	refreshUserData: () => Promise<void>;
 	curentUserId: number | null;
+	isReady: boolean;
 }>({
 	user: null,
 	flatshare: null,
@@ -20,6 +23,7 @@ const AuthContext = createContext<{
 	logoutUser: () => {},
 	refreshUserData: async () => {},
 	curentUserId: null,
+	isReady: false,
 });
 
 // /--- Component AuthProvider to wrap the app ---
@@ -29,58 +33,39 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const [curentUserId, setCurentUserId] = useState<number | null>(null);
 	const [flatshare, setFlatshare] = useState<FlatType | null>(null);
 	const [authTokens, setAuthTokens] = useState<string | null>(null);
+	// False until the stored session has been read: guards wait for it.
+	const [isReady, setReady] = useState(false);
 
-	// Check if the user token is still valid
-	/* 	useEffect(() => {
-			const checkTokenExpiration = () => {
-				if (authTokens) {
-					//updateUser(); // to fix
-					try {
-						const decodedToken = jwtDecode<DecodedToken>(
-							JSON.parse(authTokens).access,
-						);
-						const currentTime = Date.now() / 1000;
-	
-						if (decodedToken.exp < currentTime) {
-							// Token is expired, log the user out
-							console.log("Token expired, logging out");
-							logoutUser();
-						}
-					} catch (error) {
-						console.error("Failed to decode token", error);
-						logoutUser();
+	// Restore the session after a reload: the tokens and the user are kept in
+	// localStorage. A session whose refresh token is expired is not restored.
+	useEffect(() => {
+		try {
+			const storedTokens = localStorage.getItem("authTokens");
+			const storedUser = localStorage.getItem("user");
+			if (storedTokens && storedUser) {
+				const refresh = jwtDecode<{ exp: number }>(
+					JSON.parse(storedTokens).refresh,
+				);
+				if (refresh.exp > Date.now() / 1000) {
+					const restoredUser: DecodedToken = JSON.parse(storedUser);
+					setAuthTokens(storedTokens);
+					setUser(restoredUser);
+					setCurentUserId(restoredUser.user_id);
+					if (restoredUser.flat_id) {
+						fetchFlatshareData();
 					}
-				}
-			};
-	
-			if (typeof window !== "undefined") {
-				const storedTokens = localStorage.getItem("authTokens");
-				if (storedTokens) {
-					try {
-						const decoded = jwtDecode<DecodedToken>(
-							JSON.parse(storedTokens).access,
-						);
-						const currentTime = Date.now() / 1000;
-						if (decoded.exp > currentTime) {
-							setUser(decoded);
-							setCurentUserId(decoded.user_id);
-							setAuthTokens(storedTokens);
-						} else {
-							logoutUser();
-						}
-					} catch (error) {
-						console.error("Token decoding failed", error);
-						logoutUser();
-					}
+				} else {
+					localStorage.removeItem("authTokens");
+					localStorage.removeItem("user");
 				}
 			}
-	
-			const interval = setInterval(() => {
-				checkTokenExpiration();
-			}, 60 * 1000); // Check every minute
-	
-			return () => clearInterval(interval);
-		}, [authTokens]); */
+		} catch {
+			// Unreadable stored data: start logged out.
+			localStorage.removeItem("authTokens");
+			localStorage.removeItem("user");
+		}
+		setReady(true);
+	}, []);
 
 	// Method to get the flatshare data
 	const fetchFlatshareData = async () => {
@@ -102,20 +87,28 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		const password = (target.elements.namedItem("password") as HTMLInputElement)
 			.value;
 
-		const response = await fetch("http://localhost:8000/api/v1/token/", {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({
-				email: email,
-				password: password,
-			}),
-		});
+		let response: Response;
+		let data: { access: string; refresh: string };
+		try {
+			response = await fetch(`${API_URL}/token/`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					email: email,
+					password: password,
+				}),
+			});
+			data = await response.json();
+		} catch {
+			// The server did not answer, or not with JSON.
+			alert("Connexion au serveur impossible. Veuillez réessayer plus tard.");
+			return;
+		}
 
-		const data = await response.json();
 		if (response.status === 200) {
 			const decodedUser = jwtDecode<DecodedToken>(data.access);
 
-			setAuthTokens(data);
+			setAuthTokens(JSON.stringify(data));
 			setUser(decodedUser);
 			setCurentUserId(decodedUser.user_id);
 			localStorage.setItem("authTokens", JSON.stringify(data));
@@ -161,6 +154,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
 	// Method to logout the user
 	const logoutUser = () => {
+		// Revoke the refresh token on the server. The local logout does not wait
+		// for the answer and happens even when the request fails.
+		const refreshToken = getRefreshToken();
+		if (refreshToken) {
+			apiClient
+				.post("/token/logout/", { refresh: refreshToken })
+				.catch(() => undefined);
+		}
 		router.push("/login");
 		localStorage.removeItem("authTokens");
 		localStorage.removeItem("user");
@@ -176,6 +177,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		logoutUser,
 		refreshUserData,
 		curentUserId,
+		isReady,
 	};
 
 	return (

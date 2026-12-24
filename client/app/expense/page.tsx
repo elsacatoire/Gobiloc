@@ -1,5 +1,6 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import { fetchFlatBudget } from "@/api/services/budgetService";
 import type { BudgetType } from "@/types/BudgetType";
 import type { ExpenseType } from "@/types/ExpenseType";
@@ -29,10 +30,11 @@ const ExpensePage: React.FC = () => {
 				const data = await fetchFlatBudget();
 				setBudget(data);
 				setExpenses(data.expenses);
-				setLoading(false);
 			} catch (error) {
 				console.error(error);
 				setError(handleError(error));
+			} finally {
+				setLoading(false);
 			}
 		};
 		getExpenses();
@@ -40,7 +42,7 @@ const ExpensePage: React.FC = () => {
 
 	/* ----- Render Loading or Error State ----- */
 	if (isLoading) return <p>Loading...</p>;
-	if (error) return <p>Error: {error}</p>;
+	if (error) return <p>Erreur : {error}</p>;
 
 	return (
 		<div className="max-w-5xl m-auto">
