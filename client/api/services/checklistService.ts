@@ -1,13 +1,18 @@
 import type { ChecklistDTO, ChecklistType } from "@/types/ChecklistType";
 import { apiFlatClient } from "@/utils/api";
+import { isAxiosError } from "axios";
 
+// The checklist, or null when the flat has no checklist with this id.
 export const fetchChecklist = async (
 	idList: number,
-): Promise<ChecklistType> => {
+): Promise<ChecklistType | null> => {
 	try {
 		const response = await apiFlatClient.get(`/todo/${idList}/`);
 		return response.data;
 	} catch (error) {
+		if (isAxiosError(error) && error.response?.status === 404) {
+			return null;
+		}
 		throw new Error(
 			"Erreur lors de la récupération de la liste. Veuillez réessayer.",
 		);
