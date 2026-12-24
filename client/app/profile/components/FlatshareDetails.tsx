@@ -29,7 +29,7 @@ const FlatshareDetails: React.FC = () => {
 	return (
 		<div>
 			{loading && <p>Loading...</p>}
-			{error && <p>Error: {error}</p>}
+			{error && <p>Erreur : {error}</p>}
 			{flatshare && (
 				<div className="flex flex-col gap-3">
 					<div className="flex  items-center">
