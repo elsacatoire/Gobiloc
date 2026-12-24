@@ -1,0 +1,63 @@
+---
+name: new-endpoint
+description: "Add a full API route to Gobiloc: model, migration, serializer, view with the flat membership check on reads and writes, URL registration, tests including the member-of-another-flat case for each method, entry in docs/api.md, client service, then make check. Use when someone asks for a new endpoint, route, resource or API feature, or runs /new-endpoint."
+argument-hint: "<resource and what it does>"
+---
+
+# New endpoint: from the model to the client service
+
+Read `.claude/rules/backend.md` and `.claude/rules/frontend.md` first. Work on a branch.
+
+1. **Agree on the shape.** Before writing code, state the route (`/api/v1/flat/<flat_pk>/…`),
+   the methods, the fields, and who may call it. Ask when one of these is unclear.
+
+2. **Model.** `server/api/models/<name>_model.py`, re-exported in `api/models/__init__.py`. It
+   reaches its flat through a foreign key (directly, or through its parent). Import other
+   models from their sibling module, not from the package.
+
+3. **Migration.** Generate it, do not write it by hand, then check:
+
+   ```bash
+   cd server && .venv/bin/python manage.py makemigrations
+   make -C server migrations-check
+   ```
+
+4. **Serializer.** `server/api/serializers/<name>_serializer.py`, with explicit `fields`. The
+   fields that say who owns the object (flat, parent, author) are read-only: they come from
+   the URL and from `request.user`.
+
+5. **View.** `server/api/views/<name>_view.py`, a viewset with only the actions the route has.
+   The membership check runs for **every** method:
+   - `permission_classes = [IsAuthenticated, IsFlatMember]` (`server/api/permissions.py`):
+     the flat of the URL is `request.user.flat_share`;
+   - each parent of the URL (`todo_pk`, `budget_pk`) belongs to that flat: load it with the
+     flat as a filter, as `TaskViewSet.get_todo` does (404 otherwise);
+   - `get_queryset` is not called on `create`: never rely on it for the check. In
+     `perform_create`, save the flat or the parent from the URL.
+
+6. **URL.** Register the viewset in `server/gobiloc/urls.py` on a `NestedSimpleRouter` under
+   `flat` (or under `todo` / `budget`), with a `basename`, and include the router in
+   `urlpatterns`.
+
+7. **Tests.** `server/api/tests/<subject>/test_<name>_view.py` (each folder has an
+   `__init__.py`), with `APITestCase`, `reverse("<basename>-list" | "<basename>-detail")` and
+   two flats with one user each. For each method the route has:
+   - the member succeeds;
+   - the member of another flat gets 403 or 404, and nothing is written (count the rows);
+   - an anonymous request gets 401.
+
+   Add the cases the body allows: an id of another flat's object in the body is refused.
+
+8. **Probe.** `make -C server probe`: the new route must appear, with no `OPEN` line. A route
+   listed as "Not probed" has a URL parameter or a model the probe does not know: add it to
+   `server/api/management/commands/access_probe.py`.
+
+9. **Docs.** Add the route to `docs/api.md`: method, path, body, answer, errors.
+
+10. **Client service.** A function per call in `client/api/services/<resource>Service.ts`,
+    through `apiFlatClient` (routes of the flat) or `apiClient`, typed with a type of
+    `client/types/`. No URL with a host in it. It throws an `Error` with a message the screen
+    can show.
+
+11. **Check.** `make check`. Fix what fails, then sum up: the route, the files, what the tests
+    cover.

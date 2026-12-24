@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(make check)",
+      "Bash(make check-server)",
+      "Bash(make check-client)",
+      "Bash(make help)",
+
+      "Bash(make -C server help)",
+      "Bash(make -C server lint)",
+      "Bash(make -C server test)",
+      "Bash(make -C server migrations-check)",
+      "Bash(make -C server check)",
+      "Bash(make -C server probe)",
+
+      "Bash(npm --prefix client run typecheck)",
+      "Bash(npm --prefix client run lint)",
+      "Bash(npm --prefix client run format:check)",
+      "Bash(npm --prefix client run test)",
+      "Bash(npm --prefix client run build)",
+      "Bash(npm --prefix client run check)",
+
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+
+      "Bash(gh issue view:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr diff:*)"
+    ]
+  }
+}
