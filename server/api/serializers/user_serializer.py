@@ -18,6 +18,12 @@ class UserSerializer(ModelSerializer):
             "flat_share_id": {"read_only": True},
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The password is set at registration only; an update never carries it.
+        if self.instance is not None:
+            self.fields["password"].required = False
+
     def to_internal_value(self, data):
         # Emails are stored and compared in lower case, on registration and update.
         if isinstance(data.get("email"), str):

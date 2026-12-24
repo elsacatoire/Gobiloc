@@ -37,6 +37,20 @@ class PasswordAndEmailTest(APITestCase):
             self._login("carol@test.com", PASSWORD).status_code, status.HTTP_200_OK
         )
 
+    def test_full_update_works_without_a_password(self):
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.put(
+            self.detail_url,
+            {"username": "caroline", "email": "carol@test.com"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "caroline")
+        self.assertTrue(self.user.check_password(PASSWORD))
+
     def test_change_password_hashes_the_new_password(self):
         self.client.force_authenticate(user=self.user)
 
