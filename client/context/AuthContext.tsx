@@ -2,7 +2,7 @@ import { fetchFlatshare } from "@/api/services/flatService";
 import { fetchCurrentUser } from "@/api/services/userService";
 import type { FlatType } from "@/types/FlatType";
 import type { DecodedToken } from "@/types/TokenType";
-import apiClient from "@/utils/api";
+import apiClient, { API_URL } from "@/utils/api";
 import { getRefreshToken } from "@/utils/auth/authUtils";
 import { jwtDecode } from "jwt-decode";
 import { useRouter } from "next/navigation";
@@ -104,20 +104,28 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		const password = (target.elements.namedItem("password") as HTMLInputElement)
 			.value;
 
-		const response = await fetch("http://localhost:8000/api/v1/token/", {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({
-				email: email,
-				password: password,
-			}),
-		});
+		let response: Response;
+		let data: { access: string; refresh: string };
+		try {
+			response = await fetch(`${API_URL}/token/`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					email: email,
+					password: password,
+				}),
+			});
+			data = await response.json();
+		} catch {
+			// The server did not answer, or not with JSON.
+			alert("Connexion au serveur impossible. Veuillez réessayer plus tard.");
+			return;
+		}
 
-		const data = await response.json();
 		if (response.status === 200) {
 			const decodedUser = jwtDecode<DecodedToken>(data.access);
 
-			setAuthTokens(data);
+			setAuthTokens(JSON.stringify(data));
 			setUser(decodedUser);
 			setCurentUserId(decodedUser.user_id);
 			localStorage.setItem("authTokens", JSON.stringify(data));
