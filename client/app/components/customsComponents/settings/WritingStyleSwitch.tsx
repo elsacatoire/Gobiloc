@@ -17,6 +17,9 @@ import { useId, useState } from "react";
 
 type WritingStyleSwitchProps = {
 	className?: string;
+	// Called with the writing style the user chose (the registration form
+	// keeps it for the new account).
+	onChosen?: (writingStyle: WritingStyle) => void;
 };
 
 // Lets the user choose the writing style of the interface, standard or
@@ -25,6 +28,7 @@ type WritingStyleSwitchProps = {
 // other devices. Nothing is shown for a language that has no inclusive variant.
 export const WritingStyleSwitch = ({
 	className = "",
+	onChosen,
 }: WritingStyleSwitchProps) => {
 	const t = useTranslations("common.writing");
 	const locale = useLocale();
@@ -43,6 +47,7 @@ export const WritingStyleSwitch = ({
 		writeWritingStyleCookie(next);
 		// Asks the server for the page again, in the new writing style.
 		router.refresh();
+		onChosen?.(next);
 		setError(null);
 		if (user) {
 			// The cookie already applies: a failed save does not undo the switch.

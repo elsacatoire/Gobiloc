@@ -139,7 +139,8 @@ Facts worth knowing:
   `diet_hidden`, `allergens_hidden`). The status "away" ends by itself the day after
   `away_until`: it is hidden at read time (`User.status_has_ended`) and deleted by the next
   update of the user, without a scheduler. The
-  owner reads and writes everything on `user/{id}/`. Deleting the account deletes them with
+  owner reads and writes everything on `user/{id}/`, and can give the hideable items when
+  the account is created (the optional part of the registration form). Deleting the account deletes them with
   the row.
 - **Deleting a flat** deletes its checklists, tasks, budgets, expenses and invitations
   (`CASCADE`). Its users are kept, with an empty flat (`SET_NULL`).

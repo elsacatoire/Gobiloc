@@ -12,12 +12,18 @@ import { useId, useState } from "react";
 
 type LanguageSwitchProps = {
 	className?: string;
+	// Called with the language the user chose (the registration form keeps it
+	// for the new account).
+	onChosen?: (locale: Locale) => void;
 };
 
 // Lets the user choose the language of the interface. The choice is kept in a
 // cookie, which the server reads to render the pages, and in the account of a
 // logged-in user, who finds it on their other devices.
-export const LanguageSwitch = ({ className = "" }: LanguageSwitchProps) => {
+export const LanguageSwitch = ({
+	className = "",
+	onChosen,
+}: LanguageSwitchProps) => {
 	const t = useTranslations("common.language");
 	const locale = useLocale();
 	const router = useRouter();
@@ -30,6 +36,7 @@ export const LanguageSwitch = ({ className = "" }: LanguageSwitchProps) => {
 		writeLocaleCookie(next);
 		// Asks the server for the page again, in the new language.
 		router.refresh();
+		onChosen?.(next);
 		setError(null);
 		if (user) {
 			// The cookie already applies: a failed save does not undo the switch.

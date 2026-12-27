@@ -1,9 +1,16 @@
 "use client";
 
 import AuthContext from "@/context/AuthContext";
+import type { Locale, WritingStyle } from "@/i18n/config";
 import type { ErrorKey } from "@/i18n/errors";
+import { type ProfileItems, emptyProfileItems } from "@/types/UserType";
 import apiClient from "@/utils/api";
-import { checkRegistration, registrationError } from "@/utils/registration";
+import {
+	checkRegistration,
+	onlyOptionsRefused,
+	registrationError,
+	registrationOptions,
+} from "@/utils/registration";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type React from "react";
@@ -23,6 +30,7 @@ import { Label } from "@/app/components/ui/label";
 import Link from "next/link";
 import LogoFullName from "../design/LogoFullName";
 import GobilocDescriptionLink from "../links/GobilocDescriptionLink";
+import { RegistrationOptions } from "./RegistrationOptions";
 
 export const RegisterCard: React.FC = () => {
 	const router = useRouter();
@@ -37,6 +45,14 @@ export const RegisterCard: React.FC = () => {
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const { login } = useContext(AuthContext);
+	// The optional part of the form, closed at first. A language or a writing
+	// style is kept for the account only once the user chose it here.
+	const [optionsOpen, setOptionsOpen] = useState(false);
+	const [items, setItems] = useState<ProfileItems>(emptyProfileItems);
+	const [language, setLanguage] = useState<Locale | null>(null);
+	const [writingStyle, setWritingStyle] = useState<WritingStyle | null>(null);
+	// True when the account was created, but without its optional fields.
+	const [optionsNotSaved, setOptionsNotSaved] = useState(false);
 
 	// Handeling input's changes
 	const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,20 +80,42 @@ export const RegisterCard: React.FC = () => {
 			return;
 		}
 
+		const account = {
+			username: username.trim(),
+			email: email.trim(),
+			password,
+		};
+		const options = registrationOptions(items, language, writingStyle);
+
 		setIsLoading(true);
 		try {
-			await apiClient.post("/user/", {
-				username: username.trim(),
-				email: email.trim(),
-				password,
-			});
+			await apiClient.post("/user/", { ...account, ...options });
 		} catch (error) {
-			setError(registrationError(error));
+			if (!onlyOptionsRefused(error, options)) {
+				setError(registrationError(error));
+				setIsLoading(false);
+				return;
+			}
+			// Only optional fields are refused: they never block the account.
+			// It is created without them, and the user is told.
+			try {
+				await apiClient.post("/user/", account);
+			} catch (retryError) {
+				setError(registrationError(retryError));
+				setIsLoading(false);
+				return;
+			}
+			setOptionsNotSaved(true);
 			setIsLoading(false);
 			return;
 		}
 
-		// The account exists: log in with it. On success the app opens.
+		await openApp();
+	};
+
+	// The account exists: log in with it. On success the app opens.
+	const openApp = async () => {
+		setIsLoading(true);
 		const loginFailure = await login(email.trim(), password);
 		if (loginFailure) {
 			router.push("/login/user");
@@ -90,7 +128,33 @@ export const RegisterCard: React.FC = () => {
 		setPassword("");
 		setConsent(false);
 		setError(null);
+		setItems(emptyProfileItems);
+		setLanguage(null);
+		setWritingStyle(null);
 	};
+
+	if (optionsNotSaved) {
+		return (
+			<Card className="w-[350px]">
+				<CardHeader>
+					<div className="flex justify-center mb-5">
+						<LogoFullName />
+					</div>
+					<CardTitle>{t("register.title")}</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<p role="alert">{t("register.options.notSaved")}</p>
+				</CardContent>
+				<CardFooter className="flex justify-end">
+					<Button type="button" disabled={isLoading} onClick={openApp}>
+						{isLoading
+							? t("register.options.loggingIn")
+							: t("register.options.login")}
+					</Button>
+				</CardFooter>
+			</Card>
+		);
+	}
 
 	return (
 		<div>
@@ -180,6 +244,16 @@ export const RegisterCard: React.FC = () => {
 									})}
 								</Label>
 							</div>
+							<RegistrationOptions
+								open={optionsOpen}
+								onOpenChange={setOptionsOpen}
+								items={items}
+								onItemsChange={(changes) =>
+									setItems((current) => ({ ...current, ...changes }))
+								}
+								onLanguageChosen={setLanguage}
+								onWritingStyleChosen={setWritingStyle}
+							/>
 							{error && (
 								<p className="text-red-700 text-sm" role="alert">
 									{tErrors(error)}
