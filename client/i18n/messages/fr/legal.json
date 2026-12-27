@@ -51,13 +51,13 @@
 				"p1": "Nous mettons en œuvre des mesures techniques et organisationnelles pour protéger vos informations personnelles contre toute perte, accès non autorisé ou divulgation."
 			},
 			"rights": {
-				"title": "5. Droits des Utilisateurs",
+				"title": "5. Vos Droits",
 				"p1": "Conformément à la réglementation sur la protection des données, vous avez le droit d‘accéder, de modifier, de supprimer vos données personnelles, ou de retirer votre consentement à tout moment.",
 				"p2": "Vous pouvez supprimer votre compte depuis la page Profil (« Supprimer mon compte »). Votre compte et vos données personnelles sont alors effacés. Les dépenses que vous avez enregistrées restent dans le budget de la colocation, sans votre nom."
 			},
 			"cookies": {
 				"title": "6. Cookies",
-				"p1": "Nous utilisons des cookies pour améliorer votre expérience utilisateur sur l‘application. Vous pouvez configurer votre navigateur pour refuser les cookies si vous le souhaitez."
+				"p1": "Nous utilisons des cookies pour améliorer votre expérience sur l‘application. Vous pouvez configurer votre navigateur pour refuser les cookies si vous le souhaitez."
 			},
 			"changes": {
 				"title": "7. Modifications de la Politique de Confidentialité",
@@ -77,11 +77,11 @@
 				"item3": "Utilisation d‘infrastructures cloud éco-responsables, favorisant une meilleure gestion des ressources matérielles.",
 				"item4": "Conception d‘interfaces simples et légères pour limiter le temps de traitement et l‘usage des ressources.",
 				"item5": "Mise en œuvre de bonnes pratiques de développement telles que la gestion efficace des scripts et des images pour limiter le poids des pages.",
-				"p2": "Ces efforts contribuent à rendre Gobiloc plus durable tout en offrant une expérience utilisateur fluide et performante."
+				"p2": "Ces efforts contribuent à rendre Gobiloc plus durable tout en offrant une expérience fluide et performante."
 			},
 			"rgaa": {
 				"title": "Conformité RGAA",
-				"p1": "Le RGAA (Référentiel Général d‘Accessibilité pour les Administrations) vise à garantir que les services numériques sont accessibles à tous, y compris aux personnes en situation de handicap. Nous avons pris soin d‘intégrer des critères d‘accessibilité dans la conception de Gobiloc afin que chaque utilisateur puisse accéder pleinement à nos fonctionnalités. Voici quelques points importants :",
+				"p1": "Le RGAA (Référentiel Général d‘Accessibilité pour les Administrations) vise à garantir que les services numériques sont accessibles à tout le monde, y compris aux personnes en situation de handicap. Nous avons pris soin d‘intégrer des critères d‘accessibilité dans la conception de Gobiloc afin que chaque personne puisse accéder pleinement à nos fonctionnalités. Voici quelques points importants :",
 				"item1": "Utilisation de balises HTML sémantiques pour améliorer la compatibilité avec les lecteurs d‘écran.",
 				"item2": "Contrastes élevés entre le texte et les arrière-plans pour garantir une lisibilité optimale.",
 				"item3": "Support des navigateurs et dispositifs d‘assistance, comme les lecteurs d‘écran et la navigation au clavier.",
@@ -92,7 +92,7 @@
 			},
 			"commitment": {
 				"title": "Engagement Continu",
-				"p1": "Chez Gobiloc, nous croyons qu‘un service numérique de qualité doit être à la fois respectueux de l‘environnement et accessible à tous. Nous nous engageons à surveiller et à améliorer en continu nos pratiques pour rester conformes aux référentiels RGESN et RGAA. Si vous avez des questions ou des suggestions sur nos pratiques de conformité, n‘hésitez pas à nous contacter à <strong>contact@gobiloc.com</strong>."
+				"p1": "Chez Gobiloc, nous croyons qu‘un service numérique de qualité doit être à la fois respectueux de l‘environnement et accessible à tout le monde. Nous nous engageons à surveiller et à améliorer en continu nos pratiques pour rester conformes aux référentiels RGESN et RGAA. Si vous avez des questions ou des suggestions sur nos pratiques de conformité, n‘hésitez pas à nous contacter à <strong>contact@gobiloc.com</strong>."
 			}
 		}
 	}

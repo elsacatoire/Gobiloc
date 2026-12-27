@@ -12,7 +12,7 @@
 	"list": {
 		"title": "Détail des dépenses",
 		"empty": "Il n‘y a pas encore de dépense",
-		"formerFlatmate": "Ancien colocataire"
+		"formerFlatmate": "Ex-colocataire"
 	},
 	"summary": {
 		"total": "Total des dépenses : <amount>{total}</amount>"
