@@ -8,6 +8,7 @@ import type { ExpenseType } from "@/types/ExpenseType";
 import isAuth from "@/utils/auth/isAuth";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import BudgetCurrency from "./components/BudgetCurrency";
 import ExpenseForm from "./components/ExpenseForm";
 import ExpenseList from "./components/ExpenseList";
 import ExpenseSummary from "./components/ExpenseSummary";
@@ -25,6 +26,10 @@ const ExpensePage: React.FC = () => {
 
 	const onExpenseAdded = (newExpense: ExpenseType) => {
 		setExpenses((prevExpenses) => [...prevExpenses, newExpense]);
+	};
+
+	const onCurrencyChanged = (currency: string) => {
+		setBudget((current) => (current ? { ...current, currency } : current));
 	};
 
 	useEffect(() => {
@@ -68,6 +73,12 @@ const ExpensePage: React.FC = () => {
 						</div>
 						<ExpenseSummary expenses={expenses} currency={budget.currency} />
 						<FlatmatesBalance expenses={expenses} currency={budget.currency} />
+						<BudgetCurrency
+							budgetId={budget.id}
+							currency={budget.currency}
+							hasExpenses={expenses.length > 0}
+							onCurrencyChanged={onCurrencyChanged}
+						/>
 					</div>
 					<div className="hidden md:block w-full">
 						<ExpenseList expenses={expenses} currency={budget.currency} />

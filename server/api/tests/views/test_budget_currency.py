@@ -8,7 +8,7 @@ from api.tests.helpers import field_codes
 
 
 class BudgetCurrencyTest(APITestCase):
-    """The currency of a budget: chosen when it is created, never changed."""
+    """The currency of a budget: free until its first expense, then locked."""
 
     def setUp(self):
         self.flat = FlatShare.objects.create(name="Flat")
@@ -87,14 +87,64 @@ class BudgetCurrencyTest(APITestCase):
         )
         self.assertEqual(self.flat.budgets.count(), 1)
 
-    def test_the_currency_cannot_be_changed(self):
-        Expense.objects.create(
+    def add_expense(self):
+        return Expense.objects.create(
             budget=self.budget,
             description="Rent",
             amount="100.00",
             user=self.user,
             date="2026-01-01T00:00:00Z",
         )
+
+    def test_the_currency_of_a_budget_without_expense_can_be_changed(self):
+        for method, currency in ((self.client.patch, "SEK"), (self.client.put, "CAD")):
+            response = method(
+                self.detail_url, {"name": "Common", "currency": currency}, format="json"
+            )
+
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            self.assertEqual(response.data["currency"], currency)
+            self.budget.refresh_from_db()
+            self.assertEqual(self.budget.currency, currency)
+
+    def test_an_unknown_currency_is_refused_on_update(self):
+        response = self.client.patch(
+            self.detail_url, {"currency": "JPY"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(field_codes(response), [("currency", "invalid_choice")])
+        self.budget.refresh_from_db()
+        self.assertEqual(self.budget.currency, "USD")
+
+    def test_the_currency_can_be_changed_again_once_the_expenses_are_deleted(self):
+        self.add_expense().delete()
+
+        response = self.client.patch(
+            self.detail_url, {"currency": "EUR"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["currency"], "EUR")
+
+    def test_the_expenses_of_another_budget_do_not_lock_the_currency(self):
+        other = Budget.objects.create(name="Holidays", flat_share=self.flat)
+        Expense.objects.create(
+            budget=other,
+            description="Train",
+            amount="40.00",
+            user=self.user,
+            date="2026-01-01T00:00:00Z",
+        )
+
+        response = self.client.patch(
+            self.detail_url, {"currency": "EUR"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_the_currency_of_a_budget_with_an_expense_cannot_be_changed(self):
+        self.add_expense()
 
         for method in (self.client.patch, self.client.put):
             response = method(
@@ -110,6 +160,8 @@ class BudgetCurrencyTest(APITestCase):
         self.assertEqual((self.budget.name, self.budget.currency), ("Common", "USD"))
 
     def test_an_update_may_repeat_the_currency(self):
+        self.add_expense()
+
         response = self.client.put(
             self.detail_url, {"name": "Renamed", "currency": "USD"}, format="json"
         )
@@ -145,6 +197,7 @@ class BudgetCurrencyTest(APITestCase):
         self.assertEqual(self.flat.budgets.count(), 1)
 
     def test_a_member_of_another_flat_cannot_touch_the_currency(self):
+        # With or without an expense: the budget is empty here.
         self.client.force_authenticate(user=self.outsider)
 
         for method in (self.client.patch, self.client.put):
@@ -159,6 +212,18 @@ class BudgetCurrencyTest(APITestCase):
 
         self.budget.refresh_from_db()
         self.assertEqual((self.budget.name, self.budget.currency), ("Common", "USD"))
+
+    def test_the_budget_of_another_flat_is_not_found_under_my_flat(self):
+        theirs = Budget.objects.create(name="Theirs", flat_share=self.other_flat)
+        url = reverse(
+            "flat-budget-detail", kwargs={"flat_pk": self.flat.pk, "pk": theirs.pk}
+        )
+
+        response = self.client.patch(url, {"currency": "CHF"}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        theirs.refresh_from_db()
+        self.assertEqual(theirs.currency, "EUR")
 
 
 class FlatCurrencyTest(APITestCase):

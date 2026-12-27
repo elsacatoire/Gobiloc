@@ -1,8 +1,22 @@
 import { type Locale, formatLocales } from "@/i18n/config";
 
 // The currencies a budget can be in: ISO 4217 codes, the same list as
-// CURRENCIES in server/api/currencies.py (a test compares the two).
-export const currencies = ["EUR", "USD", "GBP", "CHF", "CAD"] as const;
+// CURRENCIES in server/api/currencies.py (a test compares the two). The
+// currencies of Europe that have two decimals, then the US and Canadian dollars.
+export const currencies = [
+	"EUR",
+	"GBP",
+	"CHF",
+	"SEK",
+	"NOK",
+	"DKK",
+	"PLN",
+	"CZK",
+	"HUF",
+	"RON",
+	"USD",
+	"CAD",
+] as const;
 
 export type Currency = (typeof currencies)[number];
 

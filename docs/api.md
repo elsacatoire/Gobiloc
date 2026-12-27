@@ -99,7 +99,7 @@ Reasons of a validation error (`errors[].code`):
 | `null` | any | The field is `null` |
 | `max_length`, `min_length` | any | The text is too long or too short |
 | `max_value`, `min_value` | any | The number is too big or too small (an expense `amount` under `0.01`) |
-| `invalid_choice` | any | The value is not one of the choices (`avatar`, `language`, `writing_style`, `diet`, `status`) |
+| `invalid_choice` | any | The value is not one of the choices (`avatar`, `language`, `writing_style`, `diet`, `status`, an item of `allergens`) |
 | `does_not_exist` | any | The id names no object (`user`, `category`) |
 | `unique` | any | The value is already used (see `email_taken` and `username_taken` for accounts) |
 | `invalid` | any | Any other refused value: wrong type, wrong format |
@@ -116,7 +116,7 @@ Reasons of a validation error (`errors[].code`):
 | `invitation_invalid` | `invitation_code` | No invitation with this code, or no code sent |
 | `invitation_expired` | `invitation_code` | The invitation is older than 7 days |
 | `payer_not_in_flat` | `user` | The payer of an expense is not a member of the flat |
-| `currency_not_changeable` | `currency` | Another currency sent for a budget that exists, or a currency sent in an update of a flat: the currency is chosen at creation |
+| `currency_not_changeable` | `currency` | Another currency sent for a budget that has at least one expense, or a currency sent in an update of a flat (it is a field of the budget) |
 
 In the rest of this page, an error is written as its status and its code; a validation error
 as `field: code`.
@@ -295,9 +295,11 @@ User fields in responses:
 | `gender` | string or `null` | Optional, the user's own words, 50 characters at most |
 | `pronouns` | string or `null` | Optional, the user's own words, 50 characters at most |
 | `diet` | `"omnivore"`, `"flexitarian"`, `"vegetarian"`, `"vegan"`, `"pescatarian"`, `"other"` or `null` | Optional |
-| `gender_hidden`, `pronouns_hidden`, `diet_hidden` | boolean | `true`: the flatmates do not get the item. Default `false` |
-| `status` | `"do_not_disturb"`, `"away"` or `null` | Optional. `null`: no status |
-| `away_until` | date (`YYYY-MM-DD`) or `null` | Optional: the day the user comes back. Kept only with the status `"away"` |
+| `allergens` | array of allergen codes | Optional, `[]` when none is given. See below |
+| `gender_hidden` | boolean | `true`: the flatmates do not get the gender. Default `true` |
+| `pronouns_hidden`, `diet_hidden`, `allergens_hidden` | boolean | `true`: the flatmates do not get the item. Default `false` |
+| `status` | `"do_not_disturb"`, `"away"` or `null` | Optional. `null`: no status, or an absence whose return date has passed |
+| `away_until` | date (`YYYY-MM-DD`) or `null` | Optional: the last day of the absence. Kept only with the status `"away"` |
 
 `language` and `writing_style` are the preferences of the account, so that a user finds them
 on every device. They are `null` until the user chooses: the client then keeps what the
@@ -305,12 +307,28 @@ browser says (its cookies, then `Accept-Language`) instead of a default of the A
 stores them and does not use them yet. The values of `language` are the locales of the client
 (`client/i18n/config.ts`), listed in `server/api/models/user_model.py`.
 
-`gender`, `pronouns`, `diet`, `status` and `away_until` are the optional profile data. Nothing
-is preselected: they are `null` until the user gives them, and `null` again once the user
-deletes them (an empty string does the same for `gender` and `pronouns`). The lists of `diet`
-and `status` are in `server/api/models/user_model.py`. The flatmates read them in the flat
+`gender`, `pronouns`, `diet`, `allergens`, `status` and `away_until` are the optional profile
+data. Nothing is preselected: they are `null` (`[]` for `allergens`) until the user gives
+them, and again once the user deletes them (an empty string does the same for `gender` and
+`pronouns`). The lists of `diet`, `allergens` and `status` are in
+`server/api/models/user_model.py`. The flatmates read them in the flat
 ([public profile](#the-public-profile-of-a-flatmate)), except the items the user hides with
-`gender_hidden`, `pronouns_hidden` or `diet_hidden`; the status cannot be hidden. These
+`gender_hidden`, `pronouns_hidden`, `diet_hidden` or `allergens_hidden`; the status cannot be
+hidden. Gender is hidden unless the user shows it (`gender_hidden` is `true` by default); the
+other items are shown unless the user hides them.
+
+**Allergens.** `allergens` holds codes of the 14 allergens of annex II of the EU
+food-information regulation (1169/2011): `gluten` (cereals containing gluten), `crustaceans`,
+`eggs`, `fish`, `peanuts`, `soybeans`, `milk`, `nuts` (tree nuts), `celery`, `mustard`,
+`sesame`, `sulphites`, `lupin` and `molluscs`. The API stores each code once, in that order.
+
+**A status that ends by itself.** With the status `"away"`, `away_until` is the last day of
+the absence: the user is still away on that day, and from the day after the status reads as
+`null` for the user and is left out for the flatmates, with its date. There is no scheduler:
+the status is hidden when it is read, and the next `PATCH` or `PUT` of the user deletes it
+from the database. The same goes for a return date in the past sent with the status `"away"`:
+it is accepted and saves no status. Days are those of the server (UTC). A status without a
+date, and `"do_not_disturb"`, stay until the user removes them. These
 routes are the account of the current user: nobody else reads the flags, the e-mail or the
 preferences.
 
@@ -342,11 +360,13 @@ Response, 201. The user is wrapped in a `user` key:
     "language": null,
     "writing_style": null,
     "gender": null,
-    "gender_hidden": false,
+    "gender_hidden": true,
     "pronouns": null,
     "pronouns_hidden": false,
     "diet": null,
     "diet_hidden": false,
+    "allergens": [],
+    "allergens_hidden": false,
     "status": null,
     "away_until": null
   }
@@ -381,7 +401,7 @@ other id returns 404.
 
 - `GET` returns the user fields, 200.
 - `PATCH` takes any of `username`, `email`, `avatar`, `language`, `writing_style` and the
-  profile fields (`gender`, `pronouns`, `diet`, their `_hidden` flags, `status`,
+  profile fields (`gender`, `pronouns`, `diet`, `allergens`, their `_hidden` flags, `status`,
   `away_until`), and returns the user fields, 200. The e-mail is trimmed and lower-cased.
   `language`, `writing_style` and the profile data take one of their values or `null` (back
   to "no choice", or the item deleted).
@@ -396,8 +416,8 @@ other id returns 404.
 
 Other errors: 400 when the new username or e-mail is already taken by another user
 (`username: username_taken`, `email: email_taken`), when `avatar`, `language`,
-`writing_style`, `diet` or `status` holds a value that is not in its list
-(`language: invalid_choice`), when `gender` or `pronouns` is longer than 50 characters
+`writing_style`, `diet`, `status` or an item of `allergens` holds a value that is not in its
+list (`language: invalid_choice`, `allergens.1: invalid_choice` for the second item), when `gender` or `pronouns` is longer than 50 characters
 (`gender: max_length`), and when `away_until` is not a date (`away_until: invalid`).
 
 `DELETE` removes the account and answers 204. The expenses it paid stay in the budget of the
@@ -449,8 +469,8 @@ Flat fields in responses:
   "name": "Le Mordor",
   "description": null,
   "users": [
-    { "id": 7, "username": "Patrick" },
-    { "id": 8, "username": "Bob", "pronouns": "he/him", "diet": "vegan", "status": "away", "away_until": "2027-01-03" }
+    { "id": 7, "username": "Patrick", "avatar": "avatar3" },
+    { "id": 8, "username": "Bob", "avatar": "avatar5", "pronouns": "he/him", "diet": "vegan", "allergens": ["peanuts"], "status": "away", "away_until": "2027-01-03" }
   ]
 }
 ```
@@ -466,9 +486,11 @@ with no flat gets 404 on the flat, so nothing of its members.
 |---|---|---|
 | `id` | integer | Always there |
 | `username` | string | Always there |
-| `gender`, `pronouns`, `diet` | string | Left out when the user has not given the item, or hides it (`<item>_hidden`) |
-| `status` | `"do_not_disturb"` or `"away"` | Left out when the user has no status. Cannot be hidden |
-| `away_until` | date (`YYYY-MM-DD`) | Left out when there is none |
+| `avatar` | `"avatar3"` or `"avatar5"` | Always there: the picture the user chose, as in their own user fields |
+| `gender`, `pronouns`, `diet` | string | Left out when the user has not given the item, or hides it (`<item>_hidden`). Gender is hidden by default |
+| `allergens` | array of allergen codes | Left out when the list is empty, or hidden |
+| `status` | `"do_not_disturb"` or `"away"` | Left out when the user has no status, or when the return date has passed. Cannot be hidden |
+| `away_until` | date (`YYYY-MM-DD`) | Left out when there is none, or when it has passed |
 
 A key that is left out is not sent at all (no `null`): a flatmate cannot tell a hidden item
 from one that was never given. The e-mail, the preferences and the `_hidden` flags are never
@@ -514,7 +536,8 @@ Error: 404 when the flat does not exist, or exists but the user is not a member.
 Response, 200: the flat fields.
 
 Errors: 404 as for `GET`, 400 on validation errors. A `currency` sent here returns 400 with
-`currency: currency_not_changeable`: it is chosen when the flat is created.
+`currency: currency_not_changeable`: the currency is a field of the budget, changed with
+`PATCH /flat/{flat_id}/budget/{id}/` while the budget has no expense.
 
 ### POST /api/v1/flat/{id}/leave/
 
@@ -734,15 +757,17 @@ Budget fields:
 | `id` | integer | Read only |
 | `name` | string | 100 characters at most |
 | `flat_share` | integer | Read only. Flat id, taken from `{flat_id}` in the path |
-| `currency` | string | The currency of every amount of the budget. Set at creation, never changed. Default `"EUR"` |
+| `currency` | string | The currency of every amount of the budget. Can be changed while the budget has no expense. Default `"EUR"` |
 | `expenses` | array of expenses | Read only. See [Expenses](#expenses) |
 
-**Currencies.** `currency` is an ISO 4217 code. The supported currencies are `EUR`, `USD`,
-`GBP`, `CHF` and `CAD`; the list is `CURRENCIES` in `server/api/currencies.py`, and all of
-them have two decimals, like the amounts. A budget keeps the currency it was created with: its
-expenses are numbers without a rate, so changing the currency would change what they are
-worth. Another currency means another budget (`POST /flat/{flat_id}/budget/`). The budgets
-that existed before the field are in euros. The API stores and returns amounts as plain
+**Currencies.** `currency` is an ISO 4217 code. The supported currencies are the
+European ones and the US and Canadian dollars: `EUR`, `GBP`, `CHF`, `SEK`, `NOK`, `DKK`, `PLN`,
+`CZK`, `HUF`, `RON`, `USD` and `CAD`; the list is `CURRENCIES` in `server/api/currencies.py`,
+and all of them have two decimals, like the amounts (`ISK`, which has none, is left out). The
+currency of a budget can be changed while it has no expense. From its first expense on it is
+locked: expenses are numbers without a rate, so changing the currency would change what they
+are worth, and one budget never mixes two currencies. The budgets that existed before the
+field are in euros, and follow the same rule. The API stores and returns amounts as plain
 numbers (`"30.00"`); the client formats them with the currency of the budget and the
 conventions of the language of the reader.
 
@@ -771,10 +796,11 @@ currency (`currency: invalid_choice`), plus the shared errors of the flat routes
 ### GET, PUT, PATCH, DELETE /api/v1/flat/{flat_id}/budget/{id}/
 
 - `GET` returns the budget with its expenses, 200.
-- `PUT` and `PATCH` take `name`. Both return the budget, 200. The currency cannot be changed:
-  a `currency` that is not the one of the budget returns 400 with
-  `currency: currency_not_changeable` (the same value is accepted, so a `PUT` can send back
-  what it read).
+- `PUT` and `PATCH` take `name` and `currency`. Both return the budget, 200. The currency
+  changes only while the budget has no expense: once it has one, a `currency` that is not the
+  one of the budget returns 400 with `currency: currency_not_changeable` (the same value is
+  always accepted, so a `PUT` can send back what it read). A currency that is not supported
+  returns `currency: invalid_choice`.
 - `DELETE` returns 204. The expenses of the budget are deleted with it.
 
 Errors: 404 when the budget does not exist or belongs to another flat, plus the shared errors

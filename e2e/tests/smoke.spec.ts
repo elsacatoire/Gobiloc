@@ -53,10 +53,11 @@ test("register, share a flat, a list and an expense between two accounts", async
 	await register(page, first);
 
 	await page.getByLabel("Nom de la colocation").fill(`Coloc ${run}`);
-	// The budget opens with the flat: its currency is chosen here, for good.
+	// The budget opens with the flat: its currency is chosen here, and can be
+	// changed until the first expense.
 	await expect(page.getByLabel("Devise du budget")).toHaveValue("EUR");
 	await expect(
-		page.getByText("La devise ne pourra plus être modifiée"),
+		page.getByText("Tu pourras changer la devise tant que"),
 	).toBeVisible();
 	await page.getByRole("button", { name: "Créer la colocation" }).click();
 	await expect(page.getByText("Ceci est ton espace")).toBeVisible();

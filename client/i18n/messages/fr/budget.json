@@ -17,6 +17,13 @@
 	"summary": {
 		"total": "Total des dépenses\u00a0: <amount>{total}</amount>"
 	},
+	"currency": {
+		"label": "Devise du budget",
+		"option": "{code} – {name}",
+		"editableHint": "Tu peux changer la devise tant que le budget n’a aucune dépense. Après la première dépense, elle ne peut plus être modifiée.",
+		"fixed": "Devise du budget\u00a0: {code} – {name}",
+		"fixedHint": "La devise ne peut plus être modifiée\u00a0: le budget a déjà une dépense."
+	},
 	"balance": {
 		"title": "Soldes des colocataires",
 		"flatmate": "Colocataire",

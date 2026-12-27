@@ -1,6 +1,9 @@
 """What the members of a flat read about each other, in `GET flat/{id}/`."""
 
+from datetime import timedelta
+
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -16,8 +19,10 @@ class FlatmateProfileTest(APITestCase):
             "flatmate",
             self.flat,
             gender="woman",
+            gender_hidden=False,
             pronouns="she/her",
             diet="vegetarian",
+            allergens=["peanuts", "milk"],
             status="away",
             away_until="2027-01-03",
             language="fr",
@@ -48,9 +53,11 @@ class FlatmateProfileTest(APITestCase):
             {
                 "id": self.flatmate.pk,
                 "username": "flatmate",
+                "avatar": "avatar3",
                 "gender": "woman",
                 "pronouns": "she/her",
                 "diet": "vegetarian",
+                "allergens": ["peanuts", "milk"],
                 "status": "away",
                 "away_until": "2027-01-03",
             },
@@ -67,34 +74,91 @@ class FlatmateProfileTest(APITestCase):
             "gender_hidden",
             "pronouns_hidden",
             "diet_hidden",
+            "allergens_hidden",
             "date_joined",
         ):
             self.assertNotIn(field, profile)
 
     def test_hidden_items_are_left_out(self):
-        for field in ("gender", "pronouns", "diet"):
+        items = {"gender", "pronouns", "diet", "allergens"}
+        for field in sorted(items):
             with self.subTest(field=field):
                 User.objects.filter(pk=self.flatmate.pk).update(
-                    gender_hidden=field == "gender",
-                    pronouns_hidden=field == "pronouns",
-                    diet_hidden=field == "diet",
+                    **{f"{item}_hidden": item == field for item in items}
                 )
 
                 profile = self._read(self.reader)
 
                 self.assertNotIn(field, profile)
-                shown = {"gender", "pronouns", "diet"} - {field}
-                self.assertLessEqual(shown, set(profile))
+                self.assertLessEqual(items - {field}, set(profile))
+
+    def test_gender_is_hidden_unless_the_user_shows_it(self):
+        """The default of a new account: gender hidden, the rest shown."""
+        new = self._user(
+            "new",
+            self.flat,
+            gender="man",
+            pronouns="he/him",
+            diet="vegan",
+            allergens=["eggs"],
+        )
+
+        profile = self._read(self.reader, name="new")
+
+        self.assertNotIn("gender", profile)
+        self.assertEqual(profile["pronouns"], "he/him")
+        self.assertEqual(profile["diet"], "vegan")
+        self.assertEqual(profile["allergens"], ["eggs"])
+
+        new.gender_hidden = False
+        new.save()
+        self.assertEqual(self._read(self.reader, name="new")["gender"], "man")
+
+    def test_each_flatmate_has_their_own_avatar(self):
+        User.objects.filter(pk=self.flatmate.pk).update(avatar="avatar5")
+
+        self.assertEqual(self._read(self.reader)["avatar"], "avatar5")
+        self.assertEqual(self._read(self.reader, name="reader")["avatar"], "avatar3")
+
+    def test_the_status_away_ends_after_the_return_date(self):
+        today = timezone.localdate()
+        cases = (
+            (today - timedelta(days=1), False),
+            (today, True),
+            (today + timedelta(days=1), True),
+        )
+        for away_until, still_away in cases:
+            with self.subTest(away_until=away_until):
+                User.objects.filter(pk=self.flatmate.pk).update(away_until=away_until)
+
+                profile = self._read(self.reader)
+
+                if still_away:
+                    self.assertEqual(profile["status"], "away")
+                    self.assertEqual(profile["away_until"], str(away_until))
+                else:
+                    self.assertNotIn("status", profile)
+                    self.assertNotIn("away_until", profile)
+
+    def test_a_status_without_a_date_does_not_end(self):
+        User.objects.filter(pk=self.flatmate.pk).update(away_until=None)
+        self.assertEqual(self._read(self.reader)["status"], "away")
+
+        User.objects.filter(pk=self.flatmate.pk).update(status="do_not_disturb")
+        self.assertEqual(self._read(self.reader)["status"], "do_not_disturb")
 
     def test_empty_items_are_left_out(self):
         self.assertEqual(
             self._read(self.flatmate, name="reader"),
-            {"id": self.reader.pk, "username": "reader"},
+            {"id": self.reader.pk, "username": "reader", "avatar": "avatar3"},
         )
 
     def test_the_status_cannot_be_hidden(self):
         User.objects.filter(pk=self.flatmate.pk).update(
-            gender_hidden=True, pronouns_hidden=True, diet_hidden=True
+            gender_hidden=True,
+            pronouns_hidden=True,
+            diet_hidden=True,
+            allergens_hidden=True,
         )
 
         profile = self._read(self.reader)

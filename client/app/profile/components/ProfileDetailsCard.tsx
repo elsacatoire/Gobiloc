@@ -9,43 +9,44 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/app/components/ui/card";
-import { Checkbox } from "@/app/components/ui/checkbox";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import type { ErrorKey } from "@/i18n/errors";
 import {
-	type Diet,
 	type ProfileDetails,
+	type ProfileItem,
 	type UserStatus,
 	type UserType,
-	diets,
+	emptyProfileItems,
 	userStatuses,
 } from "@/types/UserType";
 import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type React from "react";
 import { useId, useState } from "react";
+import ProfileItemsFields from "./ProfileItemsFields";
 
-// The optional items a user can hide from their flatmates.
-type Item = "gender" | "pronouns" | "diet";
 type Feedback = "saved" | "deleted";
-
-// Free texts are the user's own words, 50 characters at most in the API.
-const TEXT_MAX_LENGTH = 50;
 
 const selectClass =
 	"h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 
 const detailsOf = (user: UserType): ProfileDetails => ({
-	gender: user.gender ?? null,
-	gender_hidden: user.gender_hidden ?? false,
-	pronouns: user.pronouns ?? null,
-	pronouns_hidden: user.pronouns_hidden ?? false,
-	diet: user.diet ?? null,
-	diet_hidden: user.diet_hidden ?? false,
+	gender: user.gender ?? emptyProfileItems.gender,
+	gender_hidden: user.gender_hidden ?? emptyProfileItems.gender_hidden,
+	pronouns: user.pronouns ?? emptyProfileItems.pronouns,
+	pronouns_hidden: user.pronouns_hidden ?? emptyProfileItems.pronouns_hidden,
+	diet: user.diet ?? emptyProfileItems.diet,
+	diet_hidden: user.diet_hidden ?? emptyProfileItems.diet_hidden,
+	allergens: user.allergens ?? emptyProfileItems.allergens,
+	allergens_hidden: user.allergens_hidden ?? emptyProfileItems.allergens_hidden,
 	status: user.status ?? null,
 	away_until: user.away_until ?? null,
 });
+
+// What deleting an item sends: null, or an empty list.
+const deleted = (item: ProfileItem): Partial<ProfileDetails> =>
+	item === "allergens" ? { allergens: [] } : { [item]: null };
 
 type ProfileDetailsCardProps = {
 	userId: number;
@@ -55,8 +56,8 @@ type ProfileDetailsCardProps = {
 	onSaved?: (profile: UserType) => void;
 };
 
-// The optional data of the user's own profile: gender, pronouns, diet and
-// status. Each item can be filled, changed, deleted and hidden from the
+// The optional data of the user's own profile: gender, pronouns, diet, food
+// allergies and status. Each item can be filled, changed, deleted and hidden from the
 // flatmates; nothing is preselected.
 const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 	userId,
@@ -117,55 +118,25 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 		);
 	};
 
-	// The controls shared by the three items: hide it, delete it.
-	const itemControls = (item: Item) => (
-		<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-			<div className="flex items-center gap-2">
-				<Checkbox
-					id={`${id}-${item}-hidden`}
-					checked={form[`${item}_hidden`]}
-					onCheckedChange={(checked) =>
-						change({ [`${item}_hidden`]: checked === true })
-					}
-				/>
-				<Label htmlFor={`${id}-${item}-hidden`}>{t("hide")}</Label>
-			</div>
-			{saved[item] !== null && (
+	// Deletes one item at once, when the server has it.
+	const deleteButton = (item: ProfileItem) => {
+		const given =
+			item === "allergens" ? saved.allergens.length > 0 : saved[item] !== null;
+		return (
+			given && (
 				<Button
 					type="button"
 					variant="ghost"
 					size="sm"
 					disabled={isSaving}
-					onClick={() => send({ [item]: null }, "deleted")}
+					onClick={() => send(deleted(item), "deleted")}
 				>
 					<Trash2 aria-hidden="true" />
 					{t("delete")}
 				</Button>
-			)}
-		</div>
-	);
-
-	const textItem = (item: "gender" | "pronouns", label: string) => (
-		// biome-ignore lint/a11y/useSemanticElements: a fieldset needs a legend, and the label of the field already names the group
-		<div
-			role="group"
-			aria-labelledby={`${id}-${item}-label`}
-			className="flex flex-col gap-2"
-		>
-			<Label id={`${id}-${item}-label`} htmlFor={`${id}-${item}`}>
-				{label}
-			</Label>
-			<Input
-				type="text"
-				id={`${id}-${item}`}
-				value={form[item] ?? ""}
-				maxLength={TEXT_MAX_LENGTH}
-				autoComplete="off"
-				onChange={(event) => change({ [item]: event.target.value })}
-			/>
-			{itemControls(item)}
-		</div>
-	);
+			)
+		);
+	};
 
 	return (
 		<Card>
@@ -175,35 +146,11 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 			</CardHeader>
 			<CardContent>
 				<form onSubmit={handleSubmit} className="flex flex-col gap-6">
-					{textItem("gender", t("genderLabel"))}
-					{textItem("pronouns", t("pronounsLabel"))}
-
-					{/* biome-ignore lint/a11y/useSemanticElements: same as the text items */}
-					<div
-						role="group"
-						aria-labelledby={`${id}-diet-label`}
-						className="flex flex-col gap-2"
-					>
-						<Label id={`${id}-diet-label`} htmlFor={`${id}-diet`}>
-							{t("dietLabel")}
-						</Label>
-						<select
-							id={`${id}-diet`}
-							value={form.diet ?? ""}
-							onChange={(event) =>
-								change({ diet: (event.target.value || null) as Diet | null })
-							}
-							className={selectClass}
-						>
-							<option value="">{t("notGiven")}</option>
-							{diets.map((diet) => (
-								<option key={diet} value={diet}>
-									{t(`diet.${diet}`)}
-								</option>
-							))}
-						</select>
-						{itemControls("diet")}
-					</div>
+					<ProfileItemsFields
+						value={form}
+						onChange={change}
+						itemActions={deleteButton}
+					/>
 
 					<div className="flex flex-col gap-2">
 						<Label htmlFor={`${id}-status`}>{t("statusLabel")}</Label>
@@ -236,11 +183,18 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 								<Input
 									type="date"
 									id={`${id}-away-until`}
+									aria-describedby={`${id}-away-until-hint`}
 									value={form.away_until ?? ""}
 									onChange={(event) =>
 										change({ away_until: event.target.value || null })
 									}
 								/>
+								<p
+									id={`${id}-away-until-hint`}
+									className="text-sm text-gray-600"
+								>
+									{t("awayUntilHint")}
+								</p>
 							</>
 						)}
 					</div>

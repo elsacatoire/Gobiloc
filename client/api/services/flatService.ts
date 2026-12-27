@@ -16,7 +16,8 @@ export const fetchFlatshare = async (): Promise<FlatType> => {
 export const createFlat = async (flat: {
 	name: string;
 	description: string | null;
-	// The currency of the budget created with the flat; it cannot be changed.
+	// The currency of the budget created with the flat; it can be changed on
+	// the budget page until the first expense.
 	currency: Currency;
 }): Promise<FlatType> => {
 	try {

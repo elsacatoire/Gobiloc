@@ -19,8 +19,8 @@ import { Label } from "../../ui/label";
 
 // Form shown to a user who has no flat yet: creates the flat, then refreshes
 // the user so that the rest of the app sees the new flat id. The budget of the
-// flat is opened with it, so its currency is chosen here, with a warning: it
-// cannot be changed afterwards.
+// flat is opened with it, so its currency is chosen here, with a notice: it
+// can be changed until the first expense, not after.
 const CreateFlatCard: React.FC = () => {
 	const t = useTranslations("home.createFlat");
 	const tCommon = useTranslations("common");

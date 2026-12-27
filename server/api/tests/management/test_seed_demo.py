@@ -34,6 +34,31 @@ class SeedDemoCommandTest(TestCase):
         user = User.objects.get(email="alice@demo.gobiloc.test")
         self.assertTrue(user.check_password(PASSWORD))
 
+    def test_gives_the_accounts_some_profile_data(self):
+        self.seed(password=PASSWORD)
+
+        alice = User.objects.get(email="alice@demo.gobiloc.test")
+        bob = User.objects.get(email="bob@demo.gobiloc.test")
+        self.assertEqual(alice.pronouns, "she/her")
+        self.assertEqual(alice.diet, "vegetarian")
+        self.assertEqual(alice.allergens, ["peanuts"])
+        self.assertIs(alice.gender_hidden, True)
+        self.assertIs(bob.diet_hidden, True)
+        self.assertEqual(bob.status, "away")
+        self.assertFalse(bob.status_has_ended)
+
+    def test_running_twice_keeps_a_profile_changed_by_hand(self):
+        self.seed(password=PASSWORD)
+        User.objects.filter(email="alice@demo.gobiloc.test").update(
+            pronouns="they/them", allergens=[]
+        )
+
+        self.seed(password=PASSWORD)
+
+        alice = User.objects.get(email="alice@demo.gobiloc.test")
+        self.assertEqual(alice.pronouns, "they/them")
+        self.assertEqual(alice.allergens, [])
+
     def test_running_twice_creates_nothing_more(self):
         # Given
         self.seed(password=PASSWORD)
