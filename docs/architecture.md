@@ -237,13 +237,13 @@ sequenceDiagram
 
 | File | Role |
 |---|---|
-| `client/context/AuthContext.tsx` | `AuthProvider` wraps the whole app (`client/app/layout.tsx`). It holds the current user and provides `loginUser`, `logoutUser` and `refreshUserData` |
+| `client/context/AuthContext.tsx` | `AuthProvider` wraps the whole app (`client/app/layout.tsx`). It holds the current user and provides `login`, `logoutUser` and `refreshUserData` |
 | `client/utils/auth/authUtils.ts` | `getAuthToken`, `getRefreshToken`, `saveTokens`: read and write the tokens |
 | `client/utils/auth/useAuth.ts` | Hook that returns the user and `isAuthenticated` |
 | `client/utils/auth/isAuth.tsx` | Wrapper for a page: a logged-out visitor is sent to `/login` |
 | `client/utils/api.ts` | The two Axios clients, which add the token to each request |
 
-**Storing the tokens.** At login, `loginUser` posts the form to `/api/v1/token/`, then writes
+**Storing the tokens.** At login, `login` posts the form to `/api/v1/token/`, then writes
 to the browser's `localStorage`:
 
 | Key | Content |
