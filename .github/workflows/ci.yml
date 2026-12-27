@@ -160,6 +160,7 @@ jobs:
             steady="Three more runs gave no diff."
           else
             steady="**Three more runs gave a diff: these screenshots are not steady, do not commit them.**"
+            echo "unsteady=true" >> "$GITHUB_OUTPUT"
           fi
           {
             echo "### Screenshots recorded"
@@ -169,6 +170,15 @@ jobs:
             echo "gh run download $RUN_ID --name visual-baselines --dir e2e/tests/__screenshots__/linux"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # What moved between two runs of the same code, to find the cause.
+      - name: Upload the diffs of unsteady screenshots
+        if: ${{ !cancelled() && steps.record.outputs.unsteady == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-unsteady
+          path: e2e/test-results/
+          if-no-files-found: ignore
 
       - name: Upload the recorded screenshots
         if: ${{ !cancelled() && steps.record.outcome == 'success' }}
