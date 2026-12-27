@@ -2,7 +2,7 @@
 name: review-writing
 description: "Review the interface texts of Gobiloc (French, inclusive French, English) against the writing rules and the lexicon: typography, tu/vous, sentence case, vocabulary, gendered wording, sentences built from pieces, missing translations. Use after adding or changing a text in client/i18n/messages/, before a pull request that touches the catalogs, when someone asks to proofread or check the wording, or runs /review-writing. It reports; it fixes only when asked."
 argument-hint: "[diff | all | <namespace>] [fix]  (empty: diff against main)"
-allowed-tools: Read, Grep, Glob, Edit, Bash(git diff:*), Bash(git status:*), Bash(git merge-base:*), Bash(grep:*), Bash(npm --prefix client run:*)
+allowed-tools: Read, Grep, Glob, Edit, Bash(git diff:*), Bash(git status:*), Bash(git merge-base:*), Bash(npm --prefix client run:*)
 ---
 
 # Review writing: check the texts against the rules
@@ -17,18 +17,16 @@ first, entirely. Do not review from memory.
    - a namespace (`budget`): that file in every language and in the overlay.
    `fix` after the scope: apply the fixes (step 6). Without it, report only.
 
-2. **Mechanical checks.** Run them on the scope; each hit is a finding unless it is ICU syntax.
+2. **Mechanical checks.** Run the test of the catalogs and report what it prints:
 
    ```bash
-   cd client/i18n/messages
-   grep -rnE "'|‘|\.\.\.|  | \"$" fr en --include=*.json          # apostrophes, ellipsis, spaces
-   grep -rnE '[^0][:;!?]( |"|<)' fr --include=*.json              # French: no \u00a0 before : ; ! ?
-   grep -rnE ' [:;!?]' en --include=*.json                        # English: a space before : ; ! ?
-   grep -rnE '<[a-z]+> | </[a-z]+>' fr en --include=*.json        # a space inside a tag
+   npm --prefix client run test -- messages
    ```
 
-   `npm --prefix client run test -- messages` checks the rest by itself: same keys, variables
-   and tags in every language and in the overlay, valid ICU, typography.
+   It checks, for every language and for the overlay: the same keys, variables and tags, valid
+   ICU, and the typography (apostrophes, ellipsis, non-breaking spaces before `:` `;` `!` `?`
+   in French, no space before them in English, no space inside a tag). It does not read the
+   words: the next steps do.
 
 3. **Read every text of the scope**, key by key, the French one next to the English one, and
    check, in this order:
@@ -65,8 +63,8 @@ first, entirely. Do not review from memory.
 6. **Fix** (only with `fix`, or when the user says so after the report). Edit the catalogs;
    keep keys, variables and tags. Change the same key in every language when the meaning
    changes, and the overlay text when its base text changes. Update the tests of
-   `client/__test__/` and `e2e/tests/` that quote a changed text (in a test, write a normal
-   space where the text has `\u00a0`: the test libraries normalise spaces). Then:
+   `client/__test__/` and `e2e/tests/` that quote a changed text (where the text has `\u00a0`, a test writes a normal
+   space for `toHaveTextContent` and `getByText`, and `\u00a0` for `getByRole(…, { name })`). Then:
 
    ```bash
    npm --prefix client run format

@@ -237,3 +237,79 @@ describe.each(inclusiveLocales)("inclusive overlay of %s", (locale) => {
 		).toEqual([]);
 	});
 });
+
+// What breaks the typography rules of .claude/rules/writing.md in a text.
+const typographyProblems = (text: string, locale: string) => {
+	const problems: string[] = [];
+	if (/['‘]/.test(text)) problems.push("straight or opening apostrophe");
+	if (text.includes("...")) problems.push("three dots");
+	if (/ {2}|^\s|\s$/.test(text)) problems.push("extra space");
+	if (/<\w+>\s|\s<\/\w+>/.test(text)) problems.push("space inside a tag");
+	if (locale === "fr") {
+		if (/[^\u00a0][:;!?]|^[:;!?]/.test(text))
+			problems.push("no non-breaking space before : ; ! ?");
+		if (/«[^\u00a0]|[^\u00a0]»/.test(text))
+			problems.push("no non-breaking space inside « »");
+		if (/[“”]/.test(text)) problems.push("English quotation marks");
+	} else if (/\s[:;!?]/.test(text)) {
+		problems.push("space before : ; ! ?");
+	}
+	return problems;
+};
+
+describe("typographyProblems", () => {
+	it("accepts texts that follow the rules", () => {
+		expect(
+			typographyProblems(
+				"Tu n’as pas de compte\u00a0? <link>Créer un compte</link>",
+				"fr",
+			),
+		).toEqual([]);
+		expect(
+			typographyProblems("«\u00a0Supprimer\u00a0»\u00a0: oui…", "fr"),
+		).toEqual([]);
+		expect(typographyProblems("Don’t have one? “Yes”: no…", "en")).toEqual([]);
+	});
+
+	it("reports each broken rule", () => {
+		expect(typographyProblems("Tu n'as pas de compte ?", "fr")).toEqual([
+			"straight or opening apostrophe",
+			"no non-breaking space before : ; ! ?",
+		]);
+		expect(typographyProblems("Chargement...", "fr")).toEqual(["three dots"]);
+		expect(typographyProblems("à<link> Gobiloc</link> ", "fr")).toEqual([
+			"extra space",
+			"space inside a tag",
+		]);
+		expect(typographyProblems("« Oui » ou “non”", "fr")).toEqual([
+			"no non-breaking space inside « »",
+			"English quotation marks",
+		]);
+		expect(typographyProblems("Copied !", "en")).toEqual([
+			"space before : ; ! ?",
+		]);
+	});
+});
+
+describe.each(locales)("typography of %s", (locale) => {
+	const problemsOf = (catalog: Catalog) =>
+		flatten(catalog).flatMap(([key, text]) =>
+			typographyProblems(text, locale).map((problem) => `${key}: ${problem}`),
+		);
+
+	it("follows the writing rules", () => {
+		expect(problemsOf(getMessages(locale))).toEqual([]);
+	});
+
+	if ((inclusiveLocales as readonly string[]).includes(locale)) {
+		it("follows the writing rules in the inclusive overlay", () => {
+			expect(
+				problemsOf(
+					inclusiveOverlays[
+						locale as (typeof inclusiveLocales)[number]
+					] as Catalog,
+				),
+			).toEqual([]);
+		});
+	}
+});
