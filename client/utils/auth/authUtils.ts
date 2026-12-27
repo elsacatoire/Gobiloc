@@ -27,7 +27,6 @@ export const clearSession = () => {
 	if (typeof window === "undefined") return;
 	localStorage.removeItem("authTokens");
 	localStorage.removeItem("user");
-	localStorage.removeItem("flatmates");
 	if (window.location.pathname !== "/login") {
 		// eslint-disable-next-line @next/next/no-location-assign-relative-destination -- called outside React, where the router is not available
 		window.location.assign("/login");

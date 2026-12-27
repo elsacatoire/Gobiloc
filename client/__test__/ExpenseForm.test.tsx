@@ -27,7 +27,7 @@ const submit = () =>
 	fireEvent.submit(screen.getByRole("button", { name: "Ajouter une dépense" }));
 
 beforeEach(() => {
-	(useAuth as jest.Mock).mockReturnValue({ curentUserId: 4 });
+	(useAuth as jest.Mock).mockReturnValue({ user: { user_id: 4 } });
 	renderWithIntl(
 		<ExpenseForm budgetId={9} currency="CHF" onExpenseAdded={onExpenseAdded} />,
 	);

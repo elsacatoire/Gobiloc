@@ -18,9 +18,6 @@ jest.mock("@/utils/api", () => ({
 	API_URL: "http://api.test/api/v1",
 	default: { post: jest.fn(() => Promise.resolve({})) },
 }));
-jest.mock("@/api/services/flatService", () => ({
-	fetchFlatshare: jest.fn(() => Promise.resolve({ id: 2, name: "Rue Malbec" })),
-}));
 jest.mock("@/api/services/userService", () => ({
 	fetchCurrentUser: jest.fn(),
 	savePreferences: jest.fn(),

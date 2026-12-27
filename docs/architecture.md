@@ -254,10 +254,8 @@ to the browser's `localStorage`:
 | `authTokens` | `{"access": "…", "refresh": "…"}` |
 | `user` | The decoded access token: `user_id`, `username`, `flat_id`, `exp`… |
 
-The home page also stores the list of flatmates under `flatmates`.
-
 **Logging out.** `logoutUser` posts the refresh token to `/api/v1/token/logout/`, without
-waiting for the answer, then removes the three keys and goes to `/login`. The local logout
+waiting for the answer, then removes the two keys and goes to `/login`. The local logout
 happens even when that request fails.
 
 **Sending the token.** Both Axios clients have a request interceptor that reads the access

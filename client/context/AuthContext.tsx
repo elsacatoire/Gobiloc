@@ -1,6 +1,5 @@
 "use client";
 
-import { fetchFlatshare } from "@/api/services/flatService";
 import { fetchCurrentUser } from "@/api/services/userService";
 import type { ErrorKey } from "@/i18n/errors";
 import {
@@ -9,7 +8,6 @@ import {
 	forgetAccountPreferencesRead,
 	markAccountPreferencesRead,
 } from "@/i18n/preferences";
-import type { FlatType } from "@/types/FlatType";
 import type { DecodedToken } from "@/types/TokenType";
 import apiClient, { API_URL } from "@/utils/api";
 import { getRefreshToken } from "@/utils/auth/authUtils";
@@ -19,19 +17,15 @@ import { createContext, useEffect, useState } from "react";
 
 const AuthContext = createContext<{
 	user: DecodedToken | null;
-	flatshare: FlatType | null;
 	login: (email: string, password: string) => Promise<ErrorKey | null>;
 	logoutUser: () => void;
 	refreshUserData: () => Promise<void>;
-	curentUserId: number | null;
 	isReady: boolean;
 }>({
 	user: null,
-	flatshare: null,
 	login: async () => null,
 	logoutUser: () => {},
 	refreshUserData: async () => {},
-	curentUserId: null,
 	isReady: false,
 });
 
@@ -39,21 +33,9 @@ const AuthContext = createContext<{
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const router = useRouter();
 	const [user, setUser] = useState<DecodedToken | null>(null);
-	const [curentUserId, setCurentUserId] = useState<number | null>(null);
-	const [flatshare, setFlatshare] = useState<FlatType | null>(null);
 	const [authTokens, setAuthTokens] = useState<string | null>(null);
 	// False until the stored session has been read: guards wait for it.
 	const [isReady, setReady] = useState(false);
-
-	// Method to get the flatshare data
-	const fetchFlatshareData = async () => {
-		try {
-			const data = await fetchFlatshare();
-			setFlatshare(data);
-		} catch (error) {
-			console.error("Failed to fetch flatshare data", error);
-		}
-	};
 
 	// Copy the language and the writing style of the account, the source of
 	// truth for a logged-in user, to the cookies the server layout reads. True
@@ -91,12 +73,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 					const restoredUser: DecodedToken = JSON.parse(storedUser);
 					setAuthTokens(storedTokens);
 					setUser(restoredUser);
-					setCurentUserId(restoredUser.user_id);
-					if (restoredUser.flat_id) {
-						fetchFlatshare()
-							.then(setFlatshare)
-							.catch(() => undefined);
-					}
 					// The choices may have changed on another device: the account
 					// is read once per browser session, not at every page load.
 					if (!accountPreferencesWereRead()) {
@@ -150,13 +126,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		const decodedUser = jwtDecode<DecodedToken>(data.access);
 		setAuthTokens(JSON.stringify(data));
 		setUser(decodedUser);
-		setCurentUserId(decodedUser.user_id);
 		localStorage.setItem("authTokens", JSON.stringify(data));
 		localStorage.setItem("user", JSON.stringify(decodedUser));
 
-		if (decodedUser.flat_id) {
-			fetchFlatshareData();
-		}
 		const choicesChanged = await applyAccountChoices();
 		router.push("/");
 		if (choicesChanged) {
@@ -172,7 +144,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 			const response = await fetchCurrentUser();
 			// The user route does not send the id: keep the one of the token.
 			const userData = {
-				user_id: user?.user_id ?? curentUserId ?? 0,
+				user_id: user?.user_id ?? 0,
 				username: response[0].username,
 				flat_id: response[0].flat_share_id,
 				avatar: response[0].avatar,
@@ -192,13 +164,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
 	// Read the user again after they created, joined or left a flat.
 	const refreshUserData = async () => {
-		const flatId = await updateUser();
-		if (flatId) {
-			await fetchFlatshareData();
-		} else {
-			setFlatshare(null);
-			localStorage.removeItem("flatmates");
-		}
+		await updateUser();
 	};
 
 	// Method to logout the user
@@ -214,18 +180,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		router.push("/login");
 		localStorage.removeItem("authTokens");
 		localStorage.removeItem("user");
-		localStorage.removeItem("flatmates");
 		forgetAccountPreferencesRead();
 		setUser(null);
 	};
 
 	const contextData = {
 		user,
-		flatshare,
 		login,
 		logoutUser,
 		refreshUserData,
-		curentUserId,
 		isReady,
 	};
 

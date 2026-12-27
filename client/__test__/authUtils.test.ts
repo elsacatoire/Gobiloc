@@ -22,12 +22,11 @@ describe("tokens in localStorage", () => {
 });
 
 describe("clearSession", () => {
-	it("removes the tokens, the user and the flatmates", () => {
+	it("removes the tokens and the user", () => {
 		// On the login page already: no navigation, which jsdom cannot do.
 		window.history.pushState({}, "", "/login");
 		saveTokens("access-1", "refresh-1");
 		localStorage.setItem("user", "{}");
-		localStorage.setItem("flatmates", "[]");
 
 		clearSession();
 

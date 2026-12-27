@@ -30,7 +30,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 	const [title, setTitle] = useState("");
 	const [amount, setAmount] = useState("");
 	const [date, setDate] = useState("");
-	const { curentUserId } = useAuth();
+	const { user } = useAuth();
 
 	const [error, setError] = useState<ErrorKey | null>(null);
 
@@ -39,7 +39,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 		setError(null);
 
 		const value = Number.parseFloat(amount);
-		if (!curentUserId || !title.trim() || !date || !(value > 0)) {
+		if (!user?.user_id || !title.trim() || !date || !(value > 0)) {
 			setError("expenseInvalid");
 			return;
 		}
@@ -48,7 +48,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 			description: title.trim(),
 			amount: value,
 			date: new Date(date),
-			user: curentUserId,
+			user: user.user_id,
 			budget: budgetId,
 		};
 		try {
