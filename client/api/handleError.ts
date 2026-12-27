@@ -1,3 +1,4 @@
+import { apiErrorKey, statusErrorKey } from "@/api/apiError";
 import { AppError, type ErrorKey } from "@/i18n/errors";
 import { isAxiosError } from "axios";
 
@@ -13,15 +14,11 @@ export const handleError = (error: unknown): ErrorKey => {
 		if (!error.response) {
 			return "serverUnreachable";
 		}
-		if (error.response.status === 403) {
-			return "forbidden";
-		}
-		if (error.response.status === 404) {
-			return "notFound";
-		}
-		if (error.response.status === 429) {
-			return "tooManyAttempts";
-		}
+		// The code sent by the API, else the message of the status: a code this
+		// client does not know yet must not break it.
+		return (
+			apiErrorKey(error) ?? statusErrorKey(error.response.status) ?? "unknown"
+		);
 	}
 
 	return "unknown";

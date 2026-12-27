@@ -1,4 +1,4 @@
-import { apiErrorFields } from "@/api/apiError";
+import { apiErrorKey, statusErrorKey } from "@/api/apiError";
 import type { ErrorKey } from "@/i18n/errors";
 import { isAxiosError } from "axios";
 
@@ -28,30 +28,15 @@ export const checkRegistration = (fields: {
 	return null;
 };
 
-// The key of the message for a refused registration, from the answer of the server.
+// The key of the message for a refused registration: the code sent by the
+// API, else the message of the status.
 export const registrationError = (error: unknown): ErrorKey => {
 	if (!isAxiosError(error) || !error.response) {
 		return "serverUnreachable";
 	}
-	const { status, data } = error.response;
-	const refused = apiErrorFields(data);
-	if (status === 429) {
-		return "tooManyAttempts";
-	}
-	if (status === 409 && refused.includes("email")) {
-		return "emailTaken";
-	}
-	if (status === 409 && refused.includes("username")) {
-		return "usernameTaken";
-	}
-	if (refused.includes("password")) {
-		return "passwordRefused";
-	}
-	if (refused.includes("email")) {
-		return "emailRefused";
-	}
-	if (refused.includes("username")) {
-		return "usernameRefused";
-	}
-	return "registrationFailed";
+	return (
+		apiErrorKey(error) ??
+		statusErrorKey(error.response.status) ??
+		"registrationFailed"
+	);
 };

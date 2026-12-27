@@ -1,3 +1,4 @@
+import { apiErrorKey } from "@/api/apiError";
 import { AppError } from "@/i18n/errors";
 import type { FlatType } from "@/types/FlatType";
 import apiClient, { apiFlatClient } from "@/utils/api";
@@ -19,7 +20,7 @@ export const createFlat = async (flat: {
 		const response = await apiClient.post("/flat/", flat);
 		return response.data;
 	} catch (error) {
-		throw new AppError("flatCreateFailed");
+		throw new AppError(apiErrorKey(error) ?? "flatCreateFailed");
 	}
 };
 

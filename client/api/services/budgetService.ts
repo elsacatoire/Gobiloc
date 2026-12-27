@@ -1,3 +1,4 @@
+import { apiErrorKey } from "@/api/apiError";
 import { AppError } from "@/i18n/errors";
 import type { BudgetType, FlatmateBalanceType } from "@/types/BudgetType";
 import type { ExpenseDTO, ExpenseType } from "@/types/ExpenseType";
@@ -25,7 +26,7 @@ export const createExpense = async (
 		);
 		return response.data;
 	} catch (error) {
-		throw new AppError("expenseCreateFailed");
+		throw new AppError(apiErrorKey(error) ?? "expenseCreateFailed");
 	}
 };
 
