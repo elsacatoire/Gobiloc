@@ -71,7 +71,7 @@ Words are given in sentence case, as in a title or a button.
 | Go to the next step (not used yet) | Continuer | Continue | fr: suivant, poursuivre · en: next, proceed | reserved for the day a flow has several steps |
 | Pass a step (not used yet) | Passer | Skip | fr: ignorer, sauter · en: ignore, pass | |
 | Go one step back (not used yet) | Retour | Back | fr: précédent, revenir · en: previous, return | |
-| Close a dialog (not used yet) | Fermer | Close | fr: quitter · en: dismiss, exit | |
+| Close a dialog | Fermer | Close | fr: quitter · en: dismiss, exit | |
 | Write to the team | Nous contacter, Contact (menu) | Contact us, Contact | | |
 
 ## Recurring wordings

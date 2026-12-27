@@ -2,13 +2,9 @@
 
 import { handleError } from "@/api/handleError";
 import { updateProfile } from "@/api/services/userService";
+import { AppDialogContent } from "@/app/components/customsComponents/common/AppDialogContent";
 import { Button } from "@/app/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogTitle,
-	DialogTrigger,
-} from "@/app/components/ui/dialog";
+import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 import type { ErrorKey } from "@/i18n/errors";
 import { AVATARS, DEFAULT_AVATAR, avatarSrc } from "@/utils/avatar";
@@ -82,7 +78,7 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 					<Pencil color="teal" className="h-7 w-7" />
 				</button>
 			</DialogTrigger>
-			<DialogContent>
+			<AppDialogContent>
 				<DialogTitle>{t("title")}</DialogTitle>
 				<form onSubmit={handleSubmit}>
 					<div className="flex flex-col gap-5">
@@ -141,7 +137,7 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 						</div>
 					</div>
 				</form>
-			</DialogContent>
+			</AppDialogContent>
 		</Dialog>
 	);
 };

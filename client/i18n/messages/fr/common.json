@@ -1,6 +1,9 @@
 {
 	"loading": "Chargement…",
 	"errorMessage": "Erreur\u00a0: {message}",
+	"dialog": {
+		"close": "Fermer"
+	},
 	"language": {
 		"label": "Langue"
 	},

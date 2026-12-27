@@ -1,6 +1,9 @@
 {
 	"loading": "Loading…",
 	"errorMessage": "Error: {message}",
+	"dialog": {
+		"close": "Close"
+	},
 	"language": {
 		"label": "Language"
 	},
