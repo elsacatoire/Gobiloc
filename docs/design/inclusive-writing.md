@@ -96,15 +96,17 @@ This keeps the overlay small and makes the standard style already respectful.
 
 ### 5. The default style
 
-**Open decision, for Elsa.** Two options:
+**Decided by Elsa (review of #172, 2026-12-27): standard by default, inclusive when really
+needed.**
 
-- **Standard by default (recommended)**: the base, written neutral first (decision 4), is what a
-  new visitor sees; inclusive writing is one click away. It is the safest for screen readers and
-  for readers with dyslexia, who are the ones a default can hurt.
-- **Inclusive by default**: states the project's position at first sight; the people who
-  struggle with it must find the switch first.
+The base, written neutral first (decision 4), is what a new visitor sees; inclusive writing is
+one click away. It is the safest for screen readers and for readers with dyslexia, who are the
+ones a default can hurt.
 
-The design works the same with either: the default is one constant.
+The other option, inclusive by default, was not kept: it states the project's position at first
+sight, but the people who struggle with it must find the switch first.
+
+The default is one constant in the code.
 
 ### 6. Where the choice is stored
 
