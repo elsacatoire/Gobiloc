@@ -10,6 +10,19 @@
 - No hard-coded URL. The address of the API comes from one place (an environment variable read
   by the client). It is `NEXT_PUBLIC_API_URL`, read in `utils/api.ts` only.
 
+## Loading data and showing status
+
+- A page or a component loads its data with `useLoad(fetcher)` (`client/utils/useLoad.ts`), which
+  returns `{ data, setData, isLoading, error }`. No `useEffect` with a `didMountRef` guard and a
+  `try / catch / finally` in a page. Options: `enabled` (wait for a user or a flat), `key` (load
+  again when it changes).
+- While it loads, or when the load failed, the page shows
+  `<PageStatus isLoading={isLoading} error={error} />`.
+- The error of a form or of an action is `<ErrorMessage error={error} />`. No hand-written
+  `<p role="alert">{tErrors(error)}</p>`: the two components, in
+  `app/components/customsComponents/common/`, are the only places that show an error key, and
+  the only ones that decide how it looks.
+
 ## Session
 
 - `client/utils/auth/session.ts` is the only file that reads or writes `localStorage` and that
