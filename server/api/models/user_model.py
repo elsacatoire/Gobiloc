@@ -3,6 +3,9 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+# The avatars a user can pick: file names, without extension, of the client.
+AVATAR_CHOICES = [("avatar3", "Avatar 3"), ("avatar5", "Avatar 5")]
+
 
 class User(AbstractUser):
     """
@@ -34,6 +37,10 @@ class User(AbstractUser):
         blank=True,
     )
     phone = models.CharField(max_length=20, null=True)
+    # One of the pictures shipped with the client (client/public/images/).
+    avatar = models.CharField(
+        max_length=20, choices=AVATAR_CHOICES, default=AVATAR_CHOICES[0][0]
+    )
     date_updated = models.DateTimeField(auto_now=True)
     # password and username already exists in AbstractUser
     USERNAME_FIELD = "email"

@@ -18,6 +18,7 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
 
         # Add custom claims
         token["username"] = user.username
+        token["avatar"] = user.avatar
         token["flat_id"] = (
             getattr(user, "flat_share", None).id if user.flat_share else None
         )

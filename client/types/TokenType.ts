@@ -6,4 +6,5 @@ export type DecodedToken = {
 	user_id: number;
 	username: string;
 	flat_id: number | null;
+	avatar?: string;
 };

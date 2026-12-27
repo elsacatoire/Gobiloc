@@ -11,7 +11,14 @@ from api.models.user_model import User
 class UserSerializer(ModelSerializer):
     class Meta:
         model = User
-        fields = ("username", "email", "password", "date_joined", "flat_share_id")
+        fields = (
+            "username",
+            "email",
+            "password",
+            "date_joined",
+            "flat_share_id",
+            "avatar",
+        )
         extra_kwargs = {
             "password": {"write_only": True},
             "date_joined": {"read_only": True},

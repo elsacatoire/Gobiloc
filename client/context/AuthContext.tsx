@@ -138,6 +138,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 				user_id: user?.user_id ?? curentUserId ?? 0,
 				username: response[0].username,
 				flat_id: response[0].flat_share_id,
+				avatar: response[0].avatar,
 				token_type: user?.token_type || "",
 				exp: user?.exp || 0,
 				iat: user?.iat || 0,

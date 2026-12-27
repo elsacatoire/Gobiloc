@@ -5,6 +5,7 @@ import {
 	CardTitle,
 } from "@/app/components/ui/card";
 import { useAuth } from "@/utils/auth/useAuth";
+import { avatarSrc } from "@/utils/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { AtSign, Atom } from "lucide-react";
@@ -16,16 +17,18 @@ import FlatshareDetails from "./FlatshareDetails";
 type UserProfileProps = {
 	username?: string;
 	email?: string;
-	avatarUrl?: string;
-	colocName?: string;
+	avatar?: string;
 	joinedDate?: string;
+	// Called after the profile was saved, to read it again.
+	onProfileSaved: () => Promise<void> | void;
 };
 
 const UserProfileCard: React.FC<UserProfileProps> = ({
 	username,
-	avatarUrl,
+	avatar,
 	email: mail,
 	joinedDate,
+	onProfileSaved,
 }) => {
 	const { user } = useAuth();
 
@@ -39,15 +42,19 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 				<CardHeader className="flex gap-5">
 					<div className="flex flex-row justify-between items-center">
 						<Avatar
-							src={avatarUrl || ""}
+							src={avatarSrc(avatar)}
 							alt={`${username}'s avatar`}
 							style="w-20 md:w-32 h-20 md:h-32"
 						/>
 						<div className="p-4">
-							<EditUserProfile
-								initialName={username}
-								initialAvatar={avatarUrl}
-							/>
+							{user && (
+								<EditUserProfile
+									userId={user.user_id}
+									initialName={username}
+									initialAvatar={avatar}
+									onSaved={onProfileSaved}
+								/>
+							)}
 						</div>
 					</div>
 					<div>

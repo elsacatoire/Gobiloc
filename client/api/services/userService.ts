@@ -1,5 +1,6 @@
 import type { UserType } from "@/types/UserType";
 import apiClient from "@/utils/api";
+import { isAxiosError } from "axios";
 
 export const fetchCurrentUser = async () => {
 	//if (!user) return;
@@ -19,6 +20,23 @@ export const deleteAccount = async (userId: number): Promise<void> => {
 	} catch (error) {
 		throw new Error(
 			"Erreur lors de la suppression du compte. Veuillez réessayer.",
+		);
+	}
+};
+
+export const updateProfile = async (
+	userId: number,
+	profile: { username: string; avatar: string },
+): Promise<UserType> => {
+	try {
+		const response = await apiClient.patch(`/user/${userId}/`, profile);
+		return response.data;
+	} catch (error) {
+		if (isAxiosError(error) && error.response?.data?.username) {
+			throw new Error("Ce pseudo est déjà pris.");
+		}
+		throw new Error(
+			"Erreur lors de l'enregistrement du profil. Veuillez réessayer.",
 		);
 	}
 };

@@ -2,6 +2,7 @@
 
 import Avatar from "@/app/profile/components/Avatar";
 import { useAuth } from "@/utils/auth/useAuth";
+import { avatarSrc } from "@/utils/avatar";
 import {
 	CalendarFold,
 	MessageCircleMore,
@@ -23,8 +24,8 @@ const menuItems = [
 ];
 
 export function NavBarDesktop() {
-	const { isAuthenticated } = useAuth();
-	const profileImgSrc = "/images/avatar3.jpg";
+	const { isAuthenticated, user } = useAuth();
+	const profileImgSrc = avatarSrc(user?.avatar);
 	const pathname = usePathname();
 
 	return (
