@@ -54,5 +54,6 @@
 	"userFetchFailed": "Impossible de récupérer les données de l'utilisateur.",
 	"accountDeleteFailed": "Erreur lors de la suppression du compte. Veuillez réessayer.",
 	"profileUsernameRequired": "Le pseudo ne peut pas être vide.",
-	"profileSaveFailed": "Erreur lors de l'enregistrement du profil. Veuillez réessayer."
+	"profileSaveFailed": "Erreur lors de l'enregistrement du profil. Veuillez réessayer.",
+	"preferencesSaveFailed": "Votre choix s'applique ici, mais n'a pas pu être enregistré dans votre compte."
 }

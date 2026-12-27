@@ -1,37 +1,46 @@
 "use client";
 
-import {
-	LOCALE_COOKIE,
-	type Locale,
-	localeNames,
-	locales,
-} from "@/i18n/config";
+import { handleError } from "@/api/handleError";
+import { savePreferences } from "@/api/services/userService";
+import { type Locale, localeNames, locales } from "@/i18n/config";
+import type { ErrorKey } from "@/i18n/errors";
+import { writeLocaleCookie } from "@/i18n/preferences";
+import { useAuth } from "@/utils/auth/useAuth";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId } from "react";
-
-const ONE_YEAR = 60 * 60 * 24 * 365;
+import { useId, useState } from "react";
 
 type LanguageSwitchProps = {
 	className?: string;
 };
 
 // Lets the user choose the language of the interface. The choice is kept in a
-// cookie, which the server reads to render the pages.
+// cookie, which the server reads to render the pages, and in the account of a
+// logged-in user, who finds it on their other devices.
 export const LanguageSwitch = ({ className = "" }: LanguageSwitchProps) => {
 	const t = useTranslations("common.language");
 	const locale = useLocale();
 	const router = useRouter();
 	const id = useId();
+	const tErrors = useTranslations("errors");
+	const { user } = useAuth();
+	const [error, setError] = useState<ErrorKey | null>(null);
 
 	const changeLocale = (next: Locale) => {
-		document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
+		writeLocaleCookie(next);
 		// Asks the server for the page again, in the new language.
 		router.refresh();
+		setError(null);
+		if (user) {
+			// The cookie already applies: a failed save does not undo the switch.
+			savePreferences(user.user_id, { language: next }).catch((e) =>
+				setError(handleError(e)),
+			);
+		}
 	};
 
 	return (
-		<div className={`flex items-center gap-2 ${className}`}>
+		<div className={`flex flex-wrap items-center gap-2 ${className}`}>
 			<label htmlFor={id}>{t("label")}</label>
 			<select
 				id={id}
@@ -46,6 +55,11 @@ export const LanguageSwitch = ({ className = "" }: LanguageSwitchProps) => {
 					</option>
 				))}
 			</select>
+			{error && (
+				<p className="w-full text-center text-sm text-red-500" role="alert">
+					{tErrors(error)}
+				</p>
+			)}
 		</div>
 	);
 };

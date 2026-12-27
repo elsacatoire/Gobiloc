@@ -1,4 +1,5 @@
 import { apiErrorKey } from "@/api/apiError";
+import type { Locale, WritingStyle } from "@/i18n/config";
 import { AppError } from "@/i18n/errors";
 import type { UserType } from "@/types/UserType";
 import apiClient from "@/utils/api";
@@ -31,5 +32,18 @@ export const updateProfile = async (
 		return response.data;
 	} catch (error) {
 		throw new AppError(apiErrorKey(error) ?? "profileSaveFailed");
+	}
+};
+
+// Keeps the language or the writing style the user chose in their account.
+export const savePreferences = async (
+	userId: number,
+	preferences: { language?: Locale; writing_style?: WritingStyle },
+): Promise<void> => {
+	try {
+		await apiClient.patch(`/user/${userId}/`, preferences);
+	} catch (error) {
+		// One message whatever the reason: the choice still applies in this browser.
+		throw new AppError("preferencesSaveFailed");
 	}
 };
