@@ -116,6 +116,7 @@ Reasons of a validation error (`errors[].code`):
 | `invitation_invalid` | `invitation_code` | No invitation with this code, or no code sent |
 | `invitation_expired` | `invitation_code` | The invitation is older than 7 days |
 | `payer_not_in_flat` | `user` | The payer of an expense is not a member of the flat |
+| `currency_not_changeable` | `currency` | Another currency sent for a budget that exists, or a currency sent in an update of a flat: the currency is chosen at creation |
 
 In the rest of this page, an error is written as its status and its code; a validation error
 as `field: code`.
@@ -432,8 +433,10 @@ Request:
 |---|---|---|
 | `name` | string | Yes |
 | `description` | string or `null` | No |
+| `currency` | string | No. The currency of the budget created with the flat, one of the [supported currencies](#budgets). Default `"EUR"` |
 
-Response, 201: the flat fields.
+Response, 201: the flat fields. `currency` is not one of them: it is a field of the budget
+(`GET /flat/{id}/budget/`).
 
 The `flat_id` claim of a token is written at login. Tokens issued before the flat was created
 keep the old value, also after a refresh. `GET /user/` returns the current `flat_share_id`.
@@ -445,6 +448,7 @@ Errors:
 | The user is already in a flat | 400 | `null: already_in_flat` |
 | `name` missing | 400 | `name: required` |
 | `name` empty | 400 | `name: blank` |
+| `currency` is not a supported currency | 400 | `currency: invalid_choice` |
 
 ### GET /api/v1/flat/{id}/
 
@@ -458,7 +462,8 @@ Error: 404 when the flat does not exist, or exists but the user is not a member.
 
 Response, 200: the flat fields.
 
-Errors: 404 as for `GET`, 400 on validation errors.
+Errors: 404 as for `GET`, 400 on validation errors. A `currency` sent here returns 400 with
+`currency: currency_not_changeable`: it is chosen when the flat is created.
 
 ### POST /api/v1/flat/{id}/leave/
 
@@ -668,7 +673,8 @@ Errors for all the task routes, on top of the shared errors of the flat routes:
 
 Viewset: `BudgetViewSet` (`server/api/views/budget_view.py`). Serializer: `BudgetSerializer`.
 The client only calls `GET /flat/{flat_id}/budget/` and uses the first budget of the array.
-A budget named "Budget commun" is created with each flat (`POST /api/v1/flat/`). The client uses the first budget of the flat.
+A budget named "Budget commun" is created with each flat (`POST /api/v1/flat/`), in the
+currency sent with the flat. The client uses the first budget of the flat.
 
 Budget fields:
 
@@ -677,7 +683,17 @@ Budget fields:
 | `id` | integer | Read only |
 | `name` | string | 100 characters at most |
 | `flat_share` | integer | Read only. Flat id, taken from `{flat_id}` in the path |
+| `currency` | string | The currency of every amount of the budget. Set at creation, never changed. Default `"EUR"` |
 | `expenses` | array of expenses | Read only. See [Expenses](#expenses) |
+
+**Currencies.** `currency` is an ISO 4217 code. The supported currencies are `EUR`, `USD`,
+`GBP`, `CHF` and `CAD`; the list is `CURRENCIES` in `server/api/currencies.py`, and all of
+them have two decimals, like the amounts. A budget keeps the currency it was created with: its
+expenses are numbers without a rate, so changing the currency would change what they are
+worth. Another currency means another budget (`POST /flat/{flat_id}/budget/`). The budgets
+that existed before the field are in euros. The API stores and returns amounts as plain
+numbers (`"30.00"`); the client formats them with the currency of the budget and the
+conventions of the language of the reader.
 
 ### GET /api/v1/flat/{flat_id}/budget/
 
@@ -692,17 +708,22 @@ Request:
 | Field | Type | Required |
 |---|---|---|
 | `name` | string | Yes |
+| `currency` | string | No. One of the supported currencies. Default `"EUR"` |
 
 A `flat_share` sent in the body is ignored.
 
 Response, 201: the budget fields.
 
-Errors: 400 when `name` is missing, plus the shared errors of the flat routes.
+Errors: 400 when `name` is missing (`name: required`) or when `currency` is not a supported
+currency (`currency: invalid_choice`), plus the shared errors of the flat routes.
 
 ### GET, PUT, PATCH, DELETE /api/v1/flat/{flat_id}/budget/{id}/
 
 - `GET` returns the budget with its expenses, 200.
-- `PUT` and `PATCH` take `name`. Both return the budget, 200.
+- `PUT` and `PATCH` take `name`. Both return the budget, 200. The currency cannot be changed:
+  a `currency` that is not the one of the budget returns 400 with
+  `currency: currency_not_changeable` (the same value is accepted, so a `PUT` can send back
+  what it read).
 - `DELETE` returns 204. The expenses of the budget are deleted with it.
 
 Errors: 404 when the budget does not exist or belongs to another flat, plus the shared errors

@@ -12,6 +12,7 @@ from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin, UpdateMo
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from api.currencies import DEFAULT_CURRENCY
 from api.errors import ErrorCode
 from api.models.budget_model import DEFAULT_BUDGET_NAME, Budget
 from api.models.flat_share_model import FlatShare
@@ -41,10 +42,15 @@ class FlatShareViewSet(
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
+        # The currency is the one of the budget, not a field of the flat.
+        currency = serializer.validated_data.pop("currency", DEFAULT_CURRENCY)
+
         with transaction.atomic():
             flat_share = serializer.save()
             # Every flat has one budget: the client has no screen to create it.
-            Budget.objects.create(name=DEFAULT_BUDGET_NAME, flat_share=flat_share)
+            Budget.objects.create(
+                name=DEFAULT_BUDGET_NAME, flat_share=flat_share, currency=currency
+            )
             self.request.user.flat_share = flat_share
             self.request.user.save()
         headers = self.get_success_headers(serializer.data)

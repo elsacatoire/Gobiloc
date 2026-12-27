@@ -40,6 +40,7 @@
 	"expenseCreateFailed": "Erreur lors de l'ajout de la dépense. Veuillez réessayer.",
 	"expenseInvalid": "Indique une description, un montant positif et une date.",
 	"payerNotInFlat": "La personne qui a payé ne fait pas partie de la colocation.",
+	"currencyNotChangeable": "La devise d'un budget ne peut pas être modifiée. Pour une autre devise, il faut ouvrir un nouveau budget.",
 	"balanceFetchFailed": "Erreur lors de la récupération des soldes. Veuillez réessayer.",
 	"listFetchFailed": "Erreur lors de la récupération de la liste. Veuillez réessayer.",
 	"listsFetchFailed": "Erreur lors de la récupération des listes. Veuillez réessayer.",

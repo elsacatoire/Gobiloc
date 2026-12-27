@@ -41,6 +41,7 @@ TASKS = [
 ]
 
 BUDGET_NAME = "Demo budget"
+BUDGET_CURRENCY = "EUR"
 # (description, amount, username, date)
 EXPENSES = [
     (
@@ -125,7 +126,12 @@ class Command(BaseCommand):
                 )
                 created += new
 
-            budget, new = first_or_create(Budget, flat_share=flats[0], name=BUDGET_NAME)
+            budget, new = first_or_create(
+                Budget,
+                flat_share=flats[0],
+                name=BUDGET_NAME,
+                defaults={"currency": BUDGET_CURRENCY},
+            )
             created += new
             for description, amount, username, date in EXPENSES:
                 _, new = first_or_create(

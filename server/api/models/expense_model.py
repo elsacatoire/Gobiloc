@@ -20,4 +20,4 @@ class Expense(Model):
     date = DateTimeField()
 
     def __str__(self):
-        return f"{self.description} - {self.amount} €"
+        return f"{self.description} - {self.amount} {self.budget.currency}"
