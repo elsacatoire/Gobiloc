@@ -15,6 +15,7 @@ const AuthContext = createContext<{
 	logoutUser: () => void;
 	refreshUserData: () => Promise<void>;
 	curentUserId: number | null;
+	isReady: boolean;
 }>({
 	user: null,
 	flatshare: null,
@@ -22,6 +23,7 @@ const AuthContext = createContext<{
 	logoutUser: () => {},
 	refreshUserData: async () => {},
 	curentUserId: null,
+	isReady: false,
 });
 
 // /--- Component AuthProvider to wrap the app ---
@@ -31,58 +33,39 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const [curentUserId, setCurentUserId] = useState<number | null>(null);
 	const [flatshare, setFlatshare] = useState<FlatType | null>(null);
 	const [authTokens, setAuthTokens] = useState<string | null>(null);
+	// False until the stored session has been read: guards wait for it.
+	const [isReady, setReady] = useState(false);
 
-	// Check if the user token is still valid
-	/* 	useEffect(() => {
-			const checkTokenExpiration = () => {
-				if (authTokens) {
-					//updateUser(); // to fix
-					try {
-						const decodedToken = jwtDecode<DecodedToken>(
-							JSON.parse(authTokens).access,
-						);
-						const currentTime = Date.now() / 1000;
-	
-						if (decodedToken.exp < currentTime) {
-							// Token is expired, log the user out
-							console.log("Token expired, logging out");
-							logoutUser();
-						}
-					} catch (error) {
-						console.error("Failed to decode token", error);
-						logoutUser();
+	// Restore the session after a reload: the tokens and the user are kept in
+	// localStorage. A session whose refresh token is expired is not restored.
+	useEffect(() => {
+		try {
+			const storedTokens = localStorage.getItem("authTokens");
+			const storedUser = localStorage.getItem("user");
+			if (storedTokens && storedUser) {
+				const refresh = jwtDecode<{ exp: number }>(
+					JSON.parse(storedTokens).refresh,
+				);
+				if (refresh.exp > Date.now() / 1000) {
+					const restoredUser: DecodedToken = JSON.parse(storedUser);
+					setAuthTokens(storedTokens);
+					setUser(restoredUser);
+					setCurentUserId(restoredUser.user_id);
+					if (restoredUser.flat_id) {
+						fetchFlatshareData();
 					}
-				}
-			};
-	
-			if (typeof window !== "undefined") {
-				const storedTokens = localStorage.getItem("authTokens");
-				if (storedTokens) {
-					try {
-						const decoded = jwtDecode<DecodedToken>(
-							JSON.parse(storedTokens).access,
-						);
-						const currentTime = Date.now() / 1000;
-						if (decoded.exp > currentTime) {
-							setUser(decoded);
-							setCurentUserId(decoded.user_id);
-							setAuthTokens(storedTokens);
-						} else {
-							logoutUser();
-						}
-					} catch (error) {
-						console.error("Token decoding failed", error);
-						logoutUser();
-					}
+				} else {
+					localStorage.removeItem("authTokens");
+					localStorage.removeItem("user");
 				}
 			}
-	
-			const interval = setInterval(() => {
-				checkTokenExpiration();
-			}, 60 * 1000); // Check every minute
-	
-			return () => clearInterval(interval);
-		}, [authTokens]); */
+		} catch {
+			// Unreadable stored data: start logged out.
+			localStorage.removeItem("authTokens");
+			localStorage.removeItem("user");
+		}
+		setReady(true);
+	}, []);
 
 	// Method to get the flatshare data
 	const fetchFlatshareData = async () => {
@@ -194,6 +177,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		logoutUser,
 		refreshUserData,
 		curentUserId,
+		isReady,
 	};
 
 	return (

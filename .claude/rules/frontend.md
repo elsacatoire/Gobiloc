@@ -2,16 +2,13 @@
 
 ## Calling the API
 
-- One API client. Calls go through the axios clients of `client/utils/` (`api.ts`, and
-  `apiFlat.ts` for the routes of the user's flat), which add the token and refresh it. No
+- One API client. Calls go through the two axios clients of `client/utils/api.ts` (`apiClient`, and
+  `apiFlatClient` for the routes of the user's flat), which add the token and refresh it. No
   `fetch` or bare `axios` call in a component or a context.
 - One function per call, in `client/api/services/<resource>Service.ts`, typed with the types
   of `client/types/`. Components call these functions, not the clients.
 - No hard-coded URL. The address of the API comes from one place (an environment variable read
-  by the client). Today `http://localhost:8000` is written in several files (`utils/api.ts`,
-  `utils/apiFlat.ts`, `api/services/userService.ts`, `context/AuthContext.tsx`,
-  `app/components/customsComponents/auth/RegisterCard.tsx`): the cleanup is pending in issue
-  #96. Do not add a new one.
+  by the client). It is `NEXT_PUBLIC_API_URL`, read in `utils/api.ts` only.
 
 ## Errors
 

@@ -2,31 +2,31 @@
 
 import { useRouter } from "next/navigation";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useAuth } from "./useAuth";
 
+// Guard for private pages: shows the page to a logged-in user, sends anyone
+// else to /login. It waits until the stored session has been read, so that a
+// reload does not log the user out.
 const isAuth = <P extends object>(WrappedComponent: React.ComponentType<P>) => {
 	const AuthenticatedComponent = (props: P) => {
 		const router = useRouter();
-		const { isAuthenticated } = useAuth();
-		const [mounted, setMounted] = useState(false);
+		const { isAuthenticated, isReady } = useAuth();
 
 		useEffect(() => {
-			setMounted(true);
-		}, []);
-
-		useEffect(() => {
-			if (mounted && !isAuthenticated) {
-				console.log("Is Auth Redirection vers la page de connexion...");
+			if (isReady && !isAuthenticated) {
 				router.push("/login");
 			}
-		}, [mounted, isAuthenticated, router]);
+		}, [isReady, isAuthenticated, router]);
 
+		if (!isReady) {
+			return null;
+		}
 		if (!isAuthenticated) {
 			return <p>Redirection vers la page de connexion...</p>;
 		}
 
-		return mounted ? <WrappedComponent {...props} /> : null;
+		return <WrappedComponent {...props} />;
 	};
 	return AuthenticatedComponent;
 };

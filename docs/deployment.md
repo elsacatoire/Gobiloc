@@ -94,10 +94,13 @@ password of `server/.env` to Docker.
 
 ### `client/.env.example` → `client/.env.local`
 
-It holds no variable. The client reads no environment variable yet: the API address
-`http://localhost:8000` is written in the code, in `client/utils/api.ts`,
-`client/utils/apiFlat.ts`, `client/context/AuthContext.tsx`,
-`client/api/services/userService.ts` and the registration form.
+| Variable | Meaning |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Address of the API server, without `/api/v1`, for example `https://api.example.org` |
+
+Next.js writes the value into the JavaScript bundle when it builds: set it before
+`npm run build`, and rebuild to change it. `client/.env.development` gives
+`http://localhost:8000` to `npm run dev`; a production build has no default.
 
 ## Docker
 
@@ -216,11 +219,10 @@ the first part below says what the code has fixed since.
 
 **Client**
 
-- [ ] The API address comes from an environment variable, not from the code (C2).
-- [ ] API errors are shown, the flat id follows the logged-in user, and the session survives
+- [x] The API address comes from `NEXT_PUBLIC_API_URL`, not from the code (C2).
+- [x] API errors are shown, the flat id follows the logged-in user, and the session survives
   a reload (C1, C3, C4).
-- [ ] The client refreshes its token correctly with a 15-minute access token: a failed
-  refresh must send the user to the login page (C10).
+- [x] A refused token refresh sends the user to the login page (C10).
 
 **Runtime**
 

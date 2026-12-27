@@ -209,7 +209,7 @@ sequenceDiagram
 | `client/utils/auth/authUtils.ts` | `getAuthToken`, `getRefreshToken`, `saveTokens`: read and write the tokens |
 | `client/utils/auth/useAuth.ts` | Hook that returns the user and `isAuthenticated` |
 | `client/utils/auth/isAuth.tsx` | Wrapper for a page: a logged-out visitor is sent to `/login` |
-| `client/utils/api.ts`, `client/utils/apiFlat.ts` | Axios clients that add the token to each request |
+| `client/utils/api.ts` | The two Axios clients, which add the token to each request |
 
 **Storing the tokens.** At login, `loginUser` posts the form to `/api/v1/token/`, then writes
 to the browser's `localStorage`:
@@ -229,22 +229,21 @@ happens even when that request fails.
 token from `localStorage` and sets `Authorization: Bearer <token>`.
 
 **Refreshing.** Both clients have a response interceptor. On a 401, it posts the refresh
-token to `/api/v1/token/refresh/`, saves the new pair, and replays the request once. If the
-refresh fails, it removes `authTokens`.
+token to `/api/v1/token/refresh/`, saves the new pair, and replays the request once. Requests
+that fail together share one refresh. If the refresh is refused, the stored session is
+removed and the browser goes back to `/login`.
 
-**Two clients.** `api.ts` has the base URL `/api/v1`. `apiFlat.ts` has the base URL
-`/api/v1/flat/<flat_id>/`, with the `flat_id` of the stored user, so the services write short
-paths such as `/todo/`.
+**Two clients, one module.** `client/utils/api.ts` exports `apiClient`, with the base URL
+`/api/v1`, and `apiFlatClient`, with the base URL `/api/v1/flat/<flat_id>`, so the services
+write short paths such as `/todo/`. The flat id is read from the stored user each time a
+request is sent. The address of the server comes from `NEXT_PUBLIC_API_URL`.
 
-Current limits, all tracked in the [audit](audit/AUDIT.md):
+**After a reload.** `AuthContext.tsx` restores the user from `localStorage` when the page
+loads, as long as the refresh token is not expired. The `isAuth` wrapper waits for that
+before it redirects, and it is the only page protection: there is no Next.js middleware.
 
-- The API address `http://localhost:8000` is written in the code (finding C2).
-- `apiFlat.ts` computes its base URL once, when the module loads (C3).
-- The logged-in user lives in React state only: the code that restores it from
-  `localStorage` is commented out in `AuthContext.tsx`, so a page reload asks for a new
-  login (C4).
-- `client/app/_middleware.ts` is not run by Next.js, which expects `middleware.ts` at the
-  root of the project. Page protection relies on `isAuth` (C8).
+Current limits, tracked in the [audit](audit/AUDIT.md):
+
 - Tokens in `localStorage` can be read by any script that runs in the page (C9). The shorter
   lifetimes limit what a stolen token is worth; they do not remove the problem.
 

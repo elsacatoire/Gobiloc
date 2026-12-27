@@ -7,11 +7,12 @@ import {
 } from "@/api/services/checklistService";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { CreateList } from "@/app/list/components/CreateChecklist";
+import isAuth from "@/utils/auth/isAuth";
 import React, { useState, useEffect, useRef } from "react";
 import type { ChecklistType } from "../../types/ChecklistType";
 import ChecklistCard from "./components/ChecklistCard";
 
-export default function ChecklistPage() {
+function ChecklistPage() {
 	/* ----- GET all Checklists ----- */
 	const [checklist, setChecklists] = useState<ChecklistType[]>([]);
 	const [isLoading, setLoading] = useState(true);
@@ -94,3 +95,5 @@ export default function ChecklistPage() {
 		</div>
 	);
 }
+
+export default isAuth(ChecklistPage);
