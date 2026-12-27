@@ -41,3 +41,10 @@
   (issues #167 and #168, 2026-12-27)
 - An app that picks its language from `Accept-Language` turns English under Playwright, whose
   browser says `en-US`: set `locale` in the Playwright config. (issue #168, 2026-12-27)
+- A `hover:bg-<colour>` on an element that has `bg-gradient-*` never shows: the gradient is a
+  background image and covers the background colour. Change the gradient stops on hover, or
+  drop the gradient. (issue #221, 2026-12-27)
+- To move a colour from a palette class to a theme variable without changing it, write the HSL
+  channels with one decimal and check that they give back the same hex: it did for the 15
+  Tailwind colours tried. Compile before and after (`npx tailwindcss -i app/globals.css -o
+  <file>`, from `client/`) and compare. (issue #221, 2026-12-27)
