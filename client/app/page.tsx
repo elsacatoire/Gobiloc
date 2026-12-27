@@ -1,5 +1,6 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import { fetchChecklists } from "@/api/services/checklistService";
 import { fetchFlatshare } from "@/api/services/flatService";
 import type { ChecklistType } from "@/types/ChecklistType";
@@ -58,9 +59,10 @@ const LandingPage: React.FC = () => {
 					} else {
 						setError("Données reçues incorrectes pour les colocataires.");
 					}
-					setLoading(false);
 				} catch (error) {
 					setError(handleError(error));
+				} finally {
+					setLoading(false);
 				}
 			};
 			getAllData();

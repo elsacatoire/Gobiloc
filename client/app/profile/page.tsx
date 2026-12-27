@@ -1,5 +1,6 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import { fetchCurrentUser } from "@/api/services/userService";
 import AuthContext from "@/context/AuthContext";
 import isAuth from "@/utils/auth/isAuth";
@@ -57,9 +58,10 @@ const ProfilePage: React.FC = () => {
 				} else {
 					setError("Données reçues incorrectes.");
 				}
-				setLoading(false);
 			} catch (error) {
 				setError(handleError(error));
+			} finally {
+				setLoading(false);
 			}
 		};
 		getCurrentUser();
