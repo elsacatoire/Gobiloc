@@ -3,6 +3,7 @@
 import Avatar from "@/app/profile/components/Avatar";
 import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import * as React from "react";
 import LogoLetter from "../design/LogoLetter";
@@ -12,6 +13,7 @@ type HeaderProps = {
 };
 
 export function HeaderMobile({ title }: HeaderProps) {
+	const t = useTranslations("common.header");
 	const { isAuthenticated, user } = useAuth();
 	const profileImgSrc = avatarSrc(user?.avatar);
 
@@ -28,7 +30,7 @@ export function HeaderMobile({ title }: HeaderProps) {
 			</h1>
 			{isAuthenticated && (
 				<Link href="/profile">
-					<Avatar src={profileImgSrc} alt="Mon profil" />
+					<Avatar src={profileImgSrc} alt={t("profileAlt")} />
 				</Link>
 			)}
 		</div>

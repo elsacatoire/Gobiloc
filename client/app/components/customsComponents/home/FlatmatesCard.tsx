@@ -1,5 +1,8 @@
+"use client";
+
 import Avatar from "@/app/profile/components/Avatar";
 import { Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 import React from "react";
 import { Button } from "../../ui/button";
 import { Card, CardContent, CardHeader } from "../../ui/card";
@@ -9,9 +12,11 @@ type FlatmatesCardProps = {
 };
 
 const FlatmatesCard = ({ flatmates }: FlatmatesCardProps) => {
+	const t = useTranslations("home.flatmates");
+
 	return (
 		<Card className="w-full">
-			<CardHeader className="font-bold">Les colocs</CardHeader>
+			<CardHeader className="font-bold">{t("title")}</CardHeader>
 			<CardContent className="px-0">
 				{flatmates.length > 0 ? (
 					<ul className="flex flex-col md:flex-row md:justify-evenly">
@@ -20,7 +25,7 @@ const FlatmatesCard = ({ flatmates }: FlatmatesCardProps) => {
 								<Button variant={"link"} className="flex gap-3">
 									<Avatar
 										src="/images/avatar5.jpg"
-										alt={`Avatar de ${mate}`}
+										alt={t("avatarAlt", { name: mate })}
 										style="w-8"
 									/>
 									<p className="">{mate}</p>
@@ -30,7 +35,7 @@ const FlatmatesCard = ({ flatmates }: FlatmatesCardProps) => {
 						))}
 					</ul>
 				) : (
-					<p>Aucun colocataire trouvé.</p>
+					<p>{t("empty")}</p>
 				)}
 			</CardContent>
 		</Card>

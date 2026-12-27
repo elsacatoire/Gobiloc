@@ -1,9 +1,10 @@
 import { RegisterCard } from "@/app/components/customsComponents/auth/RegisterCard";
 import AuthContext from "@/context/AuthContext";
 import apiClient from "@/utils/api";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { AxiosError, type AxiosResponse } from "axios";
+import { renderWithIntl } from "./helpers/render";
 
 const push = jest.fn();
 const login = jest.fn();
@@ -30,7 +31,7 @@ const fillAll = () => {
 };
 
 beforeEach(() => {
-	render(
+	renderWithIntl(
 		<AuthContext.Provider
 			value={{
 				user: null,
@@ -68,7 +69,7 @@ describe("RegisterCard", () => {
 
 	it("opens the login page when the automatic login fails", async () => {
 		post.mockResolvedValue({ data: {} });
-		login.mockResolvedValue("Trop de tentatives.");
+		login.mockResolvedValue("tooManyAttempts");
 
 		fillAll();
 		submit();

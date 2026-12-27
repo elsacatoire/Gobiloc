@@ -17,6 +17,8 @@ import {
 	getCategoryId,
 	getCategoryName,
 } from "@/app/enums/ChecklistCategoryEnum";
+import type { ErrorKey } from "@/i18n/errors";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
@@ -29,9 +31,11 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 	flatShareId,
 	onSuccess,
 }) => {
+	const t = useTranslations("lists");
+	const tErrors = useTranslations("errors");
 	const [category, setCategory] = useState<string | null>(null);
 	const [name, setName] = useState("");
-	const [error, setError] = useState<string | null>(null);
+	const [error, setError] = useState<ErrorKey | null>(null);
 
 	const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) =>
 		setName(e.target.value);
@@ -50,7 +54,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 			const response = await createChecklist(newChecklist);
 			onSuccess(response.id);
 		} catch (error) {
-			setError("Erreur lors de la création de la liste.");
+			setError("listCreateFailed");
 		}
 	};
 
@@ -59,29 +63,32 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 			<div className="flex flex-col gap-4 py-4">
 				<div className="flex items-center gap-4">
 					<Label htmlFor="checklist-type" className="text-right">
-						Type
+						{t("form.typeLabel")}
 					</Label>
 					<Select onValueChange={handleCategoryChange}>
 						<SelectTrigger id="checklist-type">
 							<SelectValue
 								placeholder={
 									category
-										? getCategoryName(Number(category))
-										: "Choisir un type"
+										? t(`categories.${getCategoryName(Number(category))}`)
+										: t("form.typePlaceholder")
 								}
 							/>
 						</SelectTrigger>
 						<SelectContent>
 							<SelectGroup>
-								{Object.values(ChecklistCategory).map((category) => (
-									<SelectItem
-										key={category}
-										value={category}
-										className="text-slate-900"
-									>
-										{category.charAt(0).toUpperCase() + category.slice(1)}
-									</SelectItem>
-								))}
+								{Object.values(ChecklistCategory).map((category) => {
+									const label = t(`categories.${category}`);
+									return (
+										<SelectItem
+											key={category}
+											value={category}
+											className="text-slate-900"
+										>
+											{label.charAt(0).toUpperCase() + label.slice(1)}
+										</SelectItem>
+									);
+								})}
 							</SelectGroup>
 						</SelectContent>
 					</Select>
@@ -89,7 +96,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 
 				<div className="flex items-center gap-4">
 					<Label htmlFor="checklist-title" className="text-right">
-						Titre
+						{t("form.titleLabel")}
 					</Label>
 					<Input
 						id="checklist-title"
@@ -101,12 +108,12 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 
 				{error && (
 					<p className="text-red-500" role="alert">
-						{error}
+						{tErrors(error)}
 					</p>
 				)}
 			</div>
 			<div className="flex justify-end">
-				<Button type="submit">Créer la liste</Button>
+				<Button type="submit">{t("form.submit")}</Button>
 			</div>
 		</form>
 	);

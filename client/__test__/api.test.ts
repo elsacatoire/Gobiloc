@@ -83,9 +83,10 @@ describe("request", () => {
 	it("refuses a flat route when the user has no flat", async () => {
 		localStorage.setItem("user", JSON.stringify({ flat_id: null }));
 
-		await expect(apiFlatClient.get("/todo/")).rejects.toThrow(
-			"Vous n'avez pas encore de colocation.",
-		);
+		// The error carries the key of its message, not a text.
+		await expect(apiFlatClient.get("/todo/")).rejects.toMatchObject({
+			key: "noFlat",
+		});
 		expect(adapter).not.toHaveBeenCalled();
 	});
 });

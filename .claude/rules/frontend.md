@@ -12,10 +12,18 @@
 
 ## Errors
 
-- An error reaches the user: a failed call shows a message on the screen, in French like the
-  rest of the interface. `console.log` alone is not error handling.
-- Services throw an `Error` with a message the screen can show; the component catches it and
-  displays it.
+- An error reaches the user: a failed call shows a message on the screen. `console.log` alone
+  is not error handling.
+- Services throw an `AppError` that carries the key of a message (`errors` namespace); the
+  component catches it, gets the key with `handleError` and shows `tErrors(key)`.
+
+## Texts
+
+- No interface text in a component, a service or a helper: texts live in
+  `client/i18n/messages/<locale>/<namespace>.json` and are read with `useTranslations`
+  (next-intl). `docs/i18n.md` has the rules (keys, variables, plurals, errors, new language).
+- One sentence is one message; never build a sentence from pieces.
+- A test renders a component with `renderWithIntl` (`client/__test__/helpers/render.tsx`).
 
 ## Checks
 

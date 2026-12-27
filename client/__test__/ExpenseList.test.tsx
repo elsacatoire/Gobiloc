@@ -1,7 +1,8 @@
+import { renderWithIntl } from "@/__test__/helpers/render";
 import ExpenseList from "@/app/expense/components/ExpenseList";
 import type { ExpenseType } from "@/types/ExpenseType";
 // __tests__/ExpenseList.test.tsx
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 describe("ExpenseList", () => {
@@ -27,7 +28,7 @@ describe("ExpenseList", () => {
 			},
 		];
 
-		render(<ExpenseList expenses={expenses} />);
+		renderWithIntl(<ExpenseList expenses={expenses} />);
 
 		// Vérifier que chaque dépense est affichée correctement
 		for (const expense of expenses) {
@@ -50,7 +51,7 @@ describe("ExpenseList", () => {
 			},
 		];
 
-		render(<ExpenseList expenses={expenses} />);
+		renderWithIntl(<ExpenseList expenses={expenses} />);
 
 		expect(screen.getByText("Ancien colocataire")).toBeInTheDocument();
 	});

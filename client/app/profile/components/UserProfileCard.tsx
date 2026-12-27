@@ -1,3 +1,5 @@
+"use client";
+
 import {
 	Card,
 	CardContent,
@@ -9,6 +11,7 @@ import { avatarSrc } from "@/utils/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { AtSign, Atom } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type React from "react";
 import Avatar from "./Avatar";
 import EditUserProfile from "./EditProfile";
@@ -30,6 +33,7 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 	joinedDate,
 	onProfileSaved,
 }) => {
+	const t = useTranslations("profile.card");
 	const { user } = useAuth();
 
 	const joinedSince = joinedDate
@@ -43,7 +47,7 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 					<div className="flex flex-row justify-between items-center">
 						<Avatar
 							src={avatarSrc(avatar)}
-							alt={`Avatar de ${username}`}
+							alt={t("avatarAlt", { username: username ?? "" })}
 							style="w-20 md:w-32 h-20 md:h-32"
 						/>
 						<div className="p-4">
@@ -67,12 +71,12 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 				<CardContent className="flex flex-col gap-3">
 					<div className="flex items-center">
 						<AtSign className="min-w-10" />
-						<p>E-mail : {mail}</p>
+						<p>{t("email", { email: mail ?? "" })}</p>
 					</div>
 					<div className="flex items-center">
 						<Atom className="min-w-10" />
 						<p className="text-teal-700 text-pretty">
-							A rejoint Gobiloc {joinedSince}
+							{t("joined", { since: joinedSince })}
 						</p>
 					</div>
 					{user?.flat_id && <FlatshareDetails />}

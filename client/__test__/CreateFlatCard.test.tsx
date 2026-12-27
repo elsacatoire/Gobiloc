@@ -1,7 +1,9 @@
+import { renderWithIntl } from "@/__test__/helpers/render";
 import { createFlat } from "@/api/services/flatService";
 import CreateFlatCard from "@/app/components/customsComponents/home/CreateFlatCard";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
+import { AppError } from "@/i18n/errors";
 
 const refreshUserData = jest.fn();
 
@@ -22,7 +24,7 @@ const submit = () =>
 describe("CreateFlatCard", () => {
 	it("creates the flat, then refreshes the user", async () => {
 		createFlatMock.mockResolvedValue({ id: 7, name: "Rue Malbec" });
-		render(<CreateFlatCard />);
+		renderWithIntl(<CreateFlatCard />);
 
 		fill("Nom de la colocation", "  Rue Malbec ");
 		fill("Description (facultatif)", "Trois chambres");
@@ -37,7 +39,7 @@ describe("CreateFlatCard", () => {
 
 	it("sends no description as null", async () => {
 		createFlatMock.mockResolvedValue({ id: 7, name: "Rue Malbec" });
-		render(<CreateFlatCard />);
+		renderWithIntl(<CreateFlatCard />);
 
 		fill("Nom de la colocation", "Rue Malbec");
 		submit();
@@ -50,7 +52,7 @@ describe("CreateFlatCard", () => {
 	});
 
 	it("asks for a name and sends nothing without one", () => {
-		render(<CreateFlatCard />);
+		renderWithIntl(<CreateFlatCard />);
 
 		fill("Nom de la colocation", "   ");
 		submit();
@@ -62,14 +64,14 @@ describe("CreateFlatCard", () => {
 	});
 
 	it("shows the error and does not refresh when the creation fails", async () => {
-		createFlatMock.mockRejectedValue(new Error("Création impossible."));
-		render(<CreateFlatCard />);
+		createFlatMock.mockRejectedValue(new AppError("flatCreateFailed"));
+		renderWithIntl(<CreateFlatCard />);
 
 		fill("Nom de la colocation", "Rue Malbec");
 		submit();
 
 		expect(await screen.findByRole("alert")).toHaveTextContent(
-			"Création impossible.",
+			"Erreur lors de la création de la colocation. Veuillez réessayer.",
 		);
 		expect(refreshUserData).not.toHaveBeenCalled();
 	});

@@ -1,3 +1,5 @@
+"use client";
+
 import { Card, CardContent } from "@/app/components/ui/card";
 import {
 	Table,
@@ -6,23 +8,26 @@ import {
 	TableRow,
 } from "@/app/components/ui/table";
 import type { ExpenseType } from "@/types/ExpenseType";
+import { useLocale, useTranslations } from "next-intl";
 import React from "react";
 
 type ExpenseListProps = {
 	expenses: ExpenseType[];
 };
 
-const formatDate = (date: Date | string | number) => {
+const formatDate = (date: Date | string | number, locale: string) => {
 	const parsedDate = new Date(date);
 	return parsedDate.getFullYear() === new Date().getFullYear()
-		? parsedDate.toLocaleDateString(undefined, {
+		? parsedDate.toLocaleDateString(locale, {
 				day: "2-digit",
 				month: "2-digit",
 			})
-		: parsedDate.toLocaleDateString();
+		: parsedDate.toLocaleDateString(locale);
 };
 
 const ExpenseList: React.FC<ExpenseListProps> = React.memo(({ expenses }) => {
+	const t = useTranslations("budget.list");
+	const locale = useLocale();
 	const sortedExpenses = [...expenses].sort(
 		(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
 	);
@@ -30,9 +35,9 @@ const ExpenseList: React.FC<ExpenseListProps> = React.memo(({ expenses }) => {
 	return (
 		<Card>
 			<CardContent className="p-3">
-				<h1 className="font-bold">{"Détail des dépenses"}</h1>
+				<h1 className="font-bold">{t("title")}</h1>
 				{expenses.length < 1 ? (
-					<p>Il n&lsquo;y a pas encore de dépense</p>
+					<p>{t("empty")}</p>
 				) : (
 					<Table className="w-full">
 						<TableBody>
@@ -48,11 +53,11 @@ const ExpenseList: React.FC<ExpenseListProps> = React.memo(({ expenses }) => {
 									</TableCell>
 									<TableCell>
 										<span className="text-slate-700">
-											{formatDate(new Date(expense.date))}
+											{formatDate(new Date(expense.date), locale)}
 										</span>
 									</TableCell>
 									<TableCell className="italic">
-										{expense.username ?? "Ancien colocataire"}
+										{expense.username ?? t("formerFlatmate")}
 									</TableCell>
 									<TableCell>{expense.amount}€</TableCell>
 								</TableRow>

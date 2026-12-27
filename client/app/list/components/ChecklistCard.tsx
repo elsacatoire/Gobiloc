@@ -6,6 +6,7 @@ import { getCategoryName } from "@/app/enums/ChecklistCategoryEnum";
 import type { ChecklistType } from "@/types/ChecklistType";
 import { formatDate } from "@/utils/formatDate";
 import { Trash2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type React from "react";
 
@@ -15,14 +16,18 @@ type ChecklistCardProps = {
 };
 
 const ChecklistCard: React.FC<ChecklistCardProps> = ({ list, onDelete }) => {
+	const t = useTranslations("lists");
+	const locale = useLocale();
 	return (
 		<Card>
 			<div className="flex p-3 bg-teal-50">
 				<Link href={`/list/${list.id}`}>
 					<div className="w-60">
-						<p className="font-light text-xs">{formatDate(list.updateDate)}</p>
+						<p className="font-light text-xs">
+							{formatDate(list.updateDate, locale)}
+						</p>
 						<p className="font-semibold">{list.name}</p>
-						<p>{getCategoryName(list.category) || ""}</p>
+						<p>{t(`categories.${getCategoryName(list.category)}`)}</p>
 					</div>
 				</Link>
 				{onDelete && (
@@ -30,7 +35,7 @@ const ChecklistCard: React.FC<ChecklistCardProps> = ({ list, onDelete }) => {
 						<Button
 							variant="destructive"
 							size="icon"
-							aria-label={`Supprimer la liste ${list.name}`}
+							aria-label={t("card.deleteLabel", { name: list.name })}
 							onClick={() => onDelete(list.id)}
 						>
 							<Trash2

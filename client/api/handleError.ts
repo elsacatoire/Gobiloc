@@ -1,33 +1,28 @@
+import { AppError, type ErrorKey } from "@/i18n/errors";
 import { isAxiosError } from "axios";
 
-const UNKNOWN = "Une erreur inattendue est survenue. Veuillez réessayer.";
+// Turns anything thrown by an API call into the key of a message for the
+// user. The component shows it with useTranslations("errors").
+export const handleError = (error: unknown): ErrorKey => {
+	// The services throw errors that already carry their key.
+	if (error instanceof AppError) {
+		return error.key;
+	}
 
-// Turns anything thrown by an API call into a message for the user, in French.
-export const handleError = (error: unknown): string => {
 	if (isAxiosError(error)) {
 		if (!error.response) {
-			return "Le serveur ne répond pas. Vérifiez votre connexion et réessayez.";
+			return "serverUnreachable";
 		}
 		if (error.response.status === 403) {
-			return "Vous n'avez pas accès à ces données.";
+			return "forbidden";
 		}
 		if (error.response.status === 404) {
-			return "Ces données sont introuvables.";
+			return "notFound";
 		}
 		if (error.response.status === 429) {
-			return "Trop de tentatives. Veuillez patienter avant de réessayer.";
+			return "tooManyAttempts";
 		}
-		return UNKNOWN;
 	}
 
-	// The services throw errors whose message is already written for the user.
-	if (error instanceof Error && error.message) {
-		return error.message;
-	}
-
-	if (typeof error === "string" && error) {
-		return error;
-	}
-
-	return UNKNOWN;
+	return "unknown";
 };

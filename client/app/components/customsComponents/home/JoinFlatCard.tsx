@@ -1,5 +1,9 @@
+"use client";
+
 import { acceptFlatInvite } from "@/api/services/flatInviteService";
+import type { ErrorKey } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "../../ui/button";
 import { Card, CardContent, CardHeader } from "../../ui/card";
@@ -14,8 +18,11 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 	inviteCode,
 	setInviteCode,
 }) => {
+	const t = useTranslations("home.joinFlat");
+	const tCommon = useTranslations("common");
+	const tErrors = useTranslations("errors");
 	const { refreshUserData } = useAuth();
-	const [error, setError] = useState<string | null>(null);
+	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 
 	const joinFlat = async (event: React.FormEvent) => {
@@ -28,7 +35,7 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 				await refreshUserData();
 				setIsLoading(false);
 			} catch (error) {
-				setError("Erreur lors de l'utilisation du code d'invitation.");
+				setError("inviteCodeFailed");
 				console.error(error);
 				setIsLoading(false);
 			}
@@ -37,30 +44,28 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 
 	return (
 		<Card className="w-full">
-			<CardHeader className="font-bold">Colocation</CardHeader>
+			<CardHeader className="font-bold">{t("title")}</CardHeader>
 			<CardContent className="flex flex-col gap-4">
-				<p className="italic">
-					Pour rejoindre une colocation utilise un code d&lsquo;invitation
-				</p>
+				<p className="italic">{t("hint")}</p>
 				<form className="flex flex-col gap-2">
 					<Input
 						type="text"
-						aria-label="Code d'invitation"
-						placeholder="Code d'invitation"
+						aria-label={t("codeLabel")}
+						placeholder={t("codePlaceholder")}
 						value={inviteCode ?? ""}
 						className="border border-slate-500"
 						onChange={(e) => setInviteCode(e.target.value)}
 					/>
-					{error && <p className="text-red-500">{error}</p>}
+					{error && <p className="text-red-500">{tErrors(error)}</p>}
 					<Button
 						className="w-full"
 						type="submit"
 						onClick={joinFlat}
 						disabled={isLoading}
 					>
-						{isLoading ? "Chargement..." : "Rejoindre la colocation"}
+						{isLoading ? tCommon("loading") : t("submit")}
 					</Button>
-					{isLoading && <p className="text-blue-500">Chargement en cours...</p>}
+					{isLoading && <p className="text-blue-500">{t("inProgress")}</p>}
 				</form>
 			</CardContent>
 		</Card>

@@ -20,23 +20,17 @@ describe("checkRegistration", () => {
 	});
 
 	it.each([
-		[{ username: "  " }, "Veuillez choisir un nom."],
-		[{ email: "jane@example" }, "Veuillez entrer une adresse email valide."],
-		[
-			{ password: "short1!" },
-			"Le mot de passe doit contenir au moins 8 caractères.",
-		],
-		[
-			{ password: "1234567890" },
-			"Le mot de passe ne peut pas contenir uniquement des chiffres.",
-		],
-	])("refuses %j", (change, message) => {
-		expect(checkRegistration({ ...valid, ...change })).toBe(message);
+		[{ username: "  " }, "usernameRequired"],
+		[{ email: "jane@example" }, "emailInvalid"],
+		[{ password: "short1!" }, "passwordTooShort"],
+		[{ password: "1234567890" }, "passwordNumeric"],
+	])("refuses %j", (change, key) => {
+		expect(checkRegistration({ ...valid, ...change })).toBe(key);
 	});
 
 	it("asks for the consent", () => {
-		expect(checkRegistration({ ...valid, consent: false })).toContain(
-			"conditions générales",
+		expect(checkRegistration({ ...valid, consent: false })).toBe(
+			"consentRequired",
 		);
 	});
 });
@@ -44,22 +38,22 @@ describe("checkRegistration", () => {
 describe("registrationError", () => {
 	it("has its own message for a duplicate email and a duplicate name", () => {
 		expect(registrationError(refused(409, { email: ["taken"] }))).toBe(
-			"Un compte existe déjà avec cette adresse email.",
+			"emailTaken",
 		);
 		expect(registrationError(refused(409, { username: ["taken"] }))).toBe(
-			"Ce nom est déjà pris.",
+			"usernameTaken",
 		);
 	});
 
 	it("explains a password refused by the server", () => {
-		expect(
-			registrationError(refused(400, { password: ["too common"] })),
-		).toContain("trop courant");
+		expect(registrationError(refused(400, { password: ["too common"] }))).toBe(
+			"passwordRefused",
+		);
 	});
 
 	it("says when the server does not answer", () => {
-		expect(registrationError(new AxiosError("Network Error"))).toContain(
-			"Le serveur ne répond pas",
+		expect(registrationError(new AxiosError("Network Error"))).toBe(
+			"serverUnreachable",
 		);
 	});
 });

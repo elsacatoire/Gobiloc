@@ -96,9 +96,9 @@ describe("login", () => {
 	});
 
 	it.each([
-		[401, "Email ou mot de passe incorrect."],
-		[429, "Trop de tentatives. Veuillez patienter avant de réessayer."],
-	])("returns a message for a %i answer", async (status, expected) => {
+		[401, "loginInvalid"],
+		[429, "tooManyAttempts"],
+	])("returns an error key for a %i answer", async (status, expected) => {
 		fetchMock.mockReturnValue(answer(status, { detail: "refused" }));
 		await renderProvider();
 
@@ -112,7 +112,7 @@ describe("login", () => {
 		expect(push).not.toHaveBeenCalled();
 	});
 
-	it("returns a message when the server does not answer", async () => {
+	it("returns an error key when the server does not answer", async () => {
 		fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
 		await renderProvider();
 
@@ -121,7 +121,7 @@ describe("login", () => {
 			message = await auth.login("jane@example.org", "Passw0rd!");
 		});
 
-		expect(message).toContain("Connexion au serveur impossible");
+		expect(message).toBe("loginServerUnreachable");
 	});
 });
 

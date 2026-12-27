@@ -1,7 +1,5 @@
+import type { ErrorKey } from "@/i18n/errors";
 import { isAxiosError } from "axios";
-
-export const PASSWORD_RULES =
-	"Au moins 8 caractères, pas uniquement des chiffres. Les caractères spéciaux sont acceptés.";
 
 // Checks made before the request. The server has the last word: it also
 // refuses common passwords and passwords close to the username or email.
@@ -10,48 +8,48 @@ export const checkRegistration = (fields: {
 	email: string;
 	password: string;
 	consent: boolean;
-}): string | null => {
+}): ErrorKey | null => {
 	if (!fields.username.trim()) {
-		return "Veuillez choisir un nom.";
+		return "usernameRequired";
 	}
 	if (!/^\S+@\S+\.\S+$/.test(fields.email.trim())) {
-		return "Veuillez entrer une adresse email valide.";
+		return "emailInvalid";
 	}
 	if (fields.password.length < 8) {
-		return "Le mot de passe doit contenir au moins 8 caractères.";
+		return "passwordTooShort";
 	}
 	if (/^\d+$/.test(fields.password)) {
-		return "Le mot de passe ne peut pas contenir uniquement des chiffres.";
+		return "passwordNumeric";
 	}
 	if (!fields.consent) {
-		return "Vous devez accepter les conditions générales et la politique de confidentialité.";
+		return "consentRequired";
 	}
 	return null;
 };
 
-// The message for a refused registration, from the answer of the server.
-export const registrationError = (error: unknown): string => {
+// The key of the message for a refused registration, from the answer of the server.
+export const registrationError = (error: unknown): ErrorKey => {
 	if (!isAxiosError(error) || !error.response) {
-		return "Le serveur ne répond pas. Vérifiez votre connexion et réessayez.";
+		return "serverUnreachable";
 	}
 	const { status, data } = error.response;
 	if (status === 429) {
-		return "Trop de tentatives. Veuillez patienter avant de réessayer.";
+		return "tooManyAttempts";
 	}
 	if (status === 409 && data?.email) {
-		return "Un compte existe déjà avec cette adresse email.";
+		return "emailTaken";
 	}
 	if (status === 409 && data?.username) {
-		return "Ce nom est déjà pris.";
+		return "usernameTaken";
 	}
 	if (data?.password) {
-		return "Ce mot de passe est refusé : il est trop courant, ou trop proche de votre nom ou de votre email.";
+		return "passwordRefused";
 	}
 	if (data?.email) {
-		return "Cette adresse email est refusée.";
+		return "emailRefused";
 	}
 	if (data?.username) {
-		return "Ce nom est refusé.";
+		return "usernameRefused";
 	}
-	return "L'inscription a échoué. Veuillez réessayer.";
+	return "registrationFailed";
 };

@@ -8,6 +8,7 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [getting-started.md](getting-started.md) | Install and run the project, learn the commands, find your way in the folders |
 | [architecture.md](architecture.md) | Understand the data model, the JWT authentication and the per-flat isolation rule |
 | [api.md](api.md) | Look up a route: method, path, fields, errors |
+| [i18n.md](i18n.md) | Add or change an interface text, add a language |
 | [deployment.md](deployment.md) | Know the state of CI, environment variables and Docker, and what is missing before going live |
 | [roadmap.md](roadmap.md) | See what is planned and what is only a placeholder today |
 | [audit/AUDIT.md](audit/AUDIT.md) | Read the audit of December 2026: security, client, dependencies, tests |

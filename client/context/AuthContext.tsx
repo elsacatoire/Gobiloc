@@ -1,5 +1,8 @@
+"use client";
+
 import { fetchFlatshare } from "@/api/services/flatService";
 import { fetchCurrentUser } from "@/api/services/userService";
+import type { ErrorKey } from "@/i18n/errors";
 import type { FlatType } from "@/types/FlatType";
 import type { DecodedToken } from "@/types/TokenType";
 import apiClient, { API_URL } from "@/utils/api";
@@ -11,7 +14,7 @@ import { createContext, useEffect, useState } from "react";
 const AuthContext = createContext<{
 	user: DecodedToken | null;
 	flatshare: FlatType | null;
-	login: (email: string, password: string) => Promise<string | null>;
+	login: (email: string, password: string) => Promise<ErrorKey | null>;
 	logoutUser: () => void;
 	refreshUserData: () => Promise<void>;
 	curentUserId: number | null;
@@ -83,8 +86,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	}, []);
 	/* eslint-enable react-hooks/set-state-in-effect */
 
-	// Log a user in. Returns null on success, or the message to show.
-	const login = async (email: string, password: string) => {
+	// Log a user in. Returns null on success, or the key of the message to show.
+	const login = async (
+		email: string,
+		password: string,
+	): Promise<ErrorKey | null> => {
 		let response: Response;
 		let data: { access: string; refresh: string };
 		try {
@@ -96,14 +102,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 			data = await response.json();
 		} catch {
 			// The server did not answer, or not with JSON.
-			return "Connexion au serveur impossible. Veuillez réessayer plus tard.";
+			return "loginServerUnreachable";
 		}
 
 		if (response.status === 429) {
-			return "Trop de tentatives. Veuillez patienter avant de réessayer.";
+			return "tooManyAttempts";
 		}
 		if (response.status !== 200) {
-			return "Email ou mot de passe incorrect.";
+			return "loginInvalid";
 		}
 
 		const decodedUser = jwtDecode<DecodedToken>(data.access);

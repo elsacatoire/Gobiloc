@@ -1,12 +1,10 @@
 "use client";
 
 import AuthContext from "@/context/AuthContext";
+import type { ErrorKey } from "@/i18n/errors";
 import apiClient from "@/utils/api";
-import {
-	PASSWORD_RULES,
-	checkRegistration,
-	registrationError,
-} from "@/utils/registration";
+import { checkRegistration, registrationError } from "@/utils/registration";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type React from "react";
 import { type FormEvent, useContext, useState } from "react";
@@ -28,13 +26,15 @@ import GobilocDescriptionLink from "../links/GobilocDescriptionLink";
 
 export const RegisterCard: React.FC = () => {
 	const router = useRouter();
+	const t = useTranslations("auth");
+	const tErrors = useTranslations("errors");
 
 	// Local inputs's states
 	const [username, setUsername] = useState("");
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [consent, setConsent] = useState(false);
-	const [error, setError] = useState<string | null>(null);
+	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const { login } = useContext(AuthContext);
 
@@ -100,17 +100,18 @@ export const RegisterCard: React.FC = () => {
 						<div className="flex justify-center mb-5">
 							<LogoFullName />
 						</div>
-						<CardTitle>Ouvrir un compte</CardTitle>
+						<CardTitle>{t("register.title")}</CardTitle>
 						<CardDescription className="text-black">
-							Enregistre toi pour rejoindre ta coloc et profiter des
-							fonctionnalités de gobiloc. Tu as déjà un compte ?
-							<Link
-								href="/login/user"
-								className="text-teal-700 visited:text-teal-700 underline font-semibold"
-							>
-								{" "}
-								Se connecter
-							</Link>
+							{t.rich("register.description", {
+								link: (chunks) => (
+									<Link
+										href="/login/user"
+										className="text-teal-700 visited:text-teal-700 underline font-semibold"
+									>
+										{chunks}
+									</Link>
+								),
+							})}
 							<br />
 							<GobilocDescriptionLink />
 						</CardDescription>
@@ -118,37 +119,37 @@ export const RegisterCard: React.FC = () => {
 					<CardContent>
 						<div className="grid w-full items-center gap-4">
 							<div className="flex flex-col gap-2">
-								<Label htmlFor="username">Nom</Label>
+								<Label htmlFor="username">{t("register.name")}</Label>
 								<Input
 									type="text"
 									id="username"
 									value={username}
 									onChange={handleUsernameChange}
-									placeholder="Jane"
+									placeholder={t("register.namePlaceholder")}
 								/>
 							</div>
 							<div className="flex flex-col gap-2">
-								<Label htmlFor="register-email">Email</Label>
+								<Label htmlFor="register-email">{t("fields.email")}</Label>
 								<Input
 									type="email"
 									id="register-email"
 									value={email}
 									onChange={handleUseremailChange}
-									placeholder="user@mail.com"
+									placeholder={t("fields.emailPlaceholder")}
 								/>
 							</div>
 							<div className="flex flex-col gap-2">
-								<Label htmlFor="password">Mot de passe</Label>
+								<Label htmlFor="password">{t("fields.password")}</Label>
 								<Input
 									type="password"
 									id="password"
 									value={password}
 									onChange={handlePasswordChange}
-									placeholder="mot de passe"
+									placeholder={t("fields.passwordPlaceholder")}
 									aria-describedby="password-rules"
 								/>
 								<span id="password-rules" className="text-xs text-gray-600">
-									{PASSWORD_RULES}
+									{t("register.passwordRules")}
 								</span>
 							</div>
 							<div className="flex items-center space-x-2">
@@ -159,35 +160,39 @@ export const RegisterCard: React.FC = () => {
 									onChange={handleConsentChange}
 								/>
 								<Label htmlFor="consent">
-									J&lsquo;accepte les{" "}
-									<Link
-										href="/gobiloc/terms"
-										className="text-teal-700 visited:text-teal-800 underline"
-									>
-										conditions générales
-									</Link>{" "}
-									et la{" "}
-									<Link
-										href="/gobiloc/privacy"
-										className="text-teal-700 visited:text-teal-800 underline"
-									>
-										politique de confidentialité
-									</Link>
+									{t.rich("register.consent", {
+										terms: (chunks) => (
+											<Link
+												href="/gobiloc/terms"
+												className="text-teal-700 visited:text-teal-800 underline"
+											>
+												{chunks}
+											</Link>
+										),
+										privacy: (chunks) => (
+											<Link
+												href="/gobiloc/privacy"
+												className="text-teal-700 visited:text-teal-800 underline"
+											>
+												{chunks}
+											</Link>
+										),
+									})}
 								</Label>
 							</div>
 							{error && (
 								<p className="text-red-700 text-sm" role="alert">
-									{error}
+									{tErrors(error)}
 								</p>
 							)}
 						</div>
 					</CardContent>
 					<CardFooter className="flex justify-between">
 						<Button type="button" variant="outline" onClick={clear}>
-							Effacer
+							{t("clear")}
 						</Button>
 						<Button type="submit" disabled={isLoading}>
-							{isLoading ? "Création..." : "Créer mon compte"}
+							{isLoading ? t("register.submitting") : t("register.submit")}
 						</Button>
 					</CardFooter>
 				</form>

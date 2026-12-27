@@ -14,13 +14,17 @@ import {
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import AuthContext from "@/context/AuthContext";
+import type { ErrorKey } from "@/i18n/errors";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type React from "react";
 import { useContext, useState } from "react";
 
 export default function LoginCard() {
+	const t = useTranslations("auth");
+	const tErrors = useTranslations("errors");
 	const { login } = useContext(AuthContext);
-	const [error, setError] = useState<string | null>(null);
+	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 
 	// Local inputs's states
@@ -60,17 +64,18 @@ export default function LoginCard() {
 						<div className="flex justify-center mb-5">
 							<LogoFullName />
 						</div>
-						<CardTitle>Connexion</CardTitle>
+						<CardTitle>{t("login.title")}</CardTitle>
 						<CardDescription>
-							Connecte toi pour accéder à ton espace et ta coloc. Pas encore de
-							compte ?
-							<Link
-								href="/register"
-								className="text-teal-700 visited:text-teal-700 underline font-semibold"
-							>
-								{" "}
-								Créer un compte
-							</Link>
+							{t.rich("login.description", {
+								link: (chunks) => (
+									<Link
+										href="/register"
+										className="text-teal-700 visited:text-teal-700 underline font-semibold"
+									>
+										{chunks}
+									</Link>
+								),
+							})}
 							<br />
 							<GobilocDescriptionLink />
 						</CardDescription>
@@ -78,7 +83,7 @@ export default function LoginCard() {
 					<CardContent>
 						<div className="grid w-full items-center gap-4">
 							<div className="flex flex-col space-y-1.5">
-								<Label htmlFor="login-email">Email</Label>
+								<Label htmlFor="login-email">{t("fields.email")}</Label>
 								<Input
 									type="email"
 									id="login-email"
@@ -86,11 +91,11 @@ export default function LoginCard() {
 									name="email"
 									value={email}
 									onChange={handleEmailChange}
-									placeholder="user@mail.com"
+									placeholder={t("fields.emailPlaceholder")}
 								/>
 							</div>
 							<div className="flex flex-col space-y-1.5">
-								<Label htmlFor="login-password">Mot de passe</Label>
+								<Label htmlFor="login-password">{t("fields.password")}</Label>
 								<Input
 									type="password"
 									id="login-password"
@@ -98,22 +103,22 @@ export default function LoginCard() {
 									required
 									value={password}
 									onChange={handlePasswordChange}
-									placeholder="mot de passe"
+									placeholder={t("fields.passwordPlaceholder")}
 								/>
 							</div>
 							{error && (
 								<p className="text-red-700 text-sm" role="alert">
-									{error}
+									{tErrors(error)}
 								</p>
 							)}
 						</div>
 					</CardContent>
 					<CardFooter className="flex justify-between">
 						<Button type="button" variant="outline" onClick={clear}>
-							Effacer
+							{t("clear")}
 						</Button>
 						<Button type="submit" disabled={isLoading}>
-							{isLoading ? "Connexion..." : "Se connecter"}
+							{isLoading ? t("login.submitting") : t("login.submit")}
 						</Button>
 					</CardFooter>
 				</form>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type React from "react";
 import { useEffect } from "react";
@@ -10,6 +11,7 @@ import { useAuth } from "./useAuth";
 // reload does not log the user out.
 const isAuth = <P extends object>(WrappedComponent: React.ComponentType<P>) => {
 	const AuthenticatedComponent = (props: P) => {
+		const t = useTranslations("auth");
 		const router = useRouter();
 		const { isAuthenticated, isReady } = useAuth();
 
@@ -23,7 +25,7 @@ const isAuth = <P extends object>(WrappedComponent: React.ComponentType<P>) => {
 			return null;
 		}
 		if (!isAuthenticated) {
-			return <p>Redirection vers la page de connexion...</p>;
+			return <p>{t("redirecting")}</p>;
 		}
 
 		return <WrappedComponent {...props} />;

@@ -1,0 +1,99 @@
+{
+	"terms": {
+		"title": "Conditions Générales d‘Utilisation",
+		"intro": "Les présentes conditions générales d'utilisation (les “Conditions”) régissent votre utilisation de l‘application Gobiloc et de tous ses services.",
+		"sections": {
+			"acceptance": {
+				"title": "1. Acceptation des Conditions",
+				"p1": "En utilisant l‘application Gobiloc, vous acceptez les présentes Conditions. Si vous n‘acceptez pas ces Conditions, vous ne devez pas utiliser l‘application."
+			},
+			"services": {
+				"title": "2. Services Offerts",
+				"p1": "Gobiloc est une plateforme permettant aux colocataires de gérer leur logement partagé, y compris la gestion des tâches, des budgets, et la réservation d‘événements."
+			},
+			"use": {
+				"title": "3. Utilisation Acceptable",
+				"p1": "Vous vous engagez à utiliser Gobiloc conformément à la loi et aux bonnes mœurs, et à ne pas utiliser l‘application de manière à nuire à autrui ou à enfreindre la loi."
+			},
+			"intellectualProperty": {
+				"title": "4. Propriété Intellectuelle",
+				"p1": "Tous les contenus disponibles sur l‘application Gobiloc (textes, graphiques, logos, etc.) sont la propriété exclusive de Gobiloc ou de ses partenaires. Toute reproduction est interdite sans autorisation préalable."
+			},
+			"liability": {
+				"title": "5. Responsabilité",
+				"p1": "Nous déclinons toute responsabilité en cas de dysfonctionnement de l‘application ou de perte de données. L‘utilisation de l‘application se fait à vos risques et périls."
+			},
+			"changes": {
+				"title": "6. Modification des Conditions",
+				"p1": "Nous nous réservons le droit de modifier les présentes Conditions à tout moment. Les modifications seront publiées sur cette page, et votre utilisation continue de l‘application signifie que vous acceptez les nouvelles Conditions."
+			}
+		},
+		"contact": "Si vous avez des questions concernant ces conditions, veuillez nous contacter à<strong> contact@gobiloc.com</strong>."
+	},
+	"privacy": {
+		"title": "Politique de Confidentialité Gobiloc",
+		"intro": "Cette politique de confidentialité décrit comment nous collectons, utilisons et partageons vos informations personnelles lorsque vous utilisez l‘application Gobiloc.",
+		"sections": {
+			"collection": {
+				"title": "1. Collecte des Données",
+				"p1": "Nous collectons des informations personnelles telles que votre nom, adresse email, et mot de passe lorsque vous créez un compte sur Gobiloc. Ces données sont nécessaires pour vous offrir les services proposés par l‘application."
+			},
+			"use": {
+				"title": "2. Utilisation des Données",
+				"p1": "Les données collectées sont utilisées pour vous permettre de gérer votre colocation via Gobiloc, ainsi que pour vous contacter si nécessaire. Nous n‘utilisons pas vos informations personnelles à d‘autres fins sans votre consentement explicite."
+			},
+			"sharing": {
+				"title": "3. Partage des Données",
+				"p1": "Nous ne partageons pas vos données personnelles avec des tiers, sauf dans les cas où la loi l‘exige ou pour protéger nos droits légaux."
+			},
+			"security": {
+				"title": "4. Sécurité des Données",
+				"p1": "Nous mettons en œuvre des mesures techniques et organisationnelles pour protéger vos informations personnelles contre toute perte, accès non autorisé ou divulgation."
+			},
+			"rights": {
+				"title": "5. Droits des Utilisateurs",
+				"p1": "Conformément à la réglementation sur la protection des données, vous avez le droit d‘accéder, de modifier, de supprimer vos données personnelles, ou de retirer votre consentement à tout moment.",
+				"p2": "Vous pouvez supprimer votre compte depuis la page Profil (« Supprimer mon compte »). Votre compte et vos données personnelles sont alors effacés. Les dépenses que vous avez enregistrées restent dans le budget de la colocation, sans votre nom."
+			},
+			"cookies": {
+				"title": "6. Cookies",
+				"p1": "Nous utilisons des cookies pour améliorer votre expérience utilisateur sur l‘application. Vous pouvez configurer votre navigateur pour refuser les cookies si vous le souhaitez."
+			},
+			"changes": {
+				"title": "7. Modifications de la Politique de Confidentialité",
+				"p1": "Nous nous réservons le droit de modifier cette politique de confidentialité à tout moment. Les modifications seront publiées sur cette page, et votre utilisation continue de l‘application signifie que vous acceptez la nouvelle politique."
+			}
+		},
+		"contact": "Pour toute question concernant cette politique, veuillez nous contacter à<strong> contact@gobiloc.com</strong>."
+	},
+	"conformity": {
+		"title": "Conformité aux Normes RGESN et RGAA",
+		"sections": {
+			"rgesn": {
+				"title": "Conformité RGESN",
+				"p1": "Le RGESN (Référentiel Général d‘Écoconception des Services Numériques) est une initiative visant à réduire l‘impact environnemental des services numériques. Chez Gobiloc, nous nous engageons à respecter les principes d‘écoconception pour limiter l‘empreinte écologique de notre application. Voici quelques-unes des mesures prises :",
+				"item1": "Optimisation des ressources côté client et serveur pour minimiser la consommation énergétique.",
+				"item2": "Réduction des requêtes réseau et limitation du chargement de ressources inutiles.",
+				"item3": "Utilisation d‘infrastructures cloud éco-responsables, favorisant une meilleure gestion des ressources matérielles.",
+				"item4": "Conception d‘interfaces simples et légères pour limiter le temps de traitement et l‘usage des ressources.",
+				"item5": "Mise en œuvre de bonnes pratiques de développement telles que la gestion efficace des scripts et des images pour limiter le poids des pages.",
+				"p2": "Ces efforts contribuent à rendre Gobiloc plus durable tout en offrant une expérience utilisateur fluide et performante."
+			},
+			"rgaa": {
+				"title": "Conformité RGAA",
+				"p1": "Le RGAA (Référentiel Général d‘Accessibilité pour les Administrations) vise à garantir que les services numériques sont accessibles à tous, y compris aux personnes en situation de handicap. Nous avons pris soin d‘intégrer des critères d‘accessibilité dans la conception de Gobiloc afin que chaque utilisateur puisse accéder pleinement à nos fonctionnalités. Voici quelques points importants :",
+				"item1": "Utilisation de balises HTML sémantiques pour améliorer la compatibilité avec les lecteurs d‘écran.",
+				"item2": "Contrastes élevés entre le texte et les arrière-plans pour garantir une lisibilité optimale.",
+				"item3": "Support des navigateurs et dispositifs d‘assistance, comme les lecteurs d‘écran et la navigation au clavier.",
+				"item4": "Formulaires accessibles avec des labels et des indications claires pour chaque champ.",
+				"item5": "Possibilité d‘augmenter ou réduire la taille du texte sans affecter la mise en page générale.",
+				"item6": "Tests réguliers pour garantir la conformité avec les dernières directives d‘accessibilité.",
+				"p2": "Notre objectif est de rendre Gobiloc inclusif pour toutes les personnes, indépendamment de leurs capacités physiques ou cognitives."
+			},
+			"commitment": {
+				"title": "Engagement Continu",
+				"p1": "Chez Gobiloc, nous croyons qu‘un service numérique de qualité doit être à la fois respectueux de l‘environnement et accessible à tous. Nous nous engageons à surveiller et à améliorer en continu nos pratiques pour rester conformes aux référentiels RGESN et RGAA. Si vous avez des questions ou des suggestions sur nos pratiques de conformité, n‘hésitez pas à nous contacter à <strong>contact@gobiloc.com</strong>."
+			}
+		}
+	}
+}

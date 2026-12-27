@@ -1,7 +1,9 @@
+import { renderWithIntl } from "@/__test__/helpers/render";
 import { createExpense } from "@/api/services/budgetService";
 import ExpenseForm from "@/app/expense/components/ExpenseForm";
+import { AppError } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 jest.mock("@/api/services/budgetService", () => ({
@@ -26,7 +28,7 @@ const submit = () =>
 
 beforeEach(() => {
 	(useAuth as jest.Mock).mockReturnValue({ curentUserId: 4 });
-	render(<ExpenseForm budgetId={9} onExpenseAdded={onExpenseAdded} />);
+	renderWithIntl(<ExpenseForm budgetId={9} onExpenseAdded={onExpenseAdded} />);
 });
 
 describe("ExpenseForm", () => {
@@ -62,9 +64,7 @@ describe("ExpenseForm", () => {
 	});
 
 	it("shows the error and keeps the fields when the server refuses", async () => {
-		createExpenseMock.mockRejectedValue(
-			new Error("Erreur lors de l'ajout de la dépense. Veuillez réessayer."),
-		);
+		createExpenseMock.mockRejectedValue(new AppError("expenseCreateFailed"));
 
 		fillAll();
 		submit();

@@ -1,5 +1,8 @@
+"use client";
+
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ExpenseType } from "@/types/ExpenseType";
+import { useTranslations } from "next-intl";
 import type React from "react";
 
 type ExpenseSummaryProps = {
@@ -7,6 +10,7 @@ type ExpenseSummaryProps = {
 };
 
 const ExpenseSummary: React.FC<ExpenseSummaryProps> = ({ expenses }) => {
+	const t = useTranslations("budget.summary");
 	if (expenses.length === 0) {
 		return;
 	}
@@ -19,8 +23,10 @@ const ExpenseSummary: React.FC<ExpenseSummaryProps> = ({ expenses }) => {
 		<Card>
 			<CardContent className="flex p-3 justify-end ">
 				<h1 className="font-bold">
-					{"Total des dépenses : "}
-					<span className="text-teal-700">{total}€</span>
+					{t.rich("total", {
+						total: `${total}€`,
+						amount: (chunks) => <span className="text-teal-700">{chunks}</span>,
+					})}
 				</h1>
 			</CardContent>
 		</Card>

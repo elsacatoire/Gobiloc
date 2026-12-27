@@ -1,0 +1,51 @@
+{
+	"categories": {
+		"grocery": "courses",
+		"cleaning": "ménage",
+		"shopping": "achats",
+		"tasklist": "à faire",
+		"other": "autre"
+	},
+	"overview": {
+		"create": "Créer une liste",
+		"empty": "Aucune liste pour le moment.",
+		"deleteConfirm": "Supprimer cette liste et toutes ses tâches ?"
+	},
+	"card": {
+		"deleteLabel": "Supprimer la liste {name}"
+	},
+	"createDialog": {
+		"openLabel": "Créer une liste",
+		"title": "Créer une liste"
+	},
+	"form": {
+		"typeLabel": "Type",
+		"typePlaceholder": "Choisir un type",
+		"titleLabel": "Titre",
+		"submit": "Créer la liste"
+	},
+	"tasks": {
+		"doneHeader": "Fait",
+		"taskHeader": "Tâche",
+		"actionHeader": "Action",
+		"deleteLabel": "Supprimer la tâche {content}",
+		"deleteSelected": "Sélection",
+		"deleteAll": "Tout",
+		"deleteAllConfirm": "Supprimer toutes les tâches de cette liste ?"
+	},
+	"header": {
+		"nameLabel": "Nom de la liste",
+		"saveLabel": "Enregistrer le nom",
+		"cancelLabel": "Annuler",
+		"renameLabel": "Renommer la liste",
+		"category": "Catégorie : {category}"
+	},
+	"taskForm": {
+		"inputLabel": "Ajouter une tâche",
+		"placeholder": "Nouvelle tâche",
+		"submit": "Ajouter"
+	},
+	"notFound": {
+		"title": "La liste recherchée n’existe pas."
+	}
+}

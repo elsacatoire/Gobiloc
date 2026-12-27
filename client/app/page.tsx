@@ -3,9 +3,11 @@
 import { handleError } from "@/api/handleError";
 import { fetchChecklists } from "@/api/services/checklistService";
 import { fetchFlatshare } from "@/api/services/flatService";
+import type { ErrorKey } from "@/i18n/errors";
 import type { ChecklistType } from "@/types/ChecklistType";
 import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
+import { useTranslations } from "next-intl";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import CreateFlatCard from "./components/customsComponents/home/CreateFlatCard";
@@ -19,7 +21,12 @@ const LandingPage: React.FC = () => {
 	const [checklists, setChecklists] = useState<ChecklistType[]>([]);
 	const [flatmates, setFlatmates] = useState<string[]>([]);
 	const [isLoading, setLoading] = useState(true);
-	const [error, setError] = useState<string | null>(null);
+	const [error, setError] = useState<ErrorKey | null>(null);
+	const t = useTranslations("home");
+	const greeting = t.rich("greeting", {
+		name: user?.username ?? "",
+		user: (chunks) => <span>{chunks}</span>,
+	});
 	const didMountRef = useRef(false);
 	const [inviteCode, setInviteCode] = useState<string | null>(null);
 
@@ -40,7 +47,7 @@ const LandingPage: React.FC = () => {
 						);
 						setChecklists(sortedChecklists.slice(0, 2));
 					} else {
-						setError("Données reçues incorrectes pour les listes.");
+						setError("listsInvalidData");
 					}
 
 					if (flatshareData?.users) {
@@ -54,7 +61,7 @@ const LandingPage: React.FC = () => {
 						);
 						localStorage.setItem("flatmates", JSON.stringify(flatmates));
 					} else {
-						setError("Données reçues incorrectes pour les colocataires.");
+						setError("flatmatesInvalidData");
 					}
 				} catch (error) {
 					setError(handleError(error));
@@ -71,12 +78,8 @@ const LandingPage: React.FC = () => {
 	if (!user?.flat_id) {
 		return (
 			<div className="flex flex-col gap-4 md:gap-8 md:max-w-4xl md:m-auto">
-				<h1 className="text-4xl font-bold text-center">
-					Bonjour <span>{user?.username}</span>
-				</h1>
-				<p className="text-lg text-center">
-					Tu n&apos;as pas encore de colocation.
-				</p>
+				<h1 className="text-4xl font-bold text-center">{greeting}</h1>
+				<p className="text-lg text-center">{t("noFlat")}</p>
 				<CreateFlatCard />
 				<JoinFlatCard inviteCode={inviteCode} setInviteCode={setInviteCode} />
 			</div>
@@ -86,10 +89,8 @@ const LandingPage: React.FC = () => {
 	return (
 		<div className="flex flex-col gap-4 md:gap-8 md:max-w-4xl md:m-auto">
 			<div className="flex flex-col items-center justify-center h-full">
-				<h1 className="text-4xl font-bold">
-					Bonjour <span>{user?.username}</span>
-				</h1>
-				<p className="text-lg mb-6">Ceci est ton espace</p>
+				<h1 className="text-4xl font-bold">{greeting}</h1>
+				<p className="text-lg mb-6">{t("yourSpace")}</p>
 
 				<div className="flex flex-col gap-4 w-full">
 					<>

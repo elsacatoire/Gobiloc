@@ -1,0 +1,64 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { FooterDesktop } from "./FooterDesktop";
+import { HeaderMobile } from "./HeaderMobile";
+import { NavigationBar } from "./Navbar";
+import { NavBarDesktop } from "./NavbarHeaderDesktop";
+
+const APP_NAME = "Gobiloc";
+
+type AppShellProps = {
+	children: ReactNode;
+};
+
+// The frame around every page: headers, menus and the title of the tab.
+export const AppShell = ({ children }: AppShellProps) => {
+	const pathname = usePathname();
+	const t = useTranslations("common.titles");
+
+	const getTitle = () => {
+		if (pathname.startsWith("/list")) return t("lists");
+		if (pathname.startsWith("/login")) return t("login");
+		if (pathname.startsWith("/gobiloc")) return t("about");
+		switch (pathname) {
+			case "/profile":
+				return t("profile");
+			case "/agenda":
+				return t("agenda");
+			case "/expense":
+				return t("budget");
+			case "/messages":
+				return t("messages");
+			case "/register":
+				return t("register");
+			default:
+				return APP_NAME;
+		}
+	};
+	const title = getTitle();
+
+	return (
+		<>
+			{/* A client component cannot export metadata: React moves this tag to <head>. */}
+			<title>{title === APP_NAME ? APP_NAME : `${title} · ${APP_NAME}`}</title>
+			<div className="flex flex-col h-full">
+				<header className="hidden md:block">
+					<NavBarDesktop />
+				</header>
+				<header className="md:hidden">
+					<HeaderMobile title={title} />
+				</header>
+				<main className="flex-grow pt-20 p-4 md:mt-10">{children}</main>
+				<footer className="md:hidden">
+					<NavigationBar />
+				</footer>
+				<footer className="hidden md:block">
+					<FooterDesktop />
+				</footer>
+			</div>
+		</>
+	);
+};

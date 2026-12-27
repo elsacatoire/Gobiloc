@@ -1,3 +1,8 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 export default function NotFound() {
-	return <h1>La liste recherchée n&rsquo;existe pas.</h1>;
+	const t = useTranslations("lists");
+	return <h1>{t("notFound.title")}</h1>;
 }

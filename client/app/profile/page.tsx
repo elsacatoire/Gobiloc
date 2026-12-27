@@ -4,8 +4,10 @@ import { handleError } from "@/api/handleError";
 import { leaveFlat } from "@/api/services/flatService";
 import { deleteAccount, fetchCurrentUser } from "@/api/services/userService";
 import AuthContext from "@/context/AuthContext";
+import type { ErrorKey } from "@/i18n/errors";
 import isAuth from "@/utils/auth/isAuth";
 import { CircleAlertIcon, LogOut } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type React from "react";
@@ -21,11 +23,14 @@ import { Card, CardContent, CardHeader } from "../components/ui/card";
 import UserProfileCard from "./components/UserProfileCard";
 
 const ProfilePage: React.FC = () => {
-	const [error, setError] = useState<string | null>(null);
+	const t = useTranslations("profile");
+	const tCommon = useTranslations("common");
+	const tErrors = useTranslations("errors");
+	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isLoading, setLoading] = useState(true);
 	const [inviteCode, setInviteCode] = useState<string | null>(null);
 	const [currentUser, setCurrentUser] = useState<UserType | null>(null);
-	const [actionError, setActionError] = useState<string | null>(null);
+	const [actionError, setActionError] = useState<ErrorKey | null>(null);
 	const { user, refreshUserData } = useAuth();
 	const { logoutUser } = useContext(AuthContext);
 	const router = useRouter();
@@ -43,7 +48,7 @@ const ProfilePage: React.FC = () => {
 				if (Array.isArray(data)) {
 					setCurrentUser(data[0]);
 				} else {
-					setError("Données reçues incorrectes.");
+					setError("invalidData");
 				}
 			} catch (error) {
 				setError(handleError(error));
@@ -67,11 +72,7 @@ const ProfilePage: React.FC = () => {
 	};
 
 	const handleLeaveFlat = async () => {
-		if (
-			!window.confirm(
-				"Quitter la colocation ? Tes dépenses restent visibles pour les autres. Si tu es la dernière personne, la colocation est supprimée.",
-			)
-		) {
+		if (!window.confirm(t("confirmLeaveFlat"))) {
 			return;
 		}
 		setActionError(null);
@@ -85,11 +86,7 @@ const ProfilePage: React.FC = () => {
 
 	const handleDeleteAccount = async () => {
 		if (!user) return;
-		if (
-			!window.confirm(
-				"Supprimer ton compte ? Cette action est définitive : ton compte et tes données personnelles sont effacés.",
-			)
-		) {
+		if (!window.confirm(t("confirmDeleteAccount"))) {
 			return;
 		}
 		setActionError(null);
@@ -102,11 +99,11 @@ const ProfilePage: React.FC = () => {
 	};
 
 	if (isLoading) {
-		return <p>Chargement...</p>;
+		return <p>{tCommon("loading")}</p>;
 	}
 
 	if (error) {
-		return <p>Erreur : {error}</p>;
+		return <p>{tCommon("errorMessage", { message: tErrors(error) })}</p>;
 	}
 
 	return (
@@ -122,7 +119,7 @@ const ProfilePage: React.FC = () => {
 				<section className="flex flex-col gap-4 md:gap-8">
 					{actionError && (
 						<p className="text-red-500" role="alert">
-							{actionError}
+							{tErrors(actionError)}
 						</p>
 					)}
 					{!user?.flat_id ? (
@@ -132,7 +129,7 @@ const ProfilePage: React.FC = () => {
 						/>
 					) : (
 						<Card>
-							<CardHeader className="font-bold">Gérer la coloc</CardHeader>
+							<CardHeader className="font-bold">{t("flat.title")}</CardHeader>
 							<CardContent className="flex flex-col md:flex-row justify-center gap-4 md:gap-8">
 								<InviteCode className="w-full md:w-1/2" />
 								<Button
@@ -141,14 +138,14 @@ const ProfilePage: React.FC = () => {
 									onClick={handleLeaveFlat}
 								>
 									<CircleAlertIcon className="min-w-10" />
-									Partir de la coloc
+									{t("flat.leave")}
 								</Button>
 							</CardContent>
 						</Card>
 					)}
 
 					<Card>
-						<CardHeader className="font-bold">Gérer mon compte</CardHeader>
+						<CardHeader className="font-bold">{t("account.title")}</CardHeader>
 						<CardContent>
 							<div className="flex flex-col md:flex-row justify-center gap-4 md:gap-8">
 								<Button
@@ -157,7 +154,7 @@ const ProfilePage: React.FC = () => {
 									onClick={() => handleLogOut()}
 								>
 									<LogOut className="min-w-10" />
-									Se déconnecter
+									{t("account.logout")}
 								</Button>
 								<Button
 									className="w-full md:w-1/2"
@@ -165,7 +162,7 @@ const ProfilePage: React.FC = () => {
 									onClick={handleDeleteAccount}
 								>
 									<CircleAlertIcon className="min-w-10" />
-									Supprimer mon compte
+									{t("account.delete")}
 								</Button>
 							</div>
 						</CardContent>
@@ -177,7 +174,7 @@ const ProfilePage: React.FC = () => {
 							href={"/gobiloc/conformity"}
 							className="text-orange-700 visited:text-orange-800 underline  text-center"
 						>
-							Conformité accessibilité et écoconception
+							{t("conformityLink")}
 						</Link>
 					</div>
 				</section>

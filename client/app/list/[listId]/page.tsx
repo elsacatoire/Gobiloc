@@ -11,6 +11,7 @@ import {
 import { checkTask, createTask, deleteTask } from "@/api/services/taskService";
 import { Card, CardHeader } from "@/app/components/ui/card";
 import { getCategoryName } from "@/app/enums/ChecklistCategoryEnum";
+import type { ErrorKey } from "@/i18n/errors";
 import {
 	type ChecklistType,
 	emptyChecklist,
@@ -18,17 +19,21 @@ import {
 } from "@/types/ChecklistType";
 import type { TaskType } from "@/types/TaskType";
 import isAuth from "@/utils/auth/isAuth";
+import { useTranslations } from "next-intl";
 import TaskTable from "../components/TableTasks";
 import ChecklistHeader from "./components/ChecklistHeader";
 import TaskForm from "./components/TaskForm";
 
 function ChecklistPage() {
+	const t = useTranslations("lists");
+	const tCommon = useTranslations("common");
+	const tErrors = useTranslations("errors");
 	const [currentChecklist, setCurrentChecklist] =
 		useState<ChecklistType>(emptyChecklist);
 	const [allTasks, setAllTasks] = useState<TaskType[]>([]);
 	const [isMissing, setMissing] = useState(false);
 	const [isLoading, setLoading] = useState(true);
-	const [error, setError] = useState<string | null>(null);
+	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isEditing, setEditing] = useState(false);
 	const [newChecklistName, setNewChecklistName] = useState("");
 	const [newTask, setNewTask] = useState("");
@@ -120,7 +125,7 @@ function ChecklistPage() {
 	};
 
 	const handleDeleteAllTasks = async () => {
-		if (!window.confirm("Supprimer toutes les tâches de cette liste ?")) {
+		if (!window.confirm(t("tasks.deleteAllConfirm"))) {
 			return;
 		}
 		try {
@@ -152,8 +157,9 @@ function ChecklistPage() {
 	};
 
 	if (isMissing) notFound();
-	if (isLoading) return <p>Chargement...</p>;
-	if (error) return <p>Erreur : {error}</p>;
+	if (isLoading) return <p>{tCommon("loading")}</p>;
+	if (error)
+		return <p>{tCommon("errorMessage", { message: tErrors(error) })}</p>;
 
 	return (
 		<div className="flex flex-col">
@@ -162,7 +168,9 @@ function ChecklistPage() {
 					<ChecklistHeader
 						isEditing={isEditing}
 						newChecklistName={newChecklistName}
-						category={getCategoryName(currentChecklist.category) || ""}
+						category={t(
+							`categories.${getCategoryName(currentChecklist.category)}`,
+						)}
 						onNameChange={handleNameChange}
 						onSave={handleNameSave}
 						onCancel={() => setEditing(false)}

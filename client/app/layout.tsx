@@ -1,69 +1,32 @@
-"use client";
-
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
-import { usePathname } from "next/navigation";
-import type React from "react";
-import type { FC } from "react";
-import { FooterDesktop } from "./components/customsComponents/layout/FooterDesktop";
-import { HeaderMobile } from "./components/customsComponents/layout/HeaderMobile";
-import { NavigationBar } from "./components/customsComponents/layout/Navbar";
-import { NavBarDesktop } from "./components/customsComponents/layout/NavbarHeaderDesktop";
+import { I18nProvider } from "@/i18n/I18nProvider";
+import { LOCALE_COOKIE, resolveLocale } from "@/i18n/config";
+import { cookies } from "next/headers";
+import type { ReactNode } from "react";
+import { AppShell } from "./components/customsComponents/layout/AppShell";
 
 const inter = Inter({ subsets: ["latin"] });
 
 type RootLayoutProps = {
-	children: React.ReactNode;
+	children: ReactNode;
 };
 
-const RootLayout: FC<RootLayoutProps> = ({ children }) => {
-	const pathname = usePathname();
-
-	const getTitle = () => {
-		if (pathname.startsWith("/list")) return "Listes";
-		if (pathname.startsWith("/login")) return "Connexion";
-		if (pathname.startsWith("/gobiloc")) return "À propos";
-		switch (pathname) {
-			case "/profile":
-				return "Profil";
-			case "/agenda":
-				return "Agenda";
-			case "/expense":
-				return "Budget";
-			case "/messages":
-				return "Bulles";
-			case "/register":
-				return "Créer un compte";
-			default:
-				return "Gobiloc";
-		}
-	};
-	const title = getTitle();
+// The language comes from a cookie, read on the server: the first HTML is
+// already in the right language, and <html lang> is right too.
+const RootLayout = async ({ children }: RootLayoutProps) => {
+	const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
 
 	return (
-		<html lang="fr">
-			<AuthProvider>
-				{/* The layout is a client component: the title is set here, not with the metadata export. */}
-				<title>{title === "Gobiloc" ? "Gobiloc" : `${title} · Gobiloc`}</title>
-				<body className={inter.className}>
-					<div className="flex flex-col h-full">
-						<header className="hidden md:block">
-							<NavBarDesktop />
-						</header>
-						<header className="md:hidden">
-							<HeaderMobile title={title} />
-						</header>
-						<main className="flex-grow pt-20 p-4 md:mt-10">{children}</main>
-						<footer className="md:hidden">
-							<NavigationBar />
-						</footer>
-						<footer className="hidden md:block">
-							<FooterDesktop />
-						</footer>
-					</div>
-				</body>
-			</AuthProvider>
+		<html lang={locale}>
+			<body className={inter.className}>
+				<I18nProvider locale={locale}>
+					<AuthProvider>
+						<AppShell>{children}</AppShell>
+					</AuthProvider>
+				</I18nProvider>
+			</body>
 		</html>
 	);
 };

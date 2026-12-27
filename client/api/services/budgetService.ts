@@ -1,3 +1,4 @@
+import { AppError } from "@/i18n/errors";
 import type { BudgetType, FlatmateBalanceType } from "@/types/BudgetType";
 import type { ExpenseDTO, ExpenseType } from "@/types/ExpenseType";
 import { apiFlatClient } from "@/utils/api";
@@ -9,9 +10,7 @@ export const fetchFlatBudget = async (): Promise<BudgetType | null> => {
 		const response = await apiFlatClient.get("/budget/");
 		return response.data[0] ?? null;
 	} catch (error) {
-		throw new Error(
-			"Erreur lors de la récupération du budget. Veuillez réessayer.",
-		);
+		throw new AppError("budgetFetchFailed");
 	}
 };
 
@@ -26,9 +25,7 @@ export const createExpense = async (
 		);
 		return response.data;
 	} catch (error) {
-		throw new Error(
-			"Erreur lors de l'ajout de la dépense. Veuillez réessayer.",
-		);
+		throw new AppError("expenseCreateFailed");
 	}
 };
 
@@ -37,8 +34,6 @@ export const getFlatmatesBalance = async (): Promise<FlatmateBalanceType[]> => {
 		const response = await apiFlatClient.get("/users_with_expenses/");
 		return response.data;
 	} catch (error) {
-		throw new Error(
-			"Erreur lors de la récupération des soldes. Veuillez réessayer.",
-		);
+		throw new AppError("balanceFetchFailed");
 	}
 };

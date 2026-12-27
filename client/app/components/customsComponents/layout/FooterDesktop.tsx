@@ -1,13 +1,17 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
 
 export function FooterDesktop() {
+	const t = useTranslations("common.footer");
 	const footerLinks = [
-		{ key: 1, href: "/gobiloc", text: "A propos" },
-		{ key: 2, href: "/gobiloc/contact", text: "Contact" },
-		{ key: 3, href: "/gobiloc/terms", text: "Conditions d'utilisation" },
-		{ key: 4, href: "/gobiloc/privacy", text: "Politique de confidentialité" },
+		{ key: 1, href: "/gobiloc", text: t("about") },
+		{ key: 2, href: "/gobiloc/contact", text: t("contact") },
+		{ key: 3, href: "/gobiloc/terms", text: t("terms") },
+		{ key: 4, href: "/gobiloc/privacy", text: t("privacy") },
 	];
 
 	const pathname = usePathname();
@@ -15,10 +19,8 @@ export function FooterDesktop() {
 	return (
 		<div className="flex justify-between bg-gray-800 text-white p-4 items-center text-xs">
 			<div>
-				<p>© 2024 Gobisoft. Tous droits réservés.</p>
-				<p>
-					Fait avec amour, TypeScript, React/Next.js, TailwindCSS, shadcn/ui
-				</p>
+				<p>{t("copyright")}</p>
+				<p>{t("madeWith")}</p>
 				<p>Python, Django Rest Framework, PostgreSQL</p>
 			</div>
 			<div className="flex gap-4">

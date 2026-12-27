@@ -1,12 +1,19 @@
+"use client";
+
 import { fetchFlatshare } from "@/api/services/flatService";
+import type { ErrorKey } from "@/i18n/errors";
 import type { FlatType } from "@/types/FlatType";
 import { FishSymbol, Home } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 const FlatshareDetails: React.FC = () => {
+	const t = useTranslations("profile");
+	const tCommon = useTranslations("common");
+	const tErrors = useTranslations("errors");
 	const [flatshare, setFlatshare] = useState<FlatType | null>(null);
 	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState<string | null>(null);
+	const [error, setError] = useState<ErrorKey | null>(null);
 	const didMountRef = useRef(false);
 
 	useEffect(() => {
@@ -18,7 +25,7 @@ const FlatshareDetails: React.FC = () => {
 				setFlatshare(data);
 			} catch (err) {
 				console.error(err);
-				setError("Impossible de récupérer les données de la colocation.");
+				setError("flatDetailsFailed");
 			} finally {
 				setLoading(false);
 			}
@@ -28,17 +35,21 @@ const FlatshareDetails: React.FC = () => {
 
 	return (
 		<div>
-			{loading && <p>Chargement...</p>}
-			{error && <p>Erreur : {error}</p>}
+			{loading && <p>{tCommon("loading")}</p>}
+			{error && <p>{tCommon("errorMessage", { message: tErrors(error) })}</p>}
 			{flatshare && (
 				<div className="flex flex-col gap-3">
 					<div className="flex  items-center">
 						<Home className="min-w-10" />
-						<p>Coloc : {flatshare.name}</p>
+						<p>{t("flatshare.name", { name: flatshare.name })}</p>
 					</div>
 					<div className="flex  items-center">
 						<FishSymbol className="min-w-10" />
-						<p>Quelques mots : {flatshare.description}</p>
+						<p>
+							{t("flatshare.description", {
+								description: flatshare.description ?? "",
+							})}
+						</p>
 					</div>
 				</div>
 			)}

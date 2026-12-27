@@ -1,7 +1,8 @@
 import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
+import { renderWithIntl } from "./helpers/render";
 
 const push = jest.fn();
 
@@ -19,7 +20,7 @@ describe("isAuth", () => {
 	it("shows the page to a logged-in user", () => {
 		useAuthMock.mockReturnValue({ isReady: true, isAuthenticated: true });
 
-		render(<Guarded />);
+		renderWithIntl(<Guarded />);
 
 		expect(screen.getByText("Page privée")).toBeInTheDocument();
 		expect(push).not.toHaveBeenCalled();
@@ -28,7 +29,7 @@ describe("isAuth", () => {
 	it("sends a visitor to the login page", () => {
 		useAuthMock.mockReturnValue({ isReady: true, isAuthenticated: false });
 
-		render(<Guarded />);
+		renderWithIntl(<Guarded />);
 
 		expect(screen.queryByText("Page privée")).not.toBeInTheDocument();
 		expect(push).toHaveBeenCalledWith("/login");
@@ -37,7 +38,7 @@ describe("isAuth", () => {
 	it("waits for the stored session before deciding", () => {
 		useAuthMock.mockReturnValue({ isReady: false, isAuthenticated: false });
 
-		const { container } = render(<Guarded />);
+		const { container } = renderWithIntl(<Guarded />);
 
 		expect(container).toBeEmptyDOMElement();
 		expect(push).not.toHaveBeenCalled();
