@@ -28,7 +28,7 @@ It has three jobs. The first two call the same scripts as `make check`:
 |---|---|---|
 | `server` | Ubuntu, Python 3.11, with a `postgres:16` service container | `make install`, `make lint`, `make migrations-check`, `make test`, in `server/` |
 | `client` | Ubuntu, Node 24 | `npm ci`, then `npm run typecheck`, `lint`, `format:check`, `test`, `build`, in `client/` |
-| `docker` | Ubuntu, Docker | `docker compose up --build`, waits for the API and the client, then the end-to-end smoke test of [`e2e/`](../e2e/README.md) |
+| `docker` | Ubuntu, Docker | `docker compose up --build`, waits for the API and the client, then the end-to-end smoke test and the screenshot check of [`e2e/`](../e2e/README.md) |
 
 The workflow checks the code and that the Docker development stack starts. It deploys nothing.
 
