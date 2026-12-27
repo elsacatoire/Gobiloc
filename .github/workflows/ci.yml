@@ -93,7 +93,7 @@ jobs:
       - run: npm run build
 
   docker:
-    name: Docker (compose up, API and client answer)
+    name: Docker (compose up, end-to-end smoke test)
     runs-on: ubuntu-latest
 
     steps:
@@ -107,6 +107,23 @@ jobs:
 
       - name: Wait for the client
         run: curl --silent --show-error --fail --output /dev/null --retry 30 --retry-delay 2 --retry-all-errors http://localhost:3000/login/user
+
+      # One journey through the real app: two accounts, a flat, a list, an expense.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: End-to-end smoke test
+        working-directory: e2e
+        run: npm test
 
       - name: Show the logs
         if: failure()

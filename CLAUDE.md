@@ -32,6 +32,7 @@ on every method. `make -C server probe` replays these probes on all the routes.
 | `client/api/services/` | The calls to the API, one file per resource |
 | `client/utils/` | `api.ts` (the two axios clients), `auth/` (tokens) |
 | `client/__test__/` | Jest tests |
+| `e2e/` | End-to-end smoke test (Playwright), run against a running stack with `make e2e` |
 | `docs/` | `docs/api.md` (routes), `docs/architecture.md` (data model, JWT, flat isolation), `docs/getting-started.md`, `docs/deployment.md` |
 | `.claude/` | Rules (`rules/`), lessons (`rules/lessons/`), skills (`skills/`) |
 

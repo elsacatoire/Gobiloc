@@ -22,12 +22,13 @@ One workflow: `.github/workflows/ci.yml`, named "Checks".
 - **Secrets**: none. The values it uses are for a throwaway database, so the checks also run
   on pull requests from forks and from Dependabot.
 
-It has two jobs, which call the same scripts as `make check`:
+It has three jobs. The first two call the same scripts as `make check`:
 
 | Job | Runs on | Steps |
 |---|---|---|
 | `server` | Ubuntu, Python 3.11, with a `postgres:16` service container | `make install`, `make lint`, `make migrations-check`, `make test`, in `server/` |
 | `client` | Ubuntu, Node 24 | `npm ci`, then `npm run typecheck`, `lint`, `format:check`, `test`, `build`, in `client/` |
+| `docker` | Ubuntu, Docker | `docker compose up --build`, waits for the API and the client, then the end-to-end smoke test of [`e2e/`](../e2e/README.md) |
 
 The workflow checks the code and that the Docker development stack starts. It deploys nothing.
 
@@ -159,7 +160,8 @@ Each Dockerfile builds two images, chosen with `--target`:
 `server/.dockerignore` and `client/.dockerignore` keep `.env` files, installed packages and
 caches out of the images.
 
-CI builds the `dev` images and starts the stack on each pull request (job `docker`). It does
+CI builds the `dev` images, starts the stack and runs the end-to-end smoke test on it on each
+pull request (job `docker`). It does
 not build the `production` images.
 
 ## Production images

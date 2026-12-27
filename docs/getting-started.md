@@ -242,6 +242,7 @@ The import alias `@/` points to `client/`.
 | `client/context/AuthContext.tsx` | Login, logout and the current user, shared with every page |
 | `client/types/` | TypeScript types of the API resources |
 | `client/__test__/` | Jest tests |
+| `e2e/` | The end-to-end smoke test (Playwright): `make e2e`, against a running app. See [its README](../e2e/README.md) |
 
 Pages in `client/app/`:
 
