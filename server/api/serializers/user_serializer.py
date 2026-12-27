@@ -19,6 +19,8 @@ class UserSerializer(ModelSerializer):
             "date_joined",
             "flat_share_id",
             "avatar",
+            "language",
+            "writing_style",
         )
         extra_kwargs = {
             "password": {"write_only": True},

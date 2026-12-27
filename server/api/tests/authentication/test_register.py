@@ -47,6 +47,8 @@ class RegisterTest(APITestCase):
                 "date_joined": self.response.json()["user"]["date_joined"],
                 "flat_share_id": None,
                 "avatar": "avatar3",
+                "language": None,
+                "writing_style": None,
             }
         }
         self.assertEqual(self.response.json(), expected_body)
@@ -61,6 +63,8 @@ class RegisterTest(APITestCase):
                 "date_joined": response.json()["user"]["date_joined"],
                 "flat_share_id": None,
                 "avatar": "avatar3",
+                "language": None,
+                "writing_style": None,
             }
         }
         self.assertEqual(response.json(), expected_body)
@@ -75,6 +79,8 @@ class RegisterTest(APITestCase):
                 "date_joined": response.json()["user"]["date_joined"],
                 "flat_share_id": None,
                 "avatar": "avatar3",
+                "language": None,
+                "writing_style": None,
             }
         }
         self.assertEqual(response.json(), expected_body)

@@ -52,6 +52,9 @@ erDiagram
         string last_name
         string phone "nullable"
         bigint flat_share_id FK "nullable"
+        string avatar
+        string language "nullable"
+        string writing_style "nullable"
         datetime date_joined
         datetime date_updated
     }
