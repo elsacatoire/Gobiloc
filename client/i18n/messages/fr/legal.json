@@ -36,7 +36,8 @@
 		"sections": {
 			"collection": {
 				"title": "1. Collecte des données",
-				"p1": "Nous collectons des informations personnelles telles que votre nom, adresse e-mail, et mot de passe lorsque vous créez un compte sur Gobiloc. Ces données sont nécessaires pour vous offrir les services proposés par l’application."
+				"p1": "Nous collectons des informations personnelles telles que votre nom, adresse e-mail, et mot de passe lorsque vous créez un compte sur Gobiloc. Ces données sont nécessaires pour vous offrir les services proposés par l’application.",
+				"p2": "Vous pouvez aussi, si vous le souhaitez, indiquer dans votre profil votre genre, vos pronoms, votre régime alimentaire, vos allergies alimentaires et un statut («\u00a0ne pas déranger\u00a0» ou «\u00a0absence\u00a0», avec une date de retour). Ces informations sont facultatives. Votre genre est masqué à vos colocataires tant que vous ne choisissez pas de l’afficher\u00a0; les autres informations leur sont visibles. Vous pouvez à tout moment les supprimer, ou masquer votre genre, vos pronoms, votre régime alimentaire et vos allergies alimentaires à vos colocataires, depuis la page Profil."
 			},
 			"use": {
 				"title": "2. Utilisation des données",

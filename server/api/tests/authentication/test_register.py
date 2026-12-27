@@ -49,6 +49,16 @@ class RegisterTest(APITestCase):
                 "avatar": "avatar3",
                 "language": None,
                 "writing_style": None,
+                "gender": None,
+                "gender_hidden": True,
+                "pronouns": None,
+                "pronouns_hidden": False,
+                "diet": None,
+                "diet_hidden": False,
+                "allergens": [],
+                "allergens_hidden": False,
+                "status": None,
+                "away_until": None,
             }
         }
         self.assertEqual(self.response.json(), expected_body)
@@ -65,6 +75,16 @@ class RegisterTest(APITestCase):
                 "avatar": "avatar3",
                 "language": None,
                 "writing_style": None,
+                "gender": None,
+                "gender_hidden": True,
+                "pronouns": None,
+                "pronouns_hidden": False,
+                "diet": None,
+                "diet_hidden": False,
+                "allergens": [],
+                "allergens_hidden": False,
+                "status": None,
+                "away_until": None,
             }
         }
         self.assertEqual(response.json(), expected_body)
@@ -81,6 +101,16 @@ class RegisterTest(APITestCase):
                 "avatar": "avatar3",
                 "language": None,
                 "writing_style": None,
+                "gender": None,
+                "gender_hidden": True,
+                "pronouns": None,
+                "pronouns_hidden": False,
+                "diet": None,
+                "diet_hidden": False,
+                "allergens": [],
+                "allergens_hidden": False,
+                "status": None,
+                "away_until": None,
             }
         }
         self.assertEqual(response.json(), expected_body)

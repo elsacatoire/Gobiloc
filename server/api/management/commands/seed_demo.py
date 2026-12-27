@@ -7,13 +7,14 @@ Safe to run again: what exists is reused, nothing is duplicated.
 """
 
 import os
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils import timezone
 
 from api.management.debug_guard import require_debug
 from api.models import Budget, Expense, FlatShare, Task, Todo, User
@@ -31,6 +32,34 @@ USERS = [
     ("demo-bob", "bob@demo.gobiloc.test", "Bob", "Demo", 0),
     ("demo-carol", "carol@demo.gobiloc.test", "Carol", "Demo", 1),
 ]
+
+# Optional profile data of the demo accounts, set when the account is created
+# (a later run keeps what was changed by hand): pronouns, a diet, allergens,
+# a hidden item (the diet of Bob, and every gender, hidden by default) and a
+# status (Bob is away for a week from the day of the seed).
+AWAY_DAYS = 7
+PROFILES = {
+    "demo-alice": {
+        "gender": "Woman",
+        "pronouns": "she/her",
+        "diet": "vegetarian",
+        "allergens": ["peanuts"],
+    },
+    "demo-bob": {
+        "gender": "Man",
+        "gender_hidden": False,
+        "pronouns": "he/him",
+        "diet": "omnivore",
+        "diet_hidden": True,
+        "status": "away",
+    },
+    "demo-carol": {
+        "pronouns": "they/them",
+        "diet": "vegan",
+        "allergens": ["gluten", "milk"],
+        "status": "do_not_disturb",
+    },
+}
 
 TODO_NAME = "Demo checklist"
 # (content, done)
@@ -111,6 +140,12 @@ class Command(BaseCommand):
                 if user is None:
                     user = User(username=username, email=email)
                     created += 1
+                    for field, value in PROFILES[username].items():
+                        setattr(user, field, value)
+                    if user.status == "away":
+                        user.away_until = timezone.localdate() + timedelta(
+                            days=AWAY_DAYS
+                        )
                 user.first_name = first_name
                 user.last_name = last_name
                 user.flat_share = flats[flat_index]

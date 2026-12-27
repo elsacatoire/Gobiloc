@@ -30,6 +30,7 @@ Words are given in sentence case, as in a title or a button.
 | The secret used to log in | mot de passe | password | fr: mdp, code · en: passcode | |
 | What a person has on Gobiloc | compte | account | fr: profil (for the account), espace · en: profile (for the account) | |
 | The page with the pseudo and the avatar | profil | profile | fr: compte (for this page) | |
+| What a person cannot eat, in the profile | allergie alimentaire | food allergy | fr: allergène (as the name of the item), intolérance · en: allergen (as the name of the item), intolerance | the word people use for themselves; the list is the 14 allergens of EU regulation 1169/2011 |
 | The picture of a person | avatar | avatar | fr: photo, image de profil · en: picture, photo | |
 | What one flatmate sends to let another join | invitation | invitation | fr: invite · en: invite (as a noun) | |
 | The code of an invitation | code d’invitation | invitation code | fr: code, lien d’invitation · en: invite code | |
