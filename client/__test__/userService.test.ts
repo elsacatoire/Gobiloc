@@ -2,7 +2,6 @@ import {
 	createAccount,
 	fetchCurrentUser,
 	savePreferences,
-	saveProfileDetails,
 	updateProfile,
 } from "@/api/services/userService";
 import apiClient from "@/utils/api";
@@ -39,7 +38,7 @@ describe("fetchCurrentUser", () => {
 	});
 
 	it("says when the user cannot be read", async () => {
-		get.mockRejectedValue(apiError(500, "server_error"));
+		get.mockRejectedValue(new AxiosError("Network Error"));
 
 		await expect(fetchCurrentUser()).rejects.toMatchObject({
 			key: "userFetchFailed",
@@ -141,7 +140,7 @@ describe("savePreferences", () => {
 		expect(patch).toHaveBeenCalledWith("/user/4/", { language: "en" });
 	});
 
-	it("says the choice was not saved when the call fails", async () => {
+	it("says the choice was not saved, whatever the code of the API", async () => {
 		patch.mockRejectedValue(apiError(500, "server_error"));
 
 		await expect(
@@ -150,11 +149,11 @@ describe("savePreferences", () => {
 	});
 });
 
-describe("saveProfileDetails", () => {
+describe("updateProfile, for the optional data", () => {
 	it("sends only what changes and returns the profile", async () => {
 		patch.mockResolvedValue({ data: { username: "jane", gender: null } });
 
-		const profile = await saveProfileDetails(4, { gender: null });
+		const profile = await updateProfile(4, { gender: null });
 
 		expect(patch).toHaveBeenCalledWith("/user/4/", { gender: null });
 		expect(profile).toEqual({ username: "jane", gender: null });
@@ -166,15 +165,15 @@ describe("saveProfileDetails", () => {
 		);
 
 		await expect(
-			saveProfileDetails(4, { gender: "x".repeat(51) }),
+			updateProfile(4, { gender: "x".repeat(51) }),
 		).rejects.toMatchObject({ key: "invalidInput" });
 	});
 
 	it("has a general message when the API gives no code", async () => {
 		patch.mockRejectedValue(new AxiosError("Network Error"));
 
-		await expect(
-			saveProfileDetails(4, { status: "away" }),
-		).rejects.toMatchObject({ key: "profileSaveFailed" });
+		await expect(updateProfile(4, { status: "away" })).rejects.toMatchObject({
+			key: "profileSaveFailed",
+		});
 	});
 });

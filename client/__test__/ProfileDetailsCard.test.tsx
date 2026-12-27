@@ -1,4 +1,4 @@
-import { saveProfileDetails } from "@/api/services/userService";
+import { updateProfile } from "@/api/services/userService";
 import ProfileDetailsCard from "@/app/profile/components/ProfileDetailsCard";
 import { AppError } from "@/i18n/errors";
 import type { UserType } from "@/types/UserType";
@@ -8,10 +8,10 @@ import { renderWithIntl } from "./helpers/render";
 import "./helpers/resizeObserver";
 
 jest.mock("@/api/services/userService", () => ({
-	saveProfileDetails: jest.fn(),
+	updateProfile: jest.fn(),
 }));
 
-const save = saveProfileDetails as jest.Mock;
+const save = updateProfile as jest.Mock;
 
 const account: UserType = {
 	user_id: 4,

@@ -1,5 +1,6 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import { fetchFlatshare } from "@/api/services/flatService";
 import type { ErrorKey } from "@/i18n/errors";
 import type { FlatType } from "@/types/FlatType";
@@ -25,7 +26,7 @@ const FlatshareDetails: React.FC = () => {
 				setFlatshare(data);
 			} catch (err) {
 				console.error(err);
-				setError("flatDetailsFailed");
+				setError(handleError(err));
 			} finally {
 				setLoading(false);
 			}

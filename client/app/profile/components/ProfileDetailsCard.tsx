@@ -1,7 +1,7 @@
 "use client";
 
 import { handleError } from "@/api/handleError";
-import { saveProfileDetails } from "@/api/services/userService";
+import { updateProfile } from "@/api/services/userService";
 import { Button } from "@/app/components/ui/button";
 import {
 	Card,
@@ -87,7 +87,7 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 		setFeedback(null);
 		setIsSaving(true);
 		try {
-			const answer = await saveProfileDetails(userId, changes);
+			const answer = await updateProfile(userId, changes);
 			const next = detailsOf(answer);
 			setSaved(next);
 			// A deletion leaves the other fields of the form as they are.
