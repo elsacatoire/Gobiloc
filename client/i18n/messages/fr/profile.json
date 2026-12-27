@@ -1,9 +1,9 @@
 {
-	"confirmLeaveFlat": "Quitter la colocation ? Tes dépenses restent visibles pour les autres. Si tu es la dernière personne, la colocation est supprimée.",
-	"confirmDeleteAccount": "Supprimer ton compte ? Cette action est définitive : ton compte et tes données personnelles sont effacés.",
+	"confirmLeaveFlat": "Quitter la colocation ? Tes dépenses restent visibles pour les autres. Si tu es la dernière personne, la colocation est supprimée.",
+	"confirmDeleteAccount": "Supprimer ton compte ? Cette action est définitive : ton compte et tes données personnelles sont supprimés.",
 	"flat": {
-		"title": "Gérer la coloc",
-		"leave": "Partir de la coloc"
+		"title": "Gérer la colocation",
+		"leave": "Quitter la colocation"
 	},
 	"account": {
 		"title": "Gérer mon compte",
@@ -13,12 +13,12 @@
 	"conformityLink": "Conformité accessibilité et écoconception",
 	"card": {
 		"avatarAlt": "Avatar de {username}",
-		"email": "E-mail : {email}",
+		"email": "E-mail : {email}",
 		"joined": "A rejoint Gobiloc {since}"
 	},
 	"flatshare": {
-		"name": "Coloc : {name}",
-		"description": "Quelques mots : {description}"
+		"name": "Colocation : {name}",
+		"description": "Quelques mots : {description}"
 	},
 	"edit": {
 		"open": "Modifier le profil",
@@ -27,7 +27,7 @@
 		"avatarOption": "Avatar {number}",
 		"nameLabel": "Pseudo",
 		"save": "Enregistrer",
-		"saving": "Enregistrement..."
+		"saving": "Enregistrement…"
 	},
 	"details": {
 		"title": "À propos de moi",

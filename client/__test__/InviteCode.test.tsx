@@ -26,7 +26,7 @@ describe("InviteCode", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Copier le code" }));
 		expect(writeText).toHaveBeenCalledWith("abc123");
 		expect(
-			await screen.findByRole("button", { name: "Copié !" }),
+			await screen.findByRole("button", { name: "Copié\u00a0!" }),
 		).toBeInTheDocument();
 	});
 
@@ -37,7 +37,7 @@ describe("InviteCode", () => {
 		invite();
 
 		expect(await screen.findByRole("alert")).toHaveTextContent(
-			"Erreur lors de la récupération des données de l'invitation. Veuillez réessayer.",
+			"Impossible de charger l’invitation. Réessaie.",
 		);
 	});
 });
