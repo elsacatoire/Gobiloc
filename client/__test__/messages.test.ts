@@ -111,6 +111,15 @@ describe("getMessages with a writing style", () => {
 		},
 	);
 
+	it("gives the inclusive form of a French text that has one", () => {
+		expect(getMessages("fr").home.flatmates.empty).toBe(
+			"Aucun colocataire trouvé.",
+		);
+		expect(getMessages("fr", "inclusive").home.flatmates.empty).toBe(
+			"Aucun·e colocataire trouvé·e.",
+		);
+	});
+
 	it.each(inclusiveLocales)(
 		"keeps every key of %s in the inclusive style",
 		(locale) => {
