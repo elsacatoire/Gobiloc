@@ -96,16 +96,17 @@ The command asks for an e-mail, a username and a password. The e-mail is the log
 
 ### 6. Create the first data
 
-The quick way is the demo data: two flats and three accounts, with a checklist and a budget
-in the first flat. Choose one password for the three accounts and pass it in the shell:
+The quick way is the demo data: two flats and four accounts, with a checklist and a budget
+in the first flat. Choose one password for the four accounts and pass it in the shell:
 
 ```bash
 DEMO_PASSWORD=<your password> make -C server seed
 ```
 
-The accounts are `alice@demo.gobiloc.test` and `bob@demo.gobiloc.test` (Demo flat A) and
-`carol@demo.gobiloc.test` (Demo flat B). The command can be run again, and refuses to run
-when `DEBUG` is off.
+The accounts are `alice@demo.gobiloc.test` and `bob@demo.gobiloc.test` (Demo flat A),
+`carol@demo.gobiloc.test` (Demo flat B) and `dave@demo.gobiloc.test`, who has no flat (each
+run takes him out of the flat he joined since). The command can be run again, and refuses to
+run when `DEBUG` is off.
 
 To build your own data instead: a new account has no flat, and some data cannot be created
 from the client yet. Use the admin site, or the API, for these:
@@ -153,7 +154,7 @@ Run them as `make -C server <target>`, or as `make <target>` from `server/`.
 | `migrations-check` | Fails when a model change has no migration |
 | `test` | Runs the test suite. Needs the database of `.env` |
 | `run` | Starts the development server on <http://localhost:8000> |
-| `seed` | Creates the demo data: 2 flats, 3 accounts. Needs `DEMO_PASSWORD` |
+| `seed` | Creates the demo data: 2 flats, 4 accounts. Needs `DEMO_PASSWORD` |
 | `probe` | Access check: lists the `/flat/<id>/` routes a member of another flat can use. Rolled back, writes nothing. Not part of `check` |
 | `check` | `lint`, `migrations-check` and `test` |
 
