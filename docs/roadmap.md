@@ -12,7 +12,7 @@ All the work is followed in one place: the
 | Sign up, log in (JWT) | Works |
 | Flat: join with an invitation code, list of flatmates | Works. The API can create a flat; the client has no screen for it |
 | Checklists and tasks | Works |
-| Budget: expenses and balance between flatmates | Works. A budget must first be created in the admin site or through the API |
+| Budget: expenses and balance between flatmates | Works. Each flat gets one budget when it is created |
 | Profile | Partly: display only |
 
 "Works" means the feature exists in the code. The [audit](audit/AUDIT.md) lists the bugs and

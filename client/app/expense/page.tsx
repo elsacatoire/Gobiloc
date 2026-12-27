@@ -29,7 +29,7 @@ const ExpensePage: React.FC = () => {
 			try {
 				const data = await fetchFlatBudget();
 				setBudget(data);
-				setExpenses(data.expenses);
+				setExpenses(data?.expenses ?? []);
 			} catch (error) {
 				console.error(error);
 				setError(handleError(error));
@@ -41,18 +41,18 @@ const ExpensePage: React.FC = () => {
 	}, []);
 
 	/* ----- Render Loading or Error State ----- */
-	if (isLoading) return <p>Loading...</p>;
+	if (isLoading) return <p>Chargement...</p>;
 	if (error) return <p>Erreur : {error}</p>;
+	if (!budget) {
+		return <p>Cette colocation n&apos;a pas encore de budget.</p>;
+	}
 
 	return (
 		<div className="max-w-5xl m-auto">
 			<div className="flex flex-col">
 				<div className="flex flex-col md:flex-row gap-3 md:gap-7">
 					<div className="flex flex-col gap-3 min-w-fit">
-						<ExpenseForm
-							onExpenseAdded={onExpenseAdded}
-							budgetId={budget?.id ?? 0}
-						/>
+						<ExpenseForm onExpenseAdded={onExpenseAdded} budgetId={budget.id} />
 						<div className="md:hidden">
 							<ExpenseList expenses={expenses} />
 						</div>

@@ -109,8 +109,8 @@ from the client yet. Use the admin site, or the API, for these:
 
 - **A flat.** The client can join a flat with an invitation code, but has no screen to create
   one. Create a "Flat share" in the admin and set it on your user, or call `POST /api/v1/flat/`.
-- **A budget.** The budget page reads the first budget of the flat, and nothing creates one.
-  Add a "Budget" for the flat in the admin.
+- **A budget.** A flat created through the API gets its budget ("Budget commun"). A flat
+  created in the admin does not: add a "Budget" for it there.
 - **Categories.** No migration creates the `Category` rows. The client maps the category ids
   1 to 5 to fixed names (`client/app/enums/ChecklistCategoryEnum.ts`). Create those rows in
   the admin if you want checklists with a category.
