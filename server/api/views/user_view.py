@@ -11,6 +11,7 @@ from rest_framework.viewsets import ModelViewSet
 
 from api.models import User
 from api.serializers.user_serializer import ChangePasswordSerializer, UserSerializer
+from api.throttles import RegisterIPThrottle
 
 
 class UserViewSet(ModelViewSet):
@@ -32,6 +33,11 @@ class UserViewSet(ModelViewSet):
             return [AllowAny()]
         # For all other actions, apply default permissions (IsAuthenticated)
         return super().get_permissions()
+
+    def get_throttles(self):
+        if self.action == "create":
+            return [RegisterIPThrottle()]
+        return super().get_throttles()
 
     def create(self, request, **kwargs):
         """

@@ -163,6 +163,18 @@ REST_FRAMEWORK = {
     ],
 }
 
+# Rate limits (api/throttles.py), as "<number>/<sec|min|hour|day>". Each can be
+# changed through the environment.
+THROTTLE_RATES = {
+    "login_ip": config("THROTTLE_LOGIN_IP", default="20/min"),
+    "login_account": config("THROTTLE_LOGIN_ACCOUNT", default="10/hour"),
+    "register_ip": config("THROTTLE_REGISTER_IP", default="10/hour"),
+    "accept_invite_ip": config("THROTTLE_ACCEPT_INVITE_IP", default="20/hour"),
+    "accept_invite_user": config("THROTTLE_ACCEPT_INVITE_USER", default="10/hour"),
+}
+
+TEST_RUNNER = "gobiloc.test_runner.GobilocTestRunner"
+
 SIMPLE_JWT = {  # Configure our JWT
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=20),
     "REFRESH_TOKEN_LIFETIME": timedelta(
