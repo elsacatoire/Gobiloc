@@ -1,4 +1,4 @@
-import { updateProfile } from "@/api/services/userService";
+import { savePreferences, updateProfile } from "@/api/services/userService";
 import apiClient from "@/utils/api";
 import { AxiosError } from "axios";
 import { apiError } from "./helpers/apiError";
@@ -39,5 +39,23 @@ describe("updateProfile", () => {
 		await expect(updateProfile(1, profile)).rejects.toMatchObject({
 			key: "profileSaveFailed",
 		});
+	});
+});
+
+describe("savePreferences", () => {
+	it("sends the choice to the account of the user", async () => {
+		patch.mockResolvedValue({ data: {} });
+
+		await savePreferences(4, { language: "en" });
+
+		expect(patch).toHaveBeenCalledWith("/user/4/", { language: "en" });
+	});
+
+	it("says the choice was not saved when the call fails", async () => {
+		patch.mockRejectedValue(apiError(500, "server_error"));
+
+		await expect(
+			savePreferences(4, { writing_style: "inclusive" }),
+		).rejects.toMatchObject({ key: "preferencesSaveFailed" });
 	});
 });

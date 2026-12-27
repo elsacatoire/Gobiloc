@@ -99,7 +99,7 @@ Reasons of a validation error (`errors[].code`):
 | `null` | any | The field is `null` |
 | `max_length`, `min_length` | any | The text is too long or too short |
 | `max_value`, `min_value` | any | The number is too big or too small (an expense `amount` under `0.01`) |
-| `invalid_choice` | any | The value is not one of the choices (`avatar`) |
+| `invalid_choice` | any | The value is not one of the choices (`avatar`, `language`, `writing_style`) |
 | `does_not_exist` | any | The id names no object (`user`, `category`) |
 | `unique` | any | The value is already used (see `email_taken` and `username_taken` for accounts) |
 | `invalid` | any | Any other refused value: wrong type, wrong format |
@@ -289,6 +289,14 @@ User fields in responses:
 | `date_joined` | datetime | Read only |
 | `flat_share_id` | integer or `null` | Read only |
 | `avatar` | `"avatar3"` or `"avatar5"` | One of the pictures shipped with the client. Default `"avatar3"` |
+| `language` | `"fr"`, `"en"` or `null` | The language of the interface the user chose. `null`: no choice yet |
+| `writing_style` | `"standard"`, `"inclusive"` or `null` | The writing style the user chose. `null`: no choice yet |
+
+`language` and `writing_style` are the preferences of the account, so that a user finds them
+on every device. They are `null` until the user chooses: the client then keeps what the
+browser says (its cookies, then `Accept-Language`) instead of a default of the API. The API
+stores them and does not use them yet. The values of `language` are the locales of the client
+(`client/i18n/config.ts`), listed in `server/api/models/user_model.py`.
 
 `password` is accepted in requests and never returned. The user `id` is not in the response;
 it is in the `user_id` claim of the access token.
@@ -313,7 +321,10 @@ Response, 201. The user is wrapped in a `user` key:
     "username": "test",
     "email": "test@test.com",
     "date_joined": "2024-10-20T17:45:00.786275Z",
-    "flat_share_id": null
+    "flat_share_id": null,
+    "avatar": "avatar3",
+    "language": null,
+    "writing_style": null
   }
 }
 ```
@@ -345,8 +356,9 @@ Read, update or delete the current user. `{id}` must be the id of the current us
 other id returns 404.
 
 - `GET` returns the user fields, 200.
-- `PATCH` takes `username`, `email` or both, and returns the user fields, 200. The e-mail is
-  trimmed and lower-cased.
+- `PATCH` takes any of `username`, `email`, `avatar`, `language` and `writing_style`, and
+  returns the user fields, 200. The e-mail is trimmed and lower-cased. `language` and
+  `writing_style` take one of their values or `null` (back to "no choice").
 - `DELETE` returns 204.
 
 `password` cannot be changed here. A `PATCH` or `PUT` that holds `password` returns 400 with
@@ -355,7 +367,8 @@ other id returns 404.
 `PUT` needs `username` and `email`; `PATCH` takes either.
 
 Other errors: 400 when the new username or e-mail is already taken by another user
-(`username: username_taken`, `email: email_taken`).
+(`username: username_taken`, `email: email_taken`), and when `avatar`, `language` or
+`writing_style` holds a value that is not in its list (`language: invalid_choice`).
 
 `DELETE` removes the account and answers 204. The expenses it paid stay in the budget of the
 flat, with `user` and `username` set to `null`. A flat left with no member is deleted, with

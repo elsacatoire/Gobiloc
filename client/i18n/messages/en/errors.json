@@ -54,5 +54,6 @@
 	"userFetchFailed": "Could not load the account data.",
 	"accountDeleteFailed": "Could not delete the account. Please try again.",
 	"profileUsernameRequired": "The username cannot be empty.",
-	"profileSaveFailed": "Could not save the profile. Please try again."
+	"profileSaveFailed": "Could not save the profile. Please try again.",
+	"preferencesSaveFailed": "Your choice applies here, but could not be saved to your account."
 }

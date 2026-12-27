@@ -1,17 +1,19 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
+import { savePreferences } from "@/api/services/userService";
 import { useWritingStyle } from "@/i18n/I18nProvider";
 import {
-	WRITING_COOKIE,
 	type WritingStyle,
 	hasInclusiveVariant,
 	writingStyles,
 } from "@/i18n/config";
+import type { ErrorKey } from "@/i18n/errors";
+import { writeWritingStyleCookie } from "@/i18n/preferences";
+import { useAuth } from "@/utils/auth/useAuth";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId } from "react";
-
-const ONE_YEAR = 60 * 60 * 24 * 365;
+import { useId, useState } from "react";
 
 type WritingStyleSwitchProps = {
 	className?: string;
@@ -19,7 +21,8 @@ type WritingStyleSwitchProps = {
 
 // Lets the user choose the writing style of the interface, standard or
 // inclusive. The choice is kept in a cookie, which the server reads to render
-// the pages. Nothing is shown for a language that has no inclusive variant.
+// the pages, and in the account of a logged-in user, who finds it on their
+// other devices. Nothing is shown for a language that has no inclusive variant.
 export const WritingStyleSwitch = ({
 	className = "",
 }: WritingStyleSwitchProps) => {
@@ -28,19 +31,29 @@ export const WritingStyleSwitch = ({
 	const writingStyle = useWritingStyle();
 	const router = useRouter();
 	const id = useId();
+	const tErrors = useTranslations("errors");
+	const { user } = useAuth();
+	const [error, setError] = useState<ErrorKey | null>(null);
 
 	if (!hasInclusiveVariant(locale)) {
 		return null;
 	}
 
 	const changeWritingStyle = (next: WritingStyle) => {
-		document.cookie = `${WRITING_COOKIE}=${next}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
+		writeWritingStyleCookie(next);
 		// Asks the server for the page again, in the new writing style.
 		router.refresh();
+		setError(null);
+		if (user) {
+			// The cookie already applies: a failed save does not undo the switch.
+			savePreferences(user.user_id, { writing_style: next }).catch((e) =>
+				setError(handleError(e)),
+			);
+		}
 	};
 
 	return (
-		<div className={`flex items-center gap-2 ${className}`}>
+		<div className={`flex flex-wrap items-center gap-2 ${className}`}>
 			<label htmlFor={id}>{t("label")}</label>
 			<select
 				id={id}
@@ -56,6 +69,11 @@ export const WritingStyleSwitch = ({
 					</option>
 				))}
 			</select>
+			{error && (
+				<p className="w-full text-center text-sm text-red-500" role="alert">
+					{tErrors(error)}
+				</p>
+			)}
 		</div>
 	);
 };

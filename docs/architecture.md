@@ -52,6 +52,9 @@ erDiagram
         string last_name
         string phone "nullable"
         bigint flat_share_id FK "nullable"
+        string avatar
+        string language "nullable"
+        string writing_style "nullable"
         datetime date_joined
         datetime date_updated
     }
@@ -241,6 +244,12 @@ request is sent. The address of the server comes from `NEXT_PUBLIC_API_URL`.
 **After a reload.** `AuthContext.tsx` restores the user from `localStorage` when the page
 loads, as long as the refresh token is not expired. The `isAuth` wrapper waits for that
 before it redirects, and it is the only page protection: there is no Next.js middleware.
+
+**Language and writing style.** For a logged-in user the account is the source of truth
+(`language`, `writing_style`); the `locale` and `writing` cookies, which the server layout
+reads to render the pages, are its copy. `AuthContext.tsx` reads the user (`GET /user/`) and
+copies the choices to the cookies at login, and once per browser session when a stored session
+is restored ([i18n.md](i18n.md), "In the account").
 
 Current limits, tracked in the [audit](audit/AUDIT.md):
 

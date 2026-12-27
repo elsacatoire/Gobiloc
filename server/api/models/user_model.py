@@ -6,6 +6,12 @@ from django.db import models
 # The avatars a user can pick: file names, without extension, of the client.
 AVATAR_CHOICES = [("avatar3", "Avatar 3"), ("avatar5", "Avatar 5")]
 
+# The languages of the interface: the locales of the client (client/i18n/config.ts).
+LANGUAGE_CHOICES = [("fr", "Français"), ("en", "English")]
+
+# The writing styles of the interface (client/i18n/config.ts).
+WRITING_STYLE_CHOICES = [("standard", "Standard"), ("inclusive", "Inclusive")]
+
 
 class User(AbstractUser):
     """
@@ -40,6 +46,15 @@ class User(AbstractUser):
     # One of the pictures shipped with the client (client/public/images/).
     avatar = models.CharField(
         max_length=20, choices=AVATAR_CHOICES, default=AVATAR_CHOICES[0][0]
+    )
+    # The language and the writing style the user chose for the interface.
+    # Null means "no choice yet": the client then keeps what the browser says
+    # (cookie, Accept-Language). A default would override it at the first login.
+    language = models.CharField(
+        max_length=8, choices=LANGUAGE_CHOICES, null=True, blank=True
+    )
+    writing_style = models.CharField(
+        max_length=16, choices=WRITING_STYLE_CHOICES, null=True, blank=True
     )
     date_updated = models.DateTimeField(auto_now=True)
     # password and username already exists in AbstractUser

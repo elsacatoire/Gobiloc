@@ -3,6 +3,12 @@
 import { fetchFlatshare } from "@/api/services/flatService";
 import { fetchCurrentUser } from "@/api/services/userService";
 import type { ErrorKey } from "@/i18n/errors";
+import {
+	accountPreferencesWereRead,
+	applyAccountPreferences,
+	forgetAccountPreferencesRead,
+	markAccountPreferencesRead,
+} from "@/i18n/preferences";
 import type { FlatType } from "@/types/FlatType";
 import type { DecodedToken } from "@/types/TokenType";
 import apiClient, { API_URL } from "@/utils/api";
@@ -49,11 +55,30 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		}
 	};
 
+	// Copy the language and the writing style of the account, the source of
+	// truth for a logged-in user, to the cookies the server layout reads. True
+	// when a cookie changed: the page must then be asked again. A failure
+	// leaves the cookies as they are, and the account is read again at the
+	// next load.
+	const applyAccountChoices = async (): Promise<boolean> => {
+		try {
+			const [account] = (await fetchCurrentUser()) ?? [];
+			if (!account) {
+				return false;
+			}
+			markAccountPreferencesRead();
+			return applyAccountPreferences(account);
+		} catch {
+			return false;
+		}
+	};
+
 	// Restore the session after a reload: the tokens and the user are kept in
 	// localStorage. A session whose refresh token is expired is not restored.
 	// The state is set from an effect on purpose: localStorage does not exist
 	// while the server renders the page.
 	/* eslint-disable react-hooks/set-state-in-effect */
+	// biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the page loads
 	useEffect(() => {
 		try {
 			const storedTokens = localStorage.getItem("authTokens");
@@ -72,6 +97,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 							.then(setFlatshare)
 							.catch(() => undefined);
 					}
+					// The choices may have changed on another device: the account
+					// is read once per browser session, not at every page load.
+					if (!accountPreferencesWereRead()) {
+						applyAccountChoices().then((changed) => {
+							if (changed) {
+								router.refresh();
+							}
+						});
+					}
 				} else {
 					localStorage.removeItem("authTokens");
 					localStorage.removeItem("user");
@@ -83,6 +117,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 			localStorage.removeItem("user");
 		}
 		setReady(true);
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, when the page loads
 	}, []);
 	/* eslint-enable react-hooks/set-state-in-effect */
 
@@ -122,7 +157,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		if (decodedUser.flat_id) {
 			fetchFlatshareData();
 		}
+		const choicesChanged = await applyAccountChoices();
 		router.push("/");
+		if (choicesChanged) {
+			// After the navigation: renders the app in the choices of the account.
+			router.refresh();
+		}
 		return null;
 	};
 
@@ -175,6 +215,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		localStorage.removeItem("authTokens");
 		localStorage.removeItem("user");
 		localStorage.removeItem("flatmates");
+		forgetAccountPreferencesRead();
 		setUser(null);
 	};
 
