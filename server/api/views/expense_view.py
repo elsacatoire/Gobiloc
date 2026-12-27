@@ -23,4 +23,5 @@ class ExpenseViewSet(GenericViewSet, CreateModelMixin, DestroyModelMixin):
         return Expense.objects.filter(budget=self.get_budget())
 
     def perform_create(self, serializer):
-        serializer.save(budget=self.get_budget())
+        payer = serializer.validated_data.get("user", self.request.user)
+        serializer.save(budget=self.get_budget(), user=payer)
