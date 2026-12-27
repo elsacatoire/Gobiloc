@@ -26,15 +26,18 @@ Gobiloc started as a learning project by the Gobisoft team (see [Team](#team)).
 | Flat: create, invite, join with a code, leave, list of flatmates | Works |
 | Checklists and tasks | Works |
 | Budget: expenses and balance between flatmates | Works |
-| Profile: username, avatar, delete the account | Works |
+| Budget in the currency the flat chooses | Works |
+| Profile: username, avatar, gender, pronouns, diet, allergens, status; change them, delete the account | Works |
+| A flatmate's profile, in a popover and on a page | Works |
+| Interface in French or English, inclusive writing as an option in French | Works |
 | Agenda | Planned: placeholder page |
 | Messages between flatmates | Planned: placeholder page |
 | Shared documents | Planned |
 | Version for owners (rent, contracts, reminders) | Planned |
 
-The app is not ready for real users: the open issues list known security and reliability
-problems, tracked in the
-[roadmap issue](https://github.com/elsacatoire/Gobiloc/issues/114).
+This is the one feature table; the [roadmap](docs/roadmap.md) details what is planned. The app
+is not deployed: [what is left before going live](docs/deployment.md#before-going-live). Work
+is tracked in the [tracking issue #114](https://github.com/elsacatoire/Gobiloc/issues/114).
 
 ## Quick start
 
