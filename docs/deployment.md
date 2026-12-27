@@ -230,9 +230,10 @@ run on a real host or behind a real proxy.
 
 ## Before going live
 
-A list drawn from the [audit](audit/AUDIT.md). The finding ids (S1, C2…) point to it, and the
-[plan](audit/PLAN.md) gives the ticket for each. The audit is a snapshot of an older commit:
-the first part below says what the code has fixed since.
+A list drawn from the [first audit](audit/2026-12-security-and-upgrade.md). The finding ids
+(S1, C2…) point to it, and its [plan](audit/2026-12-security-and-upgrade-plan.md) gives the
+ticket for each. That audit is a closed record of an older commit: the first part below says
+what the code has fixed since.
 
 ### Fixed in the code
 

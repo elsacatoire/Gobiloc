@@ -77,7 +77,8 @@ The details are in [`docs/`](docs/README.md):
 - [API reference](docs/api.md): every route, with its fields and errors.
 - [Deployment](docs/deployment.md): CI, environment variables, Docker, what is missing before going live.
 - [Roadmap](docs/roadmap.md): planned features.
-- [Audit](docs/audit/AUDIT.md) of December 2026 and its [plan](docs/audit/PLAN.md).
+- [First audit](docs/audit/2026-12-security-and-upgrade.md) (December 2026, security and upgrade) and its
+  [plan](docs/audit/2026-12-security-and-upgrade-plan.md): a closed record of an older commit.
 
 ## Layout
 

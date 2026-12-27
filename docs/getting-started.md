@@ -121,9 +121,6 @@ from the client yet. Use the admin site, or the API, for these:
 The client reads the flat id from the token at login. After you change the flat of a user in
 the admin, log out and log in again.
 
-The client has other known bugs that you may meet while trying it. They are listed in the
-[audit](audit/AUDIT.md).
-
 ## Commands
 
 ### From the root (`Makefile`)
