@@ -30,3 +30,12 @@
 - jsdom has no `ResizeObserver`, which Radix uses (checkbox, popover): a test that renders one
   imports `__test__/helpers/resizeObserver.ts`, or the render fails with a bare `AggregateError`.
   (profile page, 2026-12-27)
+- next-intl is published as ES modules only, and `next/jest` sets `transformIgnorePatterns`
+  itself: a value in the Jest config is overwritten. Build the config with
+  `createJestConfig(config)()` and replace the list afterwards (`client/jest.config.ts`).
+  (issue #167, 2026-12-27)
+- TypeScript checks the keys of a next-intl catalog, not the ICU syntax inside a text nor the
+  variables of a translation: a test over the catalogs has to (`client/__test__/messages.test.ts`).
+  (issues #167 and #168, 2026-12-27)
+- An app that picks its language from `Accept-Language` turns English under Playwright, whose
+  browser says `en-US`: set `locale` in the Playwright config. (issue #168, 2026-12-27)
