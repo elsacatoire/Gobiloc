@@ -17,8 +17,10 @@ logs; the client never shows it. `errors` lists the reasons of a refused input
 other kinds of error.
 
 A code that is not in `ErrorCode` never leaves the API: the handler replaces it
-with the generic code of its kind. To add a code, add it here, document it in
-`docs/api.md` and raise the error with `code=ErrorCode.<NAME>`.
+with the generic code of its kind. To add a code: add it here, document it in
+`docs/api.md`, run `make error-codes` (it writes `api/error_codes.json`, the
+list the client tests read), give it a text in `client/api/apiError.ts`, and
+raise the error with `code=ErrorCode.<NAME>`. Tests fail on a missed step.
 """
 
 from enum import StrEnum

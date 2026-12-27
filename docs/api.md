@@ -56,8 +56,16 @@ Every error answer has the same shape, built by one exception handler
 The codes are the `ErrorCode` enumeration of `server/api/errors.py`. A code that is not in it
 never leaves the API: the handler replaces it with the generic code of its kind
 (`permission_denied`, `not_found`, `authentication_failed`, `invalid` for a field...). A test
-fails when a code is missing from this page. The client gives each code a text in
-`client/api/apiError.ts` ([i18n.md](i18n.md#errors-of-the-api)).
+fails when a code is missing from this page.
+
+The client gives each code a text in `client/api/apiError.ts`
+([i18n.md](i18n.md#errors-of-the-api)). So that no code ships without one, the list of the
+codes is also kept in `server/api/error_codes.json`, written by `make -C server error-codes`:
+a test of the API fails when the file is out of date, and a test of the client reads it and
+fails when a code has no entry in its table. Both run in `make check` and in CI.
+
+To add a code: add it to `ErrorCode`, to the tables below, run `make -C server error-codes`,
+and add it to `apiErrorKeys` in the client.
 
 Kinds of error (`code`):
 

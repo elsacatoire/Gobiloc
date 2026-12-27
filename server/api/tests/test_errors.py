@@ -1,16 +1,26 @@
 """Every error of the API has one shape, `{code, detail, errors[]}`, and a known code."""
 
+import json
 import re
+import tempfile
+from io import StringIO
 from pathlib import Path
+from unittest import mock
 
 from django.conf import settings
 from django.core.cache import cache
+from django.core.management import call_command
 from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 from rest_framework import exceptions, status
 from rest_framework.test import APITestCase
 
 from api.errors import CODES, ErrorCode, exception_handler
+from api.management.commands import export_error_codes
+from api.management.commands.export_error_codes import (
+    ERROR_CODES_FILE,
+    exported_codes,
+)
 from api.models import Budget, FlatShare, Task, Todo, User
 from api.tests.helpers import field_codes
 
@@ -340,6 +350,23 @@ class ErrorCodeListTest(SimpleTestCase):
         self.assertEqual(
             field_codes(response), [("items.1.name", "required"), (None, "required")]
         )
+
+    def test_the_exported_list_is_up_to_date(self):
+        # The client tests read this file to check that every code has a text.
+        self.assertEqual(
+            ERROR_CODES_FILE.read_text(),
+            exported_codes(),
+            "api/error_codes.json is out of date: run `make -C server error-codes`, "
+            "then give the new codes a text in client/api/apiError.ts.",
+        )
+
+    def test_the_export_command_writes_the_list(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "error_codes.json"
+            with mock.patch.object(export_error_codes, "ERROR_CODES_FILE", target):
+                call_command("export_error_codes", stdout=StringIO())
+
+            self.assertEqual(json.loads(target.read_text()), sorted(CODES))
 
     def test_every_code_is_documented(self):
         documented = set(re.findall(r"`([a-z_]+)`", API_DOC.read_text()))

@@ -37,8 +37,10 @@
 - Refuse a request by raising a DRF exception with a code of `ErrorCode`
   (`raise ValidationError("…", code=ErrorCode.ALREADY_IN_FLAT)`), in views and serializers
   alike. Never `return Response({"error": …}, status=400)`: it skips the handler.
-- A new code goes in `ErrorCode` and in the tables of `docs/api.md` (a test checks it). A code
-  is never renamed once released. A code that is not in `ErrorCode` is replaced by the generic
+- A new code goes in `ErrorCode`, in the tables of `docs/api.md`, in `api/error_codes.json`
+  (`make -C server error-codes` writes it) and in `apiErrorKeys` of the client
+  (`client/api/apiError.ts`); tests on both sides fail on a missed step. A code is never
+  renamed once released. A code that is not in `ErrorCode` is replaced by the generic
   code of its kind before it leaves the API.
 - `detail` is an English sentence for developers. Tests assert the status and the code, not
   the sentence.
