@@ -49,6 +49,7 @@ class ErrorCode(StrEnum):
     NOT_ACCEPTABLE = "not_acceptable"
     UNSUPPORTED_MEDIA_TYPE = "unsupported_media_type"
     THROTTLED = "throttled"
+    SUGGESTION_LIMIT_REACHED = "suggestion_limit_reached"
     SERVER_ERROR = "server_error"
 
     # --- Reasons of a validation error: `errors[].code` ---

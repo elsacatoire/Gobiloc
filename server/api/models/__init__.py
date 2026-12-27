@@ -5,6 +5,7 @@ from .category_model import Category as Category
 from .expense_model import Expense as Expense
 from .flat_share_model import FlatShare as FlatShare
 from .invitation_model import Invitation as Invitation
+from .profile_suggestion_model import ProfileSuggestion as ProfileSuggestion
 from .task_model import Task as Task
 from .todo_model import Todo as Todo
 from .user_model import User as User

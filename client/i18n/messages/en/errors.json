@@ -57,5 +57,6 @@
 	"accountDeleteFailed": "Could not delete the account. Please try again.",
 	"profileUsernameRequired": "The username cannot be empty.",
 	"profileSaveFailed": "Could not save the profile. Please try again.",
+	"suggestionLimitReached": "You’ve sent a lot of suggestions today. Please try again tomorrow.",
 	"preferencesSaveFailed": "Your choice applies here, but could not be saved to your account."
 }

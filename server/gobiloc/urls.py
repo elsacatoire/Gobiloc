@@ -8,6 +8,7 @@ from api.views.budget_view import BudgetViewSet
 from api.views.expense_view import ExpenseViewSet
 from api.views.flat_share_view import FlatShareViewSet
 from api.views.invitation_view import AcceptInvitationViewSet, CreateInvitationViewSet
+from api.views.profile_suggestion_view import ProfileSuggestionViewSet
 from api.views.task_view import TaskViewSet
 from api.views.todo_view import TodoViewSet
 from api.views.token_view import MyTokenObtainPairView
@@ -28,6 +29,11 @@ create_invite_router.register(
 )
 
 router.register("accept-invite", AcceptInvitationViewSet, basename="accept-invite")
+
+# Suggestions for the lists of the profile: create only, read in the admin.
+router.register(
+    "profile-suggestion", ProfileSuggestionViewSet, basename="profile-suggestion"
+)
 
 # Create a NestedSimpleRouter for todos, nested under flats
 todo_router = NestedSimpleRouter(router, r"flat", lookup="flat")

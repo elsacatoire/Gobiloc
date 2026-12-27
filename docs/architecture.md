@@ -116,6 +116,7 @@ erDiagram
 | `FlatShare` | `flat_share_model.py` | A flat. Everything else hangs from it |
 | `User` | `user_model.py` | An account. Extends Django's `AbstractUser`, so it also has the usual Django fields (`is_staff`, `is_active`, `last_login`…) |
 | `Invitation` | `invitation_model.py` | A code that lets another user join a flat |
+| `ProfileSuggestion` | `profile_suggestion_model.py` | A value a user would like in a list of the profile. Linked to nothing, not even its author; read in the admin ([design](design/profile-suggestions.md)) |
 | `Todo` | `todo_model.py` | A checklist of a flat |
 | `Task` | `task_model.py` | A line of a checklist |
 | `Category` | `category_model.py` | A label for checklists |
