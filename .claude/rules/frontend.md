@@ -22,9 +22,13 @@
 - An error reaches the user: a failed call shows a message on the screen. `console.log` alone
   is not error handling.
 - Services throw an `AppError` that carries the key of a message (`errors` namespace); the
-  component catches it, gets the key with `handleError` and shows `tErrors(key)`.
-- The message of an API error comes from its code, through the table `apiErrorKeys`
-  (`client/api/apiError.ts`): `throw new AppError(apiErrorKey(error) ?? "<fallbackKey>")`.
+  component catches it, gets the key with `handleError` and shows `tErrors(key)`. A component
+  never sets a key of its own in a `catch` that received an `AppError`.
+- A service call goes through `request(call, "<fallbackKey>")` (`client/api/request.ts`): the
+  message comes from the code of the API, through the table `apiErrorKeys`
+  (`client/api/apiError.ts`), else from the fallback key. No `try / catch` in a service, except
+  where the answer itself has a meaning (`fetchChecklist` and its 404, `login`, `createAccount`)
+  or one message is wanted whatever the reason (`savePreferences`).
   Never choose a message from the status, from the name of a field or from `detail`.
   Every code of the API has an entry in the table: a Jest test compares it with
   `server/api/error_codes.json`.
