@@ -15,7 +15,7 @@ const ContactLink = () => {
 					link: (chunks) => (
 						<a
 							href="mailto:contact@gobiloc.com"
-							className="text-teal-700 hover:underline ml-1 font-semibold"
+							className="text-teal-700 hover:underline font-semibold"
 						>
 							{chunks}
 						</a>

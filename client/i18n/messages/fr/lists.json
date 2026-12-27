@@ -9,7 +9,7 @@
 	"overview": {
 		"create": "Créer une liste",
 		"empty": "Aucune liste pour le moment.",
-		"deleteConfirm": "Supprimer cette liste et toutes ses tâches ?"
+		"deleteConfirm": "Supprimer cette liste et toutes ses tâches\u00a0?"
 	},
 	"card": {
 		"deleteLabel": "Supprimer la liste {name}"
@@ -19,9 +19,9 @@
 		"title": "Créer une liste"
 	},
 	"form": {
-		"typeLabel": "Type",
-		"typePlaceholder": "Choisir un type",
-		"titleLabel": "Titre",
+		"typeLabel": "Catégorie",
+		"typePlaceholder": "Choisir une catégorie",
+		"titleLabel": "Nom de la liste",
 		"submit": "Créer la liste"
 	},
 	"tasks": {
@@ -31,14 +31,14 @@
 		"deleteLabel": "Supprimer la tâche {content}",
 		"deleteSelected": "Sélection",
 		"deleteAll": "Tout",
-		"deleteAllConfirm": "Supprimer toutes les tâches de cette liste ?"
+		"deleteAllConfirm": "Supprimer toutes les tâches de cette liste\u00a0?"
 	},
 	"header": {
 		"nameLabel": "Nom de la liste",
 		"saveLabel": "Enregistrer le nom",
 		"cancelLabel": "Annuler",
 		"renameLabel": "Renommer la liste",
-		"category": "Catégorie : {category}"
+		"category": "Catégorie\u00a0: {category}"
 	},
 	"taskForm": {
 		"inputLabel": "Ajouter une tâche",

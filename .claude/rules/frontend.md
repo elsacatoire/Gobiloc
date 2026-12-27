@@ -28,8 +28,10 @@
   `client/i18n/messages/<locale>/<namespace>.json` and are read with `useTranslations`
   (next-intl). `docs/i18n.md` has the rules (keys, variables, plurals, errors, new language).
 - One sentence is one message; never build a sentence from pieces.
-- A new text goes in every locale, and a text nothing reads any more is removed from every
-  locale: `npm --prefix client run i18n:check` fails otherwise.
+- How to write a text (tone, typography, plurals, gender): `.claude/rules/writing.md`. A new
+  text goes in every language.
+- A text nothing reads any more is removed from every locale: `npm --prefix client run i18n:check`
+  fails on a missing or unused key.
 - A test renders a component with `renderWithIntl` (`client/__test__/helpers/render.tsx`).
 - An amount of money is written by `formatAmount` (`client/utils/currency.ts`), with the
   currency of the budget and the conventions of the locale. No `toFixed`, no "€" in a
