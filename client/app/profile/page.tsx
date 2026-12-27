@@ -22,6 +22,7 @@ import GobilocDescriptionLink from "../components/customsComponents/links/Gobilo
 import UsefulLinks from "../components/customsComponents/links/UsefulLinks";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader } from "../components/ui/card";
+import ProfileDetailsCard from "./components/ProfileDetailsCard";
 import UserProfileCard from "./components/UserProfileCard";
 
 const ProfilePage: React.FC = () => {
@@ -119,6 +120,9 @@ const ProfilePage: React.FC = () => {
 					joinedDate={currentUser?.date_joined}
 				/>
 				<section className="flex flex-col gap-4 md:gap-8">
+					{user && currentUser && (
+						<ProfileDetailsCard userId={user.user_id} profile={currentUser} />
+					)}
 					{actionError && (
 						<p className="text-red-500" role="alert">
 							{tErrors(actionError)}

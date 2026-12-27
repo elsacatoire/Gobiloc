@@ -28,5 +28,35 @@
 		"nameLabel": "Username",
 		"save": "Save",
 		"saving": "Saving..."
+	},
+	"details": {
+		"title": "About me",
+		"intro": "Everything here is optional. Your flatmates see what you add here, except what you hide.",
+		"genderLabel": "Gender",
+		"pronounsLabel": "Pronouns",
+		"dietLabel": "Diet",
+		"notGiven": "Not specified",
+		"diet": {
+			"omnivore": "Omnivore",
+			"flexitarian": "Flexitarian",
+			"vegetarian": "Vegetarian",
+			"vegan": "Vegan",
+			"pescatarian": "Pescatarian",
+			"other": "Other"
+		},
+		"hide": "Hide from my flatmates",
+		"delete": "Delete this information",
+		"deleted": "Information deleted.",
+		"statusLabel": "Status",
+		"statusHint": "Your flatmates always see your status.",
+		"status": {
+			"none": "No status",
+			"do_not_disturb": "Do not disturb",
+			"away": "Away"
+		},
+		"awayUntilLabel": "Return date (optional)",
+		"save": "Save",
+		"saving": "Saving…",
+		"saved": "Profile saved."
 	}
 }

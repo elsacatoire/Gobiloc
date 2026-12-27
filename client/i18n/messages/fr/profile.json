@@ -28,5 +28,35 @@
 		"nameLabel": "Pseudo",
 		"save": "Enregistrer",
 		"saving": "Enregistrement..."
+	},
+	"details": {
+		"title": "À propos de moi",
+		"intro": "Tout est facultatif. Tes colocataires voient ce que tu indiques ici, sauf ce que tu masques.",
+		"genderLabel": "Genre",
+		"pronounsLabel": "Pronoms",
+		"dietLabel": "Régime alimentaire",
+		"notGiven": "Non renseigné",
+		"diet": {
+			"omnivore": "Omnivore",
+			"flexitarian": "Flexitarien",
+			"vegetarian": "Végétarien",
+			"vegan": "Végane",
+			"pescatarian": "Pescétarien",
+			"other": "Autre"
+		},
+		"hide": "Masquer à mes colocataires",
+		"delete": "Supprimer cette information",
+		"deleted": "Information supprimée.",
+		"statusLabel": "Statut",
+		"statusHint": "Tes colocataires voient toujours ton statut.",
+		"status": {
+			"none": "Aucun statut",
+			"do_not_disturb": "Ne pas déranger",
+			"away": "Absence"
+		},
+		"awayUntilLabel": "Date de retour (facultatif)",
+		"save": "Enregistrer",
+		"saving": "Enregistrement…",
+		"saved": "Profil enregistré."
 	}
 }
