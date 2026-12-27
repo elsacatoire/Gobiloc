@@ -5,50 +5,38 @@ import {
 	deleteChecklist,
 	fetchChecklists,
 } from "@/api/services/checklistService";
+import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { CreateList } from "@/app/list/components/CreateChecklist";
-import type { ErrorKey } from "@/i18n/errors";
+import { AppError, type ErrorKey } from "@/i18n/errors";
 import isAuth from "@/utils/auth/isAuth";
+import { useLoad } from "@/utils/useLoad";
 import { useTranslations } from "next-intl";
-import React, { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import type { ChecklistType } from "../../types/ChecklistType";
 import ChecklistCard from "./components/ChecklistCard";
 
 function ChecklistPage() {
 	const t = useTranslations("lists");
-	const tCommon = useTranslations("common");
-	const tErrors = useTranslations("errors");
 	/* ----- GET all Checklists ----- */
-	const [checklist, setChecklists] = useState<ChecklistType[]>([]);
-	const [isLoading, setLoading] = useState(true);
-	const [error, setError] = useState<ErrorKey | null>(null);
-	const didMountRef = useRef(false);
-
-	useEffect(() => {
-		if (didMountRef.current) return; // prevent double api call
-		didMountRef.current = true;
-		const getAllChecklist = async () => {
-			try {
-				const data = await fetchChecklists();
-				if (Array.isArray(data)) {
-					const sortedChecklists: ChecklistType[] = [...data].sort(
-						(a, b) =>
-							new Date(b.updateDate).getTime() -
-							new Date(a.updateDate).getTime(),
-					);
-					setChecklists(sortedChecklists);
-				} else {
-					setError("invalidData");
-				}
-			} catch (error) {
-				setError(handleError(error));
-			} finally {
-				setLoading(false);
-			}
-		};
-		getAllChecklist();
-		didMountRef.current = true;
-	}, []);
+	const {
+		data: checklists,
+		setData: setChecklists,
+		isLoading,
+		error,
+	} = useLoad(async () => {
+		const data = await fetchChecklists();
+		if (!Array.isArray(data)) {
+			throw new AppError("invalidData");
+		}
+		return [...data].sort(
+			(a, b) =>
+				new Date(b.updateDate).getTime() - new Date(a.updateDate).getTime(),
+		);
+	});
+	const checklist = checklists ?? [];
+	// A failed action takes the place of the page, like a failed load.
+	const [actionError, setActionError] = useState<ErrorKey | null>(null);
 
 	/* ----- DELETE a checklist ----- */
 	const handleDeleteChecklist = async (idToDelete: number) => {
@@ -61,14 +49,14 @@ function ChecklistPage() {
 				checklist.filter((checklist) => checklist.id !== idToDelete),
 			);
 		} catch (error) {
-			setError(handleError(error));
+			setActionError(handleError(error));
 		}
 	};
 
 	/* ----- Render Loading or Error State ----- */
-	if (isLoading) return <p>{tCommon("loading")}</p>;
-	if (error)
-		return <p>{tCommon("errorMessage", { message: tErrors(error) })}</p>;
+	if (isLoading || error || actionError) {
+		return <PageStatus isLoading={isLoading} error={error ?? actionError} />;
+	}
 
 	/* ----- Render when everything is cooooool ----- */
 	return (

@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { createAccount } from "@/api/services/userService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import type { ErrorKey } from "@/i18n/errors";
 import { type ProfileItems, emptyProfileItems } from "@/types/UserType";
@@ -31,7 +32,6 @@ import { RegistrationOptions } from "./RegistrationOptions";
 export const RegisterCard: React.FC = () => {
 	const router = useRouter();
 	const t = useTranslations("auth");
-	const tErrors = useTranslations("errors");
 
 	// Local inputs's states
 	const [username, setUsername] = useState("");
@@ -242,11 +242,7 @@ export const RegisterCard: React.FC = () => {
 								onLanguageChosen={setLanguage}
 								onWritingStyleChosen={setWritingStyle}
 							/>
-							{error && (
-								<p className="text-red-700 text-sm" role="alert">
-									{tErrors(error)}
-								</p>
-							)}
+							<ErrorMessage error={error} />
 						</div>
 					</CardContent>
 					<CardFooter className="flex justify-between">

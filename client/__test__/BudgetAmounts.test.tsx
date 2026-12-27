@@ -1,6 +1,7 @@
 import { getFlatmatesBalance } from "@/api/services/budgetService";
 import ExpenseSummary from "@/app/expense/components/ExpenseSummary";
 import FlatmatesBalance from "@/app/expense/components/FlatmatesBalance";
+import { AppError } from "@/i18n/errors";
 import type { ExpenseType } from "@/types/ExpenseType";
 import { screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
@@ -93,5 +94,24 @@ describe("FlatmatesBalance", () => {
 			"£617.25",
 		]);
 		expect(cells(bob as HTMLElement)).toEqual(["Bob", "£0.00", "-£617.25"]);
+	});
+
+	it("shows the error when the balances cannot be loaded", async () => {
+		(getFlatmatesBalance as jest.Mock).mockRejectedValue(
+			new AppError("balanceFetchFailed"),
+		);
+
+		renderWithIntl(<FlatmatesBalance expenses={expenses} currency="EUR" />);
+
+		expect(await screen.findByRole("alert")).toHaveTextContent(
+			"Impossible de charger les soldes. Réessaie.",
+		);
+	});
+
+	it("asks nothing while the budget has no expense", () => {
+		renderWithIntl(<FlatmatesBalance expenses={[]} currency="EUR" />);
+
+		expect(getFlatmatesBalance).not.toHaveBeenCalled();
+		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 	});
 });

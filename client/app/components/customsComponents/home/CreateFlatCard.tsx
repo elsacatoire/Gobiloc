@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { createFlat } from "@/api/services/flatService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import type { ErrorKey } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
 import {
@@ -24,7 +25,6 @@ import { Label } from "../../ui/label";
 const CreateFlatCard: React.FC = () => {
 	const t = useTranslations("home.createFlat");
 	const tCommon = useTranslations("common");
-	const tErrors = useTranslations("errors");
 	const locale = useLocale();
 	const { refreshUserData } = useAuth();
 	const [currency, setCurrency] = useState<Currency>(defaultCurrency);
@@ -100,11 +100,7 @@ const CreateFlatCard: React.FC = () => {
 					<p id="flat-currency-warning" className="text-sm text-slate-700">
 						{t("currencyWarning")}
 					</p>
-					{error && (
-						<p className="text-red-500" role="alert">
-							{tErrors(error)}
-						</p>
-					)}
+					<ErrorMessage error={error} />
 					<Button className="w-full" type="submit" disabled={isLoading}>
 						{isLoading ? tCommon("loading") : t("submit")}
 					</Button>

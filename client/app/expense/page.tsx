@@ -1,13 +1,12 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { fetchFlatBudget } from "@/api/services/budgetService";
-import type { ErrorKey } from "@/i18n/errors";
-import type { BudgetType } from "@/types/BudgetType";
+import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import type { ExpenseType } from "@/types/ExpenseType";
 import isAuth from "@/utils/auth/isAuth";
+import { useLoad } from "@/utils/useLoad";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import BudgetCurrency from "./components/BudgetCurrency";
 import ExpenseForm from "./components/ExpenseForm";
 import ExpenseList from "./components/ExpenseList";
@@ -16,13 +15,17 @@ import FlatmatesBalance from "./components/FlatmatesBalance";
 
 const ExpensePage: React.FC = () => {
 	const t = useTranslations("budget");
-	const tCommon = useTranslations("common");
-	const tErrors = useTranslations("errors");
 	const [expenses, setExpenses] = useState<ExpenseType[]>([]);
-	const [budget, setBudget] = useState<BudgetType | null>(null);
-	const didMountRef = useRef(false);
-	const [isLoading, setLoading] = useState(true);
-	const [error, setError] = useState<ErrorKey | null>(null);
+	const {
+		data: budget,
+		setData: setBudget,
+		isLoading,
+		error,
+	} = useLoad(async () => {
+		const data = await fetchFlatBudget();
+		setExpenses(data?.expenses ?? []);
+		return data;
+	});
 
 	const onExpenseAdded = (newExpense: ExpenseType) => {
 		setExpenses((prevExpenses) => [...prevExpenses, newExpense]);
@@ -32,28 +35,9 @@ const ExpensePage: React.FC = () => {
 		setBudget((current) => (current ? { ...current, currency } : current));
 	};
 
-	useEffect(() => {
-		if (didMountRef.current) return;
-		didMountRef.current = true;
-		const getExpenses = async () => {
-			try {
-				const data = await fetchFlatBudget();
-				setBudget(data);
-				setExpenses(data?.expenses ?? []);
-			} catch (error) {
-				console.error(error);
-				setError(handleError(error));
-			} finally {
-				setLoading(false);
-			}
-		};
-		getExpenses();
-	}, []);
-
-	/* ----- Render Loading or Error State ----- */
-	if (isLoading) return <p>{tCommon("loading")}</p>;
-	if (error)
-		return <p>{tCommon("errorMessage", { message: tErrors(error) })}</p>;
+	if (isLoading || error) {
+		return <PageStatus isLoading={isLoading} error={error} />;
+	}
 	if (!budget) {
 		return <p>{t("noBudget")}</p>;
 	}

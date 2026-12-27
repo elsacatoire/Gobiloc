@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { updateProfile } from "@/api/services/userService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import {
 	Dialog,
@@ -33,7 +34,6 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 	onSaved,
 }) => {
 	const t = useTranslations("profile.edit");
-	const tErrors = useTranslations("errors");
 	const [open, setOpen] = useState(false);
 	const [name, setName] = useState(initialName ?? "");
 	const [avatar, setAvatar] = useState(initialAvatar ?? DEFAULT_AVATAR);
@@ -129,11 +129,7 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 								onChange={(e) => setName(e.target.value)}
 							/>
 						</div>
-						{error && (
-							<p className="text-red-500" role="alert">
-								{tErrors(error)}
-							</p>
-						)}
+						<ErrorMessage error={error} />
 						<div className="flex justify-end py-3">
 							<Button type="submit" variant="secondary" disabled={isSaving}>
 								{isSaving ? t("saving") : t("save")}

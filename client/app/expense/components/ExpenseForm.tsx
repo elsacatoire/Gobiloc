@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { createExpense } from "@/api/services/budgetService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
@@ -26,7 +27,6 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 	onExpenseAdded,
 }) => {
 	const t = useTranslations("budget.form");
-	const tErrors = useTranslations("errors");
 	const [title, setTitle] = useState("");
 	const [amount, setAmount] = useState("");
 	const [date, setDate] = useState("");
@@ -109,11 +109,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 						</Button>
 					</div>
 				</form>
-				{error && (
-					<p className="text-red-700 text-sm" role="alert">
-						{tErrors(error)}
-					</p>
-				)}
+				<ErrorMessage error={error} />
 			</CardContent>
 		</Card>
 	);

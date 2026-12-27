@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { updateProfile } from "@/api/services/userService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import {
 	Card,
@@ -65,7 +66,6 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 	onSaved,
 }) => {
 	const t = useTranslations("profile.details");
-	const tErrors = useTranslations("errors");
 	const id = useId();
 	// What the server has, to know which items can be deleted.
 	const [saved, setSaved] = useState<ProfileDetails>(() => detailsOf(profile));
@@ -199,11 +199,7 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 						)}
 					</div>
 
-					{error && (
-						<p className="text-red-500" role="alert">
-							{tErrors(error)}
-						</p>
-					)}
+					<ErrorMessage error={error} />
 					<div className="flex flex-wrap items-center justify-end gap-4">
 						{/* Always there, so that a screen reader says the text when it comes. */}
 						<output className="text-sm text-teal-700">

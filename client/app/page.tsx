@@ -1,16 +1,14 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { fetchChecklists } from "@/api/services/checklistService";
 import { fetchFlatshare } from "@/api/services/flatService";
-import type { ErrorKey } from "@/i18n/errors";
-import type { ChecklistType } from "@/types/ChecklistType";
-import type { FlatmateType } from "@/types/FlatType";
+import { AppError } from "@/i18n/errors";
 import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
+import { useLoad } from "@/utils/useLoad";
 import { useTranslations } from "next-intl";
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import CreateFlatCard from "./components/customsComponents/home/CreateFlatCard";
 import FlatInviteCard from "./components/customsComponents/home/FlatInviteCard";
 import FlatNewsCard from "./components/customsComponents/home/FlatNewsCard";
@@ -19,53 +17,33 @@ import JoinFlatCard from "./components/customsComponents/home/JoinFlatCard";
 
 const LandingPage: React.FC = () => {
 	const { user, isAuthenticated } = useAuth();
-	const [checklists, setChecklists] = useState<ChecklistType[]>([]);
-	const [flatmates, setFlatmates] = useState<FlatmateType[]>([]);
-	const [isLoading, setLoading] = useState(true);
-	const [error, setError] = useState<ErrorKey | null>(null);
 	const t = useTranslations("home");
 	const greeting = t.rich("greeting", {
 		name: user?.username ?? "",
 		user: (chunks) => <span>{chunks}</span>,
 	});
-	const didMountRef = useRef(false);
 	const [inviteCode, setInviteCode] = useState<string | null>(null);
-
-	useEffect(() => {
-		if (isAuthenticated && user?.flat_id) {
-			if (didMountRef.current) return;
-			didMountRef.current = true;
-			const getAllData = async () => {
-				try {
-					const checklists = await fetchChecklists();
-					const flatshareData = await fetchFlatshare();
-
-					if (Array.isArray(checklists)) {
-						const sortedChecklists: ChecklistType[] = [...checklists].sort(
-							(a, b) =>
-								new Date(b.updateDate).getTime() -
-								new Date(a.updateDate).getTime(),
-						);
-						setChecklists(sortedChecklists.slice(0, 2));
-					} else {
-						setError("listsInvalidData");
-					}
-
-					if (flatshareData?.users) {
-						setFlatmates(flatshareData.users);
-					} else {
-						setError("flatmatesInvalidData");
-					}
-				} catch (error) {
-					setError(handleError(error));
-				} finally {
-					setLoading(false);
-				}
-			};
-			getAllData();
-			didMountRef.current = true;
-		}
-	}, [isAuthenticated, user?.flat_id]);
+	const { data, isLoading, error } = useLoad(
+		async () => {
+			const checklists = await fetchChecklists();
+			const flatshareData = await fetchFlatshare();
+			if (!Array.isArray(checklists)) {
+				throw new AppError("listsInvalidData");
+			}
+			if (!flatshareData?.users) {
+				throw new AppError("flatmatesInvalidData");
+			}
+			// The two lists changed last.
+			const latest = [...checklists]
+				.sort(
+					(a, b) =>
+						new Date(b.updateDate).getTime() - new Date(a.updateDate).getTime(),
+				)
+				.slice(0, 2);
+			return { checklists: latest, flatmates: flatshareData.users };
+		},
+		{ enabled: isAuthenticated && Boolean(user?.flat_id) },
+	);
 
 	// No flat yet: create one, or join one with an invitation code.
 	if (!user?.flat_id) {
@@ -87,9 +65,9 @@ const LandingPage: React.FC = () => {
 
 				<div className="flex flex-col gap-4 w-full">
 					<>
-						<FlatmatesCard flatmates={flatmates} />
+						<FlatmatesCard flatmates={data?.flatmates ?? []} />
 						<FlatNewsCard
-							checklists={checklists}
+							checklists={data?.checklists ?? []}
 							isLoading={isLoading}
 							error={error}
 						/>

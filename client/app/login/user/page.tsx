@@ -1,5 +1,6 @@
 "use client";
 
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import LogoFullName from "@/app/components/customsComponents/design/LogoFullName";
 import GobilocDescriptionLink from "@/app/components/customsComponents/links/GobilocDescriptionLink";
 import { Button } from "@/app/components/ui/button";
@@ -22,7 +23,6 @@ import { useState } from "react";
 
 export default function LoginCard() {
 	const t = useTranslations("auth");
-	const tErrors = useTranslations("errors");
 	const { login } = useAuth();
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
@@ -106,11 +106,7 @@ export default function LoginCard() {
 									placeholder={t("fields.passwordPlaceholder")}
 								/>
 							</div>
-							{error && (
-								<p className="text-red-700 text-sm" role="alert">
-									{tErrors(error)}
-								</p>
-							)}
+							<ErrorMessage error={error} />
 						</div>
 					</CardContent>
 					<CardFooter className="flex justify-between">
