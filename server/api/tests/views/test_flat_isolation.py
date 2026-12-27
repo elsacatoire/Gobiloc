@@ -9,21 +9,22 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import Budget, Expense, FlatShare, Invitation, Task, Todo, User
+from api.models import Budget, Expense, Invitation, Task, Todo
+from api.tests.helpers import make_budget, make_flat, make_todo, make_user
 
 
 class FlatIsolationTest(APITestCase):
     def setUp(self):
-        self.flat = FlatShare.objects.create(name="Flat A")
-        self.other_flat = FlatShare.objects.create(name="Flat B")
+        self.flat = make_flat("Flat A")
+        self.other_flat = make_flat("Flat B")
 
-        self.member = self._user("member", self.flat)
-        self.outsider = self._user("outsider", self.other_flat)
-        self.homeless = self._user("homeless", None)
+        self.member = make_user("member", self.flat)
+        self.outsider = make_user("outsider", self.other_flat)
+        self.homeless = make_user("homeless", None)
 
-        self.todo = Todo.objects.create(name="Groceries", flat_share=self.flat)
+        self.todo = make_todo(self.flat, "Groceries")
         self.task = Task.objects.create(todo=self.todo, content="Milk")
-        self.budget = Budget.objects.create(name="Common", flat_share=self.flat)
+        self.budget = make_budget(self.flat, "Common")
         self.expense = Expense.objects.create(
             budget=self.budget,
             description="Bread",
@@ -32,10 +33,8 @@ class FlatIsolationTest(APITestCase):
             date=timezone.now(),
         )
 
-        self.other_todo = Todo.objects.create(name="Theirs", flat_share=self.other_flat)
-        self.other_budget = Budget.objects.create(
-            name="Theirs", flat_share=self.other_flat
-        )
+        self.other_todo = make_todo(self.other_flat, "Theirs")
+        self.other_budget = make_budget(self.other_flat, "Theirs")
 
         flat = {"flat_pk": self.flat.pk}
         todo = {**flat, "todo_pk": self.todo.pk}
@@ -73,14 +72,6 @@ class FlatIsolationTest(APITestCase):
             ("delete", self._expense_url(), None),
             ("post", reverse("create-invite-list", kwargs=flat), {}),
         ]
-
-    def _user(self, name, flat):
-        user = User.objects.create_user(
-            username=name, email=f"{name}@test.com", password="password"
-        )
-        user.flat_share = flat
-        user.save()
-        return user
 
     def _todo_url(self):
         return reverse(
