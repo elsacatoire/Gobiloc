@@ -27,7 +27,7 @@
 		"date-fns": "^3.6.0",
 		"jwt-decode": "^4.0.0",
 		"lucide-react": "^0.367.0",
-		"next": "14.2.35",
+		"next": "15.5.29",
 		"react": "^18",
 		"react-dom": "^18",
 		"tailwind-merge": "^2.2.2",
