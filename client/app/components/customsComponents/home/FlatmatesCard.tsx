@@ -1,14 +1,17 @@
 "use client";
 
 import Avatar from "@/app/profile/components/Avatar";
-import { Sun } from "lucide-react";
+import type { FlatmateType } from "@/types/FlatType";
+import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
 import React from "react";
-import { Button } from "../../ui/button";
+import { buttonVariants } from "../../ui/button";
 import { Card, CardContent, CardHeader } from "../../ui/card";
+import FlatmatePopover from "../flatmates/FlatmatePopover";
+import FlatmateStatusBadge from "../flatmates/FlatmateStatusBadge";
 
 type FlatmatesCardProps = {
-	flatmates: string[];
+	flatmates: FlatmateType[];
 };
 
 const FlatmatesCard = ({ flatmates }: FlatmatesCardProps) => {
@@ -21,16 +24,19 @@ const FlatmatesCard = ({ flatmates }: FlatmatesCardProps) => {
 				{flatmates.length > 0 ? (
 					<ul className="flex flex-col md:flex-row md:justify-evenly">
 						{flatmates.map((mate) => (
-							<li key={mate}>
-								<Button variant={"link"} className="flex gap-3">
+							<li key={mate.id}>
+								<FlatmatePopover
+									flatmate={mate}
+									className={`${buttonVariants({ variant: "link" })} flex gap-3`}
+								>
 									<Avatar
-										src="/images/avatar5.jpg"
-										alt={t("avatarAlt", { name: mate })}
+										src={avatarSrc(mate.avatar)}
+										alt={t("avatarAlt", { name: mate.username })}
 										style="w-8"
 									/>
-									<p className="">{mate}</p>
-									<Sun className="min-w-10" />
-								</Button>
+									<span>{mate.username}</span>
+									<FlatmateStatusBadge flatmate={mate} />
+								</FlatmatePopover>
 							</li>
 						))}
 					</ul>

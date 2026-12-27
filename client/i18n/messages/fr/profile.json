@@ -29,6 +29,22 @@
 		"save": "Enregistrer",
 		"saving": "Enregistrement…"
 	},
+	"allergen": {
+		"gluten": "Gluten (blé, seigle, orge, avoine…)",
+		"crustaceans": "Crustacés",
+		"eggs": "Œufs",
+		"fish": "Poisson",
+		"peanuts": "Arachides",
+		"soybeans": "Soja",
+		"milk": "Lait",
+		"nuts": "Fruits à coque",
+		"celery": "Céleri",
+		"mustard": "Moutarde",
+		"sesame": "Sésame",
+		"sulphites": "Sulfites",
+		"lupin": "Lupin",
+		"molluscs": "Mollusques"
+	},
 	"details": {
 		"title": "À propos de moi",
 		"intro": "Tout est facultatif, et tu peux tout modifier ou supprimer quand tu veux. Pour chaque information, tu choisis si tes colocataires la voient. Ton genre est masqué tant que tu ne choisis pas de l’afficher.",
@@ -60,22 +76,6 @@
 			"other": "Autre"
 		},
 		"allergensLabel": "Allergies alimentaires",
-		"allergen": {
-			"gluten": "Gluten (blé, seigle, orge, avoine…)",
-			"crustaceans": "Crustacés",
-			"eggs": "Œufs",
-			"fish": "Poisson",
-			"peanuts": "Arachides",
-			"soybeans": "Soja",
-			"milk": "Lait",
-			"nuts": "Fruits à coque",
-			"celery": "Céleri",
-			"mustard": "Moutarde",
-			"sesame": "Sésame",
-			"sulphites": "Sulfites",
-			"lupin": "Lupin",
-			"molluscs": "Mollusques"
-		},
 		"hide": "Masquer à mes colocataires",
 		"visibleNote": "Tes colocataires voient ce que tu indiques ici.",
 		"hiddenNote": "Tes colocataires ne voient pas ce que tu indiques ici, ni que tu l’as indiqué.",
@@ -93,5 +93,29 @@
 		"save": "Enregistrer",
 		"saving": "Enregistrement…",
 		"saved": "Profil enregistré."
+	},
+	"flatmate": {
+		"status": {
+			"do_not_disturb": "Ne pas déranger",
+			"away": "Absence",
+			"awayUntil": "Absence jusqu’au {date}"
+		},
+		"pronouns": "Pronoms\u00a0: {pronouns}",
+		"gender": "Genre\u00a0: {gender}",
+		"diet": {
+			"omnivore": "Régime omnivore",
+			"flexitarian": "Régime flexitarien",
+			"vegetarian": "Régime végétarien",
+			"vegan": "Régime végane",
+			"pescatarian": "Régime pescétarien",
+			"other": "Autre régime alimentaire"
+		},
+		"allergensTitle": "Allergies alimentaires",
+		"avatarAlt": "Avatar de {name}",
+		"empty": "Aucune information pour le moment.",
+		"popoverLabel": "Profil de {name}",
+		"viewProfile": "Voir le profil",
+		"back": "Retour à la page d’accueil",
+		"notFound": "Ce profil n’existe pas dans ta colocation."
 	}
 }

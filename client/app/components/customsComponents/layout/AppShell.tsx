@@ -23,6 +23,7 @@ export const AppShell = ({ children }: AppShellProps) => {
 		if (pathname.startsWith("/list")) return t("lists");
 		if (pathname.startsWith("/login")) return t("login");
 		if (pathname.startsWith("/gobiloc")) return t("about");
+		if (pathname.startsWith("/flatmate")) return t("flatmate");
 		switch (pathname) {
 			case "/profile":
 				return t("profile");

@@ -1,10 +1,27 @@
-import type { UserType } from "./UserType";
+import type { Allergen, Diet, UserStatus } from "./UserType";
+
+// What the members of a flat read about each other. An item the flatmate has
+// not given, or hides, is not there at all.
+export type FlatmateType = {
+	id: number;
+	username: string;
+	// The key of the picture the flatmate chose (utils/avatar.ts).
+	avatar?: string;
+	gender?: string;
+	pronouns?: string;
+	diet?: Diet;
+	allergens?: Allergen[];
+	status?: UserStatus;
+	// The last day the flatmate is away (YYYY-MM-DD), with the status "away".
+	// The API leaves the status out once that day is over.
+	away_until?: string;
+};
 
 export type FlatType = {
 	id: number;
 	name: string;
 	description: string;
-	users: UserType[];
+	users: FlatmateType[];
 };
 
 export type FlatInviteType = {

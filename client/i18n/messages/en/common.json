@@ -17,7 +17,8 @@
 		"agenda": "Calendar",
 		"budget": "Budget",
 		"messages": "Bubbles",
-		"register": "Create an account"
+		"register": "Create an account",
+		"flatmate": "Flatmate"
 	},
 	"nav": {
 		"home": "Flat",

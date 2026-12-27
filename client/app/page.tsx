@@ -5,6 +5,7 @@ import { fetchChecklists } from "@/api/services/checklistService";
 import { fetchFlatshare } from "@/api/services/flatService";
 import type { ErrorKey } from "@/i18n/errors";
 import type { ChecklistType } from "@/types/ChecklistType";
+import type { FlatmateType } from "@/types/FlatType";
 import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
 import { useTranslations } from "next-intl";
@@ -19,7 +20,7 @@ import JoinFlatCard from "./components/customsComponents/home/JoinFlatCard";
 const LandingPage: React.FC = () => {
 	const { user, isAuthenticated } = useAuth();
 	const [checklists, setChecklists] = useState<ChecklistType[]>([]);
-	const [flatmates, setFlatmates] = useState<string[]>([]);
+	const [flatmates, setFlatmates] = useState<FlatmateType[]>([]);
 	const [isLoading, setLoading] = useState(true);
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const t = useTranslations("home");
@@ -51,15 +52,14 @@ const LandingPage: React.FC = () => {
 					}
 
 					if (flatshareData?.users) {
-						setFlatmates(flatshareData.users.map((user) => user.username));
-						const flatmates = flatshareData.users.map(
-							({ user_id, username, ...rest }) => ({
-								user_id,
-								username,
-								...rest,
-							}),
-						);
-						localStorage.setItem("flatmates", JSON.stringify(flatmates));
+						setFlatmates(flatshareData.users);
+						// Names only: what a flatmate says about themself is not
+						// kept in the browser.
+						const names = flatshareData.users.map(({ id, username }) => ({
+							id,
+							username,
+						}));
+						localStorage.setItem("flatmates", JSON.stringify(names));
 					} else {
 						setError("flatmatesInvalidData");
 					}

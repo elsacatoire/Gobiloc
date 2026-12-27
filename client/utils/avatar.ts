@@ -7,5 +7,7 @@ export const AVATARS: Record<string, string> = {
 
 export const DEFAULT_AVATAR = "avatar3";
 
+// The picture of a user or of a flatmate; the default one for an unknown key
+// or none.
 export const avatarSrc = (key?: string | null): string =>
 	AVATARS[key ?? ""] ?? AVATARS[DEFAULT_AVATAR];

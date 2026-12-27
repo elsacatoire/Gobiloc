@@ -23,6 +23,13 @@
   formatting. `npm run check` formats before it builds, so it passes locally and Biome fails
   in CI: after an upgrade, build once, run `npm run format`, and commit. (issue #104,
   2026-12-24)
+- The shadcn CLI (`npx shadcn@latest add <name>`, from `client/`) writes to `client/components/ui/`
+  and imports `@/lib/utils`, because of the aliases of `components.json`: move the file to
+  `app/components/ui/` and change the import to `@/app/lib/utils`, like the other files there.
+  (flatmate popover, 2026-12-27)
+- jsdom has no `ResizeObserver`, which Radix uses (checkbox, popover): a test that renders one
+  imports `__test__/helpers/resizeObserver.ts`, or the render fails with a bare `AggregateError`.
+  (profile page, 2026-12-27)
 - next-intl is published as ES modules only, and `next/jest` sets `transformIgnorePatterns`
   itself: a value in the Jest config is overwritten. Build the config with
   `createJestConfig(config)()` and replace the list afterwards (`client/jest.config.ts`).
