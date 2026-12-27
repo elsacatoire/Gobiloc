@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 from rest_framework import routers
 from rest_framework_nested.routers import NestedSimpleRouter
-from rest_framework_simplejwt.views import TokenRefreshView
+from rest_framework_simplejwt.views import TokenBlacklistView, TokenRefreshView
 
 from api.views.budget_view import BudgetViewSet
 from api.views.expense_view import ExpenseViewSet
@@ -58,4 +58,6 @@ urlpatterns = [
         f"{prefix}token/", MyTokenObtainPairView.as_view(), name="token_obtain_pair"
     ),  # Custom token to get more user data
     path(f"{prefix}token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    # Logout: blacklists the refresh token sent in the body.
+    path(f"{prefix}token/logout/", TokenBlacklistView.as_view(), name="token_logout"),
 ]

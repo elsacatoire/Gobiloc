@@ -176,10 +176,10 @@ THROTTLE_RATES = {
 TEST_RUNNER = "gobiloc.test_runner.GobilocTestRunner"
 
 SIMPLE_JWT = {  # Configure our JWT
-    "ACCESS_TOKEN_LIFETIME": timedelta(hours=20),
-    "REFRESH_TOKEN_LIFETIME": timedelta(
-        days=90
-    ),  # Allows the user to access the app without login too often
+    # Short access token: the client renews it with the refresh token.
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
+    # A user who does not open the app for 30 days logs in again.
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
     "ROTATE_REFRESH_TOKENS": True,  # refresh the refresh token is the user uses the app.
     # With that set up the refresh gives a new refresh token.
     # If the user don't access the app for the lifetime of the refresh token, it expires.
