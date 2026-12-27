@@ -6,5 +6,8 @@ env/
 
 __pycache__
 
+# Output of collectstatic
+staticfiles/
+
 # Python virtual environment
 .venv/

@@ -5,6 +5,7 @@
 .venv/
 env/
 __pycache__/
+staticfiles/
 *.pyc
 .ruff_cache/
 .git
