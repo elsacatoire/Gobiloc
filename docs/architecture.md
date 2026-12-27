@@ -23,9 +23,6 @@ This page covers the [data model](#data-model), [authentication](#authentication
 
 The models are in `server/api/models/`, one file per model. They are the reference.
 
-`DiagrammeBDD.drawio`, at the root of the repository, is an older diagram. Its boxes are
-named Person, Student, Professor and Address, not after the Gobiloc tables. Do not rely on it.
-
 ```mermaid
 erDiagram
     FlatShare |o--o{ User : "has members"

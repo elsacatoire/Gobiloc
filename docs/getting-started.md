@@ -199,7 +199,6 @@ the client: run `npm --prefix client run format` before you commit.
 | `server/` | The Django project |
 | `docs/` | This documentation |
 | `compose.yaml`, `compose.db-port.yaml` | The Docker development stack. See [deployment.md](deployment.md#docker) |
-| `api-test/` | A Postman collection |
 | `.github/workflows/ci.yml` | The checks run on each pull request |
 
 ### Backend: `server/`

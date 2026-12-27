@@ -87,8 +87,6 @@ The details are in [`docs/`](docs/README.md):
 | `server/` | Django 5 project `gobiloc` and its `api` app (models, serializers, views, tests) |
 | `docs/` | The documentation: setup, architecture, API routes, deployment, roadmap, audit |
 | `compose.yaml`, `docker/` | Docker services (database, pgAdmin, API, client) |
-| `api-test/` | Postman collection |
-| `DiagrammeBDD.drawio` | An old draw.io file, not the Gobiloc model: the data model is in `docs/architecture.md` |
 | `.github/workflows/ci.yml` | The checks run on each pull request |
 
 ## Team
