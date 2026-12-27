@@ -58,15 +58,19 @@ const ExpensePage: React.FC = () => {
 			<div className="flex flex-col">
 				<div className="flex flex-col md:flex-row gap-3 md:gap-7">
 					<div className="flex flex-col gap-3 min-w-fit">
-						<ExpenseForm onExpenseAdded={onExpenseAdded} budgetId={budget.id} />
+						<ExpenseForm
+							onExpenseAdded={onExpenseAdded}
+							budgetId={budget.id}
+							currency={budget.currency}
+						/>
 						<div className="md:hidden">
-							<ExpenseList expenses={expenses} />
+							<ExpenseList expenses={expenses} currency={budget.currency} />
 						</div>
-						<ExpenseSummary expenses={expenses} />
-						<FlatmatesBalance expenses={expenses} />
+						<ExpenseSummary expenses={expenses} currency={budget.currency} />
+						<FlatmatesBalance expenses={expenses} currency={budget.currency} />
 					</div>
 					<div className="hidden md:block w-full">
-						<ExpenseList expenses={expenses} />
+						<ExpenseList expenses={expenses} currency={budget.currency} />
 					</div>
 				</div>
 			</div>

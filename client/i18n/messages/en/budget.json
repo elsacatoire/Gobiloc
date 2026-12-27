@@ -5,7 +5,7 @@
 		"descriptionPlaceholder": "Expense",
 		"descriptionLabel": "Expense description",
 		"amountPlaceholder": "Amount",
-		"amountLabel": "Amount in euros",
+		"amountLabel": "Amount ({currency})",
 		"dateLabel": "Expense date",
 		"submit": "Add an expense"
 	},

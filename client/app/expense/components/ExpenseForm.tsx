@@ -15,11 +15,14 @@ import { useState } from "react";
 
 type ExpenseFormProps = {
 	budgetId: number;
+	// The currency of the budget (ISO 4217 code).
+	currency: string;
 	onExpenseAdded: (expense: ExpenseType) => void;
 };
 
 const ExpenseForm: React.FC<ExpenseFormProps> = ({
 	budgetId,
+	currency,
 	onExpenseAdded,
 }) => {
 	const t = useTranslations("budget.form");
@@ -77,7 +80,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 						<div className="flex gap-1">
 							<Input
 								type="number"
-								aria-label={t("amountLabel")}
+								aria-label={t("amountLabel", { currency })}
 								min="0.01"
 								step="0.01"
 								placeholder={t("amountPlaceholder")}

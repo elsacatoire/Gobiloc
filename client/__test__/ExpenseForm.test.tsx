@@ -20,7 +20,7 @@ const fill = (label: string, value: string) =>
 	fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const fillAll = (amount = "12.50") => {
 	fill("Description de la dépense", " Courses ");
-	fill("Montant en euros", amount);
+	fill("Montant (CHF)", amount);
 	fill("Date de la dépense", "2026-12-24");
 };
 const submit = () =>
@@ -28,7 +28,9 @@ const submit = () =>
 
 beforeEach(() => {
 	(useAuth as jest.Mock).mockReturnValue({ curentUserId: 4 });
-	renderWithIntl(<ExpenseForm budgetId={9} onExpenseAdded={onExpenseAdded} />);
+	renderWithIntl(
+		<ExpenseForm budgetId={9} currency="CHF" onExpenseAdded={onExpenseAdded} />,
+	);
 });
 
 describe("ExpenseForm", () => {
@@ -72,7 +74,7 @@ describe("ExpenseForm", () => {
 		expect(await screen.findByRole("alert")).toHaveTextContent(
 			"Erreur lors de l'ajout de la dépense",
 		);
-		expect(screen.getByLabelText("Montant en euros")).toHaveValue(12.5);
+		expect(screen.getByLabelText("Montant (CHF)")).toHaveValue(12.5);
 		expect(onExpenseAdded).not.toHaveBeenCalled();
 	});
 });
