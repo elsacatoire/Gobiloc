@@ -56,7 +56,8 @@ Every error answer has the same shape, built by one exception handler
 The codes are the `ErrorCode` enumeration of `server/api/errors.py`. A code that is not in it
 never leaves the API: the handler replaces it with the generic code of its kind
 (`permission_denied`, `not_found`, `authentication_failed`, `invalid` for a field...). A test
-fails when a code is missing from this page.
+fails when a code is missing from this page. The client gives each code a text in
+`client/api/apiError.ts` ([i18n.md](i18n.md#errors-of-the-api)).
 
 Kinds of error (`code`):
 

@@ -1,5 +1,6 @@
 import { checkRegistration, registrationError } from "@/utils/registration";
-import { AxiosError, type AxiosResponse } from "axios";
+import { AxiosError } from "axios";
+import { apiError } from "./helpers/apiError";
 
 const valid = {
 	username: "jane",
@@ -7,17 +8,6 @@ const valid = {
 	password: "Passw0rd!",
 	consent: true,
 };
-
-// An answer of the API that refuses these fields.
-const refused = (status: number, fields: string[]) =>
-	new AxiosError("refused", "ERR_BAD_REQUEST", undefined, undefined, {
-		status,
-		data: {
-			code: "validation_error",
-			detail: "Invalid input.",
-			errors: fields.map((field) => ({ field, code: "invalid", detail: "" })),
-		},
-	} as AxiosResponse);
 
 describe("checkRegistration", () => {
 	it("accepts a password with a special character and a long domain ending", () => {
@@ -42,13 +32,40 @@ describe("checkRegistration", () => {
 
 describe("registrationError", () => {
 	it("has its own message for a duplicate email and a duplicate name", () => {
-		expect(registrationError(refused(409, ["email"]))).toBe("emailTaken");
-		expect(registrationError(refused(409, ["username"]))).toBe("usernameTaken");
+		expect(
+			registrationError(apiError(409, "validation_error", ["email_taken"])),
+		).toBe("emailTaken");
+		expect(
+			registrationError(apiError(409, "validation_error", ["username_taken"])),
+		).toBe("usernameTaken");
 	});
 
-	it("explains a password refused by the server", () => {
-		expect(registrationError(refused(400, ["password"]))).toBe(
-			"passwordRefused",
+	it.each([
+		["password_too_short", "passwordTooShort"],
+		["password_too_common", "passwordTooCommon"],
+		["password_entirely_numeric", "passwordNumeric"],
+		["password_too_similar", "passwordTooSimilar"],
+	])("explains a password refused by the server: %s", (code, key) => {
+		expect(registrationError(apiError(400, "validation_error", [code]))).toBe(
+			key,
+		);
+	});
+
+	it("reads the code, not the status", () => {
+		expect(
+			registrationError(apiError(400, "validation_error", ["email_taken"])),
+		).toBe("emailTaken");
+		expect(registrationError(apiError(400, "throttled"))).toBe(
+			"tooManyAttempts",
+		);
+	});
+
+	it("falls back to the message of the status for an unknown code", () => {
+		expect(registrationError(apiError(429, "brand_new_code"))).toBe(
+			"tooManyAttempts",
+		);
+		expect(registrationError(apiError(400, "brand_new_code"))).toBe(
+			"registrationFailed",
 		);
 	});
 

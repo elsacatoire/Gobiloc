@@ -16,6 +16,9 @@
   is not error handling.
 - Services throw an `AppError` that carries the key of a message (`errors` namespace); the
   component catches it, gets the key with `handleError` and shows `tErrors(key)`.
+- The message of an API error comes from its code, through the table `apiErrorKeys`
+  (`client/api/apiError.ts`): `throw new AppError(apiErrorKey(error) ?? "<fallbackKey>")`.
+  Never choose a message from the status, from the name of a field or from `detail`.
 
 ## Texts
 
