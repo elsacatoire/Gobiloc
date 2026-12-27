@@ -1,4 +1,8 @@
-import { savePreferences, updateProfile } from "@/api/services/userService";
+import {
+	savePreferences,
+	saveProfileDetails,
+	updateProfile,
+} from "@/api/services/userService";
 import apiClient from "@/utils/api";
 import { AxiosError } from "axios";
 import { apiError } from "./helpers/apiError";
@@ -57,5 +61,34 @@ describe("savePreferences", () => {
 		await expect(
 			savePreferences(4, { writing_style: "inclusive" }),
 		).rejects.toMatchObject({ key: "preferencesSaveFailed" });
+	});
+});
+
+describe("saveProfileDetails", () => {
+	it("sends only what changes and returns the profile", async () => {
+		patch.mockResolvedValue({ data: { username: "jane", gender: null } });
+
+		const profile = await saveProfileDetails(4, { gender: null });
+
+		expect(patch).toHaveBeenCalledWith("/user/4/", { gender: null });
+		expect(profile).toEqual({ username: "jane", gender: null });
+	});
+
+	it("takes the message from the code of the API", async () => {
+		patch.mockRejectedValue(
+			apiError(400, "validation_error", ["max_length"], "gender"),
+		);
+
+		await expect(
+			saveProfileDetails(4, { gender: "x".repeat(51) }),
+		).rejects.toMatchObject({ key: "invalidInput" });
+	});
+
+	it("has a general message when the API gives no code", async () => {
+		patch.mockRejectedValue(new AxiosError("Network Error"));
+
+		await expect(
+			saveProfileDetails(4, { status: "away" }),
+		).rejects.toMatchObject({ key: "profileSaveFailed" });
 	});
 });

@@ -1,7 +1,7 @@
 import { apiErrorKey } from "@/api/apiError";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import { AppError } from "@/i18n/errors";
-import type { UserType } from "@/types/UserType";
+import type { ProfileDetails, UserType } from "@/types/UserType";
 import apiClient from "@/utils/api";
 
 export const fetchCurrentUser = async () => {
@@ -29,6 +29,20 @@ export const updateProfile = async (
 ): Promise<UserType> => {
 	try {
 		const response = await apiClient.patch(`/user/${userId}/`, profile);
+		return response.data;
+	} catch (error) {
+		throw new AppError(apiErrorKey(error) ?? "profileSaveFailed");
+	}
+};
+
+// Saves optional data of the profile: only what is sent changes, and null
+// deletes an item.
+export const saveProfileDetails = async (
+	userId: number,
+	details: Partial<ProfileDetails>,
+): Promise<UserType> => {
+	try {
+		const response = await apiClient.patch(`/user/${userId}/`, details);
 		return response.data;
 	} catch (error) {
 		throw new AppError(apiErrorKey(error) ?? "profileSaveFailed");
