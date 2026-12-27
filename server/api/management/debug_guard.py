@@ -9,8 +9,9 @@ FALSE_VALUES = {"", "0", "false", "no", "off", "none"}
 def debug_enabled() -> bool:
     """Tell whether DEBUG is on.
 
-    `settings.DEBUG` comes from `.env` without a cast, so it may be the string
-    "False", which Python sees as true: read the text, not its truthiness.
+    `settings.DEBUG` is a boolean. A text value is still read by its content,
+    in case a settings module sets it without a cast: "False" is a non-empty
+    string, which Python sees as true.
     """
     value = settings.DEBUG
     if isinstance(value, str):

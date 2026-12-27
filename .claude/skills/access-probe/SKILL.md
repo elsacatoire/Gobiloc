@@ -36,8 +36,9 @@ on the local development database only, never on a deployed one, and refuses to 
    could not run (`DEBUG` off, no route found, or the member could not read its own flat).
 
 4. **Explain each `OPEN` line.** Open the view (`server/api/views/`) and say why: most often
-   the membership check lives in `get_queryset`, which DRF does not call on `create`. Give
-   `path/file.py:line`.
+   the viewset does not list `IsFlatMember` (`server/api/permissions.py`) in its
+   `permission_classes`, or checks membership in `get_queryset` only, which DRF does not call
+   on `create`. Give `path/file.py:line`.
 
 5. **Not probed.** A route listed as "Not probed" has a URL parameter or a model the command
    has no test value for. Add it to the command (`parents`, `details`, `bodies`), then run

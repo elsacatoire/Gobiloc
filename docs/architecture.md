@@ -119,10 +119,10 @@ Facts worth knowing:
 - **Deleting a user** deletes the expenses and invitations of that user (`CASCADE`).
 - **Deleting a category** keeps its checklists, with an empty category (`SET_NULL`).
 - **A flat can have several budgets** in the database. The client uses the first one only.
-- **`amount`** is a decimal with 10 digits, 2 of them after the point. Nothing in the model
-  forbids a negative amount.
-- **Invitations** have no expiry column. The view compares `created_at` to the current time
-  and refuses a code older than 7 days.
+- **`amount`** is a decimal with 10 digits, 2 of them after the point. The model has no lower
+  bound; the serializer refuses anything under 0.01.
+- **Invitations** have no expiry column. The view compares `created_at` to the current time,
+  and refuses and deletes a code older than 7 days.
 - **Field names are not uniform**: `Todo.updateDate` is in camel case, `Task.update_date` in
   snake case. The API exposes them as they are.
 
@@ -140,25 +140,26 @@ The API uses JSON Web Tokens (JWT) from `djangorestframework-simplejwt`.
   `Authorization: Bearer <access token>`;
 - permission: `IsAuthenticated`.
 
-Three routes are open without a token: registration (`POST /api/v1/user/`), login and
-refresh.
+Four routes are open without a token: registration (`POST /api/v1/user/`), login, refresh
+and logout.
 
-`server/gobiloc/urls.py` declares the two token routes:
+`server/gobiloc/urls.py` declares the three token routes:
 
 | Route | View | Role |
 |---|---|---|
 | `POST /api/v1/token/` | `MyTokenObtainPairView` (`server/api/views/token_view.py`) | Log in with `email` and `password`; returns `access` and `refresh` |
 | `POST /api/v1/token/refresh/` | simplejwt's `TokenRefreshView` | Exchange a refresh token for a new pair |
+| `POST /api/v1/token/logout/` | simplejwt's `TokenBlacklistView` | Log out: blacklist the refresh token sent in the body |
 
-`MyTokenObtainPairView` adds two claims to the token, next to the standard `user_id`:
-`username` and `flat_id`. The client decodes them to know who is logged in and which flat to
-call.
+`MyTokenObtainPairView` lower-cases the e-mail before the check, as registration does. It adds
+two claims to the token, next to the standard `user_id`: `username` and `flat_id`. The client
+decodes them to know who is logged in and which flat to call.
 
 The main values of `SIMPLE_JWT`, quoted from the settings:
 
 ```python
-"ACCESS_TOKEN_LIFETIME": timedelta(hours=20),
-"REFRESH_TOKEN_LIFETIME": timedelta(days=90),
+"ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
+"REFRESH_TOKEN_LIFETIME": timedelta(days=30),
 "ROTATE_REFRESH_TOKENS": True,
 "BLACKLIST_AFTER_ROTATION": True,
 "ALGORITHM": "HS256",
@@ -167,12 +168,16 @@ The main values of `SIMPLE_JWT`, quoted from the settings:
 
 In plain words:
 
-- An access token is valid for 20 hours, a refresh token for 90 days.
+- An access token is valid for 15 minutes, a refresh token for 30 days. A user who does not
+  open the app for 30 days logs in again.
 - Each refresh returns a new refresh token (rotation), and the old one goes to a blacklist
   table (`rest_framework_simplejwt.token_blacklist` in `INSTALLED_APPS`).
 - Tokens are signed with `HS256`. simplejwt signs with Django's `SECRET_KEY` by default, and
   the settings do not set another key.
-- There is no logout route. Nothing blacklists a refresh token when a user logs out.
+- Logout puts the refresh token on the same blacklist. The access token cannot be revoked:
+  it stays valid until it expires, 15 minutes at most.
+- Login, registration and invitation acceptance are rate limited
+  (`server/api/throttles.py`). The limits are listed in [api.md](api.md#rate-limits).
 
 The flow:
 
@@ -191,6 +196,9 @@ sequenceDiagram
     A-->>C: 200 new access + new refresh
     C->>A: GET /api/v1/flat/1/todo/ (new access)
     A-->>C: 200 data
+    Note over C,A: The user logs out
+    C->>A: POST /api/v1/token/logout/ (refresh)
+    A-->>C: 200, the refresh token is blacklisted
 ```
 
 ### On the client
@@ -211,8 +219,11 @@ to the browser's `localStorage`:
 | `authTokens` | `{"access": "…", "refresh": "…"}` |
 | `user` | The decoded access token: `user_id`, `username`, `flat_id`, `exp`… |
 
-The home page also stores the list of flatmates under `flatmates`. Logout removes the three
-keys and goes to `/login`.
+The home page also stores the list of flatmates under `flatmates`.
+
+**Logging out.** `logoutUser` posts the refresh token to `/api/v1/token/logout/`, without
+waiting for the answer, then removes the three keys and goes to `/login`. The local logout
+happens even when that request fails.
 
 **Sending the token.** Both Axios clients have a request interceptor that reads the access
 token from `localStorage` and sets `Authorization: Bearer <token>`.
@@ -234,7 +245,8 @@ Current limits, all tracked in the [audit](audit/AUDIT.md):
   login (C4).
 - `client/app/_middleware.ts` is not run by Next.js, which expects `middleware.ts` at the
   root of the project. Page protection relies on `isAuth` (C8).
-- Tokens in `localStorage` can be read by any script that runs in the page (C9).
+- Tokens in `localStorage` can be read by any script that runs in the page (C9). The shorter
+  lifetimes limit what a stolen token is worth; they do not remove the problem.
 
 ## Per-flat isolation
 
@@ -246,34 +258,66 @@ This is the central rule of the application.
 
 "Belongs to" means `request.user.flat_share` is the flat of the URL. The rule covers the flat
 itself and everything nested under it: invitations, checklists, tasks, budgets, expenses. It
-also covers ids sent in a request body: a checklist, a budget or a user named in the body
-must be in the flat of the URL.
+also covers ids sent in a request body: a user named in the body must be in the flat of the
+URL, and the flat, the checklist and the budget are never read from the body.
 
-### Where the check is today
+### How it is enforced
 
-| Routes | Where the membership check is |
+One permission class does the membership check: `IsFlatMember`, in
+`server/api/permissions.py`. Django REST Framework runs permissions before every action, so
+the check covers list, read, create, update and delete alike.
+
+For a request to `/flat/<flat_pk>/…`, `IsFlatMember` answers:
+
+| Case | Answer |
 |---|---|
-| `/flat/<id>/`, `/flat/<id>/users_with_expenses/` | `FlatShareViewSet.get_queryset` only returns flats the user is in. Another flat gives 404 |
-| `/flat/<id>/todo/…` | `TodoViewSet.get_queryset` raises 403 when the user is not in the flat |
-| `/flat/<id>/todo/<id>/task/…` | `TaskViewSet.get_queryset` also checks that the checklist is in the flat |
-| `/flat/<id>/budget/…` | `BudgetViewSet.get_queryset` |
-| `/flat/<id>/budget/<id>/expense/…` | `ExpenseViewSet.get_queryset` also checks that the budget is in the flat |
-| `/flat/<id>/create-invite/` | The view uses the flat of the user and ignores the id of the URL |
+| No valid token | 401 (from `IsAuthenticated`, listed first) |
+| The flat does not exist | 404 |
+| The user is not a member of the flat, or has no flat | 403 |
+| The user is a member | The view runs |
 
-### The gap
+Every viewset nested under a flat declares
+`permission_classes = [IsAuthenticated, IsFlatMember]`:
 
-The rule above is the target, not the current state. The check lives in `get_queryset`, and
-Django REST Framework calls `get_queryset` to list, read, update and delete, but not to
-create. So reads are protected, and creations under `/flat/<id>/` are not checked against
-membership yet. The values sent in request bodies are not checked against the flat either.
-This is finding S1 of the [audit](audit/AUDIT.md), tracked in
-[issue #88](https://github.com/elsacatoire/Gobiloc/issues/88). Do not deploy the application
-before it is closed.
+| Routes | Viewset | On top of the permission |
+|---|---|---|
+| `/flat/<id>/create-invite/` | `CreateInvitationViewSet` | The invitation is created for the flat of the user |
+| `/flat/<id>/todo/…` | `TodoViewSet` | The queryset holds the checklists of this flat only. On create, the flat comes from the URL |
+| `/flat/<id>/todo/<id>/task/…` | `TaskViewSet` | `get_todo` loads the checklist of the URL **in this flat**, or answers 404. On create, the checklist comes from the URL |
+| `/flat/<id>/budget/…` | `BudgetViewSet` | The queryset holds the budgets of this flat only. On create, the flat comes from the URL |
+| `/flat/<id>/budget/<id>/expense/…` | `ExpenseViewSet` | `get_budget` loads the budget of the URL **in this flat**, or answers 404. On create, the budget comes from the URL |
+
+Two routes do not use the permission, because their id is the flat itself and not a prefix:
+`/flat/<id>/` and `/flat/<id>/users_with_expenses/`. `FlatShareViewSet.get_queryset` only
+returns the flat the user is in, so another flat answers 404.
+
+The serializers close the other door, the request body:
+
+- `flat_share` (budget), `todo` (task) and `budget` (expense) are read-only. A value sent in
+  the body is ignored; the view sets them from the URL.
+- The payer of an expense (`user`) may come from the body, and `ExpenseSerializer` checks
+  that this user is a member of the flat of the URL. Left out, it is the logged-in user.
+
+The tests for this rule are in `server/api/tests/views/test_flat_isolation.py` and
+`test_expense_and_task_rules.py`. `make -C server probe` replays, on every route under
+`/flat/<id>/`, each method as a member of another flat, and lists any route that answers.
+
+### Why a permission class
+
+The check used to live in each `get_queryset`. Django REST Framework calls `get_queryset` to
+list, read, update and delete, but not to create, so creations were not checked. That was
+finding S1 of the [audit](audit/AUDIT.md), closed by
+[issue #88](https://github.com/elsacatoire/Gobiloc/issues/88). Do not move the check back
+into a queryset.
 
 ### When you add a route
 
-Until issue #88 brings a shared permission class, a new route under `/flat/<id>/` must:
+A new route under `/flat/<id>/` must:
 
-1. check membership for every action, `create` included, not only in `get_queryset`;
-2. take the flat, and any parent object, from the URL, not from the request body;
-3. come with a test for the case "member of another flat", for each method.
+1. declare `permission_classes = [IsAuthenticated, IsFlatMember]`;
+2. take the flat, and any parent object, from the URL, and load a parent with the flat as a
+   filter (as `get_todo` and `get_budget` do), so that a parent of another flat answers 404;
+3. make the fields that name the flat or the parent read-only in the serializer, and
+   validate against the flat any other id that comes from the body;
+4. come with a test for the case "member of another flat", for each method, and show no
+   `OPEN` line in `make -C server probe`.

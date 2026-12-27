@@ -6,7 +6,7 @@
 hosting has been chosen. The application runs on a developer's machine only
 (see [getting-started.md](getting-started.md)).
 
-It is also not ready to be deployed. The reasons are in [Before going live](#before-going-live).
+It is also not ready to be deployed. What is left is in [Before going live](#before-going-live).
 
 This page describes what exists today: the [CI](#ci), the
 [environment variables](#environment-variables) and the [Docker files](#docker).
@@ -41,26 +41,44 @@ ignored by git and must never be committed.
 
 ### `server/.env.example` → `server/.env`
 
-Read by `server/gobiloc/settings.py` through `python-decouple`. All seven are required:
-Django does not start when one is missing.
+Read by `server/gobiloc/settings.py` through `python-decouple`.
+
+Required. Django does not start when one is missing:
 
 | Variable | Use |
 |---|---|
 | `SECRET_KEY` | Django secret key. It also signs the JWT tokens |
-| `DEBUG` | Debug mode. See the warning in [Before going live](#before-going-live) |
 | `DB_NAME` | PostgreSQL database name |
 | `DB_USER` | PostgreSQL user |
 | `DB_PASSWORD` | PostgreSQL password |
 | `DB_HOST` | PostgreSQL host |
 | `DB_PORT` | PostgreSQL port |
 
-These settings are not read from the environment today. They are written in `settings.py`:
+Optional, with a default made for local development:
 
-| Setting | Value in the code |
-|---|---|
-| `ALLOWED_HOSTS` | `[]` |
-| `CORS_ALLOWED_ORIGINS` | `["http://localhost:3000"]` |
-| Token lifetimes (`SIMPLE_JWT`) | 20 hours for access, 90 days for refresh |
+| Variable | Default | Use |
+|---|---|---|
+| `DEBUG` | `False` | Debug mode, parsed as a boolean (`True`, `False`, `1`, `0`…). Off, it also turns on the HTTPS redirect, secure cookies and HSTS |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Host names the API answers to, separated by commas |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Origins of the clients allowed to call the API (`scheme://host:port`), separated by commas |
+| `THROTTLE_LOGIN_IP` | `20/min` | Logins per client address |
+| `THROTTLE_LOGIN_ACCOUNT` | `10/hour` | Logins per account, from any address |
+| `THROTTLE_REGISTER_IP` | `10/hour` | Registrations per client address |
+| `THROTTLE_ACCEPT_INVITE_IP` | `20/hour` | Invitation acceptances per client address |
+| `THROTTLE_ACCEPT_INVITE_USER` | `10/hour` | Invitation acceptances per user |
+
+A rate is written `<number>/<sec|min|hour|day>`. The routes they protect are in
+[api.md](api.md#rate-limits).
+
+Because `DEBUG` is `False` by default, a local `server/.env` must say `DEBUG=True`. Without
+it, the development server redirects every request to HTTPS, which it does not serve.
+
+The token lifetimes are not read from the environment. They are written in `SIMPLE_JWT`:
+15 minutes for an access token, 30 days for a refresh token.
+
+The two development commands, `seed_demo` and `access_probe`, refuse to run when `DEBUG` is
+off. `seed_demo` reads one more variable, `DEMO_PASSWORD`, from the shell and not from
+`server/.env`.
 
 ### `.env.example` (root) → `.env`
 
@@ -122,7 +140,8 @@ Confirmed by reading the files:
   server.
 - **The `backend` service receives no environment variable**, and `server/.dockerignore`
   keeps `.env` out of the image. The settings require `SECRET_KEY` and the database
-  variables, so Django cannot start in that container as it is.
+  variables, so Django cannot start in that container as it is. With `DEBUG` off by default,
+  it would also redirect to HTTPS.
 - **The `backend` image runs `runserver`**, Django's development server. It is not made for
   production.
 - **`db` and `pgadmin` both declare an image and a build context** (`docker/postgres`). For
@@ -140,28 +159,47 @@ choice of a host are [issue #111](https://github.com/elsacatoire/Gobiloc/issues/
 
 ## Before going live
 
-A short list drawn from the [audit](audit/AUDIT.md). The finding ids (S1, C2…) point to it,
-and the [plan](audit/PLAN.md) gives the ticket for each. Check each point against the current
-code before you rely on it.
+A list drawn from the [audit](audit/AUDIT.md). The finding ids (S1, C2…) point to it, and the
+[plan](audit/PLAN.md) gives the ticket for each. The audit is a snapshot of an older commit:
+the first part below says what the code has fixed since.
 
-**Access control**
+### Fixed in the code
 
-- [ ] Membership of the flat is checked on writes, not only on reads (S1,
-  [issue #88](https://github.com/elsacatoire/Gobiloc/issues/88)). See
-  [Per-flat isolation](architecture.md#per-flat-isolation).
-- [ ] Expense payer and amount, and the checklist of a task, are validated (S4, S5).
-- [ ] User updates cannot break a password (S3).
+- **Access control.** Membership of the flat is checked on every action, writes included
+  (S1). The payer and the amount of an expense are validated, and a task stays in its
+  checklist (S4, S5). See [Per-flat isolation](architecture.md#per-flat-isolation).
+- **`DEBUG`** is parsed as a boolean and is off by default (S2).
+- **`ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS`** come from the environment (S8).
+- **HTTPS.** With `DEBUG` off, Django redirects to HTTPS, marks the session and CSRF cookies
+  as secure, and sends HSTS for one year, subdomains and preload included (S8).
+- **Passwords and e-mails.** A user update cannot write a password; a dedicated route changes
+  it. E-mails are compared without case (S3, S11).
+- **Rate limits** on login, registration and invitation acceptance (S6).
+- **Tokens.** 15 minutes and 30 days, and a logout route that blacklists the refresh token
+  (S7).
+- **Invitations.** Random codes from `secrets`, no e-mail in the response, expired codes
+  deleted (S10). A code can still be used by several people during its 7 days.
+- **Balances** count the expenses of the flat only (S9).
 
-**Settings** ([issue #89](https://github.com/elsacatoire/Gobiloc/issues/89))
+### Still to do
 
-- [ ] **`DEBUG` is parsed as a boolean.** `settings.py` reads `DEBUG = config("DEBUG")`
-  without a cast, so the value is a string, and any non-empty string is true in Python.
-  `DEBUG=False` in the environment leaves debug mode on (S2).
-- [ ] **`ALLOWED_HOSTS` holds the real host names.** It is `[]` in the code (S8).
-- [ ] **CORS allows the real origin of the client.** `CORS_ALLOWED_ORIGINS` is fixed to
-  `http://localhost:3000` (S8).
-- [ ] HTTPS is forced, cookies are secure, and `STATIC_ROOT` is set, so that
-  `manage.py check --deploy` gives no warning (S8).
+**Settings on the host**
+
+- [ ] `DEBUG` is absent or `False`.
+- [ ] `ALLOWED_HOSTS` holds the real host names, and `CORS_ALLOWED_ORIGINS` the real origin
+  of the client. The defaults only allow a local machine.
+- [ ] The server is reached over HTTPS. Behind a proxy that ends TLS, Django must be told
+  which header marks a secure request: `settings.py` does not set
+  `SECURE_PROXY_SSL_HEADER`, and the HTTPS redirect loops without it.
+- [ ] HSTS with preload is a long commitment for the whole domain. Check that every
+  subdomain serves HTTPS before the first production request.
+- [ ] `STATIC_ROOT` is not set, so the admin site's static files cannot be collected.
+- [ ] **A shared cache for the rate limits.** The counters live in Django's cache, and the
+  settings define none, so Django uses its in-memory cache: one counter per process. With
+  several workers, each one counts alone and the real limit is multiplied. Configure a shared
+  cache (Redis, Memcached), as `server/api/throttles.py` says.
+- [ ] The address used for the per-address limits is the one Django sees. Behind a proxy,
+  check that it is the client's and not the proxy's.
 
 **Secrets**
 
@@ -171,16 +209,18 @@ code before you rely on it.
   is still in the history of this public repository (S13).
 - [ ] `server/.env`, the root `.env` and `client/.env.local` stay out of git.
 
-**Tokens and abuse**
+**Accounts**
 
-- [ ] Token lifetimes are shorter and a logout route blacklists the refresh token (S7).
-- [ ] Login, registration and invitation routes are rate limited (S6).
+- [ ] Deleting an account leaves its flat in the database, and there is no route to leave a
+  flat (S12).
 
 **Client**
 
 - [ ] The API address comes from an environment variable, not from the code (C2).
 - [ ] API errors are shown, the flat id follows the logged-in user, and the session survives
   a reload (C1, C3, C4).
+- [ ] The client refreshes its token correctly with a 15-minute access token: a failed
+  refresh must send the user to the login page (C10).
 
 **Runtime**
 

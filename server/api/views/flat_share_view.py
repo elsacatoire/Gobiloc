@@ -1,5 +1,9 @@
 # api/views/flat_share_view.py
 # Controller
+from decimal import Decimal
+
+from django.db.models import DecimalField, Q, Sum, Value
+from django.db.models.functions import Coalesce
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin, UpdateModelMixin
@@ -52,7 +56,16 @@ class FlatShareViewSet(
     @action(detail=True, methods=["get"])
     def users_with_expenses(self, request, pk=None):
         flat_share = self.get_object()
-        users = flat_share.users.all()
+        # One query. Only the expenses of this flat's budgets count: a user may
+        # have expenses in a flat they left. ("users" is the reverse name of
+        # Expense.user.)
+        users = flat_share.users.annotate(
+            total_expenses=Coalesce(
+                Sum("users__amount", filter=Q(users__budget__flat_share=flat_share)),
+                Value(Decimal("0.00")),
+                output_field=DecimalField(max_digits=12, decimal_places=2),
+            )
+        ).order_by("id")
 
         user_expenses = UserExpensesSerializer(users, many=True).data
         return Response(user_expenses, status=status.HTTP_200_OK)
