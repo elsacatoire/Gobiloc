@@ -1,0 +1,73 @@
+import os
+from io import StringIO
+from unittest import mock
+
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.test import TestCase, override_settings
+
+from api.models import Budget, Expense, FlatShare, Task, Todo, User
+
+# A value for these tests only: the command never ships a password.
+PASSWORD = "seed-demo-test-value-42"
+
+
+@override_settings(DEBUG=True)
+class SeedDemoCommandTest(TestCase):
+    def seed(self, **options):
+        call_command("seed_demo", stdout=StringIO(), **options)
+
+    def test_creates_two_flats_and_three_accounts(self):
+        # When
+        self.seed(password=PASSWORD)
+
+        # Then
+        self.assertEqual(FlatShare.objects.count(), 2)
+        self.assertEqual(User.objects.count(), 3)
+        flat_a, flat_b = FlatShare.objects.order_by("pk")
+        self.assertEqual(flat_a.users.count(), 2)
+        self.assertEqual(flat_b.users.count(), 1)
+        self.assertEqual(Todo.objects.filter(flat_share=flat_a).count(), 1)
+        self.assertEqual(Task.objects.filter(todo__flat_share=flat_a).count(), 3)
+        self.assertEqual(Budget.objects.filter(flat_share=flat_a).count(), 1)
+        self.assertEqual(Expense.objects.filter(budget__flat_share=flat_a).count(), 3)
+        user = User.objects.get(email="alice@demo.gobiloc.test")
+        self.assertTrue(user.check_password(PASSWORD))
+
+    def test_running_twice_creates_nothing_more(self):
+        # Given
+        self.seed(password=PASSWORD)
+        models = (FlatShare, User, Todo, Task, Budget, Expense)
+        before = [model.objects.count() for model in models]
+
+        # When
+        self.seed(password=PASSWORD)
+
+        # Then
+        self.assertEqual([model.objects.count() for model in models], before)
+
+    def test_reads_the_password_from_the_environment(self):
+        with mock.patch.dict(os.environ, {"DEMO_PASSWORD": PASSWORD}):
+            self.seed()
+
+        user = User.objects.get(email="carol@demo.gobiloc.test")
+        self.assertTrue(user.check_password(PASSWORD))
+
+    def test_fails_without_a_password(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop("DEMO_PASSWORD", None)
+            with self.assertRaisesMessage(CommandError, "DEMO_PASSWORD"):
+                self.seed()
+
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_refuses_to_run_when_debug_is_off(self):
+        for value in (False, "False", ""):
+            with (
+                self.subTest(debug=value),
+                override_settings(DEBUG=value),
+                self.assertRaisesMessage(CommandError, "DEBUG"),
+            ):
+                self.seed(password=PASSWORD)
+
+        self.assertEqual(FlatShare.objects.count(), 0)

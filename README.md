@@ -60,6 +60,8 @@ port, it starts the `db` service of `compose.yaml` with the same user and passwo
 | `make -C server test` | Backend tests only (`make -C server help` lists the backend targets) |
 | `npm --prefix client run check` | Client checks only (`typecheck`, `lint`, `format:check`, `test`, `build`) |
 | `make -C server format` / `npm --prefix client run format` | Apply the formatters |
+| `DEMO_PASSWORD=… make -C server seed` | Demo data for local development: 2 flats, 3 accounts (`alice@`, `bob@`, `carol@demo.gobiloc.test`) |
+| `make -C server probe` | Access check: lists the `/flat/<id>/` routes a non-member can use. Writes nothing (rolled back); not part of `make check` |
 
 Ruff also runs as a pre-commit hook:
 `server/.venv/bin/pre-commit install --config server/.pre-commit-config.yaml`.
