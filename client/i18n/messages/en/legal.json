@@ -37,7 +37,7 @@
 			"collection": {
 				"title": "1. Data collection",
 				"p1": "We collect personal information such as your name, email address and password when you create an account on Gobiloc. This data is needed to provide you with the services the app offers.",
-				"p2": "You can also, if you wish, add your gender, your pronouns, your diet and a status (“do not disturb” or “away”, with a return date) to your profile. This information is optional and visible to your flatmates. You can delete it at any time, or hide your gender, your pronouns and your diet from your flatmates, from the Profile page."
+				"p2": "You can also, if you wish, add your gender, your pronouns, your diet, your food allergies and a status (“do not disturb” or “away”, with a return date) to your profile. This information is optional. Your gender is hidden from your flatmates until you choose to show it; the other items are visible to them. You can delete this information at any time, or hide your gender, your pronouns, your diet and your food allergies from your flatmates, from the Profile page."
 			},
 			"use": {
 				"title": "2. Use of data",
