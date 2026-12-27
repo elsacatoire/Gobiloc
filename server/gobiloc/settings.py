@@ -171,6 +171,8 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # Every error has the same shape, with a stable code: api/errors.py.
+    "EXCEPTION_HANDLER": "api.errors.exception_handler",
 }
 
 # Rate limits (api/throttles.py), as "<number>/<sec|min|hour|day>". Each can be

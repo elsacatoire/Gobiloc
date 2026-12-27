@@ -1,5 +1,6 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import { acceptFlatInvite } from "@/api/services/flatInviteService";
 import type { ErrorKey } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
@@ -35,8 +36,7 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 				await refreshUserData();
 				setIsLoading(false);
 			} catch (error) {
-				setError("inviteCodeFailed");
-				console.error(error);
+				setError(handleError(error));
 				setIsLoading(false);
 			}
 		}

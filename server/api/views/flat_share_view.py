@@ -7,10 +7,12 @@ from django.db.models import DecimalField, Q, Sum, Value
 from django.db.models.functions import Coalesce
 from rest_framework import status
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin, UpdateModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from api.errors import ErrorCode
 from api.models.budget_model import DEFAULT_BUDGET_NAME, Budget
 from api.models.flat_share_model import FlatShare
 from api.serializers.flat_share_serializer import FlatSerializer
@@ -32,9 +34,8 @@ class FlatShareViewSet(
         has_already_a_flat = FlatShare.objects.filter(users=self.request.user).exists()
 
         if has_already_a_flat:
-            return Response(
-                {"error": "User is already in a flat."},
-                status=status.HTTP_400_BAD_REQUEST,
+            raise ValidationError(
+                "User is already in a flat.", code=ErrorCode.ALREADY_IN_FLAT
             )
 
         serializer = self.get_serializer(data=request.data)
@@ -57,9 +58,9 @@ class FlatShareViewSet(
 
     def perform_update(self, serializer):
         if self.request.user not in self.get_object().users.all():
-            return Response(
-                {"error": "Only users in the flat can update it."},
-                status=status.HTTP_403_FORBIDDEN,
+            raise PermissionDenied(
+                "Only users in the flat can update it.",
+                code=ErrorCode.NOT_FLAT_MEMBER,
             )
 
         return super().perform_update(serializer)
