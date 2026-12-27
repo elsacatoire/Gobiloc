@@ -17,6 +17,7 @@ const PrivacyPolicy = () => {
 					{t("sections.collection.title")}
 				</h2>
 				<p className="mb-4">{t("sections.collection.p1")}</p>
+				<p className="mb-4">{t("sections.collection.p2")}</p>
 
 				<h2 className="text-xl font-semibold mb-2">
 					{t("sections.use.title")}
