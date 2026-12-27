@@ -7,7 +7,7 @@ VENV ?= .venv
 BIN := $(VENV)/bin
 
 .DEFAULT_GOAL := help
-.PHONY: help install lint format test migrate migrations-check wait-db run check seed probe audit
+.PHONY: help install lint format test migrate migrations-check wait-db run check seed probe audit error-codes
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -47,6 +47,9 @@ seed: install ## Create the demo data: 2 flats, 3 accounts (needs DEMO_PASSWORD)
 
 probe: install ## List the /flat/<id>/ routes a non-member can use (rolled back)
 	$(BIN)/python manage.py access_probe
+
+error-codes: install ## Write api/error_codes.json, the list the client tests read
+	$(BIN)/python manage.py export_error_codes
 
 check: lint migrations-check test ## Everything CI checks on the backend
 

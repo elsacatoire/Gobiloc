@@ -25,3 +25,9 @@
 - A management command that uses DRF's `APIClient` outside the test runner must allow the
   `testserver` host itself (the test runner adds it to `ALLOWED_HOSTS`, a command does not),
   or every request answers 400. (access probe, issue #87, 2026-12-24)
+- A view that answers `return Response({"error": …}, status=400)` skips DRF's exception
+  handler: raise a DRF exception instead, so the one handler shapes every error. And a
+  `Response` returned from `perform_update` is ignored: only an exception stops the save.
+  (API error codes, issue #181, 2026-12-27)
+- Django password validators carry a code on each error (`password_too_short`…):
+  `e.messages` drops it, `e.error_list` keeps it. (API error codes, issue #181, 2026-12-27)
