@@ -62,7 +62,7 @@ describe("CreateFlatCard", () => {
 		expect(
 			screen.getByRole("option", { name: "CHF – franc suisse" }),
 		).toBeInTheDocument();
-		expect(screen.getAllByRole("option")).toHaveLength(5);
+		expect(screen.getAllByRole("option")).toHaveLength(12);
 
 		fill("Nom de la colocation", "Rue Malbec");
 		fill("Devise du budget", "CHF");
@@ -77,11 +77,11 @@ describe("CreateFlatCard", () => {
 		);
 	});
 
-	it("warns, before the flat is created, that the currency cannot be changed", () => {
+	it("says, before the flat is created, until when the currency can be changed", () => {
 		renderWithIntl(<CreateFlatCard />);
 
 		const warning = screen.getByText(
-			"La devise ne pourra plus être modifiée une fois la colocation créée. Pour utiliser une autre devise, il faudra ouvrir un nouveau budget.",
+			"Tu pourras changer la devise tant que le budget n’a aucune dépense. Après la première dépense, elle ne pourra plus être modifiée.",
 		);
 		expect(warning).toBeVisible();
 		expect(

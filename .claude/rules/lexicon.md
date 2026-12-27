@@ -23,12 +23,14 @@ Words are given in sentence case, as in a title or a button.
 | An amount someone paid for the flat share | dépense | expense | fr: frais, achat, paiement · en: cost, payment, spending | |
 | Expenses of the flat share, as opposed to personal ones | dépenses partagées | shared expenses | fr: dépenses communes · en: common expenses | |
 | What a flatmate is owed or owes | solde | balance | fr: balance, équilibre | "balance" is a calque of the English word in this sense |
+| The money a budget is counted in (euro, pound…) | devise | currency | fr: monnaie · en: money | "monnaie" also means small change |
 | The amount of an expense | montant | amount | fr: prix, somme · en: price, sum | |
 | The name a person chooses in the app | pseudo | username | fr: nom, nom d’utilisateur, identifiant · en: name, nickname, login | "nom" asks for a real name; "nom d’utilisateur" is gendered |
 | The address used to log in | e-mail, adresse e-mail | email, email address | fr: email, mail, mél, courriel · en: e-mail, mail | "e-mail" is the usual French spelling; "email" the usual English one |
 | The secret used to log in | mot de passe | password | fr: mdp, code · en: passcode | |
 | What a person has on Gobiloc | compte | account | fr: profil (for the account), espace · en: profile (for the account) | |
 | The page with the pseudo and the avatar | profil | profile | fr: compte (for this page) | |
+| What a person cannot eat, in the profile | allergie alimentaire | food allergy | fr: allergène (as the name of the item), intolérance · en: allergen (as the name of the item), intolerance | the word people use for themselves; the list is the 14 allergens of EU regulation 1169/2011 |
 | The picture of a person | avatar | avatar | fr: photo, image de profil · en: picture, photo | |
 | What one flatmate sends to let another join | invitation | invitation | fr: invite · en: invite (as a noun) | |
 | The code of an invitation | code d’invitation | invitation code | fr: code, lien d’invitation · en: invite code | |

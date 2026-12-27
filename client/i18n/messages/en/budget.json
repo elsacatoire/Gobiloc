@@ -17,6 +17,13 @@
 	"summary": {
 		"total": "Total expenses: <amount>{total}</amount>"
 	},
+	"currency": {
+		"label": "Budget currency",
+		"option": "{code} – {name}",
+		"editableHint": "You can change the currency as long as the budget has no expenses. After the first expense, it can no longer be changed.",
+		"fixed": "Budget currency: {code} – {name}",
+		"fixedHint": "The currency can no longer be changed: the budget already has an expense."
+	},
 	"balance": {
 		"title": "Flatmates’ balances",
 		"flatmate": "Flatmate",
