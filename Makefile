@@ -16,7 +16,7 @@ check: check-server check-client ## Run every check (backend, then client)
 check-server: ## Ruff, migrations check and tests
 	$(MAKE) -C server check
 
-check-client: ## Type check, ESLint, Biome, Jest and build
+check-client: ## Type check, ESLint, Biome, i18n check, Jest and build
 	npm --prefix client run check
 
 # The database is the one of server/.env. When nothing listens on its host and
