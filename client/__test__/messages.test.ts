@@ -1,4 +1,4 @@
-import { defaultLocale, locales } from "@/i18n/config";
+import { locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { IntlMessageFormat } from "intl-messageformat";
 
@@ -20,36 +20,10 @@ describe.each(locales)("messages of %s", (locale) => {
 	});
 
 	// TypeScript checks the keys, not the syntax inside a text: an unbalanced
-	// brace would only fail when the screen is shown.
+	// brace would only fail when the screen is shown. Keys, variables and tags
+	// are compared between languages by `npm run i18n:check`.
 	it.each(messages)("%s is a valid ICU message", (_key, text) => {
 		expect(text.trim()).not.toBe("");
 		expect(() => new IntlMessageFormat(text, locale)).not.toThrow();
 	});
 });
-
-// The variables ({name}) and tags (<link>) of a text.
-const placeholders = (text: string) =>
-	[...text.matchAll(/\{(\w+)|<\/?(\w+)>/g)]
-		.map((match) => match[1] ?? match[2])
-		.sort();
-
-const reference = flatten(getMessages(defaultLocale));
-
-describe.each(locales.filter((locale) => locale !== defaultLocale))(
-	"messages of %s against the French ones",
-	(locale) => {
-		const translated = new Map(flatten(getMessages(locale)));
-
-		it("has the same keys", () => {
-			expect([...translated.keys()].sort()).toEqual(
-				reference.map(([key]) => key).sort(),
-			);
-		});
-
-		it.each(reference)("%s has the same variables and tags", (key, text) => {
-			expect(placeholders(translated.get(key) ?? "")).toEqual(
-				placeholders(text),
-			);
-		});
-	},
-);
