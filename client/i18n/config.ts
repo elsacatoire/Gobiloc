@@ -1,6 +1,6 @@
-// The languages of the interface. To add one: add its id here, its name in
-// localeNames, its formatLocales entry, and its folder in i18n/messages/
-// (see docs/i18n.md).
+// The languages and the writing styles of the interface. To add a language:
+// add its id here, its name in localeNames, its formatLocales entry, and its
+// folder in i18n/messages/ (see docs/i18n.md).
 export const locales = ["fr", "en"] as const;
 
 export type Locale = (typeof locales)[number];
@@ -56,3 +56,38 @@ export const resolveLocale = (
 	}
 	return defaultLocale;
 };
+
+// The writing styles of the interface. "standard" is the base catalog of a
+// language; "inclusive" is a variant that some languages have (see
+// docs/i18n.md).
+export const writingStyles = ["standard", "inclusive"] as const;
+
+export type WritingStyle = (typeof writingStyles)[number];
+
+export const defaultWritingStyle: WritingStyle = "standard";
+
+// The languages that have an inclusive variant: a folder
+// i18n/messages/<locale>/inclusive/, listed in i18n/messages/index.ts.
+export const inclusiveLocales = ["fr"] as const satisfies readonly Locale[];
+
+export type InclusiveLocale = (typeof inclusiveLocales)[number];
+
+export const hasInclusiveVariant = (
+	locale: Locale,
+): locale is InclusiveLocale =>
+	inclusiveLocales.some((value) => value === locale);
+
+// The cookie that keeps the writing style chosen by the user.
+export const WRITING_COOKIE = "writing";
+
+const isWritingStyle = (value: string): value is WritingStyle =>
+	writingStyles.some((style) => style === value);
+
+// The writing style to use: the one the user chose (cookie) when it is known,
+// else the default one. It does not depend on the language: the choice is
+// kept while the user reads a language that has no variant, and getMessages
+// ignores it there.
+export const resolveWritingStyle = (
+	cookie: string | undefined | null,
+): WritingStyle =>
+	cookie && isWritingStyle(cookie) ? cookie : defaultWritingStyle;
