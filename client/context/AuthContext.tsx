@@ -114,13 +114,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 			localStorage.setItem("authTokens", JSON.stringify(data));
 			localStorage.setItem("user", JSON.stringify(decodedUser));
 
-			fetchFlatshareData();
-
 			if (decodedUser.flat_id) {
-				router.push("/");
-			} else {
-				router.push("/profile");
+				fetchFlatshareData();
 			}
+			router.push("/");
 		} else {
 			alert("Login failed");
 		}
@@ -130,9 +127,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const updateUser = async () => {
 		try {
 			const response = await fetchCurrentUser();
-			console.log("response", response);
+			// The user route does not send the id: keep the one of the token.
 			const userData = {
-				user_id: response[0].user_id,
+				user_id: user?.user_id ?? curentUserId ?? 0,
 				username: response[0].username,
 				flat_id: response[0].flat_share_id,
 				token_type: user?.token_type || "",

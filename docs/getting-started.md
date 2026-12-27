@@ -107,8 +107,8 @@ when `DEBUG` is off.
 To build your own data instead: a new account has no flat, and some data cannot be created
 from the client yet. Use the admin site, or the API, for these:
 
-- **A flat.** The client can join a flat with an invitation code, but has no screen to create
-  one. Create a "Flat share" in the admin and set it on your user, or call `POST /api/v1/flat/`.
+- **A flat.** A user without a flat can create one, or join one with an invitation code, from
+  the home page.
 - **A budget.** A flat created through the API gets its budget ("Budget commun"). A flat
   created in the admin does not: add a "Budget" for it there.
 - **Categories.** No migration creates the `Category` rows. The client maps the category ids
