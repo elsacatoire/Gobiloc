@@ -58,9 +58,11 @@ erDiagram
         string gender "nullable, free text"
         string pronouns "nullable, free text"
         string diet "nullable, a choice"
-        boolean gender_hidden
+        array allergens "codes of a closed list, empty by default"
+        boolean gender_hidden "true by default"
         boolean pronouns_hidden
         boolean diet_hidden
+        boolean allergens_hidden
         string status "nullable, a choice"
         date away_until "nullable"
         datetime date_joined
@@ -127,11 +129,16 @@ Facts worth knowing:
 - **The e-mail is the login.** `USERNAME_FIELD = "email"`. `username` still exists, is
   unique, and is the name shown to flatmates.
 - **The profile data is optional and belongs to the user.** `gender`, `pronouns`, `diet`,
-  `status` and `away_until` are columns of `User`, empty (`null`) until the user fills them
-  and emptied the same way. Gender and pronouns are free text; diet and status are lists
-  (`user_model.py`). The members of the flat read them through the public profile of the
+  `allergens`, `status` and `away_until` are columns of `User`, empty (`null`, or an empty
+  list) until the user fills them and emptied the same way. Gender and pronouns are free
+  text; diet, allergens and status are lists (`user_model.py`). `allergens` is a PostgreSQL
+  array of codes (`ArrayField`), not a table: the list is closed (the 14 allergens of EU
+  regulation 1169/2011), short, and never queried on its own. The members of the flat read them through the public profile of the
   flat's `users` ([api.md](api.md#the-public-profile-of-a-flatmate)), which leaves out what
-  is empty and what the user hides (`gender_hidden`, `pronouns_hidden`, `diet_hidden`). The
+  is empty and what the user hides (`gender_hidden`, true by default, `pronouns_hidden`,
+  `diet_hidden`, `allergens_hidden`). The status "away" ends by itself the day after
+  `away_until`: it is hidden at read time (`User.status_has_ended`) and deleted by the next
+  update of the user, without a scheduler. The
   owner reads and writes everything on `user/{id}/`. Deleting the account deletes them with
   the row.
 - **Deleting a flat** deletes its checklists, tasks, budgets, expenses and invitations
