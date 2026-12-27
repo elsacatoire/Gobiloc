@@ -1,6 +1,7 @@
 import type { Locale, WritingStyle } from "@/i18n/config";
 
-// The diets and the statuses of the API (server/api/models/user_model.py).
+// The diets, the allergens and the statuses of the API
+// (server/api/models/user_model.py).
 export const diets = [
 	"omnivore",
 	"flexitarian",
@@ -11,19 +12,60 @@ export const diets = [
 ] as const;
 export type Diet = (typeof diets)[number];
 
+// The 14 allergens of EU regulation 1169/2011, in its order.
+export const allergens = [
+	"gluten",
+	"crustaceans",
+	"eggs",
+	"fish",
+	"peanuts",
+	"soybeans",
+	"milk",
+	"nuts",
+	"celery",
+	"mustard",
+	"sesame",
+	"sulphites",
+	"lupin",
+	"molluscs",
+] as const;
+export type Allergen = (typeof allergens)[number];
+
 export const userStatuses = ["do_not_disturb", "away"] as const;
 export type UserStatus = (typeof userStatuses)[number];
 
-// The optional data of a profile. Null: the user has not given it.
-export type ProfileDetails = {
+// The optional items of a profile that the user can hide from their flatmates
+// (`<item>_hidden`). Null, or an empty list: the user has not given it. Gender
+// is hidden unless the user shows it; the others are shown unless hidden.
+export type ProfileItems = {
 	gender: string | null;
 	gender_hidden: boolean;
 	pronouns: string | null;
 	pronouns_hidden: boolean;
 	diet: Diet | null;
 	diet_hidden: boolean;
+	allergens: Allergen[];
+	allergens_hidden: boolean;
+};
+export type ProfileItem = "gender" | "pronouns" | "diet" | "allergens";
+
+// What the API gives to an account that has said nothing.
+export const emptyProfileItems: ProfileItems = {
+	gender: null,
+	gender_hidden: true,
+	pronouns: null,
+	pronouns_hidden: false,
+	diet: null,
+	diet_hidden: false,
+	allergens: [],
+	allergens_hidden: false,
+};
+
+// The optional data of a profile: the items and the status.
+export type ProfileDetails = ProfileItems & {
 	status: UserStatus | null;
-	// The day the user comes back (YYYY-MM-DD), with the status "away" only.
+	// The last day of the absence (YYYY-MM-DD), with the status "away" only.
+	// The API ends the status by itself the day after.
 	away_until: string | null;
 };
 

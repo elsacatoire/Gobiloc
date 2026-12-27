@@ -30,6 +30,9 @@ Words are given in sentence case, as in a title or a button.
 | The secret used to log in | mot de passe | password | fr: mdp, code · en: passcode | |
 | What a person has on Gobiloc | compte | account | fr: profil (for the account), espace · en: profile (for the account) | |
 | The page with the pseudo and the avatar | profil | profile | fr: compte (for this page) | |
+| The optional items of a profile | genre, pronoms, régime alimentaire | gender, pronouns, diet | fr: sexe, civilité, alimentation · en: sex, title, food preferences | gender and pronouns are the person's own words; the catalogs only suggest some (`profile.details.genderSuggestions`, `pronounsSuggestions`) |
+| Keeping an item of the profile from the flatmates | Masquer (à mes colocataires) | Hide (from my flatmates) | fr: cacher, rendre privé · en: conceal, make private | |
+| What a person says about being reachable | statut (Ne pas déranger, Absence) | status (Do not disturb, Away) | fr: état, disponibilité · en: state, availability | |
 | What a person cannot eat, in the profile | allergie alimentaire | food allergy | fr: allergène (as the name of the item), intolérance · en: allergen (as the name of the item), intolerance | the word people use for themselves; the list is the 14 allergens of EU regulation 1169/2011 |
 | The picture of a person | avatar | avatar | fr: photo, image de profil · en: picture, photo | |
 | What one flatmate sends to let another join | invitation | invitation | fr: invite · en: invite (as a noun) | |

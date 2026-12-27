@@ -31,9 +31,24 @@
 	},
 	"details": {
 		"title": "About me",
-		"intro": "Everything here is optional. Your flatmates see what you add here, except what you hide.",
+		"intro": "Everything here is optional, and you can edit or delete it whenever you like. For each item, you choose whether your flatmates see it. Your gender is hidden until you choose to show it.",
+		"freeTextHint": "For gender and pronouns, pick a suggestion or use your own words.",
 		"genderLabel": "Gender",
+		"genderSuggestions": {
+			"woman": "Woman",
+			"man": "Man",
+			"nonBinary": "Non-binary",
+			"genderfluid": "Genderfluid",
+			"agender": "Agender"
+		},
 		"pronounsLabel": "Pronouns",
+		"pronounsSuggestions": {
+			"she": "she/her",
+			"he": "he/him",
+			"they": "they/them",
+			"sheThey": "she/they",
+			"heThey": "he/they"
+		},
 		"dietLabel": "Diet",
 		"notGiven": "Not specified",
 		"diet": {
@@ -44,7 +59,26 @@
 			"pescatarian": "Pescatarian",
 			"other": "Other"
 		},
+		"allergensLabel": "Food allergies",
+		"allergen": {
+			"gluten": "Gluten (wheat, rye, barley, oats…)",
+			"crustaceans": "Crustaceans",
+			"eggs": "Eggs",
+			"fish": "Fish",
+			"peanuts": "Peanuts",
+			"soybeans": "Soya",
+			"milk": "Milk",
+			"nuts": "Tree nuts",
+			"celery": "Celery",
+			"mustard": "Mustard",
+			"sesame": "Sesame",
+			"sulphites": "Sulphites",
+			"lupin": "Lupin",
+			"molluscs": "Molluscs"
+		},
 		"hide": "Hide from my flatmates",
+		"visibleNote": "Your flatmates see what you enter here.",
+		"hiddenNote": "Your flatmates don’t see what you enter here, or that you entered anything.",
 		"delete": "Delete this information",
 		"deleted": "Information deleted.",
 		"statusLabel": "Status",
@@ -55,6 +89,7 @@
 			"away": "Away"
 		},
 		"awayUntilLabel": "Return date (optional)",
+		"awayUntilHint": "With a return date, your absence clears itself the day after that date.",
 		"save": "Save",
 		"saving": "Saving…",
 		"saved": "Profile saved."

@@ -1,6 +1,6 @@
 {
-	"confirmLeaveFlat": "Quitter la colocation ? Tes dépenses restent visibles pour les autres. Si tu es la dernière personne, la colocation est supprimée.",
-	"confirmDeleteAccount": "Supprimer ton compte ? Cette action est définitive : ton compte et tes données personnelles sont supprimés.",
+	"confirmLeaveFlat": "Quitter la colocation\u00a0? Tes dépenses restent visibles pour les autres. Si tu es la dernière personne, la colocation est supprimée.",
+	"confirmDeleteAccount": "Supprimer ton compte\u00a0? Cette action est définitive\u00a0: ton compte et tes données personnelles sont supprimés.",
 	"flat": {
 		"title": "Gérer la colocation",
 		"leave": "Quitter la colocation"
@@ -13,12 +13,12 @@
 	"conformityLink": "Conformité accessibilité et écoconception",
 	"card": {
 		"avatarAlt": "Avatar de {username}",
-		"email": "E-mail : {email}",
+		"email": "E-mail\u00a0: {email}",
 		"joined": "A rejoint Gobiloc {since}"
 	},
 	"flatshare": {
-		"name": "Colocation : {name}",
-		"description": "Quelques mots : {description}"
+		"name": "Colocation\u00a0: {name}",
+		"description": "Quelques mots\u00a0: {description}"
 	},
 	"edit": {
 		"open": "Modifier le profil",
@@ -31,9 +31,24 @@
 	},
 	"details": {
 		"title": "À propos de moi",
-		"intro": "Tout est facultatif. Tes colocataires voient ce que tu indiques ici, sauf ce que tu masques.",
+		"intro": "Tout est facultatif, et tu peux tout modifier ou supprimer quand tu veux. Pour chaque information, tu choisis si tes colocataires la voient. Ton genre est masqué tant que tu ne choisis pas de l’afficher.",
+		"freeTextHint": "Pour le genre et les pronoms, choisis une suggestion ou écris tes propres mots.",
 		"genderLabel": "Genre",
+		"genderSuggestions": {
+			"woman": "Femme",
+			"man": "Homme",
+			"nonBinary": "Non-binaire",
+			"genderfluid": "Genre fluide",
+			"agender": "Agenre"
+		},
 		"pronounsLabel": "Pronoms",
+		"pronounsSuggestions": {
+			"she": "elle",
+			"he": "il",
+			"they": "iel",
+			"sheThey": "elle/iel",
+			"heThey": "il/iel"
+		},
 		"dietLabel": "Régime alimentaire",
 		"notGiven": "Non renseigné",
 		"diet": {
@@ -44,7 +59,26 @@
 			"pescatarian": "Pescétarien",
 			"other": "Autre"
 		},
+		"allergensLabel": "Allergies alimentaires",
+		"allergen": {
+			"gluten": "Gluten (blé, seigle, orge, avoine…)",
+			"crustaceans": "Crustacés",
+			"eggs": "Œufs",
+			"fish": "Poisson",
+			"peanuts": "Arachides",
+			"soybeans": "Soja",
+			"milk": "Lait",
+			"nuts": "Fruits à coque",
+			"celery": "Céleri",
+			"mustard": "Moutarde",
+			"sesame": "Sésame",
+			"sulphites": "Sulfites",
+			"lupin": "Lupin",
+			"molluscs": "Mollusques"
+		},
 		"hide": "Masquer à mes colocataires",
+		"visibleNote": "Tes colocataires voient ce que tu indiques ici.",
+		"hiddenNote": "Tes colocataires ne voient pas ce que tu indiques ici, ni que tu l’as indiqué.",
 		"delete": "Supprimer cette information",
 		"deleted": "Information supprimée.",
 		"statusLabel": "Statut",
@@ -55,6 +89,7 @@
 			"away": "Absence"
 		},
 		"awayUntilLabel": "Date de retour (facultatif)",
+		"awayUntilHint": "Avec une date de retour, ton absence s’efface toute seule le lendemain de cette date.",
 		"save": "Enregistrer",
 		"saving": "Enregistrement…",
 		"saved": "Profil enregistré."
