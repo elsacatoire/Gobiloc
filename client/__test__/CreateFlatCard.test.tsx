@@ -110,7 +110,7 @@ describe("CreateFlatCard", () => {
 		submit();
 
 		expect(await screen.findByRole("alert")).toHaveTextContent(
-			"Erreur lors de la création de la colocation. Veuillez réessayer.",
+			"Impossible de créer la colocation. Réessaie.",
 		);
 		expect(refreshUserData).not.toHaveBeenCalled();
 	});

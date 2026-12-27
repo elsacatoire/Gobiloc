@@ -1,0 +1,79 @@
+# Lexicon (French ↔ English)
+
+The word Gobiloc uses for each recurring thing and action, in each language. One word per
+thing: a rejected synonym is not used in the interface, even where it reads well. The writing
+rules are in `.claude/rules/writing.md`. This file is the only place where these choices are
+written; add a line when a new recurring word appears, in both languages.
+
+Words are given in sentence case, as in a title or a button.
+
+## Things
+
+| Thing | French | English | Not used | Why |
+|---|---|---|---|---|
+| The group of people who share a home, and its space in the app | colocation | flat share | fr: coloc (in a sentence), appartement, logement, foyer · en: flat (in a sentence), flatshare, household, house share | "colocation" and "flat share" are what the catalogs use most; "appartement" and "flat" name the place, not the group |
+| Its short form, for the menu entry only (`common.nav.home`) | Coloc | Flat | anywhere else | the mobile menu has room for one short word |
+| A person of the flat share | colocataire | flatmate | fr: coloc, membre, habitant · en: roommate, housemate, member | "colocataire" is epicene; "roommate" is American and means sharing a room |
+| A person who left the flat share | ex-colocataire | former flatmate | fr: ancien colocataire | epicene in French |
+| A list of tasks | liste | list | fr: checklist, todo, to-do list · en: checklist, todo | "checklist" and "todo" are words of the code |
+| The kind of a list (courses, ménage…) | catégorie | category | fr: type · en: type | the list page already says "Catégorie" |
+| The name of a list, of a flat share | nom | name | fr: titre · en: title | one word for what "Renommer" changes |
+| A line of a list | tâche | task | fr: todo, élément, item · en: item, todo | |
+| The shared money of the flat share | budget | budget | fr: cagnotte, compte, caisse · en: kitty, account | |
+| An amount someone paid for the flat share | dépense | expense | fr: frais, achat, paiement · en: cost, payment, spending | |
+| Expenses of the flat share, as opposed to personal ones | dépenses partagées | shared expenses | fr: dépenses communes · en: common expenses | |
+| What a flatmate is owed or owes | solde | balance | fr: balance, équilibre | "balance" is a calque of the English word in this sense |
+| The amount of an expense | montant | amount | fr: prix, somme · en: price, sum | |
+| The name a person chooses in the app | pseudo | username | fr: nom, nom d’utilisateur, identifiant · en: name, nickname, login | "nom" asks for a real name; "nom d’utilisateur" is gendered |
+| The address used to log in | e-mail, adresse e-mail | email, email address | fr: email, mail, mél, courriel · en: e-mail, mail | "e-mail" is the usual French spelling; "email" the usual English one |
+| The secret used to log in | mot de passe | password | fr: mdp, code · en: passcode | |
+| What a person has on Gobiloc | compte | account | fr: profil (for the account), espace · en: profile (for the account) | |
+| The page with the pseudo and the avatar | profil | profile | fr: compte (for this page) | |
+| The picture of a person | avatar | avatar | fr: photo, image de profil · en: picture, photo | |
+| What one flatmate sends to let another join | invitation | invitation | fr: invite · en: invite (as a noun) | |
+| The code of an invitation | code d’invitation | invitation code | fr: code, lien d’invitation · en: invite code | |
+| The first page after login | page d’accueil | home page | fr: accueil (alone, in a sentence), tableau de bord · en: homepage, dashboard | |
+| A thing the app can do | fonctionnalité | feature | fr: fonction, option · en: function | |
+| The calendar page (not built yet) | agenda | calendar | fr: calendrier, planning · en: agenda, planner | "agenda" in English is the list of points of a meeting |
+| The messages page (not built yet) | Bulles (the name of the page), message (one message) | Bubbles, message | | a name chosen for the product; to confirm when the page is built |
+| The legal terms | conditions générales d’utilisation | terms of use | fr: conditions générales (alone), conditions d’utilisation, CGU · en: terms and conditions, T&Cs, terms of service | the title of the legal page, in full everywhere |
+| The privacy text | politique de confidentialité | privacy policy | fr: politique de vie privée, RGPD · en: privacy notice | |
+| The app | Gobiloc, l’application | Gobiloc, the app | fr: le site, la plateforme, l’appli · en: the site, the platform, the application | |
+| The style of French writing | écriture (standard, inclusive) | writing style (standard, inclusive) | | |
+
+## Actions
+
+| Action | French | English | Not used | Why |
+|---|---|---|---|---|
+| Open a session | Se connecter (button), Connexion (title) | Log in | fr: s’identifier, se loguer, ouvrir une session · en: sign in, login (as a verb) | the catalogs say "Log in" everywhere |
+| Close the session | Se déconnecter | Log out | fr: déconnexion (on a button), quitter · en: sign out | |
+| Make an account | Créer un compte (title, link), Créer mon compte (button) | Create an account, Create my account | fr: s’inscrire, s’enregistrer, ouvrir un compte · en: sign up, register, open an account | one wording from the landing page to the form; "inscription" / "sign-up" stay as the noun in an error |
+| Make a thing (list, flat share) | Créer | Create | fr: nouveau / nouvelle (on a button), générer · en: new, make | |
+| Put a thing in a list (task, expense) | Ajouter | Add | fr: créer (for a task, an expense), insérer · en: create, insert | |
+| Change a thing | Modifier | Edit | fr: éditer, changer, mettre à jour · en: modify, update, change | "éditer" is a calque |
+| Change a name | Renommer | Rename | | |
+| Keep a change | Enregistrer | Save | fr: sauvegarder, valider, confirmer, OK · en: submit, confirm, OK | |
+| Give up a change | Annuler | Cancel | fr: abandonner, retour · en: discard, abort | |
+| Remove a thing for good (list, task, account) | Supprimer | Delete | fr: effacer, retirer, enlever · en: remove, erase | |
+| Empty the fields of a form | Effacer | Clear | fr: réinitialiser, vider · en: reset | never for a deletion |
+| Enter a flat share | Rejoindre | Join | fr: intégrer, entrer dans · en: enter | |
+| Go out of a flat share | Quitter | Leave | fr: partir de, sortir de · en: quit, exit | |
+| Ask someone in | Inviter | Invite | | |
+| Copy to the clipboard | Copier, Copié ! | Copy, Copied! | | |
+| Do it again after an error | Réessaie (tu), Réessayez (vous) | Try again | fr: recommencer, retenter, veuillez réessayer · en: retry | |
+| Wait for the app | Chargement… | Loading… | fr: chargement en cours, patientez · en: please wait | |
+| Go to the next step (not used yet) | Continuer | Continue | fr: suivant, poursuivre · en: next, proceed | reserved for the day a flow has several steps |
+| Pass a step (not used yet) | Passer | Skip | fr: ignorer, sauter · en: ignore, pass | |
+| Go one step back (not used yet) | Retour | Back | fr: précédent, revenir · en: previous, return | |
+| Close a dialog (not used yet) | Fermer | Close | fr: quitter · en: dismiss, exit | |
+| Write to the team | Nous contacter, Contact (menu) | Contact us, Contact | | |
+
+## Recurring wordings
+
+| Case | French | English |
+|---|---|---|
+| Something could not be done | Impossible de <verbe> <chose>. Réessaie. | Could not <verb> <thing>. Please try again. |
+| Nothing to show yet | Aucun(e) <chose> pour le moment. | No <things> yet. |
+| A field is optional | (facultatif) | (optional) |
+| A label and its value | <Nom> : {value} | <Name>: {value} |
+| Average, in a table | Moy. | Avg |
