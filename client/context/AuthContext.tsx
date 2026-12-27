@@ -11,7 +11,7 @@ import { createContext, useEffect, useState } from "react";
 const AuthContext = createContext<{
 	user: DecodedToken | null;
 	flatshare: FlatType | null;
-	loginUser: (e: React.FormEvent<HTMLFormElement>) => Promise<void>;
+	login: (email: string, password: string) => Promise<string | null>;
 	logoutUser: () => void;
 	refreshUserData: () => Promise<void>;
 	curentUserId: number | null;
@@ -19,7 +19,7 @@ const AuthContext = createContext<{
 }>({
 	user: null,
 	flatshare: null,
-	loginUser: async () => {},
+	login: async () => null,
 	logoutUser: () => {},
 	refreshUserData: async () => {},
 	curentUserId: null,
@@ -83,50 +83,41 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	}, []);
 	/* eslint-enable react-hooks/set-state-in-effect */
 
-	// Method to log a user
-	const loginUser = async (e: React.FormEvent<HTMLFormElement>) => {
-		e.preventDefault();
-
-		const target = e.target as HTMLFormElement;
-		const email = (target.elements.namedItem("email") as HTMLInputElement)
-			.value;
-		const password = (target.elements.namedItem("password") as HTMLInputElement)
-			.value;
-
+	// Log a user in. Returns null on success, or the message to show.
+	const login = async (email: string, password: string) => {
 		let response: Response;
 		let data: { access: string; refresh: string };
 		try {
 			response = await fetch(`${API_URL}/token/`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					email: email,
-					password: password,
-				}),
+				body: JSON.stringify({ email, password }),
 			});
 			data = await response.json();
 		} catch {
 			// The server did not answer, or not with JSON.
-			alert("Connexion au serveur impossible. Veuillez réessayer plus tard.");
-			return;
+			return "Connexion au serveur impossible. Veuillez réessayer plus tard.";
 		}
 
-		if (response.status === 200) {
-			const decodedUser = jwtDecode<DecodedToken>(data.access);
-
-			setAuthTokens(JSON.stringify(data));
-			setUser(decodedUser);
-			setCurentUserId(decodedUser.user_id);
-			localStorage.setItem("authTokens", JSON.stringify(data));
-			localStorage.setItem("user", JSON.stringify(decodedUser));
-
-			if (decodedUser.flat_id) {
-				fetchFlatshareData();
-			}
-			router.push("/");
-		} else {
-			alert("Login failed");
+		if (response.status === 429) {
+			return "Trop de tentatives. Veuillez patienter avant de réessayer.";
 		}
+		if (response.status !== 200) {
+			return "Email ou mot de passe incorrect.";
+		}
+
+		const decodedUser = jwtDecode<DecodedToken>(data.access);
+		setAuthTokens(JSON.stringify(data));
+		setUser(decodedUser);
+		setCurentUserId(decodedUser.user_id);
+		localStorage.setItem("authTokens", JSON.stringify(data));
+		localStorage.setItem("user", JSON.stringify(decodedUser));
+
+		if (decodedUser.flat_id) {
+			fetchFlatshareData();
+		}
+		router.push("/");
+		return null;
 	};
 
 	// Method to update the user data
@@ -185,7 +176,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const contextData = {
 		user,
 		flatshare,
-		loginUser,
+		login,
 		logoutUser,
 		refreshUserData,
 		curentUserId,
