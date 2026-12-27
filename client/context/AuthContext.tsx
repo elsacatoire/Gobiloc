@@ -103,6 +103,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 			localStorage.removeItem("user");
 		}
 		setReady(true);
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, when the page loads
 	}, []);
 	/* eslint-enable react-hooks/set-state-in-effect */
 
