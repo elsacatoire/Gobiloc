@@ -1,9 +1,11 @@
+// The value of a category is the key of its name: t(`categories.${value}`)
+// in the "lists" namespace.
 export enum ChecklistCategory {
-	GROCERY = "courses",
-	CLEANING = "ménage",
-	SHOPPING = "achats",
-	TASKLIST = "à faire",
-	OTHER = "autre",
+	GROCERY = "grocery",
+	CLEANING = "cleaning",
+	SHOPPING = "shopping",
+	TASKLIST = "tasklist",
+	OTHER = "other",
 }
 
 export const categoryMap: { [key: number]: ChecklistCategory } = {
@@ -14,8 +16,8 @@ export const categoryMap: { [key: number]: ChecklistCategory } = {
 	5: ChecklistCategory.OTHER,
 };
 
-// Function to get a category name by id
-export function getCategoryName(categoryId: number | null): string {
+// The category of an id; its value is the key of its name.
+export function getCategoryName(categoryId: number | null): ChecklistCategory {
 	return categoryId !== null
 		? categoryMap[categoryId] || ChecklistCategory.OTHER
 		: ChecklistCategory.OTHER;

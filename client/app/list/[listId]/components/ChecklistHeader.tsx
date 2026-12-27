@@ -1,6 +1,9 @@
+"use client";
+
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Check, Pencil, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface ChecklistHeaderProps {
 	isEditing: boolean;
@@ -21,24 +24,29 @@ const ChecklistHeader = ({
 	onCancel,
 	onEdit,
 }: ChecklistHeaderProps) => {
+	const t = useTranslations("lists");
 	return (
 		<div className="flex flex-col gap-4">
 			{isEditing ? (
 				<div className="flex items-center gap-2">
 					<Input
 						type="text"
-						aria-label="Nom de la liste"
+						aria-label={t("header.nameLabel")}
 						value={newChecklistName}
 						onChange={onNameChange}
 					/>
 					<Button
 						variant="default"
-						aria-label="Enregistrer le nom"
+						aria-label={t("header.saveLabel")}
 						onClick={onSave}
 					>
 						<Check className="h-5 w-5" />
 					</Button>
-					<Button variant="destructive" aria-label="Annuler" onClick={onCancel}>
+					<Button
+						variant="destructive"
+						aria-label={t("header.cancelLabel")}
+						onClick={onCancel}
+					>
 						<X className="h-5 w-5" />
 					</Button>
 				</div>
@@ -49,13 +57,15 @@ const ChecklistHeader = ({
 							<h1 className="text-xl font-semibold">{newChecklistName}</h1>
 							<Button
 								variant="ghost"
-								aria-label="Renommer la liste"
+								aria-label={t("header.renameLabel")}
 								onClick={onEdit}
 							>
 								<Pencil color="teal" className="h-5 w-5" />
 							</Button>
 						</div>
-						<p className="text-sm text-gray-600">Catégorie : {category}</p>
+						<p className="text-sm text-gray-600">
+							{t("header.category", { category })}
+						</p>
 					</div>
 				</div>
 			)}

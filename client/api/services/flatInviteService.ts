@@ -1,3 +1,4 @@
+import { AppError } from "@/i18n/errors";
 import type { FlatInviteType } from "@/types/FlatType";
 import type { InviteCodeDTO } from "@/types/InviteCodeType";
 import apiClient from "@/utils/api";
@@ -8,9 +9,7 @@ export const createFlatInvite = async (): Promise<FlatInviteType> => {
 		const response = await apiFlatClient.post("/create-invite/");
 		return response.data as FlatInviteType;
 	} catch (error) {
-		throw new Error(
-			"Erreur lors de la récupération des données de l'invitation. Veuillez réessayer.",
-		);
+		throw new AppError("inviteFailed");
 	}
 };
 
@@ -21,8 +20,6 @@ export const acceptFlatInvite = async (
 		const response = await apiClient.post("/accept-invite/", code);
 		return response.data?.message;
 	} catch (error) {
-		throw new Error(
-			"Erreur lors de la récupération des données de l'invitation. Veuillez réessayer.",
-		);
+		throw new AppError("inviteFailed");
 	}
 };

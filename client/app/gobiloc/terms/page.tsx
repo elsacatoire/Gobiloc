@@ -1,78 +1,52 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import React from "react";
 
 const TermsAndConditions = () => {
+	const t = useTranslations("legal.terms");
+
 	return (
 		<>
 			<div className="container mx-auto p-4 max-w-2xl">
-				<h1 className="text-xl md:text-3xl font-bold mb-4">
-					Conditions Générales d&lsquo;Utilisation
-				</h1>
+				<h1 className="text-xl md:text-3xl font-bold mb-4">{t("title")}</h1>
 
-				<p className="mb-4">
-					Les présentes conditions générales d&#39;utilisation (les
-					&ldquo;Conditions&rdquo;) régissent votre utilisation de
-					l&lsquo;application Gobiloc et de tous ses services.
-				</p>
+				<p className="mb-4">{t("intro")}</p>
 
 				<h2 className="text-lg md:text-xl font-semibold mb-2">
-					1. Acceptation des Conditions
+					{t("sections.acceptance.title")}
 				</h2>
-				<p className="mb-4">
-					En utilisant l&lsquo;application Gobiloc, vous acceptez les présentes
-					Conditions. Si vous n&lsquo;acceptez pas ces Conditions, vous ne devez
-					pas utiliser l&lsquo;application.
-				</p>
+				<p className="mb-4">{t("sections.acceptance.p1")}</p>
 
 				<h2 className="text-lg md:text-xl font-semibold mb-2">
-					2. Services Offerts
+					{t("sections.services.title")}
 				</h2>
-				<p className="mb-4">
-					Gobiloc est une plateforme permettant aux colocataires de gérer leur
-					logement partagé, y compris la gestion des tâches, des budgets, et la
-					réservation d&lsquo;événements.
-				</p>
+				<p className="mb-4">{t("sections.services.p1")}</p>
 
 				<h2 className="text-lg md:text-xl font-semibold mb-2">
-					3. Utilisation Acceptable
+					{t("sections.use.title")}
 				</h2>
-				<p className="mb-4">
-					Vous vous engagez à utiliser Gobiloc conformément à la loi et aux
-					bonnes mœurs, et à ne pas utiliser l&lsquo;application de manière à
-					nuire à autrui ou à enfreindre la loi.
-				</p>
+				<p className="mb-4">{t("sections.use.p1")}</p>
 
 				<h2 className="text-lg md:text-xl font-semibold mb-2">
-					4. Propriété Intellectuelle
+					{t("sections.intellectualProperty.title")}
 				</h2>
-				<p className="mb-4">
-					Tous les contenus disponibles sur l&lsquo;application Gobiloc (textes,
-					graphiques, logos, etc.) sont la propriété exclusive de Gobiloc ou de
-					ses partenaires. Toute reproduction est interdite sans autorisation
-					préalable.
-				</p>
+				<p className="mb-4">{t("sections.intellectualProperty.p1")}</p>
 
 				<h2 className="text-lg md:text-xl font-semibold mb-2">
-					5. Responsabilité
+					{t("sections.liability.title")}
 				</h2>
-				<p className="mb-4">
-					Nous déclinons toute responsabilité en cas de dysfonctionnement de
-					l&lsquo;application ou de perte de données. L&lsquo;utilisation de
-					l&lsquo;application se fait à vos risques et périls.
-				</p>
+				<p className="mb-4">{t("sections.liability.p1")}</p>
 
 				<h2 className="text-lg md:text-xl font-semibold mb-2">
-					6. Modification des Conditions
+					{t("sections.changes.title")}
 				</h2>
-				<p className="mb-4">
-					Nous nous réservons le droit de modifier les présentes Conditions à
-					tout moment. Les modifications seront publiées sur cette page, et
-					votre utilisation continue de l&lsquo;application signifie que vous
-					acceptez les nouvelles Conditions.
-				</p>
+				<p className="mb-4">{t("sections.changes.p1")}</p>
 
 				<p className="mt-8">
-					Si vous avez des questions concernant ces conditions, veuillez nous
-					contacter à<strong> contact@gobiloc.com</strong>.
+					{t.rich("contact", {
+						strong: (chunks) => <strong>{chunks}</strong>,
+					})}
 				</p>
 			</div>
 		</>

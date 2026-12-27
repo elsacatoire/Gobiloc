@@ -1,5 +1,8 @@
+"use client";
+
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
+import { useTranslations } from "next-intl";
 import type { FormEvent } from "react";
 
 interface TaskFormProps {
@@ -9,18 +12,19 @@ interface TaskFormProps {
 }
 
 const TaskForm = ({ newTask, onTaskChange, onTaskAdd }: TaskFormProps) => {
+	const t = useTranslations("lists");
 	return (
 		<form onSubmit={onTaskAdd}>
 			<div className="flex flex-row gap-2 md:max-w-xl m-auto">
 				<Input
-					aria-label="Ajouter une tâche"
+					aria-label={t("taskForm.inputLabel")}
 					type="text"
 					value={newTask}
 					onChange={(e) => onTaskChange(e.target.value)}
-					placeholder="Nouvelle tâche"
+					placeholder={t("taskForm.placeholder")}
 				/>
 				<Button className="md:w-1/3" variant="default" type="submit">
-					Ajouter
+					{t("taskForm.submit")}
 				</Button>
 			</div>
 		</form>

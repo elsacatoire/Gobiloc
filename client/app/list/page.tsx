@@ -7,16 +7,21 @@ import {
 } from "@/api/services/checklistService";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { CreateList } from "@/app/list/components/CreateChecklist";
+import type { ErrorKey } from "@/i18n/errors";
 import isAuth from "@/utils/auth/isAuth";
+import { useTranslations } from "next-intl";
 import React, { useState, useEffect, useRef } from "react";
 import type { ChecklistType } from "../../types/ChecklistType";
 import ChecklistCard from "./components/ChecklistCard";
 
 function ChecklistPage() {
+	const t = useTranslations("lists");
+	const tCommon = useTranslations("common");
+	const tErrors = useTranslations("errors");
 	/* ----- GET all Checklists ----- */
 	const [checklist, setChecklists] = useState<ChecklistType[]>([]);
 	const [isLoading, setLoading] = useState(true);
-	const [error, setError] = useState<string | null>(null);
+	const [error, setError] = useState<ErrorKey | null>(null);
 	const didMountRef = useRef(false);
 
 	useEffect(() => {
@@ -33,7 +38,7 @@ function ChecklistPage() {
 					);
 					setChecklists(sortedChecklists);
 				} else {
-					setError("Données reçues incorrectes.");
+					setError("invalidData");
 				}
 			} catch (error) {
 				setError(handleError(error));
@@ -47,7 +52,7 @@ function ChecklistPage() {
 
 	/* ----- DELETE a checklist ----- */
 	const handleDeleteChecklist = async (idToDelete: number) => {
-		if (!window.confirm("Supprimer cette liste et toutes ses tâches ?")) {
+		if (!window.confirm(t("overview.deleteConfirm"))) {
 			return;
 		}
 		try {
@@ -56,24 +61,25 @@ function ChecklistPage() {
 				checklist.filter((checklist) => checklist.id !== idToDelete),
 			);
 		} catch (error) {
-			setError("Erreur lors de la suppression de la checklist.");
+			setError("listDeleteFailed");
 		}
 	};
 
 	/* ----- Render Loading or Error State ----- */
-	if (isLoading) return <p>Chargement...</p>;
-	if (error) return <p>Erreur : {error}</p>;
+	if (isLoading) return <p>{tCommon("loading")}</p>;
+	if (error)
+		return <p>{tCommon("errorMessage", { message: tErrors(error) })}</p>;
 
 	/* ----- Render when everything is cooooool ----- */
 	return (
 		<div className="flex flex-col">
 			<div className="flex flex-grow flex-col content-between px-6 md:max-w-4xl md:m-auto">
-				{error && <p className="text-red-500">{error}</p>}
+				{error && <p className="text-red-500">{tErrors(error)}</p>}
 				<div className="flex flex-wrap justify-center gap-3 sm:gap-8">
 					<div className="md:w-full">
 						<Card className="flex max-w-sm md:m-auto sm:h-full min-w-80">
 							<CardContent className="flex justify-between items-center p-3 w-full">
-								<p className="font-bold">Créer une liste</p>
+								<p className="font-bold">{t("overview.create")}</p>
 								<CreateList />
 							</CardContent>
 						</Card>
@@ -89,7 +95,7 @@ function ChecklistPage() {
 					) : (
 						<div className="flex flex-col items-center justify-center w-full mt-10">
 							<p className="text-lg font-semibold text-gray-500">
-								Aucune liste pour le moment.
+								{t("overview.empty")}
 							</p>
 						</div>
 					)}

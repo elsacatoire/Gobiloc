@@ -1,3 +1,4 @@
+import { AppError } from "@/i18n/errors";
 import type { FlatType } from "@/types/FlatType";
 import apiClient, { apiFlatClient } from "@/utils/api";
 
@@ -6,9 +7,7 @@ export const fetchFlatshare = async (): Promise<FlatType> => {
 		const response = await apiFlatClient.get("/");
 		return response.data;
 	} catch (error) {
-		throw new Error(
-			"Erreur lors de la récupération des données de l'appartement. Veuillez réessayer.",
-		);
+		throw new AppError("flatFetchFailed");
 	}
 };
 
@@ -20,9 +19,7 @@ export const createFlat = async (flat: {
 		const response = await apiClient.post("/flat/", flat);
 		return response.data;
 	} catch (error) {
-		throw new Error(
-			"Erreur lors de la création de la colocation. Veuillez réessayer.",
-		);
+		throw new AppError("flatCreateFailed");
 	}
 };
 
@@ -31,8 +28,6 @@ export const leaveFlat = async (): Promise<void> => {
 	try {
 		await apiFlatClient.post("/leave/");
 	} catch (error) {
-		throw new Error(
-			"Erreur lors du départ de la colocation. Veuillez réessayer.",
-		);
+		throw new AppError("flatLeaveFailed");
 	}
 };

@@ -1,12 +1,12 @@
-export function formatDate(dateString: string) {
+// A short date in the conventions of the locale; the year is left out when it
+// is the current one.
+export function formatDate(dateString: string, locale: string) {
 	const date = new Date(dateString);
-	const currentYear = new Date().getFullYear();
-	const year = date.getFullYear();
-	const day = String(date.getDate()).padStart(2, "0");
-	const month = String(date.getMonth() + 1).padStart(2, "0");
+	const sameYear = date.getFullYear() === new Date().getFullYear();
 
-	if (year === currentYear) {
-		return `${day}/${month}`;
-	}
-	return `${day}/${month}/${year}`;
+	return new Intl.DateTimeFormat(locale, {
+		day: "2-digit",
+		month: "2-digit",
+		...(sameYear ? {} : { year: "numeric" }),
+	}).format(date);
 }

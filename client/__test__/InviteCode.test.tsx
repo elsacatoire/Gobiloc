@@ -1,7 +1,9 @@
+import { renderWithIntl } from "@/__test__/helpers/render";
 import { createFlatInvite } from "@/api/services/flatInviteService";
 import InviteCode from "@/app/components/customsComponents/home/InviteCode";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
+import { AppError } from "@/i18n/errors";
 
 jest.mock("@/api/services/flatInviteService", () => ({
 	createFlatInvite: jest.fn(),
@@ -16,7 +18,7 @@ describe("InviteCode", () => {
 		createFlatInviteMock.mockResolvedValue({ code: "abc123" });
 		const writeText = jest.fn().mockResolvedValue(undefined);
 		Object.assign(navigator, { clipboard: { writeText } });
-		render(<InviteCode />);
+		renderWithIntl(<InviteCode />);
 
 		invite();
 
@@ -29,13 +31,13 @@ describe("InviteCode", () => {
 	});
 
 	it("shows an error when the code cannot be created", async () => {
-		createFlatInviteMock.mockRejectedValue(new Error("Invitation impossible."));
-		render(<InviteCode />);
+		createFlatInviteMock.mockRejectedValue(new AppError("inviteFailed"));
+		renderWithIntl(<InviteCode />);
 
 		invite();
 
 		expect(await screen.findByRole("alert")).toHaveTextContent(
-			"Invitation impossible.",
+			"Erreur lors de la récupération des données de l'invitation. Veuillez réessayer.",
 		);
 	});
 });

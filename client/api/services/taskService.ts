@@ -1,15 +1,16 @@
+import { AppError, type ErrorKey } from "@/i18n/errors";
 import type { TaskType } from "@/types/TaskType";
 import { apiFlatClient } from "@/utils/api";
 
 const handleRequest = async <T>(
 	request: Promise<{ data: T }>,
-	errorMessage: string,
+	errorKey: ErrorKey,
 ): Promise<T> => {
 	try {
 		const response = await request;
 		return response.data;
 	} catch (error) {
-		throw new Error(errorMessage);
+		throw new AppError(errorKey);
 	}
 };
 
@@ -20,7 +21,7 @@ export const checkTask = async (
 ): Promise<TaskType> => {
 	return handleRequest<TaskType>(
 		apiFlatClient.patch(`/todo/${idChecklist}/task/${idTask}/`, updatedData),
-		"Erreur lors de la modification. Veuillez réessayer.",
+		"updateFailed",
 	);
 };
 
@@ -34,7 +35,7 @@ export const createTask = async (
 	};
 	return handleRequest<TaskType>(
 		apiFlatClient.post(`/todo/${idChecklist}/task/`, newTask),
-		"Erreur lors de la création. Veuillez réessayer.",
+		"createFailed",
 	);
 };
 
@@ -44,6 +45,6 @@ export const deleteTask = async (
 ): Promise<void> => {
 	return handleRequest<void>(
 		apiFlatClient.delete(`/todo/${idChecklist}/task/${idTask}/`),
-		"Erreur lors de la suppression. Veuillez réessayer.",
+		"deleteFailed",
 	);
 };

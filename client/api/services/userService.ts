@@ -1,3 +1,4 @@
+import { AppError } from "@/i18n/errors";
 import type { UserType } from "@/types/UserType";
 import apiClient from "@/utils/api";
 import { isAxiosError } from "axios";
@@ -9,7 +10,7 @@ export const fetchCurrentUser = async () => {
 		const user: UserType[] = response.data;
 		return user;
 	} catch (error) {
-		throw new Error("Impossible de récupérer les données de l'utilisateur.");
+		throw new AppError("userFetchFailed");
 	}
 };
 
@@ -17,9 +18,7 @@ export const deleteAccount = async (userId: number): Promise<void> => {
 	try {
 		await apiClient.delete(`/user/${userId}/`);
 	} catch (error) {
-		throw new Error(
-			"Erreur lors de la suppression du compte. Veuillez réessayer.",
-		);
+		throw new AppError("accountDeleteFailed");
 	}
 };
 
@@ -32,10 +31,8 @@ export const updateProfile = async (
 		return response.data;
 	} catch (error) {
 		if (isAxiosError(error) && error.response?.data?.username) {
-			throw new Error("Ce pseudo est déjà pris.");
+			throw new AppError("profileUsernameTaken");
 		}
-		throw new Error(
-			"Erreur lors de l'enregistrement du profil. Veuillez réessayer.",
-		);
+		throw new AppError("profileSaveFailed");
 	}
 };

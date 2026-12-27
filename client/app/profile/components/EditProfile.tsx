@@ -1,5 +1,6 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import { updateProfile } from "@/api/services/userService";
 import { Button } from "@/app/components/ui/button";
 import {
@@ -9,8 +10,10 @@ import {
 	DialogTrigger,
 } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
+import type { ErrorKey } from "@/i18n/errors";
 import { AVATARS, DEFAULT_AVATAR, avatarSrc } from "@/utils/avatar";
 import { Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type React from "react";
 import { useState } from "react";
 import Avatar from "./Avatar";
@@ -29,10 +32,12 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 	initialAvatar,
 	onSaved,
 }) => {
+	const t = useTranslations("profile.edit");
+	const tErrors = useTranslations("errors");
 	const [open, setOpen] = useState(false);
 	const [name, setName] = useState(initialName ?? "");
 	const [avatar, setAvatar] = useState(initialAvatar ?? DEFAULT_AVATAR);
-	const [error, setError] = useState<string | null>(null);
+	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isSaving, setIsSaving] = useState(false);
 
 	const handleOpenChange = (next: boolean) => {
@@ -49,7 +54,7 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 		e.preventDefault();
 		const username = name.trim();
 		if (!username) {
-			setError("Le pseudo ne peut pas être vide.");
+			setError("profileUsernameRequired");
 			return;
 		}
 		setError(null);
@@ -59,11 +64,7 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 			await onSaved();
 			setOpen(false);
 		} catch (error) {
-			setError(
-				error instanceof Error
-					? error.message
-					: "Erreur lors de l'enregistrement du profil.",
-			);
+			setError(handleError(error));
 		} finally {
 			setIsSaving(false);
 		}
@@ -74,7 +75,7 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 			<DialogTrigger asChild>
 				<button
 					type="button"
-					aria-label="Modifier le profil"
+					aria-label={t("open")}
 					// Above the user name, which overlaps this row on wide screens.
 					className="relative z-10"
 				>
@@ -82,12 +83,12 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 				</button>
 			</DialogTrigger>
 			<DialogContent>
-				<DialogTitle>Modifier le profil</DialogTitle>
+				<DialogTitle>{t("title")}</DialogTitle>
 				<form onSubmit={handleSubmit}>
 					<div className="flex flex-col gap-5">
 						<fieldset className="flex flex-col gap-2 items-center">
 							<legend className="block text-sm font-medium text-gray-700">
-								Avatar
+								{t("avatarLegend")}
 							</legend>
 							<div className="flex gap-4">
 								{Object.keys(AVATARS).map((key) => (
@@ -103,7 +104,9 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 										<span className="block rounded-full border-4 border-transparent peer-checked:border-teal-600 peer-focus-visible:ring-2">
 											<Avatar
 												src={avatarSrc(key)}
-												alt={`Avatar ${key.replace("avatar", "")}`}
+												alt={t("avatarOption", {
+													number: key.replace("avatar", ""),
+												})}
 												style="w-20 h-20"
 											/>
 										</span>
@@ -116,7 +119,7 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 								htmlFor="profile-name"
 								className="block text-sm font-medium text-gray-700"
 							>
-								Pseudo
+								{t("nameLabel")}
 							</label>
 							<Input
 								type="text"
@@ -128,12 +131,12 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 						</div>
 						{error && (
 							<p className="text-red-500" role="alert">
-								{error}
+								{tErrors(error)}
 							</p>
 						)}
 						<div className="flex justify-end py-3">
 							<Button type="submit" variant="secondary" disabled={isSaving}>
-								{isSaving ? "Enregistrement..." : "Enregistrer"}
+								{isSaving ? t("saving") : t("save")}
 							</Button>
 						</div>
 					</div>

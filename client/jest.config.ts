@@ -29,4 +29,25 @@ const config: Config = {
 	],
 };
 
-export default createJestConfig(config);
+// next-intl and its dependencies are published as ES modules only: Jest has to
+// transform them. next/jest sets transformIgnorePatterns itself, so the list is
+// replaced once its config is built.
+const esmPackages = [
+	"next-intl",
+	"use-intl",
+	"intl-messageformat",
+	"@formatjs",
+];
+
+const jestConfig = async () => {
+	const nextConfig = await createJestConfig(config)();
+	return {
+		...nextConfig,
+		transformIgnorePatterns: [
+			`/node_modules/(?!(${esmPackages.join("|")})/)`,
+			"^.+\\.module\\.(css|sass|scss)$",
+		],
+	};
+};
+
+export default jestConfig;

@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/app/components/ui/button";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import {
@@ -10,6 +12,7 @@ import {
 } from "@/app/components/ui/table";
 import type { TaskType } from "@/types/TaskType";
 import { Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 type TaskTableProps = {
 	tasks: TaskType[];
@@ -28,14 +31,19 @@ const TaskTable: React.FC<TaskTableProps> = ({
 	onDeleteAllTasks,
 	selectedTasks,
 }) => {
+	const t = useTranslations("lists");
 	return (
 		<div>
 			<Table className="rounded md:border">
 				<TableHeader>
 					<TableRow>
-						<TableHead>Fait</TableHead>
-						<TableHead className="justify-center">Tâche</TableHead>
-						<TableHead className="text-right">Action</TableHead>
+						<TableHead>{t("tasks.doneHeader")}</TableHead>
+						<TableHead className="justify-center">
+							{t("tasks.taskHeader")}
+						</TableHead>
+						<TableHead className="text-right">
+							{t("tasks.actionHeader")}
+						</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody className="overflow-auto">
@@ -53,7 +61,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
 								<Button
 									variant="ghost"
 									size="icon"
-									aria-label={`Supprimer la tâche ${task.content}`}
+									aria-label={t("tasks.deleteLabel", { content: task.content })}
 									onClick={() => onDeleteTask(task.id)}
 								>
 									<Trash2 color="darkred" className="h-5 w-5" />
@@ -71,7 +79,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
 					disabled={selectedTasks.length === 0}
 				>
 					<Trash2 color="white" className="h-5 w-5 m-1 justify-left" />
-					<span> Sélection</span>
+					<span> {t("tasks.deleteSelected")}</span>
 				</Button>
 				<Button
 					variant="destructive"
@@ -80,7 +88,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
 					disabled={tasks.length === 0}
 				>
 					<Trash2 color="white" className="h-5 w-5 m-1 justify-left" />
-					<span> Tout</span>
+					<span> {t("tasks.deleteAll")}</span>
 				</Button>
 			</div>
 		</div>

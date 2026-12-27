@@ -1,16 +1,20 @@
+"use client";
+
 import { useAuth } from "@/utils/auth/useAuth";
 import { Pentagon, PiggyBank, SquareCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
 
 const menuItems = [
-	{ href: "/", icon: Pentagon, text: "Coloc" },
-	{ href: "/list", icon: SquareCheck, text: "Listes" },
-	{ href: "/expense", icon: PiggyBank, text: "Budget" },
-];
+	{ href: "/", icon: Pentagon, label: "home" },
+	{ href: "/list", icon: SquareCheck, label: "lists" },
+	{ href: "/expense", icon: PiggyBank, label: "budget" },
+] as const;
 
 export function NavigationBar() {
+	const t = useTranslations("common.nav");
 	const { isAuthenticated, user } = useAuth();
 	const pathname = usePathname();
 
@@ -36,7 +40,7 @@ export function NavigationBar() {
 							}`}
 						>
 							<item.icon strokeWidth={1} className="w-6 h-6" />
-							<span className="text-xs">{item.text}</span>
+							<span className="text-xs">{t(item.label)}</span>
 						</Link>
 					</li>
 				))}

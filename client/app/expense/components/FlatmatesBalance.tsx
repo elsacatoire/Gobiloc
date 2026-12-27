@@ -1,8 +1,11 @@
+"use client";
+
 import { getFlatmatesBalance } from "@/api/services/budgetService";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { FlatmateBalanceType } from "@/types/BudgetType";
 import type { ExpenseType } from "@/types/ExpenseType";
 import { computeBalance } from "@/utils/balance";
+import { useTranslations } from "next-intl";
 import type React from "react";
 import { useEffect, useState } from "react";
 
@@ -11,6 +14,7 @@ type ExpenseSummaryProps = {
 };
 
 const FlatmatesBalance: React.FC<ExpenseSummaryProps> = ({ expenses }) => {
+	const t = useTranslations("budget.balance");
 	const [flatmates, setFlatmates] = useState<FlatmateBalanceType[]>([]);
 	const { rows, total, average } = computeBalance(flatmates);
 
@@ -32,13 +36,13 @@ const FlatmatesBalance: React.FC<ExpenseSummaryProps> = ({ expenses }) => {
 	return (
 		<Card>
 			<CardContent className="p-3">
-				<h1 className="font-bold">{"Balance du compte"}</h1>
+				<h1 className="font-bold">{t("title")}</h1>
 				<table className="w-full text-left table-auto text-xs md:text-base">
 					<thead>
 						<tr>
-							<th className="px-4 py-2">Colocataire</th>
-							<th className="px-4 py-2">Payé</th>
-							<th className="px-4 py-2">Équilibre</th>
+							<th className="px-4 py-2">{t("flatmate")}</th>
+							<th className="px-4 py-2">{t("paid")}</th>
+							<th className="px-4 py-2">{t("balance")}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -52,10 +56,10 @@ const FlatmatesBalance: React.FC<ExpenseSummaryProps> = ({ expenses }) => {
 					</tbody>
 					<tfoot>
 						<tr>
-							<td className="px-4 py-2 font-bold">Total</td>
+							<td className="px-4 py-2 font-bold">{t("total")}</td>
 							<td className="px-4 py-2 font-bold">{total.toFixed(2)} €</td>
 							<td className="px-4 py-2 font-bold">
-								Moy: {average.toFixed(2)} €
+								{t("average", { amount: `${average.toFixed(2)} €` })}
 							</td>
 						</tr>
 					</tfoot>

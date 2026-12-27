@@ -2,9 +2,11 @@
 
 import { handleError } from "@/api/handleError";
 import { fetchFlatBudget } from "@/api/services/budgetService";
+import type { ErrorKey } from "@/i18n/errors";
 import type { BudgetType } from "@/types/BudgetType";
 import type { ExpenseType } from "@/types/ExpenseType";
 import isAuth from "@/utils/auth/isAuth";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import ExpenseForm from "./components/ExpenseForm";
 import ExpenseList from "./components/ExpenseList";
@@ -12,11 +14,14 @@ import ExpenseSummary from "./components/ExpenseSummary";
 import FlatmatesBalance from "./components/FlatmatesBalance";
 
 const ExpensePage: React.FC = () => {
+	const t = useTranslations("budget");
+	const tCommon = useTranslations("common");
+	const tErrors = useTranslations("errors");
 	const [expenses, setExpenses] = useState<ExpenseType[]>([]);
 	const [budget, setBudget] = useState<BudgetType | null>(null);
 	const didMountRef = useRef(false);
 	const [isLoading, setLoading] = useState(true);
-	const [error, setError] = useState<string | null>(null);
+	const [error, setError] = useState<ErrorKey | null>(null);
 
 	const onExpenseAdded = (newExpense: ExpenseType) => {
 		setExpenses((prevExpenses) => [...prevExpenses, newExpense]);
@@ -41,10 +46,11 @@ const ExpensePage: React.FC = () => {
 	}, []);
 
 	/* ----- Render Loading or Error State ----- */
-	if (isLoading) return <p>Chargement...</p>;
-	if (error) return <p>Erreur : {error}</p>;
+	if (isLoading) return <p>{tCommon("loading")}</p>;
+	if (error)
+		return <p>{tCommon("errorMessage", { message: tErrors(error) })}</p>;
 	if (!budget) {
-		return <p>Cette colocation n&apos;a pas encore de budget.</p>;
+		return <p>{t("noBudget")}</p>;
 	}
 
 	return (

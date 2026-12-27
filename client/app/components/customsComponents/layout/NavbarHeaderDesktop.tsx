@@ -4,18 +4,20 @@ import Avatar from "@/app/profile/components/Avatar";
 import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
 import { Pentagon, PiggyBank, SquareCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
 import LogoLetter from "../design/LogoLetter";
 
 const menuItems = [
-	{ href: "/", icon: Pentagon, text: "Coloc" },
-	{ href: "/list", icon: SquareCheck, text: "Listes" },
-	{ href: "/expense", icon: PiggyBank, text: "Budget" },
-];
+	{ href: "/", icon: Pentagon, label: "home" },
+	{ href: "/list", icon: SquareCheck, label: "lists" },
+	{ href: "/expense", icon: PiggyBank, label: "budget" },
+] as const;
 
 export function NavBarDesktop() {
+	const t = useTranslations("common");
 	const { isAuthenticated, user } = useAuth();
 	const profileImgSrc = avatarSrc(user?.avatar);
 	const pathname = usePathname();
@@ -48,7 +50,7 @@ export function NavBarDesktop() {
 										}`}
 									>
 										<item.icon strokeWidth={2} className="w-6 h-6" />
-										<span className="font-bold">{item.text}</span>
+										<span className="font-bold">{t(`nav.${item.label}`)}</span>
 									</Link>
 								</li>
 							))}
@@ -61,7 +63,7 @@ export function NavBarDesktop() {
 									: ""
 							}
 						>
-							<Avatar src={profileImgSrc} alt="Mon profil" />
+							<Avatar src={profileImgSrc} alt={t("header.profileAlt")} />
 						</Link>
 					</nav>
 				)}

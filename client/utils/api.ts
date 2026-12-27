@@ -1,3 +1,4 @@
+import { AppError } from "@/i18n/errors";
 import axios, {
 	type AxiosError,
 	type AxiosInstance,
@@ -56,7 +57,7 @@ const createClient = (flatScoped: boolean): AxiosInstance => {
 		if (flatScoped) {
 			const flatId = getFlatId();
 			if (flatId === null) {
-				throw new Error("Vous n'avez pas encore de colocation.");
+				throw new AppError("noFlat");
 			}
 			config.baseURL = `${API_URL}/flat/${flatId}`;
 		}
