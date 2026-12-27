@@ -1,7 +1,7 @@
 {
-	"noBudget": "This flat share doesn't have a budget yet.",
+	"noBudget": "This flat share doesn’t have a budget yet.",
 	"form": {
-		"title": "Add my expense",
+		"title": "Add an expense",
 		"descriptionPlaceholder": "Expense",
 		"descriptionLabel": "Expense description",
 		"amountPlaceholder": "Amount",
@@ -11,14 +11,14 @@
 	},
 	"list": {
 		"title": "Expense details",
-		"empty": "There are no expenses yet",
+		"empty": "No expenses yet.",
 		"formerFlatmate": "Former flatmate"
 	},
 	"summary": {
 		"total": "Total expenses: <amount>{total}</amount>"
 	},
 	"balance": {
-		"title": "Account balance",
+		"title": "Flatmates’ balances",
 		"flatmate": "Flatmate",
 		"paid": "Paid",
 		"balance": "Balance",
