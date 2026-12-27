@@ -1,21 +1,19 @@
 # api/tests/authentication/test_login.py
 
-from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
+
+from api.tests.helpers import make_user
 
 
 class LoginTest(APITestCase):
     # Don't instantiate a new user for each test
     @classmethod
     def setUpTestData(cls):
-        user = get_user_model()
         cls.email = "testuser@test.com"
         cls.password = "poisson44"
-        cls.user = user.objects.create_user(
-            username="testuser", email=cls.email, password=cls.password
-        )
+        cls.user = make_user("testuser", password=cls.password)
         cls.data = {"email": cls.email, "password": cls.password}
         cls.token_url = reverse("token_obtain_pair")
         cls.refresh_url = reverse("token_refresh")
