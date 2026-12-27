@@ -25,6 +25,8 @@
 - One sentence is one message; never build a sentence from pieces.
 - How to write a text (tone, typography, plurals, gender): `.claude/rules/writing.md`. A new
   text goes in every language.
+- A text nothing reads any more is removed from every locale: `npm --prefix client run i18n:check`
+  fails on a missing or unused key.
 - A test renders a component with `renderWithIntl` (`client/__test__/helpers/render.tsx`).
 
 ## Checks
@@ -34,6 +36,8 @@ Use the npm scripts of `client/package.json`:
 - `npm --prefix client run typecheck`: TypeScript.
 - `npm --prefix client run lint`: ESLint (`eslint .`, config in `client/eslint.config.mjs`).
 - `npm --prefix client run format:check`: Biome (fix with `npm --prefix client run format`).
+- `npm --prefix client run i18n:check`: the catalogs against each other and against the code
+  (missing, extra and unused keys, variables and tags; `docs/i18n.md`, "Checks").
 - `npm --prefix client run test`: Jest, tests in `client/__test__/`. The coverage it
   prints counts every source file of the client, tested or not, except `components/ui/`.
   A test mocks the API at the service or at the client (`jest.mock("@/api/services/…")`,

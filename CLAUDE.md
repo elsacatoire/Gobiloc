@@ -32,6 +32,7 @@ on every method. `make -C server probe` replays these probes on all the routes.
 | `client/api/services/` | The calls to the API, one file per resource |
 | `client/utils/` | `api.ts` (the two axios clients), `auth/` (tokens) |
 | `client/i18n/` | Interface texts: `config.ts` (locales), `messages/<locale>/<namespace>.json` (catalogs), the provider |
+| `client/scripts/` | Node scripts of the client: `i18n-check.mjs` (`npm run i18n:check`, catalogs against each other and against the code) |
 | `client/__test__/` | Jest tests |
 | `e2e/` | End-to-end smoke test (Playwright), run against a running stack with `make e2e` |
 | `docs/` | `docs/api.md` (routes), `docs/architecture.md` (data model, JWT, flat isolation), `docs/getting-started.md`, `docs/deployment.md`, `docs/i18n.md` (interface texts) |
@@ -40,7 +41,7 @@ on every method. `make -C server probe` replays these probes on all the routes.
 ## Commands
 
 - `make check`: every check CI runs (Ruff, migrations check, backend tests, type check, ESLint,
-  Biome, Jest, client build). Run it before saying a change is done. Parts: `make check-server`,
+  Biome, i18n check, Jest, client build). Run it before saying a change is done. Parts: `make check-server`,
   `make check-client`.
 - `make dev`: database, migrations, API on :8000, client on :3000. Needs `server/.env`
   (`cp server/.env.example server/.env`) with `DEBUG=True`: it is `False` by default, which

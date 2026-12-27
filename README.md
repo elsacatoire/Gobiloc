@@ -56,7 +56,7 @@ port, it starts the `db` service of `compose.yaml` with the same user and passwo
 
 | Command | What it does |
 |---|---|
-| `make check` | Every check CI runs: Ruff, migrations check, backend tests, type check, ESLint, Biome, Jest, client build |
+| `make check` | Every check CI runs: Ruff, migrations check, backend tests, type check, ESLint, Biome, i18n check, Jest, client build |
 | `make dev` | Database, migrations, then API and client together |
 | `make -C server test` | Backend tests only (`make -C server help` lists the backend targets) |
 | `npm --prefix client run check` | Client checks only (`typecheck`, `lint`, `format:check`, `test`, `build`) |
