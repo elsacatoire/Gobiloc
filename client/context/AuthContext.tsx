@@ -36,8 +36,21 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	// False until the stored session has been read: guards wait for it.
 	const [isReady, setReady] = useState(false);
 
+	// Method to get the flatshare data
+	const fetchFlatshareData = async () => {
+		try {
+			const data = await fetchFlatshare();
+			setFlatshare(data);
+		} catch (error) {
+			console.error("Failed to fetch flatshare data", error);
+		}
+	};
+
 	// Restore the session after a reload: the tokens and the user are kept in
 	// localStorage. A session whose refresh token is expired is not restored.
+	// The state is set from an effect on purpose: localStorage does not exist
+	// while the server renders the page.
+	/* eslint-disable react-hooks/set-state-in-effect */
 	useEffect(() => {
 		try {
 			const storedTokens = localStorage.getItem("authTokens");
@@ -52,7 +65,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 					setUser(restoredUser);
 					setCurentUserId(restoredUser.user_id);
 					if (restoredUser.flat_id) {
-						fetchFlatshareData();
+						fetchFlatshare()
+							.then(setFlatshare)
+							.catch(() => undefined);
 					}
 				} else {
 					localStorage.removeItem("authTokens");
@@ -66,16 +81,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		}
 		setReady(true);
 	}, []);
-
-	// Method to get the flatshare data
-	const fetchFlatshareData = async () => {
-		try {
-			const data = await fetchFlatshare();
-			setFlatshare(data);
-		} catch (error) {
-			console.error("Failed to fetch flatshare data", error);
-		}
-	};
+	/* eslint-enable react-hooks/set-state-in-effect */
 
 	// Method to log a user
 	const loginUser = async (e: React.FormEvent<HTMLFormElement>) => {
