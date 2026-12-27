@@ -46,6 +46,40 @@ class PreferencesTest(APITestCase):
         self.assertIsNone(erin.language)
         self.assertIsNone(erin.writing_style)
 
+    def test_registration_can_carry_the_choices(self):
+        response = self.client.post(
+            self.list_url,
+            {
+                "username": "erin",
+                "email": "erin@test.com",
+                "password": PASSWORD,
+                "language": "en",
+                "writing_style": "inclusive",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["user"]["language"], "en")
+        erin = User.objects.get(email="erin@test.com")
+        self.assertEqual((erin.language, erin.writing_style), ("en", "inclusive"))
+
+    def test_a_registration_with_an_unknown_choice_creates_no_account(self):
+        response = self.client.post(
+            self.list_url,
+            {
+                "username": "erin",
+                "email": "erin@test.com",
+                "password": PASSWORD,
+                "language": "xx",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(field_codes(response), [("language", "invalid_choice")])
+        self.assertFalse(User.objects.filter(email="erin@test.com").exists())
+
     def test_the_user_saves_their_choices(self):
         self.client.force_authenticate(user=self.user)
 
