@@ -4,7 +4,7 @@
 		"what": {
 			"title": "Qu‘est-ce que Gobiloc ?",
 			"p1": "Gobiloc est une application dédiée à la gestion collaborative pour les colocataires. Elle vous permet de gérer vos tâches, suivre vos dépenses partagées, organiser des événements et bien plus encore ! Rejoignez une colocation ou créez-en une nouvelle pour profiter de nos fonctionnalités conviviales qui rendent la vie en communauté plus simple et organisée.",
-			"p2": "Notre objectif est de fournir un espace centralisé où les colocataires peuvent gérer efficacement leurs tâches du quotidien, tout en facilitant la communication et la collaboration entre eux."
+			"p2": "Notre objectif est de fournir un espace centralisé où les colocataires peuvent gérer efficacement leurs tâches du quotidien, tout en facilitant la communication et la collaboration au sein de la colocation."
 		},
 		"features": {
 			"title": "Fonctionnalités principales",
@@ -18,7 +18,7 @@
 			"item1": "Organisation d‘événements avec synchronisation sur vos calendriers.",
 			"item2": "Gestion des documents partagés (contrats, quittances, etc.).",
 			"item3": "Système de gestion des accès et mots de passe partagés pour la colocation.",
-			"p1": "Nous mettons à jour régulièrement Gobiloc avec de nouvelles fonctionnalités pour répondre aux besoins de nos utilisateurs."
+			"p1": "Nous mettons à jour régulièrement Gobiloc avec de nouvelles fonctionnalités pour répondre à vos besoins."
 		}
 	},
 	"agenda": {
