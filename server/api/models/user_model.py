@@ -12,6 +12,28 @@ LANGUAGE_CHOICES = [("fr", "Français"), ("en", "English")]
 # The writing styles of the interface (client/i18n/config.ts).
 WRITING_STYLE_CHOICES = [("standard", "Standard"), ("inclusive", "Inclusive")]
 
+# The diets a user can say they follow.
+DIET_CHOICES = [
+    ("omnivore", "Omnivore"),
+    ("flexitarian", "Flexitarian"),
+    ("vegetarian", "Vegetarian"),
+    ("vegan", "Vegan"),
+    ("pescatarian", "Pescatarian"),
+    ("other", "Other"),
+]
+
+# What a user tells their flatmates about being reachable. No status is null.
+STATUS_DO_NOT_DISTURB = "do_not_disturb"
+STATUS_AWAY = "away"
+STATUS_CHOICES = [
+    (STATUS_DO_NOT_DISTURB, "Do not disturb"),
+    (STATUS_AWAY, "Away"),
+]
+
+# The optional profile data a user can hide from their flatmates: each one has
+# a `<name>_hidden` flag.
+HIDEABLE_PROFILE_FIELDS = ("gender", "pronouns", "diet")
+
 
 class User(AbstractUser):
     """
@@ -56,6 +78,22 @@ class User(AbstractUser):
     writing_style = models.CharField(
         max_length=16, choices=WRITING_STYLE_CHOICES, null=True, blank=True
     )
+    # Optional profile data, shown to the flatmates. Null means "not given":
+    # nothing is ever preselected, and emptying a field deletes the data.
+    # Gender and pronouns are the user's own words, not a list to fit in.
+    gender = models.CharField(max_length=50, null=True, blank=True)
+    pronouns = models.CharField(max_length=50, null=True, blank=True)
+    diet = models.CharField(max_length=16, choices=DIET_CHOICES, null=True, blank=True)
+    # True: the user keeps the data but the flatmates do not get it.
+    gender_hidden = models.BooleanField(default=False)
+    pronouns_hidden = models.BooleanField(default=False)
+    diet_hidden = models.BooleanField(default=False)
+    # The status is always shown to the flatmates. `away_until` is the day the
+    # user comes back; it is kept only with the status "away".
+    status = models.CharField(
+        max_length=16, choices=STATUS_CHOICES, null=True, blank=True
+    )
+    away_until = models.DateField(null=True, blank=True)
     date_updated = models.DateTimeField(auto_now=True)
     # password and username already exists in AbstractUser
     USERNAME_FIELD = "email"

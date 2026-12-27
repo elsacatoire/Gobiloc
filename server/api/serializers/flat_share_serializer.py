@@ -7,11 +7,11 @@ from rest_framework.serializers import ChoiceField, ModelSerializer, ValidationE
 from api.currencies import CURRENCIES
 from api.errors import ErrorCode
 from api.models.flat_share_model import FlatShare
-from api.serializers.user_serializer import BasicUserSerializer
+from api.serializers.user_serializer import FlatmateSerializer
 
 
 class FlatSerializer(ModelSerializer):
-    users = BasicUserSerializer(many=True, read_only=True)
+    users = FlatmateSerializer(many=True, read_only=True)
     # The currency of the budget created with the flat. A flat has no currency
     # of its own: the field is read at creation only, and never returned.
     currency = ChoiceField(choices=CURRENCIES, write_only=True, required=False)

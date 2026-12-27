@@ -99,7 +99,7 @@ Reasons of a validation error (`errors[].code`):
 | `null` | any | The field is `null` |
 | `max_length`, `min_length` | any | The text is too long or too short |
 | `max_value`, `min_value` | any | The number is too big or too small (an expense `amount` under `0.01`) |
-| `invalid_choice` | any | The value is not one of the choices (`avatar`, `language`, `writing_style`) |
+| `invalid_choice` | any | The value is not one of the choices (`avatar`, `language`, `writing_style`, `diet`, `status`) |
 | `does_not_exist` | any | The id names no object (`user`, `category`) |
 | `unique` | any | The value is already used (see `email_taken` and `username_taken` for accounts) |
 | `invalid` | any | Any other refused value: wrong type, wrong format |
@@ -292,12 +292,27 @@ User fields in responses:
 | `avatar` | `"avatar3"` or `"avatar5"` | One of the pictures shipped with the client. Default `"avatar3"` |
 | `language` | `"fr"`, `"en"` or `null` | The language of the interface the user chose. `null`: no choice yet |
 | `writing_style` | `"standard"`, `"inclusive"` or `null` | The writing style the user chose. `null`: no choice yet |
+| `gender` | string or `null` | Optional, the user's own words, 50 characters at most |
+| `pronouns` | string or `null` | Optional, the user's own words, 50 characters at most |
+| `diet` | `"omnivore"`, `"flexitarian"`, `"vegetarian"`, `"vegan"`, `"pescatarian"`, `"other"` or `null` | Optional |
+| `gender_hidden`, `pronouns_hidden`, `diet_hidden` | boolean | `true`: the flatmates do not get the item. Default `false` |
+| `status` | `"do_not_disturb"`, `"away"` or `null` | Optional. `null`: no status |
+| `away_until` | date (`YYYY-MM-DD`) or `null` | Optional: the day the user comes back. Kept only with the status `"away"` |
 
 `language` and `writing_style` are the preferences of the account, so that a user finds them
 on every device. They are `null` until the user chooses: the client then keeps what the
 browser says (its cookies, then `Accept-Language`) instead of a default of the API. The API
 stores them and does not use them yet. The values of `language` are the locales of the client
 (`client/i18n/config.ts`), listed in `server/api/models/user_model.py`.
+
+`gender`, `pronouns`, `diet`, `status` and `away_until` are the optional profile data. Nothing
+is preselected: they are `null` until the user gives them, and `null` again once the user
+deletes them (an empty string does the same for `gender` and `pronouns`). The lists of `diet`
+and `status` are in `server/api/models/user_model.py`. The flatmates read them in the flat
+([public profile](#the-public-profile-of-a-flatmate)), except the items the user hides with
+`gender_hidden`, `pronouns_hidden` or `diet_hidden`; the status cannot be hidden. These
+routes are the account of the current user: nobody else reads the flags, the e-mail or the
+preferences.
 
 `password` is accepted in requests and never returned. The user `id` is not in the response;
 it is in the `user_id` claim of the access token.
@@ -325,7 +340,15 @@ Response, 201. The user is wrapped in a `user` key:
     "flat_share_id": null,
     "avatar": "avatar3",
     "language": null,
-    "writing_style": null
+    "writing_style": null,
+    "gender": null,
+    "gender_hidden": false,
+    "pronouns": null,
+    "pronouns_hidden": false,
+    "diet": null,
+    "diet_hidden": false,
+    "status": null,
+    "away_until": null
   }
 }
 ```
@@ -357,9 +380,13 @@ Read, update or delete the current user. `{id}` must be the id of the current us
 other id returns 404.
 
 - `GET` returns the user fields, 200.
-- `PATCH` takes any of `username`, `email`, `avatar`, `language` and `writing_style`, and
-  returns the user fields, 200. The e-mail is trimmed and lower-cased. `language` and
-  `writing_style` take one of their values or `null` (back to "no choice").
+- `PATCH` takes any of `username`, `email`, `avatar`, `language`, `writing_style` and the
+  profile fields (`gender`, `pronouns`, `diet`, their `_hidden` flags, `status`,
+  `away_until`), and returns the user fields, 200. The e-mail is trimmed and lower-cased.
+  `language`, `writing_style` and the profile data take one of their values or `null` (back
+  to "no choice", or the item deleted).
+- `away_until` is saved only with the status `"away"`: sent with another status or none, or
+  left when the status changes, it becomes `null`, without an error.
 - `DELETE` returns 204.
 
 `password` cannot be changed here. A `PATCH` or `PUT` that holds `password` returns 400 with
@@ -368,8 +395,10 @@ other id returns 404.
 `PUT` needs `username` and `email`; `PATCH` takes either.
 
 Other errors: 400 when the new username or e-mail is already taken by another user
-(`username: username_taken`, `email: email_taken`), and when `avatar`, `language` or
-`writing_style` holds a value that is not in its list (`language: invalid_choice`).
+(`username: username_taken`, `email: email_taken`), when `avatar`, `language`,
+`writing_style`, `diet` or `status` holds a value that is not in its list
+(`language: invalid_choice`), when `gender` or `pronouns` is longer than 50 characters
+(`gender: max_length`), and when `away_until` is not a date (`away_until: invalid`).
 
 `DELETE` removes the account and answers 204. The expenses it paid stay in the budget of the
 flat, with `user` and `username` set to `null`. A flat left with no member is deleted, with
@@ -412,16 +441,38 @@ Flat fields in responses:
 | `id` | integer | Read only |
 | `name` | string | 50 characters at most |
 | `description` | string or `null` | 255 characters at most |
-| `users` | array of `{ "id", "username" }` | Read only |
+| `users` | array of [public profiles](#the-public-profile-of-a-flatmate) | Read only |
 
 ```json
 {
   "id": 21,
   "name": "Le Mordor",
   "description": null,
-  "users": [{ "id": 7, "username": "Patrick" }]
+  "users": [
+    { "id": 7, "username": "Patrick" },
+    { "id": 8, "username": "Bob", "pronouns": "he/him", "diet": "vegan", "status": "away", "away_until": "2027-01-03" }
+  ]
 }
 ```
+
+### The public profile of a flatmate
+
+What the members of a flat read about each other (`FlatmateSerializer`), the current user
+included. It is read only, and it exists in the flat only: there is no route for one
+flatmate, and `user/{id}/` answers 404 for any id but one's own. A user of another flat or
+with no flat gets 404 on the flat, so nothing of its members.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | integer | Always there |
+| `username` | string | Always there |
+| `gender`, `pronouns`, `diet` | string | Left out when the user has not given the item, or hides it (`<item>_hidden`) |
+| `status` | `"do_not_disturb"` or `"away"` | Left out when the user has no status. Cannot be hidden |
+| `away_until` | date (`YYYY-MM-DD`) | Left out when there is none |
+
+A key that is left out is not sent at all (no `null`): a flatmate cannot tell a hidden item
+from one that was never given. The e-mail, the preferences and the `_hidden` flags are never
+in it.
 
 ### POST /api/v1/flat/
 

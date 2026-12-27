@@ -6,7 +6,10 @@ from rest_framework import serializers
 from rest_framework.serializers import ModelSerializer
 
 from api.errors import ErrorCode, password_errors
-from api.models.user_model import User
+from api.models.user_model import HIDEABLE_PROFILE_FIELDS, STATUS_AWAY, User
+
+# Optional texts: an empty one is stored as "not given" (null).
+OPTIONAL_TEXT_FIELDS = ("gender", "pronouns")
 
 
 class UserSerializer(ModelSerializer):
@@ -21,6 +24,14 @@ class UserSerializer(ModelSerializer):
             "avatar",
             "language",
             "writing_style",
+            "gender",
+            "gender_hidden",
+            "pronouns",
+            "pronouns_hidden",
+            "diet",
+            "diet_hidden",
+            "status",
+            "away_until",
         )
         extra_kwargs = {
             "password": {"write_only": True},
@@ -47,6 +58,13 @@ class UserSerializer(ModelSerializer):
                 {"password": "Use the change-password route to change a password."},
                 code=ErrorCode.PASSWORD_CHANGE_NOT_ALLOWED,
             )
+        for field in OPTIONAL_TEXT_FIELDS:
+            if attrs.get(field) == "":
+                attrs[field] = None
+        # A return date belongs to the status "away": it goes with it.
+        status = attrs.get("status", getattr(self.instance, "status", None))
+        if status != STATUS_AWAY:
+            attrs["away_until"] = None
         return attrs
 
     def create(self, validated_data):
@@ -66,10 +84,38 @@ class UserSerializer(ModelSerializer):
         return user
 
 
-class BasicUserSerializer(ModelSerializer):
+class FlatmateSerializer(ModelSerializer):
+    """What the members of a flat read about each other: the public profile.
+
+    Never the e-mail nor the preferences. The optional data (gender, pronouns,
+    diet) is left out when the user hides it or has not given it; the status
+    and the return date are left out when there is none.
+    """
+
     class Meta:
         model = User
-        fields = ["id", "username"]
+        fields = [
+            "id",
+            "username",
+            "gender",
+            "pronouns",
+            "diet",
+            "status",
+            "away_until",
+        ]
+        read_only_fields = fields
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        for field in HIDEABLE_PROFILE_FIELDS:
+            if getattr(instance, f"{field}_hidden"):
+                data.pop(field)
+        optional = (*HIDEABLE_PROFILE_FIELDS, "status", "away_until")
+        return {
+            key: value
+            for key, value in data.items()
+            if key not in optional or value not in (None, "")
+        }
 
 
 class ChangePasswordSerializer(serializers.Serializer):
