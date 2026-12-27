@@ -63,7 +63,6 @@ const ProfilePage: React.FC = () => {
 
 	const handleLogOut = () => {
 		router.push("/login");
-		console.log("Déconnexion...");
 		logoutUser();
 	};
 

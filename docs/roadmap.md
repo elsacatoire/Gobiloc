@@ -43,12 +43,10 @@ None of these has code on the server side: there is no model, no route and no te
 | **Shared documents** | Documents shared in the flat. Not specified further | Nothing |
 | **Version for owners** | Rent, contracts and reminders, for the owner of a flat | Nothing |
 
-The two placeholder pages are reachable: "Agenda" and "Bulles" (the label of the messages
-page) are entries of the navigation menus, in
+The two placeholder pages still exist at `/agenda` and `/messages`, but they are out of the
+navigation menus since [issue #108](https://github.com/elsacatoire/Gobiloc/issues/108). To
+bring one back when it is built, add its entry to `menuItems` in
 `client/app/components/customsComponents/layout/Navbar.tsx` and `NavbarHeaderDesktop.tsx`.
-Ticket T28 of the plan
-([issue #108](https://github.com/elsacatoire/Gobiloc/issues/108)) takes them out of the menu
-until the features exist.
 
 The planned features have no specification yet. The one-line ideas above come from the
 feature list of the root [README](../README.md); nothing more is decided.

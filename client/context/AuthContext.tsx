@@ -170,7 +170,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		localStorage.removeItem("user");
 		localStorage.removeItem("flatmates");
 		setUser(null);
-		console.log("Logged out");
 	};
 
 	const contextData = {

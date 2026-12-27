@@ -6,7 +6,6 @@ import { apiFlatClient } from "@/utils/api";
 export const createFlatInvite = async (): Promise<FlatInviteType> => {
 	try {
 		const response = await apiFlatClient.post("/create-invite/");
-		console.log("invitation created. Expires in 7 days");
 		return response.data as FlatInviteType;
 	} catch (error) {
 		throw new Error(

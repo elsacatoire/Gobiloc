@@ -47,6 +47,9 @@ function ChecklistPage() {
 
 	/* ----- DELETE a checklist ----- */
 	const handleDeleteChecklist = async (idToDelete: number) => {
+		if (!window.confirm("Supprimer cette liste et toutes ses tâches ?")) {
+			return;
+		}
 		try {
 			await deleteChecklist(idToDelete);
 			setChecklists(

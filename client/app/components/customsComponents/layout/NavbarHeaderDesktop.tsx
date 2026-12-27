@@ -3,13 +3,7 @@
 import Avatar from "@/app/profile/components/Avatar";
 import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
-import {
-	CalendarFold,
-	MessageCircleMore,
-	Pentagon,
-	PiggyBank,
-	SquareCheck,
-} from "lucide-react";
+import { Pentagon, PiggyBank, SquareCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
@@ -18,9 +12,7 @@ import LogoLetter from "../design/LogoLetter";
 const menuItems = [
 	{ href: "/", icon: Pentagon, text: "Coloc" },
 	{ href: "/list", icon: SquareCheck, text: "Listes" },
-	{ href: "/agenda", icon: CalendarFold, text: "Agenda" },
 	{ href: "/expense", icon: PiggyBank, text: "Budget" },
-	{ href: "/messages", icon: MessageCircleMore, text: "Bulles" },
 ];
 
 export function NavBarDesktop() {

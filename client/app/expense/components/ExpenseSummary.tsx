@@ -7,7 +7,6 @@ type ExpenseSummaryProps = {
 };
 
 const ExpenseSummary: React.FC<ExpenseSummaryProps> = ({ expenses }) => {
-	console.log("exepnses : ", expenses);
 	if (expenses.length === 0) {
 		return;
 	}

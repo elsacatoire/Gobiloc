@@ -9,7 +9,6 @@ export const fetchCurrentUser = async () => {
 		const user: UserType[] = response.data;
 		return user;
 	} catch (error) {
-		console.log("error servce");
 		throw new Error("Impossible de récupérer les données de l'utilisateur.");
 	}
 };

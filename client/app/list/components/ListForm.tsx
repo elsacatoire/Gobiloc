@@ -12,7 +12,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/app/components/ui/select";
-import { ToggleGroup, ToggleGroupItem } from "@/app/components/ui/toggle-group";
 import {
 	ChecklistCategory,
 	getCategoryId,
@@ -32,14 +31,12 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 }) => {
 	const [category, setCategory] = useState<string | null>(null);
 	const [name, setName] = useState("");
-	const [isShared, setIsShared] = useState(false);
-	const [, setError] = useState<string | null>(null);
+	const [error, setError] = useState<string | null>(null);
 
 	const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) =>
 		setName(e.target.value);
 	const handleCategoryChange = (value: string) =>
 		setCategory(getCategoryId(value as ChecklistCategory));
-	const handleIsSharedChange = (value: string) => setIsShared(value === "true");
 
 	const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
@@ -49,7 +46,6 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 				flat_share: flatShareId,
 				name,
 				category,
-				isShared,
 			};
 			const response = await createChecklist(newChecklist);
 			onSuccess(response.id);
@@ -103,20 +99,11 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 					/>
 				</div>
 
-				<div className="flex items-center gap-4">
-					<Label htmlFor="scope" className="text-right">
-						Pour
-					</Label>
-					<ToggleGroup
-						type="single"
-						variant="outline"
-						className="w-full"
-						onValueChange={handleIsSharedChange}
-					>
-						<ToggleGroupItem value="false">Perso</ToggleGroupItem>
-						<ToggleGroupItem value="true">Toustes</ToggleGroupItem>
-					</ToggleGroup>
-				</div>
+				{error && (
+					<p className="text-red-500" role="alert">
+						{error}
+					</p>
+				)}
 			</div>
 			<div className="flex justify-end">
 				<Button type="submit">Créer la liste</Button>

@@ -25,7 +25,6 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 			try {
 				const code = { invitation_code: inviteCode };
 				await acceptFlatInvite(code);
-				console.log("Colocation rejointe avec succès.");
 				await refreshUserData();
 				setIsLoading(false);
 			} catch (error) {
