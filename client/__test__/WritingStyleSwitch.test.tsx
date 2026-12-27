@@ -111,7 +111,7 @@ describe("WritingStyleSwitch", () => {
 		});
 
 		expect(await screen.findByRole("alert")).toHaveTextContent(
-			"n'a pas pu être enregistré dans votre compte",
+			"n’a pas pu être enregistré dans ton compte",
 		);
 		expect(document.cookie).toContain("writing=inclusive");
 		expect(refresh).toHaveBeenCalled();
