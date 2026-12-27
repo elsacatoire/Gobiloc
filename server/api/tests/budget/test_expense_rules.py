@@ -2,11 +2,11 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import Expense, Task
-from api.tests.helpers import field_codes, make_budget, make_flat, make_todo, make_user
+from api.models import Expense
+from api.tests.helpers import field_codes, make_budget, make_flat, make_user
 
 
-class ExpenseAndTaskRulesTest(APITestCase):
+class ExpenseRulesTest(APITestCase):
     def setUp(self):
         self.flat = make_flat("Flat A")
         self.other_flat = make_flat("Flat B")
@@ -15,9 +15,6 @@ class ExpenseAndTaskRulesTest(APITestCase):
         self.outsider = make_user("outsider", self.other_flat)
 
         self.budget = make_budget(self.flat, "Common")
-        self.todo = make_todo(self.flat, "Groceries")
-        self.task = Task.objects.create(todo=self.todo, content="Milk")
-        self.other_todo = make_todo(self.other_flat, "Theirs")
 
         self.expense_url = reverse(
             "budget-expense-list",
@@ -62,22 +59,3 @@ class ExpenseAndTaskRulesTest(APITestCase):
                 self.assertEqual(field_codes(response), [("amount", "min_value")])
 
         self.assertEqual(Expense.objects.count(), 0)
-
-    def test_task_cannot_be_moved_to_another_list(self):
-        url = reverse(
-            "todo-task-detail",
-            kwargs={
-                "flat_pk": self.flat.pk,
-                "todo_pk": self.todo.pk,
-                "pk": self.task.pk,
-            },
-        )
-
-        response = self.client.patch(
-            url, {"todo": self.other_todo.pk, "done": True}, format="json"
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.task.refresh_from_db()
-        self.assertEqual(self.task.todo, self.todo)
-        self.assertTrue(self.task.done)
