@@ -23,6 +23,8 @@
   `client/i18n/messages/<locale>/<namespace>.json` and are read with `useTranslations`
   (next-intl). `docs/i18n.md` has the rules (keys, variables, plurals, errors, new language).
 - One sentence is one message; never build a sentence from pieces.
+- How to write a text (tone, typography, plurals, gender): `.claude/rules/writing.md`. A new
+  text goes in every language.
 - A test renders a component with `renderWithIntl` (`client/__test__/helpers/render.tsx`).
 
 ## Checks
