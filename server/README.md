@@ -181,7 +181,7 @@ Les contributions sont les bienvenues ! Veuillez soumettre un pull request pour 
 
 ## Licence
 
-Ce projet est sous licence MIT. Voir le fichier LICENSE pour plus de détails.
+Aucune licence n'a encore été choisie pour ce projet.
 
 ## Auteurs
 L'équipe Gobisoft:
