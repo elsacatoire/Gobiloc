@@ -44,6 +44,7 @@ Words are given in sentence case, as in a title or a button.
 | The legal terms | conditions générales d’utilisation | terms of use | fr: conditions générales (alone), conditions d’utilisation, CGU · en: terms and conditions, T&Cs, terms of service | the title of the legal page, in full everywhere |
 | The privacy text | politique de confidentialité | privacy policy | fr: politique de vie privée, RGPD · en: privacy notice | |
 | The app | Gobiloc, l’application | Gobiloc, the app | fr: le site, la plateforme, l’appli · en: the site, the platform, the application | |
+| What a person can adjust in their account (language, writing style, optional profile items) | réglages | settings | fr: paramètres, options, préférences · en: options, preferences | |
 | The style of French writing | écriture (standard, inclusive) | writing style (standard, inclusive) | | |
 
 ## Actions

@@ -346,6 +346,12 @@ Request:
 | `username` | string | Yes |
 | `email` | string | Yes |
 | `password` | string | Yes |
+| `language`, `writing_style` | string | No. The preferences of the account, as in the user fields |
+| `gender`, `pronouns`, `diet`, `allergens` and their `_hidden` flags | | No. The optional profile data, as in the user fields |
+
+The optional fields are validated like in an update of the user. A refused optional field
+refuses the whole registration (400, no account): the client then registers again without
+them and tells the user (`RegisterCard`), so that they never block an account.
 
 Response, 201. The user is wrapped in a `user` key:
 
