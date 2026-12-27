@@ -20,6 +20,8 @@ Words are given in sentence case, as in a title or a button.
 | The name of a list, of a flat share | nom | name | fr: titre · en: title | one word for what "Renommer" changes |
 | A line of a list | tâche | task | fr: todo, élément, item · en: item, todo | |
 | The shared money of the flat share | budget | budget | fr: cagnotte, compte, caisse · en: kitty, account | |
+| The budget every flat share has, created with it, never deleted | budget principal | main budget | fr: budget commun (as the kind), budget par défaut · en: default budget, primary budget | "Budget commun" is the name it gets, not what it is |
+| A budget the flatmates add, with its own currency | budget supplémentaire | additional budget | fr: budget secondaire, sous-budget · en: secondary budget, extra budget, sub-budget | |
 | An amount someone paid for the flat share | dépense | expense | fr: frais, achat, paiement · en: cost, payment, spending | |
 | Expenses of the flat share, as opposed to personal ones | dépenses partagées | shared expenses | fr: dépenses communes · en: common expenses | |
 | What a flatmate is owed or owes | solde | balance | fr: balance, équilibre | "balance" is a calque of the English word in this sense |

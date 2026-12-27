@@ -9,6 +9,7 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [architecture.md](architecture.md) | Understand the data model, the JWT authentication and the per-flat isolation rule |
 | [api.md](api.md) | Look up a route: method, path, fields, errors |
 | [i18n.md](i18n.md) | Add or change an interface text, add a language |
+| [design/additional-budgets.md](design/additional-budgets.md) | Read what was decided for additional budgets (main budget, deletion, balance per budget) and what is left to the product owner |
 | [design/inclusive-writing.md](design/inclusive-writing.md) | Read the proposal for inclusive writing as an option, API error codes, and its plan in ten steps |
 | [deployment.md](deployment.md) | Know the state of CI, environment variables and Docker, and what is missing before going live |
 | [roadmap.md](roadmap.md) | See what is planned and what is only a placeholder today |

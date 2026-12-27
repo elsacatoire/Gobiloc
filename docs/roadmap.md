@@ -12,7 +12,7 @@ All the work is followed in one place: the
 | Sign up, log in (JWT) | Works |
 | Flat: create one or join with an invitation code, list of flatmates | Works |
 | Checklists and tasks | Works |
-| Budget: expenses and balance between flatmates | Works. Each flat gets one budget when it is created |
+| Budget: expenses and balance between flatmates | Works. Each flat gets its main budget when it is created; the flatmates can open additional budgets, each with its own currency and balance |
 | Profile | Partly: display only |
 
 "Works" means the feature exists in the code. The [audit](audit/AUDIT.md) lists the bugs and

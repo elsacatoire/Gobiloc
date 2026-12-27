@@ -39,3 +39,7 @@
   (issues #167 and #168, 2026-12-27)
 - An app that picks its language from `Accept-Language` turns English under Playwright, whose
   browser says `en-US`: set `locale` in the Playwright config. (issue #168, 2026-12-27)
+- A branch of an ICU `plural` or `select` must not start with a word right after its brace
+  (`one {Ce budget a # …}`): `i18n:check` reads `{word` as a variable and reports that the
+  variables differ between languages. Start the branch with `#` or a variable
+  (`one {# dépense dans ce budget…}`, `true {{name} …}`). (issue #205, 2026-12-27)
