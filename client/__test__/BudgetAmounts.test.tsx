@@ -75,7 +75,7 @@ describe("FlatmatesBalance", () => {
 		expect(cells(total as HTMLElement)).toEqual([
 			"Total",
 			"1 234,50 €",
-			"Moy: 617,25 €",
+			"Moy. : 617,25 €",
 		]);
 	});
 
