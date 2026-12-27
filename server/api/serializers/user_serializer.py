@@ -1,5 +1,3 @@
-# api/serializers/user_serializer.py
-
 from django.contrib.auth.password_validation import validate_password
 from django.core import exceptions
 from django.utils import timezone

@@ -1,7 +1,3 @@
-# api/serializers/todo_serializer.py
-
-# DTO
-
 from rest_framework.serializers import ModelSerializer
 
 from api.models import Todo

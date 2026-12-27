@@ -1,5 +1,3 @@
-# api/models/invitation_model.py
-
 from django.db import models
 
 from api.models.user_model import User
