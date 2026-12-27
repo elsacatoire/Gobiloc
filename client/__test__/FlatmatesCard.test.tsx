@@ -6,13 +6,15 @@ import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 import "./helpers/resizeObserver";
 
-const sam: FlatmateType = { id: 7, username: "sam" };
+const sam: FlatmateType = { id: 7, username: "sam", avatar: "avatar3" };
 const lou: FlatmateType = {
 	id: 8,
 	username: "lou",
+	avatar: "avatar5",
 	pronouns: "iel",
 	gender: "non-binaire",
 	diet: "vegetarian",
+	allergens: ["peanuts", "milk"],
 	status: "away",
 	away_until: "2099-01-03",
 };
@@ -32,6 +34,48 @@ describe("FlatmatesCard", () => {
 		expect(trigger(/lou/)).toBeVisible();
 		expect(trigger(/max/)).toBeVisible();
 		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+	});
+
+	it("shows the avatar each flatmate chose, and a default one", () => {
+		renderWithIntl(<FlatmatesCard flatmates={[sam, lou, max]} />);
+		const src = (name: string) =>
+			decodeURIComponent(
+				screen.getByAltText(`Avatar de ${name}`).getAttribute("src") ?? "",
+			);
+
+		expect(src("sam")).toContain("/images/avatar3.jpg");
+		expect(src("lou")).toContain("/images/avatar5.jpg");
+		// No avatar in the data: the default picture.
+		expect(src("max")).toContain("/images/avatar3.jpg");
+	});
+
+	it("shows the avatar and the food allergies in the popover", () => {
+		renderWithIntl(<FlatmatesCard flatmates={[sam, lou]} />);
+
+		fireEvent.click(trigger(/lou/));
+
+		expect(
+			decodeURIComponent(
+				within(popover()).getByAltText("Avatar de lou").getAttribute("src") ??
+					"",
+			),
+		).toContain("/images/avatar5.jpg");
+		const allergies = within(popover()).getByRole("list", {
+			name: "Allergies alimentaires",
+		});
+		expect(
+			within(allergies)
+				.getAllByRole("listitem")
+				.map((item) => item.textContent),
+		).toEqual(["Arachides", "Lait"]);
+	});
+
+	it("says nothing about allergies when the flatmate gives none", () => {
+		renderWithIntl(<FlatmatesCard flatmates={[max]} />);
+
+		fireEvent.click(trigger(/max/));
+
+		expect(popover()).not.toHaveTextContent("Allergies alimentaires");
 	});
 
 	it("says when there is no flatmate", () => {
@@ -157,6 +201,9 @@ describe("FlatmatesCard", () => {
 		expect(popover()).toHaveAccessibleName("lou’s profile");
 		expect(popover()).toHaveTextContent("Pronouns: iel");
 		expect(popover()).toHaveTextContent("Vegetarian diet");
+		expect(
+			within(popover()).getByRole("list", { name: "Food allergies" }),
+		).toHaveTextContent("PeanutsMilk");
 		expect(popover()).toHaveTextContent("Away until 03/01/2099");
 	});
 });

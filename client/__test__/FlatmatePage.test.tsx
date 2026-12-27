@@ -31,8 +31,10 @@ const flat = {
 		{
 			id: 8,
 			username: "lou",
+			avatar: "avatar5",
 			pronouns: "iel",
 			diet: "vegan",
+			allergens: ["sesame"],
 			status: "do_not_disturb",
 		},
 	],
@@ -60,6 +62,14 @@ describe("FlatmatePage", () => {
 			screen.getByText((text) => plainSpaces(text) === "Pronoms : iel"),
 		).toBeVisible();
 		expect(screen.getByText("Régime végane")).toBeVisible();
+		expect(
+			screen.getByRole("list", { name: "Allergies alimentaires" }),
+		).toHaveTextContent("Sésame");
+		expect(
+			decodeURIComponent(
+				screen.getByAltText("Avatar de lou").getAttribute("src") ?? "",
+			),
+		).toContain("/images/avatar5.jpg");
 		expect(screen.queryByText(/Genre/)).not.toBeInTheDocument();
 		expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 		expect(screen.queryByRole("button")).not.toBeInTheDocument();

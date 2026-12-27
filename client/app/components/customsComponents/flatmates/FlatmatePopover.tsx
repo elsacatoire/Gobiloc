@@ -5,7 +5,9 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/app/components/ui/popover";
+import Avatar from "@/app/profile/components/Avatar";
 import type { FlatmateType } from "@/types/FlatType";
+import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -118,10 +120,15 @@ const FlatmatePopover = ({
 					pinned.current = false;
 				}}
 			>
-				<p className="flex flex-wrap items-center gap-2 font-bold">
+				<div className="flex flex-wrap items-center gap-2 font-bold">
+					<Avatar
+						src={avatarSrc(flatmate.avatar)}
+						alt={t("avatarAlt", { name: flatmate.username })}
+						style="w-8 h-8"
+					/>
 					{flatmate.username}
 					<FlatmateStatusBadge flatmate={flatmate} withDate />
-				</p>
+				</div>
 				<FlatmateDetails flatmate={flatmate} />
 				<Link
 					href={`/flatmate/${flatmate.id}`}

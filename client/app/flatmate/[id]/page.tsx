@@ -5,10 +5,12 @@ import { fetchFlatshare } from "@/api/services/flatService";
 import FlatmateDetails from "@/app/components/customsComponents/flatmates/FlatmateDetails";
 import FlatmateStatusBadge from "@/app/components/customsComponents/flatmates/FlatmateStatusBadge";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
+import Avatar from "@/app/profile/components/Avatar";
 import type { ErrorKey } from "@/i18n/errors";
 import type { FlatmateType } from "@/types/FlatType";
 import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
+import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -62,6 +64,11 @@ function FlatmatePage() {
 			{flatmate && (
 				<Card>
 					<CardHeader className="flex flex-row flex-wrap items-center gap-3 space-y-0">
+						<Avatar
+							src={avatarSrc(flatmate.avatar)}
+							alt={t("avatarAlt", { name: flatmate.username })}
+							style="w-14 h-14"
+						/>
 						<h1 className="text-2xl font-semibold">{flatmate.username}</h1>
 						<FlatmateStatusBadge flatmate={flatmate} withDate />
 					</CardHeader>

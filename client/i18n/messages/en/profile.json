@@ -29,6 +29,22 @@
 		"save": "Save",
 		"saving": "Saving…"
 	},
+	"allergen": {
+		"gluten": "Gluten (wheat, rye, barley, oats…)",
+		"crustaceans": "Crustaceans",
+		"eggs": "Eggs",
+		"fish": "Fish",
+		"peanuts": "Peanuts",
+		"soybeans": "Soya",
+		"milk": "Milk",
+		"nuts": "Tree nuts",
+		"celery": "Celery",
+		"mustard": "Mustard",
+		"sesame": "Sesame",
+		"sulphites": "Sulphites",
+		"lupin": "Lupin",
+		"molluscs": "Molluscs"
+	},
 	"details": {
 		"title": "About me",
 		"intro": "Everything here is optional, and you can edit or delete it whenever you like. For each item, you choose whether your flatmates see it. Your gender is hidden until you choose to show it.",
@@ -60,22 +76,6 @@
 			"other": "Other"
 		},
 		"allergensLabel": "Food allergies",
-		"allergen": {
-			"gluten": "Gluten (wheat, rye, barley, oats…)",
-			"crustaceans": "Crustaceans",
-			"eggs": "Eggs",
-			"fish": "Fish",
-			"peanuts": "Peanuts",
-			"soybeans": "Soya",
-			"milk": "Milk",
-			"nuts": "Tree nuts",
-			"celery": "Celery",
-			"mustard": "Mustard",
-			"sesame": "Sesame",
-			"sulphites": "Sulphites",
-			"lupin": "Lupin",
-			"molluscs": "Molluscs"
-		},
 		"hide": "Hide from my flatmates",
 		"visibleNote": "Your flatmates see what you enter here.",
 		"hiddenNote": "Your flatmates don’t see what you enter here, or that you entered anything.",
@@ -110,6 +110,8 @@
 			"pescatarian": "Pescatarian diet",
 			"other": "Other diet"
 		},
+		"allergensTitle": "Food allergies",
+		"avatarAlt": "Avatar of {name}",
 		"empty": "No information yet.",
 		"popoverLabel": "{name}’s profile",
 		"viewProfile": "View profile",

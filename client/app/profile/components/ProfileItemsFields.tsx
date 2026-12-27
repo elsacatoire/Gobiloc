@@ -49,6 +49,7 @@ const ProfileItemsFields: React.FC<ProfileItemsFieldsProps> = ({
 	itemActions,
 }) => {
 	const t = useTranslations("profile.details");
+	const tAllergen = useTranslations("profile.allergen");
 	const id = useId();
 
 	// The controls shared by the items: hide it, and what that means.
@@ -179,7 +180,7 @@ const ProfileItemsFields: React.FC<ProfileItemsFieldsProps> = ({
 								htmlFor={`${id}-allergen-${allergen}`}
 								className="font-normal"
 							>
-								{t(`allergen.${allergen}`)}
+								{tAllergen(allergen)}
 							</Label>
 						</div>
 					))}

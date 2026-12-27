@@ -2,6 +2,7 @@
 
 import Avatar from "@/app/profile/components/Avatar";
 import type { FlatmateType } from "@/types/FlatType";
+import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
 import React from "react";
 import { buttonVariants } from "../../ui/button";
@@ -29,7 +30,7 @@ const FlatmatesCard = ({ flatmates }: FlatmatesCardProps) => {
 									className={`${buttonVariants({ variant: "link" })} flex gap-3`}
 								>
 									<Avatar
-										src="/images/avatar5.jpg"
+										src={avatarSrc(mate.avatar)}
 										alt={t("avatarAlt", { name: mate.username })}
 										style="w-8"
 									/>
