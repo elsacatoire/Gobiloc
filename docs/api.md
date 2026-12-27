@@ -659,8 +659,7 @@ Errors, on top of the shared errors of the flat routes:
 
 ## Not in the API
 
-- **No Swagger or OpenAPI route.** `drf-yasg` is listed in `server/requirements.txt`, but it
-  is not in `INSTALLED_APPS` and no URL serves it.
+- **No Swagger or OpenAPI route.**
 - **No password reset** (a forgotten password cannot be recovered), and no route to leave a flat.
 - **No route for categories.** `Category` rows are managed in the admin site.
 - A Postman collection is in `api-test/`. It was not checked against this page.
