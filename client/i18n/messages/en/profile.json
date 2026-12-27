@@ -1,9 +1,9 @@
 {
 	"confirmLeaveFlat": "Leave the flat share? Your expenses stay visible to the others. If you are the last person, the flat share is deleted.",
-	"confirmDeleteAccount": "Delete your account? This cannot be undone: your account and your personal data are erased.",
+	"confirmDeleteAccount": "Delete your account? This cannot be undone: your account and your personal data are deleted.",
 	"flat": {
-		"title": "Manage the flat",
-		"leave": "Leave the flat"
+		"title": "Manage the flat share",
+		"leave": "Leave the flat share"
 	},
 	"account": {
 		"title": "Manage my account",
@@ -17,7 +17,7 @@
 		"joined": "Joined Gobiloc {since}"
 	},
 	"flatshare": {
-		"name": "Flat: {name}",
+		"name": "Flat share: {name}",
 		"description": "A few words: {description}"
 	},
 	"edit": {
@@ -27,7 +27,7 @@
 		"avatarOption": "Avatar {number}",
 		"nameLabel": "Username",
 		"save": "Save",
-		"saving": "Saving..."
+		"saving": "Saving…"
 	},
 	"details": {
 		"title": "About me",

@@ -1,6 +1,6 @@
 {
-	"loading": "Chargement...",
-	"errorMessage": "Erreur : {message}",
+	"loading": "Chargement…",
+	"errorMessage": "Erreur\u00a0: {message}",
 	"language": {
 		"label": "Langue"
 	},
@@ -28,42 +28,42 @@
 		"profileAlt": "Mon profil"
 	},
 	"logo": {
-		"fullNameAlt": "Gobiloc logo",
-		"letterAlt": "Logo gobiloc lettre G"
+		"fullNameAlt": "Logo Gobiloc",
+		"letterAlt": "Logo Gobiloc, lettre G"
 	},
 	"footer": {
 		"copyright": "© 2024 Gobisoft. Tous droits réservés.",
 		"madeWith": "Fait avec amour, TypeScript, React/Next.js, TailwindCSS, shadcn/ui",
-		"about": "A propos",
+		"about": "À propos",
 		"contact": "Contact",
-		"terms": "Conditions d'utilisation",
+		"terms": "Conditions générales d’utilisation",
 		"privacy": "Politique de confidentialité"
 	},
 	"links": {
 		"contact": {
 			"title": "Contactez-nous",
-			"text": "Si vous avez des questions ou des suggestions, n‘hésitez pas à nous contacter par email à<link>{email}</link>."
+			"text": "Si vous avez des questions ou des suggestions, n’hésitez pas à nous écrire à <link>{email}</link>."
 		},
 		"about": {
 			"label": "En savoir plus sur Gobiloc"
 		},
 		"register": {
 			"title": "Nous rejoindre",
-			"text": "Envie de rejoindre la communauté Gobiloc ? Créez un compte dès maintenant pour découvrir toutes les fonctionnalités disponibles et gérer votre colocation en toute simplicité.",
+			"text": "Envie de rejoindre la communauté Gobiloc\u00a0? Créez un compte dès maintenant pour découvrir toutes les fonctionnalités disponibles et gérer votre colocation en toute simplicité.",
 			"submit": "Créer un compte"
 		},
 		"useGobiloc": {
 			"title": "Retour à Gobiloc",
-			"loginText": "Vous avez déjà un compte Gobiloc ? Connectez-vous pour accéder à votre espace de colocation et profiter de toutes les fonctionnalités disponibles.",
+			"loginText": "Vous avez déjà un compte Gobiloc\u00a0? Connectez-vous pour accéder à votre espace de colocation et profiter de toutes les fonctionnalités disponibles.",
 			"login": "Se connecter",
-			"homeText": "Déjà connecté ? Rendez-vous sur la page d‘accueil pour commencer à utiliser Gobiloc.",
-			"home": "Se rendre sur la page d‘accueil"
+			"homeText": "Déjà connecté\u00a0? Rendez-vous sur la page d’accueil pour commencer à utiliser Gobiloc.",
+			"home": "Aller à la page d’accueil"
 		},
 		"useful": {
 			"title": "Liens utiles",
-			"text": "Pour plus d‘informations sur nos conditions d‘utilisation et notre politique de confidentialité, veuillez consulter les liens ci-dessous.",
-			"terms": "Conditions Générales d‘Utilisation",
-			"privacy": "Politique de Confidentialité"
+			"text": "Pour plus d’informations sur nos conditions générales d’utilisation et notre politique de confidentialité, consultez les liens ci-dessous.",
+			"terms": "Conditions générales d’utilisation",
+			"privacy": "Politique de confidentialité"
 		}
 	}
 }

@@ -28,7 +28,7 @@
 				"p1": "We reserve the right to change these Terms at any time. Changes will be published on this page, and your continued use of the app means that you accept the new Terms."
 			}
 		},
-		"contact": "If you have any questions about these terms, please contact us at<strong> contact@gobiloc.com</strong>."
+		"contact": "If you have any questions about these terms, please contact us at <strong>contact@gobiloc.com</strong>."
 	},
 	"privacy": {
 		"title": "Gobiloc privacy policy",
@@ -52,9 +52,9 @@
 				"p1": "We implement technical and organisational measures to protect your personal information against any loss, unauthorised access or disclosure."
 			},
 			"rights": {
-				"title": "5. User rights",
+				"title": "5. Your rights",
 				"p1": "In accordance with data protection regulations, you have the right to access, change or delete your personal data, or to withdraw your consent at any time.",
-				"p2": "You can delete your account from the Profile page (“Delete my account”). Your account and your personal data are then erased. The expenses you recorded stay in the flat share's budget, without your name."
+				"p2": "You can delete your account from the Profile page (“Delete my account”). Your account and your personal data are then erased. The expenses you recorded stay in the flat share’s budget, without your name."
 			},
 			"cookies": {
 				"title": "6. Cookies",
@@ -65,7 +65,7 @@
 				"p1": "We reserve the right to change this privacy policy at any time. Changes will be published on this page, and your continued use of the app means that you accept the new policy."
 			}
 		},
-		"contact": "If you have any questions about this policy, please contact us at<strong> contact@gobiloc.com</strong>."
+		"contact": "If you have any questions about this policy, please contact us at <strong>contact@gobiloc.com</strong>."
 	},
 	"conformity": {
 		"title": "Compliance with the RGESN and RGAA standards",

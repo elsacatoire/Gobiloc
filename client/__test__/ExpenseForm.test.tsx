@@ -72,7 +72,7 @@ describe("ExpenseForm", () => {
 		submit();
 
 		expect(await screen.findByRole("alert")).toHaveTextContent(
-			"Erreur lors de l'ajout de la dépense",
+			"Impossible d’ajouter la dépense",
 		);
 		expect(screen.getByLabelText("Montant (CHF)")).toHaveValue(12.5);
 		expect(onExpenseAdded).not.toHaveBeenCalled();

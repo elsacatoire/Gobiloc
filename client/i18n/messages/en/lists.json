@@ -19,9 +19,9 @@
 		"title": "Create a list"
 	},
 	"form": {
-		"typeLabel": "Type",
-		"typePlaceholder": "Choose a type",
-		"titleLabel": "Title",
+		"typeLabel": "Category",
+		"typePlaceholder": "Choose a category",
+		"titleLabel": "List name",
 		"submit": "Create the list"
 	},
 	"tasks": {
