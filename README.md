@@ -1,78 +1,87 @@
 # Gobiloc
 
-Gobiloc est une application web développée en Django pour le backend, Next.js pour le frontend et PostgreSQL comme base de données. Elle vise à faciliter la gestion de la collocation entre collocataires. Une version 2 est prévue pour la gestion des propriétaires.
+[![Checks](https://github.com/elsacatoire/Gobiloc/actions/workflows/ci.yml/badge.svg)](https://github.com/elsacatoire/Gobiloc/actions/workflows/ci.yml)
+![Next.js 14](https://img.shields.io/badge/Next.js-14-black?logo=nextdotjs)
+![Django 5.0](https://img.shields.io/badge/Django-5.0-092E20?logo=django)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![Node 24](https://img.shields.io/badge/Node-24-5FA04E?logo=nodedotjs&logoColor=white)
 
-## Fonctionnalités
+**What it is.** A web app for people who share a flat: shared checklists, a common budget with
+who-owes-whom, and invitations to join a flat. A Next.js client (`client/`) talks to a Django
+REST API (`server/`) backed by PostgreSQL.
 
-- Inscription et authentification des utilisateurs
-- Création et gestion de profils de collocataires
-- Ajout et gestion de tâches ménagères et financières
-- Planification et suivi des dépenses communes
-- Messagerie interne entre collocataires
+**Run it locally.** Three commands, detailed in [Quick start](#quick-start):
+`cp server/.env.example server/.env`, `make install`, `make dev`.
 
-## Version 2 (à venir)
+**Deployment.** Not deployed. There is no hosted instance and no deployment pipeline yet.
 
-La version 2 de Gobiloc sera dédiée à la gestion des propriétaires et inclura les fonctionnalités suivantes :
+Gobiloc started as a learning project by the Gobisoft team (see [Team](#team)).
 
-- Profil et gestion des propriétaires
-- Suivi des paiements de loyer et charges
-- Gestion des contrats de location
-- Notifications pour les échéances et rappels
+## What works, what is planned
 
-## Équipe de développement
+| Feature | State |
+|---|---|
+| Sign up, log in (JWT) | Works |
+| Flat: join with an invitation code, list of flatmates | Works (no screen to create a flat yet) |
+| Checklists and tasks | Works |
+| Budget: expenses and balance between flatmates | Works |
+| Profile | Partly: display only |
+| Agenda | Planned: placeholder page |
+| Messages between flatmates | Planned: placeholder page |
+| Shared documents | Planned |
+| Version for owners (rent, contracts, reminders) | Planned |
 
-- Elsa : Développeuse Backend (Django)
-- Kévin : Développeur Frontend (Next.js)
-- Florian : Développeur Full-stack
+The app is not ready for real users: the open issues list known security and reliability
+problems, tracked in the
+[roadmap issue](https://github.com/elsacatoire/Gobiloc/issues/114).
 
-## Prérequis
+## Quick start
 
-- Python 3.x
-- Node.js
-- PostgreSQL
+You need Python 3.11 or 3.12, Node 24, `make`, and PostgreSQL (a local one, or Docker to start
+the one of `compose.yaml`).
 
-## Installation
+```bash
+cp server/.env.example server/.env   # then fill in the secret key and the database
+make install                         # backend virtual environment and client packages
+make dev                             # database, migrations, API on :8000, client on :3000
+```
 
-1. **Clonez le dépôt :**
+Then open <http://localhost:3000>.
 
-    ```bash
-    git clone https://github.com/votre-utilisateur/gobiloc.git
-    ```
+`make dev` uses the database described in `server/.env`. When nothing listens on its host and
+port, it starts the `db` service of `compose.yaml` with the same user and password.
 
-2. **Installez les dépendances backend :**
+## Commands
 
-    ```bash
-    cd gobiloc/backend
-    pip install -r requirements.txt
-    ```
+| Command | What it does |
+|---|---|
+| `make check` | Every check CI runs: Ruff, migrations check, backend tests, type check, ESLint, Biome, Jest, client build |
+| `make dev` | Database, migrations, then API and client together |
+| `make -C server test` | Backend tests only (`make -C server help` lists the backend targets) |
+| `npm --prefix client run check` | Client checks only (`typecheck`, `lint`, `format:check`, `test`, `build`) |
+| `make -C server format` / `npm --prefix client run format` | Apply the formatters |
 
-3. **Installez les dépendances frontend :**
+Ruff also runs as a pre-commit hook:
+`server/.venv/bin/pre-commit install --config server/.pre-commit-config.yaml`.
 
-    ```bash
-    cd ../frontend
-    npm install
-    ```
+## Layout
 
-4. **Configurez la base de données PostgreSQL dans `gobiloc/backend/settings.py`.**
+| Path | Content |
+|---|---|
+| `client/` | Next.js 14 app (App Router, TypeScript, Tailwind, shadcn/ui). Pages in `client/app/`, API calls in `client/api/` |
+| `server/` | Django 5 project `gobiloc` and its `api` app (models, serializers, views, tests) |
+| `server/API_DOC.md` | The API routes |
+| `compose.yaml`, `docker/` | Docker services (database, pgAdmin, API, client) |
+| `api-test/` | Postman collection |
+| `DiagrammeBDD.drawio` | Data model diagram |
+| `.github/workflows/ci.yml` | The checks run on each pull request |
 
-5. **Appliquez les migrations :**
+## Team
 
-    ```bash
-    cd ../backend
-    python manage.py migrate
-    ```
+- **Elsa Catoire**: [GitHub](https://github.com/elsacatoire), [LinkedIn](https://www.linkedin.com/in/elsa-catoire-11402753/)
+- **Kévin Cheron**: [GitHub](https://github.com/TheUtopy), [LinkedIn](https://www.linkedin.com/in/kevin-cheron/)
+- **Florian Lusson**: [GitHub](https://github.com/FlorianLUSSON), [LinkedIn](https://www.linkedin.com/in/florianlusson/)
 
-## Démarrage
+## Licence
 
-1. **Lancez le backend :**
-
-    ```bash
-    python manage.py runserver
-    ```
-
-2. **Lancez le frontend :**
-
-    ```bash
-    cd ../frontend
-    npm run dev
-    ```
+No licence has been chosen yet.
