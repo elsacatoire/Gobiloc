@@ -28,14 +28,16 @@ describe("ExpenseList", () => {
 			},
 		];
 
-		renderWithIntl(<ExpenseList expenses={expenses} />);
+		renderWithIntl(<ExpenseList expenses={expenses} currency="EUR" />);
 
 		// Vérifier que chaque dépense est affichée correctement
 		for (const expense of expenses) {
 			expect(screen.getByText(expense.description)).toBeInTheDocument();
-			expect(screen.getByText(`${expense.amount}€`)).toBeInTheDocument();
 			expect(screen.getByText(expense.username ?? "")).toBeInTheDocument();
 		}
+		// Amounts are written the French way, in the currency of the budget.
+		expect(screen.getByText("50,00 €")).toBeInTheDocument();
+		expect(screen.getByText("100,00 €")).toBeInTheDocument();
 	});
 
 	it("names the payer of a deleted account", () => {
@@ -51,8 +53,28 @@ describe("ExpenseList", () => {
 			},
 		];
 
-		renderWithIntl(<ExpenseList expenses={expenses} />);
+		renderWithIntl(<ExpenseList expenses={expenses} currency="EUR" />);
 
 		expect(screen.getByText("Ex-colocataire")).toBeInTheDocument();
+	});
+
+	it("writes amounts in the currency of the budget and the way of the locale", () => {
+		const expenses: ExpenseType[] = [
+			{
+				description: "Rent",
+				amount: "1300.50",
+				date: new Date("2024-11-01"),
+				username: "Alice",
+				budget: 1,
+				user: 1,
+				id: 1,
+			},
+		];
+
+		renderWithIntl(<ExpenseList expenses={expenses} currency="GBP" />, {
+			locale: "en",
+		});
+
+		expect(screen.getByText("£1,300.50")).toBeInTheDocument();
 	});
 });

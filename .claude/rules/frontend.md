@@ -33,6 +33,9 @@
 - A text nothing reads any more is removed from every locale: `npm --prefix client run i18n:check`
   fails on a missing or unused key.
 - A test renders a component with `renderWithIntl` (`client/__test__/helpers/render.tsx`).
+- An amount of money is written by `formatAmount` (`client/utils/currency.ts`), with the
+  currency of the budget and the conventions of the locale. No `toFixed`, no "€" in a
+  component or in a message.
 
 ## Checks
 

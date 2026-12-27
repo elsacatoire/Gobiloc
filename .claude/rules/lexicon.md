@@ -23,6 +23,7 @@ Words are given in sentence case, as in a title or a button.
 | An amount someone paid for the flat share | dépense | expense | fr: frais, achat, paiement · en: cost, payment, spending | |
 | Expenses of the flat share, as opposed to personal ones | dépenses partagées | shared expenses | fr: dépenses communes · en: common expenses | |
 | What a flatmate is owed or owes | solde | balance | fr: balance, équilibre | "balance" is a calque of the English word in this sense |
+| The money a budget is counted in (euro, pound…) | devise | currency | fr: monnaie · en: money | "monnaie" also means small change |
 | The amount of an expense | montant | amount | fr: prix, somme · en: price, sum | |
 | The name a person chooses in the app | pseudo | username | fr: nom, nom d’utilisateur, identifiant · en: name, nickname, login | "nom" asks for a real name; "nom d’utilisateur" is gendered |
 | The address used to log in | e-mail, adresse e-mail | email, email address | fr: email, mail, mél, courriel · en: e-mail, mail | "e-mail" is the usual French spelling; "email" the usual English one |

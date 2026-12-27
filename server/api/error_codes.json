@@ -2,6 +2,7 @@
   "already_in_flat",
   "authentication_failed",
   "blank",
+  "currency_not_changeable",
   "current_password_wrong",
   "does_not_exist",
   "email_taken",

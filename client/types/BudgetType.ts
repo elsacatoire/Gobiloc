@@ -5,6 +5,8 @@ export type BudgetType = {
 	expenses: ExpenseType[];
 	name: string;
 	flat_share: number;
+	// ISO 4217 code: the currency of every amount of the budget.
+	currency: string;
 };
 
 export type FlatmateBalanceType = {

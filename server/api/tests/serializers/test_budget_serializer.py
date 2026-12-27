@@ -26,6 +26,7 @@ class BudgetSerializerTest(TestCase):
             "id": self.budget.id,
             "name": "Test Budget",
             "flat_share": self.flat_share.id,
+            "currency": "EUR",
             "expenses": [],  # Initially, there are no expenses
         }
         self.assertEqual(serializer.data, expected_data)

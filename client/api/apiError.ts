@@ -54,6 +54,7 @@ export const apiErrorKeys = {
 	invitation_invalid: "invitationInvalid",
 	invitation_expired: "invitationExpired",
 	payer_not_in_flat: "payerNotInFlat",
+	currency_not_changeable: "currencyNotChangeable",
 } as const satisfies Record<string, ErrorKey>;
 
 const isApiErrorBody = (data: unknown): data is ApiErrorBody =>

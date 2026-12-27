@@ -80,6 +80,7 @@ class ErrorCode(StrEnum):
     INVITATION_EXPIRED = "invitation_expired"
     # Budget.
     PAYER_NOT_IN_FLAT = "payer_not_in_flat"
+    CURRENCY_NOT_CHANGEABLE = "currency_not_changeable"
 
 
 CODES = frozenset(code.value for code in ErrorCode)

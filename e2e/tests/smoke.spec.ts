@@ -27,7 +27,8 @@ const visibleText = (page: Page, text: string) =>
 	page.getByText(text, { exact: true }).filter({ visible: true }).first();
 
 // A row of the balance table: what the flatmate paid, and what they are owed
-// (positive) or owe (negative).
+// (positive) or owe (negative). Amounts are written the French way, in the
+// currency of the budget, with a non-breaking space before the sign (\s).
 const expectBalance = async (
 	page: Page,
 	name: string,
@@ -40,8 +41,8 @@ const expectBalance = async (
 		.getByRole("row")
 		.filter({ hasText: name })
 		.getByRole("cell");
-	await expect(cells.nth(1)).toHaveText(`${paid} €`);
-	await expect(cells.nth(2)).toHaveText(`${balance} €`);
+	await expect(cells.nth(1)).toHaveText(new RegExp(`^${paid}\\s€$`));
+	await expect(cells.nth(2)).toHaveText(new RegExp(`^${balance}\\s€$`));
 };
 
 test("register, share a flat, a list and an expense between two accounts", async ({
@@ -52,6 +53,12 @@ test("register, share a flat, a list and an expense between two accounts", async
 	await register(page, first);
 
 	await page.getByLabel("Nom de la colocation").fill(`Coloc ${run}`);
+	// The budget opens with the flat: its currency is chosen here, and can be
+	// changed until the first expense.
+	await expect(page.getByLabel("Devise du budget")).toHaveValue("EUR");
+	await expect(
+		page.getByText("Tu pourras changer la devise tant que"),
+	).toBeVisible();
 	await page.getByRole("button", { name: "Créer la colocation" }).click();
 	await expect(page.getByText("Ceci est ton espace")).toBeVisible();
 
@@ -68,12 +75,12 @@ test("register, share a flat, a list and an expense between two accounts", async
 
 	await page.getByRole("link", { name: "Budget" }).first().click();
 	await page.getByLabel("Description de la dépense").fill("Courses du mois");
-	await page.getByLabel("Montant en euros").fill("30");
+	await page.getByLabel("Montant (EUR)").fill("30");
 	await page.getByLabel("Date de la dépense").fill("2026-12-24");
 	await page.getByRole("button", { name: "Ajouter une dépense" }).click();
 	await expect(visibleText(page, "Courses du mois")).toBeVisible();
 	// Alone in the flat: paid 30, owed nothing.
-	await expectBalance(page, first.name, "30.00", "0.00");
+	await expectBalance(page, first.name, "30,00", "0,00");
 
 	// --- Invitation ---------------------------------------------------------
 	await page.getByRole("link", { name: "Coloc" }).first().click();
@@ -100,12 +107,12 @@ test("register, share a flat, a list and an expense between two accounts", async
 	await other.getByRole("link", { name: "Budget" }).first().click();
 	await expect(visibleText(other, "Courses du mois")).toBeVisible();
 	// 30 for two: the payer is owed 15, the newcomer owes 15.
-	await expectBalance(other, first.name, "30.00", "15.00");
-	await expectBalance(other, second.name, "0.00", "-15.00");
+	await expectBalance(other, first.name, "30,00", "15,00");
+	await expectBalance(other, second.name, "0,00", "-15,00");
 	await otherContext.close();
 
 	// The first account sees the same balances on a fresh load of the page.
 	await page.goto("/expense");
-	await expectBalance(page, first.name, "30.00", "15.00");
-	await expectBalance(page, second.name, "0.00", "-15.00");
+	await expectBalance(page, first.name, "30,00", "15,00");
+	await expectBalance(page, second.name, "0,00", "-15,00");
 });
