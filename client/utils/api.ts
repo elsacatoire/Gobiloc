@@ -1,79 +1,106 @@
-import axios from "axios";
+import axios, {
+	type AxiosError,
+	type AxiosInstance,
+	type InternalAxiosRequestConfig,
+} from "axios";
 import {
+	clearSession,
 	getAuthToken,
 	getRefreshToken,
 	saveTokens,
-	unAuthenticatedURL,
 } from "./auth/authUtils";
 
-const apiClient = axios.create({
-	baseURL: "http://localhost:8000/api/v1",
-});
+// The address of the API server comes from the environment (see .env.example).
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+export const API_URL = `${API_ORIGIN}/api/v1`;
 
-// Intercepter for each api call
-apiClient.interceptors.request.use(
-	(config) => {
+type RetriableRequest = InternalAxiosRequestConfig & { _retry?: boolean };
+
+// The flat of the logged-in user, read when a request is sent: it changes when
+// the user logs in or joins a flat.
+const getFlatId = (): number | null => {
+	if (typeof window === "undefined") return null;
+	try {
+		const user = JSON.parse(localStorage.getItem("user") ?? "null");
+		return user?.flat_id ?? null;
+	} catch {
+		return null;
+	}
+};
+
+// One refresh at a time: requests that fail together wait for the same answer.
+let refreshing: Promise<string> | null = null;
+
+const refreshAccessToken = (): Promise<string> => {
+	if (!refreshing) {
+		refreshing = axios
+			.post(`${API_URL}/token/refresh/`, { refresh: getRefreshToken() })
+			.then((response) => {
+				saveTokens(response.data.access, response.data.refresh);
+				return response.data.access as string;
+			})
+			.finally(() => {
+				refreshing = null;
+			});
+	}
+	return refreshing;
+};
+
+const createClient = (flatScoped: boolean): AxiosInstance => {
+	const client = axios.create({ baseURL: API_URL });
+
+	client.interceptors.request.use((config) => {
+		if (!API_ORIGIN) {
+			throw new Error("NEXT_PUBLIC_API_URL is not set.");
+		}
+		if (flatScoped) {
+			const flatId = getFlatId();
+			if (flatId === null) {
+				throw new Error("Vous n'avez pas encore de colocation.");
+			}
+			config.baseURL = `${API_URL}/flat/${flatId}`;
+		}
 		const token = getAuthToken();
 		if (token) {
 			config.headers.Authorization = `Bearer ${token}`;
 		}
 		return config;
-	},
-	(error) => {
-		return Promise.reject(error);
-	},
-);
+	});
 
-// Intercepter to handle expired tokens
-apiClient.interceptors.response.use(
-	(response) => {
-		return response;
-	},
-	async (error) => {
-		const originalRequest = error.config;
+	client.interceptors.response.use(
+		(response) => response,
+		async (error: AxiosError) => {
+			const request = error.config as RetriableRequest | undefined;
+			// No response: the server is unreachable. Nothing to refresh.
+			if (!error.response || !request) return Promise.reject(error);
 
-		// If error beacause of a 401 (expired token) and not yet tried to refresh
-		if (error.response.status === 401 && !originalRequest._retry) {
-			const refreshToken = getRefreshToken();
-			if (!refreshToken) {
-				// Si aucun refresh token, forcer le logout
-				unAuthenticatedURL();
-				localStorage.removeItem("authTokens");
+			if (error.response.status !== 401 || request._retry) {
 				return Promise.reject(error);
 			}
+			request._retry = true;
 
-			originalRequest._retry = true; // To prevent infint loop
-
+			if (!getRefreshToken()) {
+				clearSession();
+				return Promise.reject(error);
+			}
 			try {
-				const refreshToken = getRefreshToken();
-				// Api call to refresh the access token
-				const response = await axios.post(
-					"http://localhost:8000/api/v1/token/refresh/",
-					{
-						refresh: refreshToken,
-					},
-				);
-
-				// If success save the new tokens
-				const newAccessToken = response.data.access;
-				const newRefreshToken = response.data.refresh;
-				saveTokens(newAccessToken, newRefreshToken);
-
-				// Add new token in the request header
-				originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-
-				// Try request with the new token
-				return apiClient(originalRequest);
+				const accessToken = await refreshAccessToken();
+				request.headers.Authorization = `Bearer ${accessToken}`;
+				return client(request);
 			} catch (refreshError) {
-				// If refresh request failed (for exemple refresh token expired), logout the user
-				console.error("Le refresh token est expiré ou invalide");
-				localStorage.removeItem("authTokens");
-				unAuthenticatedURL();
+				// The refresh token is expired or revoked: back to the login page.
+				clearSession();
 				return Promise.reject(refreshError);
 			}
-		}
-		return Promise.reject(error);
-	},
-);
+		},
+	);
+
+	return client;
+};
+
+// Routes outside a flat: /user/, /token/, /accept-invite/, /flat/.
+const apiClient = createClient(false);
+// Routes of the user's flat: paths are relative to /flat/<id>.
+export const apiFlatClient = createClient(true);
 
 export default apiClient;

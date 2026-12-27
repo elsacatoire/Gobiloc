@@ -1,7 +1,7 @@
 import type { FlatInviteType } from "@/types/FlatType";
 import type { InviteCodeDTO } from "@/types/InviteCodeType";
 import apiClient from "@/utils/api";
-import { apiFlatClient } from "@/utils/apiFlat";
+import { apiFlatClient } from "@/utils/api";
 
 export const createFlatInvite = async (): Promise<FlatInviteType> => {
 	try {
