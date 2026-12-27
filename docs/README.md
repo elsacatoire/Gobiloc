@@ -1,0 +1,19 @@
+# Gobiloc documentation
+
+Gobiloc is a web app for people who share a flat: a Next.js client (`client/`) and a Django
+REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives the overview.
+
+| Page | Read it to |
+|---|---|
+| [getting-started.md](getting-started.md) | Install and run the project, learn the commands, find your way in the folders |
+| [architecture.md](architecture.md) | Understand the data model, the JWT authentication and the per-flat isolation rule |
+| [api.md](api.md) | Look up a route: method, path, fields, errors |
+| [deployment.md](deployment.md) | Know the state of CI, environment variables and Docker, and what is missing before going live |
+| [roadmap.md](roadmap.md) | See what is planned and what is only a placeholder today |
+| [audit/AUDIT.md](audit/AUDIT.md) | Read the audit of December 2026: security, client, dependencies, tests |
+| [audit/PLAN.md](audit/PLAN.md) | Follow the 33 tickets that came out of the audit |
+
+The audit describes `main` at commit `0b7b61a`. The other pages describe the current code.
+
+Work is tracked in GitHub issues. The entry point is the
+[tracking issue #114](https://github.com/elsacatoire/Gobiloc/issues/114).

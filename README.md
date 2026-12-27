@@ -64,16 +64,27 @@ port, it starts the `db` service of `compose.yaml` with the same user and passwo
 Ruff also runs as a pre-commit hook:
 `server/.venv/bin/pre-commit install --config server/.pre-commit-config.yaml`.
 
+## Documentation
+
+The details are in [`docs/`](docs/README.md):
+
+- [Getting started](docs/getting-started.md): step-by-step setup, every command, where things are.
+- [Architecture](docs/architecture.md): data model, JWT authentication, per-flat isolation rule.
+- [API reference](docs/api.md): every route, with its fields and errors.
+- [Deployment](docs/deployment.md): CI, environment variables, Docker, what is missing before going live.
+- [Roadmap](docs/roadmap.md): planned features.
+- [Audit](docs/audit/AUDIT.md) of December 2026 and its [plan](docs/audit/PLAN.md).
+
 ## Layout
 
 | Path | Content |
 |---|---|
 | `client/` | Next.js 14 app (App Router, TypeScript, Tailwind, shadcn/ui). Pages in `client/app/`, API calls in `client/api/` |
 | `server/` | Django 5 project `gobiloc` and its `api` app (models, serializers, views, tests) |
-| `server/API_DOC.md` | The API routes |
+| `docs/` | The documentation: setup, architecture, API routes, deployment, roadmap, audit |
 | `compose.yaml`, `docker/` | Docker services (database, pgAdmin, API, client) |
 | `api-test/` | Postman collection |
-| `DiagrammeBDD.drawio` | Data model diagram |
+| `DiagrammeBDD.drawio` | An old draw.io file, not the Gobiloc model: the data model is in `docs/architecture.md` |
 | `.github/workflows/ci.yml` | The checks run on each pull request |
 
 ## Team
