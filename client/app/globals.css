@@ -96,7 +96,7 @@ main {
 	overflow-y: auto;
 }
 
-/* Bulles*/
+/* Bubbles */
 
 .bubble {
 	width: 20px;
@@ -121,7 +121,7 @@ main {
 	}
 }
 
-/* Différentes tailles et positions aléatoires */
+/* Different sizes and random positions */
 .bubble:nth-child(1) {
 	left: 95%;
 	animation-duration: 8s;
