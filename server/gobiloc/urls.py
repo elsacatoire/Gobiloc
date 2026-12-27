@@ -14,35 +14,22 @@ from api.views.token_view import LoginView
 from api.views.user_view import UserViewSet
 
 router = routers.SimpleRouter()
-
-# Register UserViewSet with the main router
 router.register("user", UserViewSet, basename="user")
-
-# Register FlatShareViewSet with the main router
 router.register("flat", FlatShareViewSet, basename="flat")
-
-# Create a NestedSimpleRouter for creating invite, nested under flats
-create_invite_router = NestedSimpleRouter(router, r"flat", lookup="flat")
-create_invite_router.register(
-    r"create-invite", CreateInvitationViewSet, basename="create-invite"
-)
-
 router.register("accept-invite", AcceptInvitationViewSet, basename="accept-invite")
 
-# Create a NestedSimpleRouter for todos, nested under flats
-todo_router = NestedSimpleRouter(router, r"flat", lookup="flat")
-todo_router.register(r"todo", TodoViewSet, basename="flat-todo")
+# Everything under /flat/<flat_pk>/.
+flat_router = NestedSimpleRouter(router, r"flat", lookup="flat")
+flat_router.register(
+    r"create-invite", CreateInvitationViewSet, basename="create-invite"
+)
+flat_router.register(r"todo", TodoViewSet, basename="flat-todo")
+flat_router.register(r"budget", BudgetViewSet, basename="flat-budget")
 
-# Create a NestedSimpleRouter for tasks, nested under todos
-task_router = NestedSimpleRouter(todo_router, r"todo", lookup="todo")
+# One level deeper: /flat/<flat_pk>/todo/<todo_pk>/ and /flat/<flat_pk>/budget/<budget_pk>/.
+task_router = NestedSimpleRouter(flat_router, r"todo", lookup="todo")
 task_router.register(r"task", TaskViewSet, basename="todo-task")
-
-# Create a NestedSimpleRouter for budget, nested under flats
-budget_router = NestedSimpleRouter(router, r"flat", lookup="flat")
-budget_router.register(r"budget", BudgetViewSet, basename="flat-budget")
-
-# Create a NestedSimpleRouter for expenses, nested under budget
-expense_router = NestedSimpleRouter(budget_router, r"budget", lookup="budget")
+expense_router = NestedSimpleRouter(flat_router, r"budget", lookup="budget")
 expense_router.register(r"expense", ExpenseViewSet, basename="budget-expense")
 
 # Errors raised outside a view of the API keep the shape of the API errors.
@@ -53,10 +40,8 @@ prefix = "api/v1/"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path(prefix, include(router.urls)),
-    path(prefix, include(create_invite_router.urls)),
-    path(prefix, include(todo_router.urls)),
+    path(prefix, include(flat_router.urls)),
     path(prefix, include(task_router.urls)),
-    path(prefix, include(budget_router.urls)),
     path(prefix, include(expense_router.urls)),
     path(
         f"{prefix}token/", LoginView.as_view(), name="token_obtain_pair"
