@@ -1,6 +1,6 @@
 {
 	"greeting": "Bonjour <user>{name}</user>",
-	"noFlat": "Tu n'as pas encore de colocation.",
+	"noFlat": "Tu n’as pas encore de colocation.",
 	"yourSpace": "Ceci est ton espace",
 	"createFlat": {
 		"title": "Créer une colocation",
@@ -9,30 +9,30 @@
 		"submit": "Créer la colocation"
 	},
 	"manageFlat": {
-		"title": "Gérer la coloc"
+		"title": "Gérer la colocation"
 	},
 	"news": {
 		"title": "Les nouvelles",
-		"list": "Liste : {name}"
+		"list": "Liste\u00a0: {name}"
 	},
 	"flatmates": {
-		"title": "Les colocs",
+		"title": "Les colocataires",
 		"avatarAlt": "Avatar de {name}",
 		"empty": "Aucun colocataire trouvé."
 	},
 	"invite": {
 		"submit": "Inviter à rejoindre",
-		"code": "Voici le code d‘invitation : <value>{code}</value>",
-		"validity": "Il est valable 7 jours",
+		"code": "Voici le code d’invitation\u00a0: <value>{code}</value>",
+		"validity": "Il est valable 7 jours.",
 		"copy": "Copier le code",
-		"copied": "Copié !"
+		"copied": "Copié\u00a0!"
 	},
 	"joinFlat": {
-		"title": "Colocation",
-		"hint": "Pour rejoindre une colocation utilise un code d‘invitation",
-		"codeLabel": "Code d'invitation",
-		"codePlaceholder": "Code d'invitation",
+		"title": "Rejoindre une colocation",
+		"hint": "Pour rejoindre une colocation, utilise un code d’invitation.",
+		"codeLabel": "Code d’invitation",
+		"codePlaceholder": "Code d’invitation",
 		"submit": "Rejoindre la colocation",
-		"inProgress": "Chargement en cours..."
+		"inProgress": "Chargement…"
 	}
 }

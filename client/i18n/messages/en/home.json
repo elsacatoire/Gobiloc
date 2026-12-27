@@ -1,6 +1,6 @@
 {
 	"greeting": "Hello <user>{name}</user>",
-	"noFlat": "You don't have a flat yet.",
+	"noFlat": "You don’t have a flat share yet.",
 	"yourSpace": "This is your space",
 	"createFlat": {
 		"title": "Create a flat share",
@@ -9,7 +9,7 @@
 		"submit": "Create the flat share"
 	},
 	"manageFlat": {
-		"title": "Manage the flat"
+		"title": "Manage the flat share"
 	},
 	"news": {
 		"title": "Latest news",
@@ -23,16 +23,16 @@
 	"invite": {
 		"submit": "Invite someone to join",
 		"code": "Here is the invitation code: <value>{code}</value>",
-		"validity": "It is valid for 7 days",
+		"validity": "It is valid for 7 days.",
 		"copy": "Copy the code",
 		"copied": "Copied!"
 	},
 	"joinFlat": {
-		"title": "Flat share",
-		"hint": "To join a flat share, use an invitation code",
+		"title": "Join a flat share",
+		"hint": "To join a flat share, use an invitation code.",
 		"codeLabel": "Invitation code",
 		"codePlaceholder": "Invitation code",
 		"submit": "Join the flat share",
-		"inProgress": "Loading..."
+		"inProgress": "Loading…"
 	}
 }
