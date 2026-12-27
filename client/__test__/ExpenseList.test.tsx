@@ -53,6 +53,6 @@ describe("ExpenseList", () => {
 
 		renderWithIntl(<ExpenseList expenses={expenses} />);
 
-		expect(screen.getByText("Ancien colocataire")).toBeInTheDocument();
+		expect(screen.getByText("Ex-colocataire")).toBeInTheDocument();
 	});
 });
