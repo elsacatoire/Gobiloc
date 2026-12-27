@@ -8,7 +8,10 @@ from api.models.user_model import User
 
 
 class ExpenseSerializer(serializers.ModelSerializer):
-    username = serializers.CharField(source="user.username", read_only=True)
+    # None once the account of the payer has been deleted.
+    username = serializers.CharField(
+        source="user.username", read_only=True, default=None
+    )
     amount = serializers.DecimalField(
         max_digits=10, decimal_places=2, min_value=Decimal("0.01")
     )

@@ -214,8 +214,7 @@ the first part below says what the code has fixed since.
 
 **Accounts**
 
-- [ ] Deleting an account leaves its flat in the database, and there is no route to leave a
-  flat (S12).
+- [x] A member can leave a flat, and a flat with no member left is deleted (S12).
 
 **Client**
 

@@ -33,7 +33,25 @@ describe("ExpenseList", () => {
 		for (const expense of expenses) {
 			expect(screen.getByText(expense.description)).toBeInTheDocument();
 			expect(screen.getByText(`${expense.amount}€`)).toBeInTheDocument();
-			expect(screen.getByText(expense.username)).toBeInTheDocument();
+			expect(screen.getByText(expense.username ?? "")).toBeInTheDocument();
 		}
+	});
+
+	it("names the payer of a deleted account", () => {
+		const expenses: ExpenseType[] = [
+			{
+				description: "Rent",
+				amount: "300.00",
+				date: new Date("2024-11-01"),
+				username: null,
+				budget: 1,
+				user: null,
+				id: 1,
+			},
+		];
+
+		render(<ExpenseList expenses={expenses} />);
+
+		expect(screen.getByText("Ancien colocataire")).toBeInTheDocument();
 	});
 });

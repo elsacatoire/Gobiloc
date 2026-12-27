@@ -17,6 +17,12 @@ from api.serializers.flat_share_serializer import FlatSerializer
 from api.serializers.user_expense_serializer import UserExpensesSerializer
 
 
+def delete_flat_if_empty(flat_share):
+    """Delete a flat that has no member left, with its lists and budgets."""
+    if not flat_share.users.exists():
+        flat_share.delete()
+
+
 class FlatShareViewSet(
     GenericViewSet, CreateModelMixin, RetrieveModelMixin, UpdateModelMixin
 ):
@@ -57,6 +63,21 @@ class FlatShareViewSet(
             )
 
         return super().perform_update(serializer)
+
+    @action(detail=True, methods=["post"])
+    def leave(self, request, pk=None):
+        """
+        The logged-in user leaves the flat. Their expenses stay in the budget.
+        The flat is deleted when its last member leaves.
+        """
+        flat_share = self.get_object()  # 404 unless the user is a member
+        with transaction.atomic():
+            request.user.flat_share = None
+            request.user.save(update_fields=["flat_share"])
+            # A code sent by someone who left must not let anyone in.
+            request.user.sent_invitations.filter(flat_share=flat_share).delete()
+            delete_flat_if_empty(flat_share)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["get"])
     def users_with_expenses(self, request, pk=None):

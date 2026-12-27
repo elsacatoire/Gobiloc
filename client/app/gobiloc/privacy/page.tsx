@@ -54,6 +54,12 @@ const PrivacyPolicy = () => {
 					avez le droit d&lsquo;accéder, de modifier, de supprimer vos données
 					personnelles, ou de retirer votre consentement à tout moment.
 				</p>
+				<p className="mb-4">
+					Vous pouvez supprimer votre compte depuis la page Profil (« Supprimer
+					mon compte »). Votre compte et vos données personnelles sont alors
+					effacés. Les dépenses que vous avez enregistrées restent dans le
+					budget de la colocation, sans votre nom.
+				</p>
 
 				<h2 className="text-xl font-semibold mb-2">6. Cookies</h2>
 				<p className="mb-4">
