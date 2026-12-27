@@ -10,7 +10,7 @@ from api.views.flat_share_view import FlatShareViewSet
 from api.views.invitation_view import AcceptInvitationViewSet, CreateInvitationViewSet
 from api.views.task_view import TaskViewSet
 from api.views.todo_view import TodoViewSet
-from api.views.token_view import MyTokenObtainPairView
+from api.views.token_view import LoginView
 from api.views.user_view import UserViewSet
 
 router = routers.SimpleRouter()
@@ -59,7 +59,7 @@ urlpatterns = [
     path(prefix, include(budget_router.urls)),
     path(prefix, include(expense_router.urls)),
     path(
-        f"{prefix}token/", MyTokenObtainPairView.as_view(), name="token_obtain_pair"
+        f"{prefix}token/", LoginView.as_view(), name="token_obtain_pair"
     ),  # Custom token to get more user data
     path(f"{prefix}token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     # Logout: blacklists the refresh token sent in the body.
