@@ -55,7 +55,7 @@ describe("ExpenseList", () => {
 
 		renderWithIntl(<ExpenseList expenses={expenses} currency="EUR" />);
 
-		expect(screen.getByText("Ancien colocataire")).toBeInTheDocument();
+		expect(screen.getByText("Ex-colocataire")).toBeInTheDocument();
 	});
 
 	it("writes amounts in the currency of the budget and the way of the locale", () => {
