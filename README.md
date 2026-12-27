@@ -59,23 +59,19 @@ port, it starts the `db` service of `compose.yaml` with the same user and passwo
 
 | Command | What it does |
 |---|---|
-| `make check` | Every check CI runs: Ruff, migrations check, backend tests, type check, ESLint, Biome, i18n check, Jest, client build |
 | `make dev` | Database, migrations, then API and client together |
-| `make -C server test` | Backend tests only (`make -C server help` lists the backend targets) |
-| `npm --prefix client run check` | Client checks only (`typecheck`, `lint`, `format:check`, `test`, `build`) |
-| `make -C server format` / `npm --prefix client run format` | Apply the formatters |
-| `DEMO_PASSWORD=… make -C server seed` | Demo data for local development: 2 flats, 3 accounts (`alice@`, `bob@`, `carol@demo.gobiloc.test`) |
-| `make -C server audit` | `pip-audit` on the backend requirements |
-| `make -C server probe` | Access check: lists the `/flat/<id>/` routes a non-member can use. Writes nothing (rolled back); not part of `make check` |
+| `make check` | Every check CI runs, backend then client. Run it before opening a pull request |
+| `make help` | Lists the other targets |
 
-Ruff also runs as a pre-commit hook:
-`server/.venv/bin/pre-commit install --config server/.pre-commit-config.yaml`.
+The lists live in the Makefiles and are not copied here: `make help` for the root,
+`make -C server help` for the backend, the `scripts` of `client/package.json` for the client.
+[Getting started](docs/getting-started.md#commands) says how to call them.
 
 ## Documentation
 
 The details are in [`docs/`](docs/README.md):
 
-- [Getting started](docs/getting-started.md): step-by-step setup, every command, where things are.
+- [Getting started](docs/getting-started.md): step-by-step setup, how to call the commands, the map of the folders.
 - [Architecture](docs/architecture.md): data model, JWT authentication, per-flat isolation rule.
 - [API reference](docs/api.md): every route, with its fields and errors.
 - [Deployment](docs/deployment.md): CI, environment variables, Docker, what is missing before going live.

@@ -39,19 +39,14 @@
 
 ## Checks
 
-Use the npm scripts of `client/package.json`:
-
-- `npm --prefix client run typecheck`: TypeScript.
-- `npm --prefix client run lint`: ESLint (`eslint .`, config in `client/eslint.config.mjs`).
-- `npm --prefix client run format:check`: Biome (fix with `npm --prefix client run format`).
-- `npm --prefix client run i18n:check`: the catalogs against each other and against the code
-  (missing, extra and unused keys, variables and tags; `docs/i18n.md`, "Checks").
-- `npm --prefix client run test`: Jest, tests in `client/__test__/`. The coverage it
-  prints counts every source file of the client, tested or not, except `components/ui/`.
-  A test mocks the API at the service or at the client (`jest.mock("@/api/services/…")`,
-  an axios adapter), never the network.
-- `npm --prefix client run build`: the Next.js build.
-- `npm --prefix client run check` runs them all, like CI.
+- `npm --prefix client run check` runs every client check, like CI. Its parts are the
+  `scripts` of `client/package.json`: run one alone with `npm --prefix client run <script>`.
+- Biome: fix with `npm --prefix client run format`.
+- The i18n check compares the catalogs with each other and with the code (missing, extra and
+  unused keys, variables and tags; `docs/i18n.md`, "Checks").
+- Jest: tests in `client/__test__/`. The coverage it prints counts every source file of the
+  client, tested or not, except `components/ui/`. A test mocks the API at the service or at
+  the client (`jest.mock("@/api/services/…")`, an axios adapter), never the network.
 
 ## Generated code
 

@@ -123,55 +123,26 @@ the admin, log out and log in again.
 
 ## Commands
 
-### From the root (`Makefile`)
+Three entry points, from the root:
 
 | Command | What it does |
 |---|---|
-| `make help` | Lists the targets |
-| `make install` | Installs the backend and client dependencies |
 | `make dev` | Database, migrations, then the API on port 8000 and the client on port 3000 |
-| `make db` | Starts the database only, unless one is already listening |
 | `make check` | Every check CI runs: backend first, then client |
-| `make check-server` | Backend checks only |
-| `make check-client` | Client checks only |
+| `make help` | Lists the targets of the root `Makefile` |
 
-### Backend (`server/Makefile`)
+The full lists are not copied here: each tool prints its own.
 
-Run them as `make -C server <target>`, or as `make <target>` from `server/`.
+- **Root** (`Makefile`): `make help`.
+- **Backend** (`server/Makefile`): `make -C server help`. Run a target as
+  `make -C server <target>`, or as `make <target>` from `server/`. `make check-server` runs
+  its `check` target.
+- **Client** (`client/package.json`, `scripts`): run a script as
+  `npm --prefix client run <script>`, or as `npm run <script>` from `client/`.
+  `make check-client` runs its `check` script.
 
-| Target | What it does |
-|---|---|
-| `help` | Lists the targets |
-| `install` | Creates `.venv` and installs the requirements |
-| `lint` | Ruff: lint and check the format |
-| `format` | Ruff: apply safe fixes and format |
-| `wait-db` | Waits until the database of `.env` accepts connections (30 seconds at most) |
-| `migrate` | Applies the migrations |
-| `migrations-check` | Fails when a model change has no migration |
-| `test` | Runs the test suite. Needs the database of `.env` |
-| `run` | Starts the development server on <http://localhost:8000> |
-| `seed` | Creates the demo data: 2 flats, 3 accounts. Needs `DEMO_PASSWORD` |
-| `probe` | Access check: lists the `/flat/<id>/` routes a member of another flat can use. Rolled back, writes nothing. Not part of `check` |
-| `check` | `lint`, `migrations-check` and `test` |
-
-Other Django commands go through the virtual environment, for example
-`server/.venv/bin/python server/manage.py makemigrations`.
-
-### Client (`client/package.json`)
-
-Run them as `npm --prefix client run <script>`, or as `npm run <script>` from `client/`.
-
-| Script | What it does |
-|---|---|
-| `dev` | Next.js development server on <http://localhost:3000> |
-| `build` | Production build |
-| `start` | Serves the production build |
-| `typecheck` | TypeScript, without output files |
-| `lint` | ESLint (`eslint .`, config in `eslint.config.mjs`) |
-| `format` | Biome: fix and format |
-| `format:check` | Biome: check only, as CI does |
-| `test` | Jest |
-| `check` | `typecheck`, `lint`, `format:check`, `test` and `build`, in that order |
+The backend tests need the database of `server/.env`. Other Django commands go through the
+virtual environment, for example `server/.venv/bin/python server/manage.py makemigrations`.
 
 ## Pre-commit
 

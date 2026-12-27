@@ -42,15 +42,13 @@ on every method. `make -C server probe` replays these probes on all the routes.
 
 ## Commands
 
-- `make check`: every check CI runs (Ruff, migrations check, backend tests, type check, ESLint,
-  Biome, i18n check, Jest, client build). Run it before saying a change is done. Parts: `make check-server`,
-  `make check-client`.
+- `make check`: every check CI runs, backend then client. Run it before saying a change is
+  done. Parts: `make check-server`, `make check-client`.
 - `make dev`: database, migrations, API on :8000, client on :3000. Needs `server/.env`
   (`cp server/.env.example server/.env`) with `DEBUG=True`: it is `False` by default, which
   turns on the HTTPS redirect.
-- `make -C server help` lists the backend targets (`lint`, `format`, `test`,
-  `migrations-check`, `seed`, `probe`, `error-codes`); `client/package.json` holds the client
-  scripts.
+- `make help` lists the root targets, `make -C server help` the backend targets;
+  `client/package.json` holds the client scripts. The lists are not copied in the docs.
 - The backend tests need the database of `server/.env`.
 
 Use these scripts rather than ad-hoc commands; when a step is missing, add it as a target or a
