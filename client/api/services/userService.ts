@@ -1,3 +1,4 @@
+import { apiErrorFields } from "@/api/apiError";
 import { AppError } from "@/i18n/errors";
 import type { UserType } from "@/types/UserType";
 import apiClient from "@/utils/api";
@@ -30,7 +31,10 @@ export const updateProfile = async (
 		const response = await apiClient.patch(`/user/${userId}/`, profile);
 		return response.data;
 	} catch (error) {
-		if (isAxiosError(error) && error.response?.data?.username) {
+		if (
+			isAxiosError(error) &&
+			apiErrorFields(error.response?.data).includes("username")
+		) {
 			throw new AppError("profileUsernameTaken");
 		}
 		throw new AppError("profileSaveFailed");

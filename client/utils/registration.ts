@@ -1,3 +1,4 @@
+import { apiErrorFields } from "@/api/apiError";
 import type { ErrorKey } from "@/i18n/errors";
 import { isAxiosError } from "axios";
 
@@ -33,22 +34,23 @@ export const registrationError = (error: unknown): ErrorKey => {
 		return "serverUnreachable";
 	}
 	const { status, data } = error.response;
+	const refused = apiErrorFields(data);
 	if (status === 429) {
 		return "tooManyAttempts";
 	}
-	if (status === 409 && data?.email) {
+	if (status === 409 && refused.includes("email")) {
 		return "emailTaken";
 	}
-	if (status === 409 && data?.username) {
+	if (status === 409 && refused.includes("username")) {
 		return "usernameTaken";
 	}
-	if (data?.password) {
+	if (refused.includes("password")) {
 		return "passwordRefused";
 	}
-	if (data?.email) {
+	if (refused.includes("email")) {
 		return "emailRefused";
 	}
-	if (data?.username) {
+	if (refused.includes("username")) {
 		return "usernameRefused";
 	}
 	return "registrationFailed";
