@@ -167,57 +167,60 @@ twice.
 
 ## Plan
 
-Ten issues, in the order they can be done. Each is small enough for one pull request.
+Ten steps, in the order they can be done. Each is small enough for one pull request. Eight have
+their own issue; two are part of issues Elsa opened on a wider subject (#174, #175).
 
 ### Build the option
 
-1. **Add writing-style variants to the i18n loader.**
+1. **Add writing-style variants to the i18n loader** (#176).
    Done when: `config.ts` declares which locales have an `inclusive` variant;
    `getMessages(locale, style)` merges the overlay over the base; the layout reads a `writing`
    cookie; tests cover the merge and the fallback; a test fails when an overlay holds a key that
    is not in the base, or changes its variables or tags. No visible change (the overlay is
    empty).
-2. **Add the writing-style switch.**
+2. **Add the writing-style switch** (#177).
    Done when: a switch sits next to the language switch (login page, profile, desktop footer),
    only for a language that has a variant; it writes the cookie and the page renders again; its
    labels exist in both languages; a test covers it.
-3. **Save the language and the writing style in the account.**
+3. **Save the language and the writing style in the account** (#178).
    Done when: the user has `language` and `writing_style` fields (migration, serializer,
    `docs/api.md`); the client sets the cookies from them at login and saves a change of either
    switch; a logged-out visitor keeps working with the cookies alone; tests on both sides.
 
 ### Migrate the interface
 
-4. **Clean the French base texts.**
+4. **Clean the French base texts** (#179 for the neutral rewording; typography and vocabulary
+   in #174).
    Done when: apostrophes are `’` everywhere; one word per thing ("colocation", "liste",
    "tâche", "pseudo", "e-mail"); "À propos" has its accent; gendered texts that have a natural
    neutral wording are reworded. The end-to-end test and the unit tests follow.
-5. **Write the French inclusive overlay.**
+5. **Write the French inclusive overlay** (#180).
    Done when: every remaining gendered text of the base has its inclusive form in
    `fr/inclusive/`; someone who writes inclusive French has read them; the choice of forms is
-   written down (issue 7).
-6. **Format amounts by locale.**
+   written down (step 7).
+6. **Format amounts by locale** (part of #175).
    Done when: amounts are formatted with the locale ("40,00 €" in French, "€40.00" in English)
    in one helper, not with `toFixed` in components.
-7. **Write the writing guide.**
+7. **Write the writing guide** (part of #174).
    Done when: `docs/i18n.md` says how to write a text for Gobiloc: tone (tu / vous), neutral
    first, which inclusive forms are used, the glossary French ↔ English, and that a new text is
    added to every language.
 
 ### Migrate the API
 
-8. **Return a code with every API error.**
+8. **Return a code with every API error** (#181).
    Done when: one exception handler gives the shape of decision 8 to every error; every
    `ValidationError`, `PermissionDenied` and `NotFound` of the project has a code; the codes are
    listed in one module and in `docs/api.md`; tests check the shape on each kind of error.
-9. **Translate API error codes in the client.**
+9. **Translate API error codes in the client** (#182).
    Done when: `handleError` reads `code` and `errors[].code` and maps them to keys of the
    `errors` namespace, in both languages; `registrationError` and the profile service no longer
    guess from the status and the field names; an unknown code falls back to the message of the
    status.
-10. **Check that every API code has a translation.**
+10. **Check that every API code has a translation** (#183; the checks on translation keys
+    themselves are #184).
     Done when: a test (or a CI step) reads the list of codes of the API and fails when the client
     table misses one.
 
-Issues 1, 2, 4, 6 and 8 do not depend on each other. 5 needs 1 and 4; 3 needs 2; 9 needs 8; 10
-needs 9.
+Steps 1, 4, 6 and 8 do not depend on each other. 2 needs 1; 5 needs 1 and 4; 3 needs 2; 9 needs
+8; 10 needs 9.
