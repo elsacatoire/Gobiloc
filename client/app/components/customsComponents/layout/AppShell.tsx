@@ -31,6 +31,8 @@ export const AppShell = ({ children }: AppShellProps) => {
 				return t("agenda");
 			case "/expense":
 				return t("budget");
+			case "/join":
+				return t("join");
 			case "/documents":
 				return t("documents");
 			case "/messages":
