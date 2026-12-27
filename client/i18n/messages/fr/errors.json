@@ -43,7 +43,7 @@
 	"updateFailed": "Erreur lors de la modification. Veuillez réessayer.",
 	"deleteFailed": "Erreur lors de la suppression. Veuillez réessayer.",
 	"todoDeleteFailed": "Erreur lors de la suppression du todo. Veuillez réessayer.",
-	"userFetchFailed": "Impossible de récupérer les données de l'utilisateur.",
+	"userFetchFailed": "Impossible de récupérer les données du compte.",
 	"accountDeleteFailed": "Erreur lors de la suppression du compte. Veuillez réessayer.",
 	"profileUsernameTaken": "Ce pseudo est déjà pris.",
 	"profileUsernameRequired": "Le pseudo ne peut pas être vide.",
