@@ -42,6 +42,7 @@
 	"payerNotInFlat": "The person who paid is not in the flat share.",
 	"currencyNotChangeable": "The currency can no longer be changed: the budget already has an expense.",
 	"currencySaveFailed": "Could not change the currency. Please try again.",
+	"urlNotHttps": "Please enter a link that starts with https://.",
 	"balanceFetchFailed": "Could not load the balances. Please try again.",
 	"listFetchFailed": "Could not load the list. Please try again.",
 	"listsFetchFailed": "Could not load the lists. Please try again.",

@@ -57,5 +57,6 @@
 	"profileSaveFailed": "Impossible d’enregistrer le profil. Réessaie.",
 	"preferencesSaveFailed": "Ton choix s’applique ici, mais n’a pas pu être enregistré dans ton compte.",
 	"currencyNotChangeable": "La devise ne peut plus être modifiée\u00a0: le budget a déjà une dépense.",
-	"currencySaveFailed": "Impossible de modifier la devise. Réessaie."
+	"currencySaveFailed": "Impossible de modifier la devise. Réessaie.",
+	"urlNotHttps": "Saisis un lien qui commence par https://."
 }
