@@ -4,6 +4,11 @@
 	"language": {
 		"label": "Language"
 	},
+	"writing": {
+		"label": "Writing style",
+		"standard": "Standard",
+		"inclusive": "Inclusive"
+	},
 	"titles": {
 		"lists": "Lists",
 		"login": "Log in",

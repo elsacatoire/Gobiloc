@@ -4,6 +4,7 @@ import { handleError } from "@/api/handleError";
 import { leaveFlat } from "@/api/services/flatService";
 import { deleteAccount, fetchCurrentUser } from "@/api/services/userService";
 import { LanguageSwitch } from "@/app/components/customsComponents/settings/LanguageSwitch";
+import { WritingStyleSwitch } from "@/app/components/customsComponents/settings/WritingStyleSwitch";
 import AuthContext from "@/context/AuthContext";
 import type { ErrorKey } from "@/i18n/errors";
 import isAuth from "@/utils/auth/isAuth";
@@ -146,8 +147,9 @@ const ProfilePage: React.FC = () => {
 					)}
 
 					<Card>
-						<CardContent className="p-6">
+						<CardContent className="flex flex-col gap-3 p-6">
 							<LanguageSwitch className="justify-center" />
+							<WritingStyleSwitch className="justify-center" />
 						</CardContent>
 					</Card>
 

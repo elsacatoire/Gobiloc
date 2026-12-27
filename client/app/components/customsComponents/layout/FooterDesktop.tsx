@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
 import { LanguageSwitch } from "../settings/LanguageSwitch";
+import { WritingStyleSwitch } from "../settings/WritingStyleSwitch";
 
 export function FooterDesktop() {
 	const t = useTranslations("common.footer");
@@ -26,6 +27,7 @@ export function FooterDesktop() {
 			</div>
 			<div className="flex items-center gap-4">
 				<LanguageSwitch />
+				<WritingStyleSwitch />
 				{footerLinks.map((link) => (
 					<Link
 						key={link.key}
