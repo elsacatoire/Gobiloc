@@ -19,6 +19,8 @@
 - The message of an API error comes from its code, through the table `apiErrorKeys`
   (`client/api/apiError.ts`): `throw new AppError(apiErrorKey(error) ?? "<fallbackKey>")`.
   Never choose a message from the status, from the name of a field or from `detail`.
+  Every code of the API has an entry in the table: a Jest test compares it with
+  `server/api/error_codes.json`.
 
 ## Texts
 
