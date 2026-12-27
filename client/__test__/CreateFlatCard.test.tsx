@@ -34,6 +34,7 @@ describe("CreateFlatCard", () => {
 		expect(createFlatMock).toHaveBeenCalledWith({
 			name: "Rue Malbec",
 			description: "Trois chambres",
+			currency: "EUR",
 		});
 	});
 
@@ -48,7 +49,45 @@ describe("CreateFlatCard", () => {
 		expect(createFlatMock).toHaveBeenCalledWith({
 			name: "Rue Malbec",
 			description: null,
+			currency: "EUR",
 		});
+	});
+
+	it("lets the user choose the currency of the budget", async () => {
+		createFlatMock.mockResolvedValue({ id: 7, name: "Rue Malbec" });
+		renderWithIntl(<CreateFlatCard />);
+
+		const select = screen.getByLabelText("Devise du budget");
+		expect(select).toHaveValue("EUR");
+		expect(
+			screen.getByRole("option", { name: "CHF – franc suisse" }),
+		).toBeInTheDocument();
+		expect(screen.getAllByRole("option")).toHaveLength(5);
+
+		fill("Nom de la colocation", "Rue Malbec");
+		fill("Devise du budget", "CHF");
+		submit();
+
+		await waitFor(() =>
+			expect(createFlatMock).toHaveBeenCalledWith({
+				name: "Rue Malbec",
+				description: null,
+				currency: "CHF",
+			}),
+		);
+	});
+
+	it("warns, before the flat is created, that the currency cannot be changed", () => {
+		renderWithIntl(<CreateFlatCard />);
+
+		const warning = screen.getByText(
+			"La devise ne pourra plus être modifiée une fois la colocation créée. Pour utiliser une autre devise, il faudra ouvrir un nouveau budget.",
+		);
+		expect(warning).toBeVisible();
+		expect(
+			screen.getByLabelText("Devise du budget"),
+		).toHaveAccessibleDescription(warning.textContent ?? "");
+		expect(createFlatMock).not.toHaveBeenCalled();
 	});
 
 	it("asks for a name and sends nothing without one", () => {

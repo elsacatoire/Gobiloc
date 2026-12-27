@@ -6,6 +6,9 @@
 		"title": "Create a flat share",
 		"nameLabel": "Flat share name",
 		"descriptionLabel": "Description (optional)",
+		"currencyLabel": "Budget currency",
+		"currencyOption": "{code} – {name}",
+		"currencyWarning": "The currency cannot be changed once the flat share is created. To use another currency, a new budget will have to be opened.",
 		"submit": "Create the flat share"
 	},
 	"manageFlat": {

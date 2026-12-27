@@ -6,6 +6,9 @@
 		"title": "Créer une colocation",
 		"nameLabel": "Nom de la colocation",
 		"descriptionLabel": "Description (facultatif)",
+		"currencyLabel": "Devise du budget",
+		"currencyOption": "{code} – {name}",
+		"currencyWarning": "La devise ne pourra plus être modifiée une fois la colocation créée. Pour utiliser une autre devise, il faudra ouvrir un nouveau budget.",
 		"submit": "Créer la colocation"
 	},
 	"manageFlat": {
