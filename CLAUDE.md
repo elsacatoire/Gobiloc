@@ -64,7 +64,8 @@ script.
 - Never commit `.env` files or secrets. Never print a secret value (in chat, in a log, in a
   test). A new variable goes in `.env.example` with an empty value.
 - Details by area: `.claude/rules/backend.md`, `.claude/rules/frontend.md`,
-  `.claude/rules/writing.md` (how to write an interface text).
+  `.claude/rules/writing.md` (how to write an interface text), `.claude/rules/lexicon.md` (the
+  word for each thing, in French and English).
 - When you learn something reusable, add it to `.claude/rules/lessons/<stack>.md`.
 
 ## Skills
