@@ -91,7 +91,11 @@ describe("RegisterCard", () => {
 		post.mockRejectedValue(
 			new AxiosError("Conflict", "ERR_BAD_REQUEST", undefined, undefined, {
 				status: 409,
-				data: { email: ["taken"] },
+				data: {
+					code: "validation_error",
+					detail: "Invalid input.",
+					errors: [{ field: "email", code: "email_taken", detail: "" }],
+				},
 			} as AxiosResponse),
 		);
 

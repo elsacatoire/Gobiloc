@@ -3,6 +3,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from api.models import Budget, Expense, FlatShare, Task, Todo, User
+from api.tests.helpers import field_codes
 
 
 class ExpenseAndTaskRulesTest(APITestCase):
@@ -57,7 +58,7 @@ class ExpenseAndTaskRulesTest(APITestCase):
         response = self._post_expense(user=self.outsider.pk)
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("user", response.data)
+        self.assertEqual(field_codes(response), [("user", "payer_not_in_flat")])
         self.assertEqual(Expense.objects.count(), 0)
 
     def test_negative_and_zero_amounts_are_refused(self):
@@ -66,7 +67,7 @@ class ExpenseAndTaskRulesTest(APITestCase):
                 response = self._post_expense(amount=amount)
 
                 self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-                self.assertIn("amount", response.data)
+                self.assertEqual(field_codes(response), [("amount", "min_value")])
 
         self.assertEqual(Expense.objects.count(), 0)
 

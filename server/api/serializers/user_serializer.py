@@ -5,6 +5,7 @@ from django.core import exceptions
 from rest_framework import serializers
 from rest_framework.serializers import ModelSerializer
 
+from api.errors import ErrorCode, password_errors
 from api.models.user_model import User
 
 
@@ -41,7 +42,8 @@ class UserSerializer(ModelSerializer):
     def validate(self, attrs):
         if self.instance is not None and "password" in attrs:
             raise serializers.ValidationError(
-                {"password": "Use the change-password route to change a password."}
+                {"password": "Use the change-password route to change a password."},
+                code=ErrorCode.PASSWORD_CHANGE_NOT_ALLOWED,
             )
         return attrs
 
@@ -55,7 +57,7 @@ class UserSerializer(ModelSerializer):
             validate_password(validated_data["password"], user=user)
 
         except exceptions.ValidationError as e:
-            raise exceptions.ValidationError({"password": e.messages}) from e
+            raise serializers.ValidationError({"password": password_errors(e)}) from e
 
         user.set_password(validated_data["password"])
         user.save()
@@ -76,14 +78,17 @@ class ChangePasswordSerializer(serializers.Serializer):
 
     def validate_current_password(self, value):
         if not self.context["request"].user.check_password(value):
-            raise serializers.ValidationError("The current password is wrong.")
+            raise serializers.ValidationError(
+                "The current password is wrong.",
+                code=ErrorCode.CURRENT_PASSWORD_WRONG,
+            )
         return value
 
     def validate_new_password(self, value):
         try:
             validate_password(value, user=self.context["request"].user)
         except exceptions.ValidationError as e:
-            raise serializers.ValidationError(e.messages) from e
+            raise serializers.ValidationError(password_errors(e)) from e
         return value
 
     def save(self, **kwargs):

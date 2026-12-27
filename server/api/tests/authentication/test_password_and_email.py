@@ -3,6 +3,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from api.models import User
+from api.tests.helpers import field_codes
 
 PASSWORD = "a-Long-enough-passphrase-42"
 NEW_PASSWORD = "another-Long-passphrase-77"
@@ -32,7 +33,9 @@ class PasswordAndEmailTest(APITestCase):
         response = self.client.patch(self.detail_url, {"password": "a"}, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("password", response.data)
+        self.assertEqual(
+            field_codes(response), [("password", "password_change_not_allowed")]
+        )
         self.assertEqual(
             self._login("carol@test.com", PASSWORD).status_code, status.HTTP_200_OK
         )
@@ -82,13 +85,19 @@ class PasswordAndEmailTest(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("current_password", response.data)
+        self.assertEqual(
+            field_codes(response), [("current_password", "current_password_wrong")]
+        )
         self.assertTrue(User.objects.get(pk=self.user.pk).check_password(PASSWORD))
 
     def test_change_password_applies_the_password_validators(self):
         self.client.force_authenticate(user=self.user)
 
-        for weak in ("a", "12345678", "password"):
+        for weak, code in (
+            ("a", "password_too_short"),
+            ("12345678", "password_entirely_numeric"),
+            ("password", "password_too_common"),
+        ):
             with self.subTest(new_password=weak):
                 response = self.client.post(
                     self.change_url,
@@ -97,7 +106,7 @@ class PasswordAndEmailTest(APITestCase):
                 )
 
                 self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-                self.assertIn("new_password", response.data)
+                self.assertIn(("new_password", code), field_codes(response))
 
     def test_change_password_of_another_user_is_not_found(self):
         self.client.force_authenticate(user=self.other)
@@ -135,7 +144,7 @@ class PasswordAndEmailTest(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("email", response.data)
+        self.assertEqual(field_codes(response), [("email", "email_taken")])
 
 
 class ProfileUpdateTest(APITestCase):

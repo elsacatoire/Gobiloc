@@ -8,10 +8,15 @@ const valid = {
 	consent: true,
 };
 
-const refused = (status: number, data: unknown) =>
+// An answer of the API that refuses these fields.
+const refused = (status: number, fields: string[]) =>
 	new AxiosError("refused", "ERR_BAD_REQUEST", undefined, undefined, {
 		status,
-		data,
+		data: {
+			code: "validation_error",
+			detail: "Invalid input.",
+			errors: fields.map((field) => ({ field, code: "invalid", detail: "" })),
+		},
 	} as AxiosResponse);
 
 describe("checkRegistration", () => {
@@ -37,16 +42,12 @@ describe("checkRegistration", () => {
 
 describe("registrationError", () => {
 	it("has its own message for a duplicate email and a duplicate name", () => {
-		expect(registrationError(refused(409, { email: ["taken"] }))).toBe(
-			"emailTaken",
-		);
-		expect(registrationError(refused(409, { username: ["taken"] }))).toBe(
-			"usernameTaken",
-		);
+		expect(registrationError(refused(409, ["email"]))).toBe("emailTaken");
+		expect(registrationError(refused(409, ["username"]))).toBe("usernameTaken");
 	});
 
 	it("explains a password refused by the server", () => {
-		expect(registrationError(refused(400, { password: ["too common"] }))).toBe(
+		expect(registrationError(refused(400, ["password"]))).toBe(
 			"passwordRefused",
 		);
 	});

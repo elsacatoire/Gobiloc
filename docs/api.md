@@ -4,6 +4,7 @@ The routes of the Django REST API, checked against `server/gobiloc/urls.py`, the
 `server/api/views/` and the serializers in `server/api/serializers/`.
 
 - [Conventions](#conventions)
+- [Errors](#errors)
 - [Route list](#route-list)
 - [Authentication](#authentication)
 - [Rate limits](#rate-limits)
@@ -28,27 +29,99 @@ The routes of the Django REST API, checked against `server/gobiloc/urls.py`, the
 - **Ids in paths.** `{flat_id}`, `{todo_id}`, `{budget_id}` and `{id}` are integer primary
   keys.
 
-Errors shared by all protected routes:
+## Errors
 
-| Case | Status | Body |
+Every error answer has the same shape, built by one exception handler
+(`exception_handler` in `server/api/errors.py`, set as `EXCEPTION_HANDLER`):
+
+```json
+{
+  "code": "validation_error",
+  "detail": "Invalid input.",
+  "errors": [
+    { "field": "email", "code": "email_taken", "detail": "user with this email already exists." }
+  ]
+}
+```
+
+| Key | Content |
+|---|---|
+| `code` | The kind of error. The contract with the client: lower snake case, never renamed once released |
+| `detail` | An English sentence for developers and logs. Its wording can change; the client never shows it |
+| `errors` | The reasons of a refused input, one entry per field and per reason. Empty for the other kinds of error |
+| `errors[].field` | The name of the field (`items.0.name` for a nested one), or `null` when the reason is not about one field |
+| `errors[].code` | The reason, a code of the second table below |
+| `errors[].detail` | An English sentence, as above |
+
+The codes are the `ErrorCode` enumeration of `server/api/errors.py`. A code that is not in it
+never leaves the API: the handler replaces it with the generic code of its kind
+(`permission_denied`, `not_found`, `authentication_failed`, `invalid` for a field...). A test
+fails when a code is missing from this page.
+
+Kinds of error (`code`):
+
+| Code | Status | Case |
 |---|---|---|
-| No `Authorization` header | 401 | `{"detail": "Authentication credentials were not provided."}` |
-| Invalid or expired access token | 401 | `detail` is `"Given token not valid for any token type"`, with `code` and `messages` |
-| Validation error | 400 | One key per field, each with a list of messages, for example `{"name": ["This field is required."]}` |
-| Rate limit reached, on the [limited routes](#rate-limits) | 429 | `detail` message, and a `Retry-After` header |
+| `validation_error` | 400, 409 | The input is refused: `errors` says why. 409 at registration when the username or the e-mail is taken |
+| `parse_error` | 400 | The body is not valid JSON |
+| `not_authenticated` | 401 | No `Authorization` header |
+| `token_not_valid` | 401 | Invalid or expired access token, or invalid, expired or blacklisted refresh token |
+| `no_active_account` | 401 | Wrong e-mail or password at login |
+| `authentication_failed` | 401 | Any other refused authentication (malformed header, deleted or inactive user) |
+| `not_flat_member` | 403 | The flat of the path exists but the user is not a member, or has no flat |
+| `permission_denied` | 403 | Any other refused access |
+| `flat_not_found` | 404 | The flat of the path does not exist |
+| `not_found` | 404 | The object or a parent named in the path does not exist (or is in another flat), or no route matches the path |
+| `method_not_allowed` | 405 | The route does not accept this method |
+| `not_acceptable` | 406 | The `Accept` header asks for a format the API does not have |
+| `unsupported_media_type` | 415 | The body is not JSON (nor a form) |
+| `throttled` | 429 | Rate limit reached, on the [limited routes](#rate-limits). Comes with a `Retry-After` header |
+| `server_error` | 500 | A bug of the server |
+
+`not_found` for a path that matches no route and `server_error` are answered by Django, not by
+a view: with `DEBUG=True` Django shows its debug page instead.
+
+Reasons of a validation error (`errors[].code`):
+
+| Code | Field | Case |
+|---|---|---|
+| `required` | any | The field is missing |
+| `blank` | any | The field is an empty string |
+| `null` | any | The field is `null` |
+| `max_length`, `min_length` | any | The text is too long or too short |
+| `max_value`, `min_value` | any | The number is too big or too small (an expense `amount` under `0.01`) |
+| `invalid_choice` | any | The value is not one of the choices (`avatar`) |
+| `does_not_exist` | any | The id names no object (`user`, `category`) |
+| `unique` | any | The value is already used (see `email_taken` and `username_taken` for accounts) |
+| `invalid` | any | Any other refused value: wrong type, wrong format |
+| `empty_body` | `null` | `PATCH` of a task with an empty body |
+| `email_taken` | `email` | Another account has this e-mail |
+| `username_taken` | `username` | Another account has this username |
+| `password_too_short` | `password`, `new_password` | Fewer than 8 characters |
+| `password_too_common` | `password`, `new_password` | In the list of common passwords |
+| `password_entirely_numeric` | `password`, `new_password` | Digits only |
+| `password_too_similar` | `password`, `new_password` | Too close to the username or the e-mail |
+| `password_change_not_allowed` | `password` | `password` sent to `PUT` or `PATCH /user/{id}/`: use the change-password route |
+| `current_password_wrong` | `current_password` | Wrong current password on the change-password route |
+| `already_in_flat` | `null` | The user creates or joins a flat while being in one |
+| `invitation_invalid` | `invitation_code` | No invitation with this code, or no code sent |
+| `invitation_expired` | `invitation_code` | The invitation is older than 7 days |
+| `payer_not_in_flat` | `user` | The payer of an expense is not a member of the flat |
+
+In the rest of this page, an error is written as its status and its code; a validation error
+as `field: code`.
+
+Errors shared by all protected routes: `not_authenticated` and `token_not_valid` (401).
 
 Errors shared by the routes nested under `/flat/{flat_id}/` (create-invite, todo, task,
 budget, expense). The permission `IsFlatMember` (`server/api/permissions.py`) runs before
 every action, reads and writes alike:
 
-| Case | Status | Body |
+| Case | Status | Code |
 |---|---|---|
-| The flat does not exist | 404 | `{"detail": "No flat share with this ID."}` |
-| The flat exists but the user is not a member, or has no flat | 403 | `{"detail": "You are not a member of this flat."}` |
-| A parent named in the path (`{todo_id}`, `{budget_id}`) is not in this flat | 404 | |
-
-The wording of the other 404 `detail` messages belongs to Django REST Framework and changes
-between releases. Rely on the status code.
+| The flat does not exist | 404 | `flat_not_found` |
+| The flat exists but the user is not a member, or has no flat | 403 | `not_flat_member` |
+| A parent named in the path (`{todo_id}`, `{budget_id}`) is not in this flat | 404 | `not_found` |
 
 The rule behind these checks is in [Per-flat isolation](architecture.md#per-flat-isolation).
 
@@ -123,11 +196,11 @@ has no flat), plus the standard `token_type`, `exp`, `iat` and `jti`.
 
 Errors:
 
-| Case | Status | Body |
+| Case | Status | Code |
 |---|---|---|
-| `email` or `password` missing | 400 | `{"email": ["This field is required."]}` (one key per missing field) |
-| Wrong credentials | 401 | `{"detail": "No active account found with the given credentials"}` |
-| Too many requests | 429 | See [Rate limits](#rate-limits) |
+| `email` or `password` missing | 400 | `validation_error`, with `email: required` (one entry per missing field) |
+| Wrong credentials | 401 | `no_active_account` |
+| Too many requests | 429 | `throttled`. See [Rate limits](#rate-limits) |
 
 The e-mail is compared without case: it is trimmed and lower-cased before the check, as it is
 at registration.
@@ -148,8 +221,8 @@ Response, 200: `access` and `refresh`. Because of `ROTATE_REFRESH_TOKENS`, the r
 new refresh token. Because of `BLACKLIST_AFTER_ROTATION`, the refresh token that was sent is
 blacklisted and cannot be used again.
 
-Errors: 400 when `refresh` is missing, 401 when the refresh token is invalid, expired or
-blacklisted.
+Errors: 400 (`refresh: required`) when `refresh` is missing, 401 (`token_not_valid`) when the
+refresh token is invalid, expired or blacklisted.
 
 ### POST /api/v1/token/logout/
 
@@ -164,8 +237,8 @@ Request:
 
 Response, 200, with an empty JSON object.
 
-Errors: 400 when `refresh` is missing, 401 when the refresh token is invalid, expired or
-already blacklisted.
+Errors: 400 (`refresh: required`) when `refresh` is missing, 401 (`token_not_valid`) when the
+refresh token is invalid, expired or already blacklisted.
 
 The access token is not revoked: it stays valid until it expires, 15 minutes at most. The
 client calls this route when the user logs out, then deletes its stored tokens.
@@ -185,8 +258,8 @@ Five limits protect the routes that accept guesses. They are declared in
 
 Every request to the route counts, successful or not.
 
-Over a limit, the response is 429 with a `Retry-After` header (seconds to wait) and a `detail`
-message.
+Over a limit, the response is 429 with a `Retry-After` header (seconds to wait) and the code
+`throttled`.
 
 A rate is written `<number>/<sec|min|hour|day>`, for example `20/min`. The other routes,
 refresh and logout included, have no limit.
@@ -240,22 +313,18 @@ The e-mail is trimmed and stored in lower case.
 
 Errors:
 
-| Case | Status | Body |
+| Case | Status | `errors` (`field: code`) |
 |---|---|---|
-| Too many registrations from one address | 429 | See [Rate limits](#rate-limits) |
-| A field is missing | 400 | `{"username": ["This field is required."]}` |
-| A field is an empty string | 400 | `{"username": ["This field may not be blank."]}` |
-| Username already taken | 409 | `{"username": ["A user with that username already exists."]}` |
-| E-mail already taken | 409 | `{"email": ["user with this email already exists."]}` |
-| Password rejected | 400 | `{"password": [...]}` with one or more of the messages below |
+| Too many registrations from one address | 429 | None: the code is `throttled`. See [Rate limits](#rate-limits) |
+| A field is missing | 400 | `username: required` |
+| A field is an empty string | 400 | `username: blank` |
+| Username already taken | 409 | `username: username_taken` |
+| E-mail already taken | 409 | `email: email_taken` |
+| Password rejected | 400 | `password:` one or more of the password codes below |
 
-Password messages, from the four validators of `AUTH_PASSWORD_VALIDATORS`:
-
-- `The password is too similar to the username.`
-- `The password is too similar to the email.`
-- `This password is too short. It must contain at least 8 characters.`
-- `This password is too common.`
-- `This password is entirely numeric.`
+Password codes, from the four validators of `AUTH_PASSWORD_VALIDATORS`:
+`password_too_similar` (to the username or the e-mail), `password_too_short` (fewer than 8
+characters), `password_too_common` and `password_entirely_numeric`.
 
 ### GET /api/v1/user/
 
@@ -271,15 +340,13 @@ other id returns 404.
   trimmed and lower-cased.
 - `DELETE` returns 204.
 
-`password` cannot be changed here. A `PATCH` or `PUT` that holds `password` returns 400:
-
-```json
-{ "password": ["Use the change-password route to change a password."] }
-```
+`password` cannot be changed here. A `PATCH` or `PUT` that holds `password` returns 400 with
+`password: password_change_not_allowed`.
 
 `PUT` needs `username` and `email`; `PATCH` takes either.
 
-Other errors: 400 when the new username or e-mail is already taken by another user.
+Other errors: 400 when the new username or e-mail is already taken by another user
+(`username: username_taken`, `email: email_taken`).
 
 `DELETE` removes the account and answers 204. The expenses it paid stay in the budget of the
 flat, with `user` and `username` set to `null`. A flat left with no member is deleted, with
@@ -302,11 +369,11 @@ then hashed.
 
 Errors, all 400:
 
-| Case | Body |
+| Case | `errors` (`field: code`) |
 |---|---|
-| A field is missing | `{"new_password": ["This field is required."]}` |
-| Wrong current password | `{"current_password": ["The current password is wrong."]}` |
-| New password rejected | `{"new_password": [...]}` with the password messages listed under registration |
+| A field is missing | `new_password: required` |
+| Wrong current password | `current_password: current_password_wrong` |
+| New password rejected | `new_password:` one or more of the password codes listed under registration |
 
 Tokens issued before the change stay valid.
 
@@ -351,11 +418,11 @@ keep the old value, also after a refresh. `GET /user/` returns the current `flat
 
 Errors:
 
-| Case | Status | Body |
+| Case | Status | `errors` (`field: code`) |
 |---|---|---|
-| The user is already in a flat | 400 | `{"error": "User is already in a flat."}` |
-| `name` missing | 400 | `{"name": ["This field is required."]}` |
-| `name` empty | 400 | `{"name": ["This field may not be blank."]}` |
+| The user is already in a flat | 400 | `null: already_in_flat` |
+| `name` missing | 400 | `name: required` |
+| `name` empty | 400 | `name: blank` |
 
 ### GET /api/v1/flat/{id}/
 
@@ -438,10 +505,10 @@ deleted. Each call to this route also deletes all the expired invitations.
 
 Errors:
 
-| Case | Status |
-|---|---|
-| The flat does not exist | 404 |
-| The user is not a member of this flat, or has no flat | 403 |
+| Case | Status | Code |
+|---|---|---|
+| The flat does not exist | 404 | `flat_not_found` |
+| The user is not a member of this flat, or has no flat | 403 | `not_flat_member` |
 
 ### POST /api/v1/accept-invite/
 
@@ -461,12 +528,12 @@ This route is rate limited, per address and per user. See [Rate limits](#rate-li
 
 Errors:
 
-| Case | Status | Body |
+| Case | Status | `errors` (`field: code`) |
 |---|---|---|
-| The user is already in a flat | 400 | `{"error": "User is already in a flat share"}` |
-| No invitation with this code, or no code sent | 400 | `{"error": "Invalid invitation code"}` |
-| The invitation is older than 7 days. It is deleted | 400 | `{"error": "Invitation expired"}` |
-| Too many requests | 429 | See [Rate limits](#rate-limits) |
+| The user is already in a flat | 400 | `null: already_in_flat` |
+| No invitation with this code, or no code sent | 400 | `invitation_code: invitation_invalid` |
+| The invitation is older than 7 days. It is deleted | 400 | `invitation_code: invitation_expired` |
+| Too many requests | 429 | None: the code is `throttled`. See [Rate limits](#rate-limits) |
 
 ## Checklists (todo)
 
@@ -503,7 +570,7 @@ The flat is not a field: it comes from `{flat_id}` in the path.
 Response, 200: an array of the checklists of the flat, each with its tasks. An empty array
 when there is none.
 
-Errors: the [shared errors](#conventions) of the flat routes.
+Errors: the [shared errors](#errors) of the flat routes.
 
 ### POST /api/v1/flat/{flat_id}/todo/
 
@@ -569,11 +636,11 @@ Error: 400 when `content` is missing.
 
 Errors for all the task routes, on top of the shared errors of the flat routes:
 
-| Case | Status | Body |
+| Case | Status | Code |
 |---|---|---|
-| The checklist does not exist, or is not in this flat | 404 | |
-| The task does not exist in this checklist | 404 | |
-| `PATCH` with an empty body | 400 | `{"detail": "The request body is empty."}` |
+| The checklist does not exist, or is not in this flat | 404 | `not_found` |
+| The task does not exist in this checklist | 404 | `not_found` |
+| `PATCH` with an empty body | 400 | `validation_error`, with `null: empty_body` |
 
 ## Budgets
 
@@ -653,12 +720,12 @@ Response, 201: the expense fields.
 
 Errors, on top of the shared errors of the flat routes:
 
-| Case | Status | Body |
+| Case | Status | Code, or `errors` (`field: code`) |
 |---|---|---|
-| A required field is missing or invalid | 400 | One key per field |
-| `amount` is zero or negative | 400 | `{"amount": [...]}` |
-| `user` is not a member of this flat | 400 | `{"user": ["The payer is not a member of this flat."]}` |
-| The budget does not exist, or is not in this flat | 404 | |
+| A required field is missing or invalid | 400 | One entry per field (`description: required`, `date: invalid`) |
+| `amount` is zero or negative | 400 | `amount: min_value` |
+| `user` is not a member of this flat | 400 | `user: payer_not_in_flat` |
+| The budget does not exist, or is not in this flat | 404 | `not_found` |
 
 ### DELETE /api/v1/flat/{flat_id}/budget/{budget_id}/expense/{id}/
 

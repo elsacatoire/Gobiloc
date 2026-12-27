@@ -45,6 +45,10 @@ budget_router.register(r"budget", BudgetViewSet, basename="flat-budget")
 expense_router = NestedSimpleRouter(budget_router, r"budget", lookup="budget")
 expense_router.register(r"expense", ExpenseViewSet, basename="budget-expense")
 
+# Errors raised outside a view of the API keep the shape of the API errors.
+handler404 = "api.errors.not_found"
+handler500 = "api.errors.server_error"
+
 prefix = "api/v1/"
 urlpatterns = [
     path("admin/", admin.site.urls),

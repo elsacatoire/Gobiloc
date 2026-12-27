@@ -29,6 +29,20 @@
    (list and detail), create, update, delete. Expect 403 or 404, and assert that nothing was
    written.
 
+## Errors
+
+- Every error answer has the shape `{code, detail, errors[]}`, built by the exception handler
+  of `api/errors.py`. The client translates the codes and never shows `detail`
+  (`docs/api.md`, "Errors").
+- Refuse a request by raising a DRF exception with a code of `ErrorCode`
+  (`raise ValidationError("…", code=ErrorCode.ALREADY_IN_FLAT)`), in views and serializers
+  alike. Never `return Response({"error": …}, status=400)`: it skips the handler.
+- A new code goes in `ErrorCode` and in the tables of `docs/api.md` (a test checks it). A code
+  is never renamed once released. A code that is not in `ErrorCode` is replaced by the generic
+  code of its kind before it leaves the API.
+- `detail` is an English sentence for developers. Tests assert the status and the code, not
+  the sentence.
+
 ## Ids from the request body
 
 Never trust an id from the body for ownership (`flat_share`, `user`, `budget`, `todo`):

@@ -7,6 +7,7 @@ from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
 from api.models import FlatShare, Invitation
+from api.tests.helpers import field_codes
 
 
 class AcceptInvitationIntegrationTest(APITestCase):
@@ -54,7 +55,7 @@ class AcceptInvitationIntegrationTest(APITestCase):
         response = self.client.post(self.accept_invite_url, data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data["error"], "User is already in a flat share")
+        self.assertEqual(field_codes(response), [(None, "already_in_flat")])
 
     def test_invalid_invitation_code(self):
         """Vérifie qu'un code invalide retourne une erreur 400."""
@@ -65,7 +66,9 @@ class AcceptInvitationIntegrationTest(APITestCase):
         data = {"invitation_code": "WRONG_CODE"}
         response = self.client.post(self.accept_invite_url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data["error"], "Invalid invitation code")
+        self.assertEqual(
+            field_codes(response), [("invitation_code", "invitation_invalid")]
+        )
 
     def test_expired_invitation(self):
         """Vérifie qu'une invitation plus vieille que 7 jours est considérée comme expirée."""
@@ -79,4 +82,7 @@ class AcceptInvitationIntegrationTest(APITestCase):
         data = {"invitation_code": "INVITE_123"}
         response = self.client.post(self.accept_invite_url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data["error"], "Invitation expired")
+        self.assertEqual(
+            field_codes(response), [("invitation_code", "invitation_expired")]
+        )
+        self.assertFalse(Invitation.objects.filter(code="INVITE_123").exists())

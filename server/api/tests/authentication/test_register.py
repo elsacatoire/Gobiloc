@@ -4,6 +4,8 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
+from api.tests.helpers import validation_error
+
 
 class RegisterTest(APITestCase):
     @classmethod
@@ -82,18 +84,20 @@ class RegisterTest(APITestCase):
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        response_data = response.json()
-        self.assertIn("username", response_data)
-        self.assertIn("This field may not be blank.", response_data["username"])
+        self.assertEqual(
+            response.json(),
+            validation_error(("username", "blank", "This field may not be blank.")),
+        )
 
     def test_failure_no_username(self):
         data = {"email": self.email_failure, "password": self.password}
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        response_data = response.json()
-        self.assertIn("username", response_data)
-        self.assertIn("This field is required.", response_data["username"])
+        self.assertEqual(
+            response.json(),
+            validation_error(("username", "required", "This field is required.")),
+        )
 
     def test_failure_blank_email(self):
         data = {
@@ -104,18 +108,20 @@ class RegisterTest(APITestCase):
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        response_data = response.json()
-        self.assertIn("email", response_data)
-        self.assertIn("This field may not be blank.", response_data["email"])
+        self.assertEqual(
+            response.json(),
+            validation_error(("email", "blank", "This field may not be blank.")),
+        )
 
     def test_failure_no_email(self):
         data = {"username": self.username_failure, "password": self.password}
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        response_data = response.json()
-        self.assertIn("email", response_data)
-        self.assertIn("This field is required.", response_data["email"])
+        self.assertEqual(
+            response.json(),
+            validation_error(("email", "required", "This field is required.")),
+        )
 
     def test_failure_blank_password(self):
         data = {
@@ -126,9 +132,10 @@ class RegisterTest(APITestCase):
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        response_data = response.json()
-        self.assertIn("password", response_data)
-        self.assertIn("This field may not be blank.", response_data["password"])
+        self.assertEqual(
+            response.json(),
+            validation_error(("password", "blank", "This field may not be blank.")),
+        )
 
     def test_failure_no_password(self):
         data = {
@@ -138,9 +145,10 @@ class RegisterTest(APITestCase):
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        response_data = response.json()
-        self.assertIn("password", response_data)
-        self.assertIn("This field is required.", response_data["password"])
+        self.assertEqual(
+            response.json(),
+            validation_error(("password", "required", "This field is required.")),
+        )
 
     def test_failure_username_already_taken(self):
         data = {
@@ -151,10 +159,15 @@ class RegisterTest(APITestCase):
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
 
-        response_data = response.json()
-        self.assertIn("username", response_data)
-        self.assertIn(
-            "A user with that username already exists.", response_data["username"]
+        self.assertEqual(
+            response.json(),
+            validation_error(
+                (
+                    "username",
+                    "username_taken",
+                    "A user with that username already exists.",
+                )
+            ),
         )
 
     def test_failure_email_already_taken(self):
@@ -166,9 +179,12 @@ class RegisterTest(APITestCase):
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
 
-        response_data = response.json()
-        self.assertIn("email", response_data)
-        self.assertIn("user with this email already exists.", response_data["email"])
+        self.assertEqual(
+            response.json(),
+            validation_error(
+                ("email", "email_taken", "user with this email already exists.")
+            ),
+        )
 
     def test_failure_username_in_password(self):
         data = {
@@ -179,10 +195,15 @@ class RegisterTest(APITestCase):
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        response_data = response.json()
-        self.assertIn("password", response_data)
-        self.assertIn(
-            "The password is too similar to the username.", response_data["password"]
+        self.assertEqual(
+            response.json(),
+            validation_error(
+                (
+                    "password",
+                    "password_too_similar",
+                    "The password is too similar to the username.",
+                )
+            ),
         )
 
     def test_failure_email_in_password(self):
@@ -194,10 +215,15 @@ class RegisterTest(APITestCase):
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        response_data = response.json()
-        self.assertIn("password", response_data)
-        self.assertIn(
-            "The password is too similar to the email.", response_data["password"]
+        self.assertEqual(
+            response.json(),
+            validation_error(
+                (
+                    "password",
+                    "password_too_similar",
+                    "The password is too similar to the email.",
+                )
+            ),
         )
 
     def test_failure_password_too_short(self):
@@ -209,10 +235,11 @@ class RegisterTest(APITestCase):
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        response_data = response.json()
-        self.assertIn("password", response_data)
         too_short = "This password is too short. It must contain at least 8 characters."
-        self.assertIn(too_short, response_data["password"])
+        self.assertEqual(
+            response.json(),
+            validation_error(("password", "password_too_short", too_short)),
+        )
 
     def test_failure_password_too_common(self):
         data = {
@@ -223,9 +250,12 @@ class RegisterTest(APITestCase):
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        response_data = response.json()
-        self.assertIn("password", response_data)
-        self.assertIn("This password is too common.", response_data["password"])
+        self.assertEqual(
+            response.json(),
+            validation_error(
+                ("password", "password_too_common", "This password is too common.")
+            ),
+        )
 
     def test_failure_password_entirely_numeric(self):
         data = {
@@ -236,6 +266,13 @@ class RegisterTest(APITestCase):
         response = self.client.post(self.url, data=data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        response_data = response.json()
-        self.assertIn("password", response_data)
-        self.assertIn("This password is entirely numeric.", response_data["password"])
+        self.assertEqual(
+            response.json(),
+            validation_error(
+                (
+                    "password",
+                    "password_entirely_numeric",
+                    "This password is entirely numeric.",
+                )
+            ),
+        )
