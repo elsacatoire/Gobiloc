@@ -93,7 +93,14 @@ for (const [size, viewport] of Object.entries(viewports)) {
 			await page.waitForLoadState("networkidle");
 			// Away from the button it clicked last: no hover style in the picture.
 			await page.mouse.move(0, 0);
-			await expect.soft(page).toHaveScreenshot(`${name}-${size}.png`);
+			await page.evaluate(() => document.fonts.ready);
+			// The two selects of the desktop footer are masked: Chromium does not
+			// draw the text of a native select the same way on each run (seen in
+			// CI: the same 228 pixels, on every page). The same two switches are
+			// in the picture of the welcome page, unmasked.
+			await expect.soft(page).toHaveScreenshot(`${name}-${size}.png`, {
+				mask: [page.locator("footer select")],
+			});
 		};
 
 		test("pages open to everyone", async ({ page }) => {
