@@ -16,6 +16,36 @@ export type AccountPreferences = {
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
+// Set in sessionStorage once the choices of the account have been read: the
+// account is then not asked again until the tab is closed or the user logs out.
+const READ_FLAG = "accountPreferencesRead";
+
+// True when this browser session already read the choices of the account.
+export const accountPreferencesWereRead = (): boolean => {
+	try {
+		return sessionStorage.getItem(READ_FLAG) === "1";
+	} catch {
+		return false;
+	}
+};
+
+export const markAccountPreferencesRead = () => {
+	try {
+		sessionStorage.setItem(READ_FLAG, "1");
+	} catch {
+		// No sessionStorage: the account is read again at the next load.
+	}
+};
+
+// At logout: the next login reads the account again.
+export const forgetAccountPreferencesRead = () => {
+	try {
+		sessionStorage.removeItem(READ_FLAG);
+	} catch {
+		// Nothing to forget.
+	}
+};
+
 const readCookie = (name: string): string | undefined =>
 	document.cookie
 		.split("; ")
@@ -33,8 +63,10 @@ export const writeLocaleCookie = (locale: Locale) =>
 export const writeWritingStyleCookie = (writingStyle: WritingStyle) =>
 	writeCookie(WRITING_COOKIE, writingStyle);
 
-// Copies the choices of the account to the cookies, so that a user finds
-// their language and writing style on every device. A choice the account does
+// For a logged-in user the account is the source of truth and the cookies are
+// its copy, which the server needs to render the pages. Copies the choices of
+// the account to the cookies, so that a user finds their language and writing
+// style on every device. A choice the account does
 // not have (null) or that this client does not know leaves its cookie alone:
 // the browser keeps deciding. Returns true when a cookie changed, which means
 // the page must be asked again to be rendered in the saved choices.

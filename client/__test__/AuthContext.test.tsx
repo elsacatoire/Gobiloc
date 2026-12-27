@@ -1,7 +1,7 @@
-import { fetchCurrentUser } from "@/api/services/userService";
+import { fetchCurrentUser, savePreferences } from "@/api/services/userService";
 import AuthContext, { AuthProvider } from "@/context/AuthContext";
 import apiClient from "@/utils/api";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { useContext } from "react";
 import { clearCookies } from "./helpers/cookies";
@@ -23,6 +23,7 @@ jest.mock("@/api/services/flatService", () => ({
 }));
 jest.mock("@/api/services/userService", () => ({
 	fetchCurrentUser: jest.fn(),
+	savePreferences: jest.fn(),
 }));
 
 const currentUser = fetchCurrentUser as jest.Mock;
@@ -67,7 +68,9 @@ const tokens = () => ({
 
 beforeEach(() => {
 	localStorage.clear();
+	sessionStorage.clear();
 	clearCookies();
+	(savePreferences as jest.Mock).mockClear();
 	fetchMock.mockReset();
 	currentUser.mockReset();
 	push.mockClear();
@@ -153,6 +156,8 @@ describe("login", () => {
 		expect(document.cookie).toBe("locale=en");
 		expect(push).toHaveBeenCalledWith("/");
 		expect(refresh).not.toHaveBeenCalled();
+		// Only a change of a switch saves a choice in the account.
+		expect(savePreferences).not.toHaveBeenCalled();
 	});
 
 	it("logs in when the choices of the account cannot be read", async () => {
@@ -218,6 +223,38 @@ describe("stored session", () => {
 		expect(document.cookie).toBe("locale=en");
 	});
 
+	it("reads the account once per browser session, not at every reload", async () => {
+		store(inOneHour());
+		currentUser.mockResolvedValue([
+			{ username: "jane", language: "en", writing_style: null },
+		]);
+
+		await renderProvider();
+		await waitFor(() => expect(currentUser).toHaveBeenCalledTimes(1));
+		await waitFor(() => expect(refresh).toHaveBeenCalled());
+		cleanup();
+		await renderProvider();
+
+		expect(currentUser).toHaveBeenCalledTimes(1);
+		expect(document.cookie).toBe("locale=en");
+	});
+
+	it("reads the account again at the next reload when the read failed", async () => {
+		store(inOneHour());
+		currentUser.mockRejectedValueOnce(new Error("userFetchFailed"));
+		currentUser.mockResolvedValue([
+			{ username: "jane", language: "en", writing_style: null },
+		]);
+
+		await renderProvider();
+		await waitFor(() => expect(currentUser).toHaveBeenCalledTimes(1));
+		cleanup();
+		await renderProvider();
+
+		await waitFor(() => expect(refresh).toHaveBeenCalled());
+		expect(currentUser).toHaveBeenCalledTimes(2);
+	});
+
 	it("is dropped when its refresh token is expired", async () => {
 		store(oneHourAgo());
 
@@ -257,5 +294,23 @@ describe("logout", () => {
 			expect(screen.getByText("ready:nobody")).toBeInTheDocument(),
 		);
 		expect(push).toHaveBeenLastCalledWith("/login");
+	});
+
+	it("reads the account again at the next login", async () => {
+		fetchMock.mockReturnValue(answer(200, tokens()));
+		currentUser.mockResolvedValue([
+			{ username: "jane", language: "en", writing_style: null },
+		]);
+		await renderProvider();
+		await act(async () => {
+			await auth.login("jane@example.org", "Passw0rd!");
+		});
+		expect(sessionStorage.getItem("accountPreferencesRead")).toBe("1");
+
+		act(() => auth.logoutUser());
+
+		expect(sessionStorage.getItem("accountPreferencesRead")).toBeNull();
+		// The cookie stays: it is the only store of a visitor.
+		expect(document.cookie).toBe("locale=en");
 	});
 });

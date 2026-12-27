@@ -95,7 +95,7 @@ erDiagram
         bigint id PK
         bigint flat_share_id FK
         string name
-        string currency "ISO 4217, set at creation"
+        string currency "ISO 4217, locked by the first expense"
     }
     Expense {
         bigint id PK
@@ -141,9 +141,9 @@ Facts worth knowing:
 - **A flat can have several budgets** in the database. The client uses the first one only.
 - **A budget has one currency**, an ISO 4217 code of the list in `server/api/currencies.py`
   (`EUR` by default, and for the budgets that existed before the field). It is chosen when the
-  budget is created (with the flat, for its first budget) and the API refuses to change it
-  afterwards: expenses are numbers without a rate. Another currency is another budget, which
-  the client cannot open or show yet. The balance of the flat
+  budget is created (with the flat, for its first budget) and can be changed while the budget
+  has no expense (the budget page of the client has the control). From the first expense on
+  the API refuses to change it: expenses are numbers without a rate. The balance of the flat
   (`flat/{id}/users_with_expenses/`) adds the expenses of all the budgets of the flat, whatever
   their currency.
 - **`amount`** is a decimal with 10 digits, 2 of them after the point. The model has no lower
@@ -269,10 +269,11 @@ request is sent. The address of the server comes from `NEXT_PUBLIC_API_URL`.
 loads, as long as the refresh token is not expired. The `isAuth` wrapper waits for that
 before it redirects, and it is the only page protection: there is no Next.js middleware.
 
-**Language and writing style.** At login and when the session is restored, `AuthContext.tsx`
-reads the user (`GET /user/`) and copies the `language` and `writing_style` of the account to
-the `locale` and `writing` cookies, which the server layout reads to render the pages
-([i18n.md](i18n.md), "In the account").
+**Language and writing style.** For a logged-in user the account is the source of truth
+(`language`, `writing_style`); the `locale` and `writing` cookies, which the server layout
+reads to render the pages, are its copy. `AuthContext.tsx` reads the user (`GET /user/`) and
+copies the choices to the cookies at login, and once per browser session when a stored session
+is restored ([i18n.md](i18n.md), "In the account").
 
 Current limits, tracked in the [audit](audit/AUDIT.md):
 

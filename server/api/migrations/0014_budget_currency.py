@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='budget',
             name='currency',
-            field=models.CharField(choices=[('EUR', 'EUR'), ('USD', 'USD'), ('GBP', 'GBP'), ('CHF', 'CHF'), ('CAD', 'CAD')], default='EUR', max_length=3),
+            field=models.CharField(choices=[('EUR', 'EUR'), ('GBP', 'GBP'), ('CHF', 'CHF'), ('SEK', 'SEK'), ('NOK', 'NOK'), ('DKK', 'DKK'), ('PLN', 'PLN'), ('CZK', 'CZK'), ('HUF', 'HUF'), ('RON', 'RON'), ('USD', 'USD'), ('CAD', 'CAD')], default='EUR', max_length=3),
         ),
     ]

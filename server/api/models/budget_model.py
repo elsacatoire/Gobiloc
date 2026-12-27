@@ -12,9 +12,9 @@ DEFAULT_BUDGET_NAME = "Budget commun"
 class Budget(Model):
     name = CharField(max_length=100)
     flat_share = ForeignKey(FlatShare, related_name="budgets", on_delete=CASCADE)
-    # The currency of every amount of the budget (ISO 4217). Chosen when the
-    # budget is created and never changed afterwards: its expenses would keep
-    # their numbers and change value. Another currency is another budget.
+    # The currency of every amount of the budget (ISO 4217). It can be
+    # changed while the budget has no expense, then never: its expenses would
+    # keep their numbers and change value (BudgetSerializer.validate_currency).
     currency = CharField(
         max_length=3, choices=CURRENCY_CHOICES, default=DEFAULT_CURRENCY
     )

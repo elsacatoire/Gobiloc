@@ -3,7 +3,12 @@
 import { fetchFlatshare } from "@/api/services/flatService";
 import { fetchCurrentUser } from "@/api/services/userService";
 import type { ErrorKey } from "@/i18n/errors";
-import { applyAccountPreferences } from "@/i18n/preferences";
+import {
+	accountPreferencesWereRead,
+	applyAccountPreferences,
+	forgetAccountPreferencesRead,
+	markAccountPreferencesRead,
+} from "@/i18n/preferences";
 import type { FlatType } from "@/types/FlatType";
 import type { DecodedToken } from "@/types/TokenType";
 import apiClient, { API_URL } from "@/utils/api";
@@ -50,13 +55,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		}
 	};
 
-	// Copy the language and the writing style of the account to the cookies
-	// the server layout reads. True when a cookie changed: the page must then
-	// be asked again. A failure leaves the cookies as they are.
+	// Copy the language and the writing style of the account, the source of
+	// truth for a logged-in user, to the cookies the server layout reads. True
+	// when a cookie changed: the page must then be asked again. A failure
+	// leaves the cookies as they are, and the account is read again at the
+	// next load.
 	const applyAccountChoices = async (): Promise<boolean> => {
 		try {
 			const [account] = (await fetchCurrentUser()) ?? [];
-			return account ? applyAccountPreferences(account) : false;
+			if (!account) {
+				return false;
+			}
+			markAccountPreferencesRead();
+			return applyAccountPreferences(account);
 		} catch {
 			return false;
 		}
@@ -86,12 +97,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 							.then(setFlatshare)
 							.catch(() => undefined);
 					}
-					// The choices may have changed on another device.
-					applyAccountChoices().then((changed) => {
-						if (changed) {
-							router.refresh();
-						}
-					});
+					// The choices may have changed on another device: the account
+					// is read once per browser session, not at every page load.
+					if (!accountPreferencesWereRead()) {
+						applyAccountChoices().then((changed) => {
+							if (changed) {
+								router.refresh();
+							}
+						});
+					}
 				} else {
 					localStorage.removeItem("authTokens");
 					localStorage.removeItem("user");
@@ -201,6 +215,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		localStorage.removeItem("authTokens");
 		localStorage.removeItem("user");
 		localStorage.removeItem("flatmates");
+		forgetAccountPreferencesRead();
 		setUser(null);
 	};
 
