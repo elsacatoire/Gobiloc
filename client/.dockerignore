@@ -1,0 +1,9 @@
+# Kept out of the image build context.
+node_modules/
+.next/
+coverage/
+.env*.local
+.git
+Dockerfile
+.dockerignore
+*.md

@@ -11,7 +11,8 @@ who-owes-whom, and invitations to join a flat. A Next.js client (`client/`) talk
 REST API (`server/`) backed by PostgreSQL.
 
 **Run it locally.** Three commands, detailed in [Quick start](#quick-start):
-`cp server/.env.example server/.env`, `make install`, `make dev`.
+`cp server/.env.example server/.env`, `make install`, `make dev`. Or, with Docker only:
+`docker compose up --build` ([details](docs/deployment.md#docker)).
 
 **Deployment.** Not deployed. There is no hosted instance and no deployment pipeline yet.
 
@@ -22,10 +23,10 @@ Gobiloc started as a learning project by the Gobisoft team (see [Team](#team)).
 | Feature | State |
 |---|---|
 | Sign up, log in (JWT) | Works |
-| Flat: join with an invitation code, list of flatmates | Works (no screen to create a flat yet) |
+| Flat: create, invite, join with a code, leave, list of flatmates | Works |
 | Checklists and tasks | Works |
 | Budget: expenses and balance between flatmates | Works |
-| Profile | Partly: display only |
+| Profile: username, avatar, delete the account | Works |
 | Agenda | Planned: placeholder page |
 | Messages between flatmates | Planned: placeholder page |
 | Shared documents | Planned |

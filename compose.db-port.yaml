@@ -1,0 +1,6 @@
+# Publishes the database on the host, for a server that runs outside Docker.
+# Used by `make db`: docker compose -f compose.yaml -f compose.db-port.yaml up --detach db
+services:
+  db:
+    ports:
+      - "${DB_PORT:-5432}:5432"

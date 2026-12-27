@@ -73,6 +73,9 @@ This does three things, in order:
 2. **Migrations.** It waits for the database, then runs `manage.py migrate`.
 3. **Servers.** It starts the API and the client together. Stop both with `Ctrl+C`.
 
+To run everything in Docker instead, without Python or Node on your machine, skip steps 1 to
+3 and run `docker compose up --build`: see [deployment.md](deployment.md#docker).
+
 ### 4. Create an administrator
 
 In a second terminal:
@@ -195,7 +198,7 @@ the client: run `npm --prefix client run format` before you commit.
 | `client/` | The Next.js 16 client |
 | `server/` | The Django project |
 | `docs/` | This documentation |
-| `compose.yaml`, `docker/` | Docker services. See [deployment.md](deployment.md#docker) |
+| `compose.yaml`, `compose.db-port.yaml` | The Docker development stack. See [deployment.md](deployment.md#docker) |
 | `api-test/` | A Postman collection |
 | `.github/workflows/ci.yml` | The checks run on each pull request |
 

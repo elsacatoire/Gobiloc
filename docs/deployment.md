@@ -28,7 +28,7 @@ It has two jobs, which call the same scripts as `make check`:
 | `server` | Ubuntu, Python 3.11, with a `postgres:16` service container | `make install`, `make lint`, `make migrations-check`, `make test`, in `server/` |
 | `client` | Ubuntu, Node 24 | `npm ci`, then `npm run typecheck`, `lint`, `format:check`, `test`, `build`, in `client/` |
 
-The workflow checks the code. It builds no Docker image and deploys nothing.
+The workflow checks the code and that the Docker development stack starts. It deploys nothing.
 
 `.github/dependabot.yml` asks Dependabot for weekly updates of the `pip` packages of
 `server/`, the `npm` packages of `client/` and the GitHub Actions. Minor and patch versions
@@ -82,15 +82,16 @@ off. `seed_demo` reads one more variable, `DEMO_PASSWORD`, from the shell and no
 
 ### `.env.example` (root) → `.env`
 
-Read by `compose.yaml` only. `make dev` does not need it: it passes the database user and
-password of `server/.env` to Docker.
+Optional, read by `compose.yaml` only: every variable has a development default. `make dev`
+does not need it: it passes the database user, password and port of `server/.env` to Docker.
 
-| Variable | Use |
-|---|---|
-| `POSTGRES_USER` | User of the PostgreSQL container |
-| `POSTGRES_PW` | Password of that user |
-| `PGADMIN_MAIL` | Login of the pgAdmin container |
-| `PGADMIN_PW` | Password of pgAdmin |
+| Variable | Use | Default |
+|---|---|---|
+| `POSTGRES_USER` | User of the PostgreSQL container | `gobiloc` |
+| `POSTGRES_PW` | Password of that user | A development-only value |
+| `SECRET_KEY` | Django secret key of the `backend` container | A development-only value |
+| `PGADMIN_MAIL` | Login of the pgAdmin container | None: needed for the `tools` profile |
+| `PGADMIN_PW` | Password of pgAdmin | None: needed for the `tools` profile |
 
 ### `client/.env.example` → `client/.env.local`
 
@@ -104,61 +105,55 @@ Next.js writes the value into the JavaScript bundle when it builds: set it befor
 
 ## Docker
 
-Docker is used for one thing today: `make dev` starts the `db` service when no database
-answers on the host and port of `server/.env`. The other services are described below as
-they are in the files. The images were not built to write this page.
+The Docker files are for local development only. No production image exists yet
+([issue #111](https://github.com/elsacatoire/Gobiloc/issues/111)).
+
+```bash
+docker compose up --build
+```
+
+starts the database, the API and the client from a fresh clone, with no `.env` file. The
+client is on <http://localhost:3000>, the API on <http://localhost:8000/api/v1/>. The
+migrations are applied each time the `backend` container starts.
 
 ### `compose.yaml` (root)
 
 | Service | Image or build | Port on the host | Notes |
 |---|---|---|---|
-| `db` | `postgres:16.2` | 5432 | Database `gobiloc`. Data kept in the volume `postgres_data`. User and password from `POSTGRES_USER` and `POSTGRES_PW` |
-| `pgadmin` | `dpage/pgadmin4:latest` | 5050 | Login from `PGADMIN_MAIL` and `PGADMIN_PW` |
-| `backend` | Built from `server/Dockerfile`, stage `builder` | 8000 | Starts `manage.py runserver 0.0.0.0:8000` |
-| `frontend` | Built from `client/Dockerfile`, last stage | 80 | nginx |
+| `db` | `postgres:16` | None | Database `gobiloc`, kept in the volume `postgres_data`. Has a health check |
+| `backend` | Built from `server/Dockerfile` | 8000 | Waits for `db`, runs `migrate`, then `runserver`. `DEBUG` is on |
+| `frontend` | Built from `client/Dockerfile` | 3000 | `next dev` |
+| `pgadmin` | `dpage/pgadmin4:9` | 5050 | Only with `docker compose --profile tools up`. Needs `PGADMIN_MAIL` and `PGADMIN_PW` |
+
+`server/` and `client/` are mounted in their containers, so both servers reload when a file
+changes. The packages are those of the images: after a change of `requirements.txt` or
+`package.json`, rebuild with `docker compose up --build`.
+
+The database is not reachable from the host. `compose.db-port.yaml` publishes it, for a
+server that runs outside Docker; `make db` (and so `make dev`) uses it:
+
+```bash
+docker compose -f compose.yaml -f compose.db-port.yaml up --detach db
+```
+
+To start again from an empty database: `docker compose down --volumes`. Do it too when the
+user or the password changes: PostgreSQL only reads them when it creates the volume.
+
+To fill the database with the demo data, with a password of your choice in `DEMO_PASSWORD`:
+
+```bash
+docker compose exec -e DEMO_PASSWORD backend python manage.py seed_demo
+```
 
 ### Dockerfiles
 
-- **`server/Dockerfile`**: `python:3.11-alpine`, installs `requirements.txt`, copies the code
-  and starts Django's development server. A second stage, `dev-envs`, adds git and Docker
-  tools.
-- **`client/Dockerfile`**: four stages. `development` (`node:lts`, `npm ci`, `npm start`),
-  `build` (`npm run build`), `dev-envs` (git and Docker tools), and `production`
-  (`nginx:alpine` with files copied from the build).
-- **`docker/postgres/Dockerfile`**: `postgres:16.2` with the database name `gobiloc`.
-- **`server/.dockerignore`** keeps `.env` files, the virtual environment and caches out of the
-  backend image.
+- **`server/Dockerfile`**: `python:3.11-slim`, installs `requirements.txt`, and starts
+  Django's development server after the migrations.
+- **`client/Dockerfile`**: `node:24-slim`, `npm ci`, and `next dev`.
+- **`server/.dockerignore`** and **`client/.dockerignore`** keep `.env` files, installed
+  packages and caches out of the images.
 
-Other files: `server/compose.yaml`, `client/compose.yaml` and `docker/postgres/compose.yaml`
-each repeat one part of the root file. `docker/postgres/postgres-README.md` explains how to
-connect pgAdmin to the database.
-
-### Known problems
-
-Confirmed by reading the files:
-
-- **The `frontend` image cannot be built.** The `production` stage of `client/Dockerfile`
-  copies `.nginx/nginx.conf`, and there is no `.nginx` folder in `client/`. The stage also
-  copies only `.next/static` and `.next/server` into nginx, which does not run a Next.js
-  server.
-- **The `backend` service receives no environment variable**, and `server/.dockerignore`
-  keeps `.env` out of the image. The settings require `SECRET_KEY` and the database
-  variables, so Django cannot start in that container as it is. With `DEBUG` off by default,
-  it would also redirect to HTTPS.
-- **The `backend` image runs `runserver`**, Django's development server. It is not made for
-  production.
-- **`db` and `pgadmin` both declare an image and a build context** (`docker/postgres`). For
-  `pgadmin`, that build context is the PostgreSQL Dockerfile.
-- **`docker/postgres/Dockerfile` sets a user and a password in lower-case variable names**,
-  which the official PostgreSQL image does not read. The compose file sets the real ones.
-- **Images are not pinned**: `node:lts`, `dpage/pgadmin4:latest`, `nginx:alpine`, and
-  `gloursdocker/docker` in the `dev-envs` stages.
-- **PostgreSQL and pgAdmin are published on the host** (ports 5432 and 5050), with
-  `restart: always`.
-
-Making `docker compose up` start the whole application is
-[issue #110](https://github.com/elsacatoire/Gobiloc/issues/110). Production images and the
-choice of a host are [issue #111](https://github.com/elsacatoire/Gobiloc/issues/111).
+CI builds both images and starts the stack on each pull request (job `docker`).
 
 ## Before going live
 
