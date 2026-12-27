@@ -5,11 +5,13 @@ from datetime import timedelta
 
 from django.utils import timezone
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.mixins import CreateModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from api.errors import ErrorCode
 from api.models.invitation_model import Invitation
 from api.permissions import IsFlatMember
 from api.serializers.invitation_serializer import InvitationSerializer
@@ -61,24 +63,25 @@ class AcceptInvitationViewSet(GenericViewSet, CreateModelMixin):
     def create(self, request, *args, **kwargs):
         user = request.user
         if user.flat_share:
-            return Response(
-                {"error": "User is already in a flat share"},
-                status=status.HTTP_400_BAD_REQUEST,
+            raise ValidationError(
+                "User is already in a flat.", code=ErrorCode.ALREADY_IN_FLAT
             )
 
         invitation_code = request.data.get("invitation_code")
 
         try:
             invitation = Invitation.objects.get(code=invitation_code)
-        except Invitation.DoesNotExist:
-            return Response(
-                {"error": "Invalid invitation code"}, status=status.HTTP_400_BAD_REQUEST
-            )
+        except Invitation.DoesNotExist as e:
+            raise ValidationError(
+                {"invitation_code": "Invalid invitation code."},
+                code=ErrorCode.INVITATION_INVALID,
+            ) from e
 
         if invitation.created_at <= timezone.now() - INVITATION_LIFETIME:
             invitation.delete()
-            return Response(
-                {"error": "Invitation expired"}, status=status.HTTP_400_BAD_REQUEST
+            raise ValidationError(
+                {"invitation_code": "Invitation expired."},
+                code=ErrorCode.INVITATION_EXPIRED,
             )
 
         user.flat_share = invitation.flat_share

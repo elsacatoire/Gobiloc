@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from api.errors import ErrorCode
 from api.models.expense_model import Expense
 from api.models.user_model import User
 
@@ -29,5 +30,8 @@ class ExpenseSerializer(serializers.ModelSerializer):
     def validate_user(self, user):
         flat_pk = int(self.context["view"].kwargs["flat_pk"])
         if user.flat_share_id != flat_pk:
-            raise serializers.ValidationError("The payer is not a member of this flat.")
+            raise serializers.ValidationError(
+                "The payer is not a member of this flat.",
+                code=ErrorCode.PAYER_NOT_IN_FLAT,
+            )
         return user

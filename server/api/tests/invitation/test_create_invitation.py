@@ -45,4 +45,4 @@ class CreateInvitationIntegrationTest(APITestCase):
         self.client.force_authenticate(user=user2)
         response = self.client.post(self.create_invite_url, {}, format="json")
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-        self.assertEqual(response.data["detail"].code, "permission_denied")
+        self.assertEqual(response.data["code"], "not_flat_member")

@@ -60,8 +60,7 @@ class TestTodoViewSet(APITestCase):
 
         # Then
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-        # The wording of the message belongs to DRF and changes between releases.
-        self.assertEqual(response.data["detail"].code, "not_found")
+        self.assertEqual(response.data["code"], "flat_not_found")
 
     # Test a singular To-do
     def test_create_todo_success(self):
