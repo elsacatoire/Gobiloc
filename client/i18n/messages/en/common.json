@@ -1,0 +1,64 @@
+{
+	"loading": "Loading...",
+	"errorMessage": "Error: {message}",
+	"language": {
+		"label": "Language"
+	},
+	"titles": {
+		"lists": "Lists",
+		"login": "Log in",
+		"about": "About",
+		"profile": "Profile",
+		"agenda": "Calendar",
+		"budget": "Budget",
+		"messages": "Bubbles",
+		"register": "Create an account"
+	},
+	"nav": {
+		"home": "Flat",
+		"lists": "Lists",
+		"budget": "Budget"
+	},
+	"header": {
+		"profileAlt": "My profile"
+	},
+	"logo": {
+		"fullNameAlt": "Gobiloc logo",
+		"letterAlt": "Gobiloc logo, letter G"
+	},
+	"footer": {
+		"copyright": "© 2024 Gobisoft. All rights reserved.",
+		"madeWith": "Made with love, TypeScript, React/Next.js, TailwindCSS, shadcn/ui",
+		"about": "About",
+		"contact": "Contact",
+		"terms": "Terms of use",
+		"privacy": "Privacy policy"
+	},
+	"links": {
+		"contact": {
+			"title": "Contact us",
+			"text": "If you have any questions or suggestions, feel free to email us at<link>{email}</link>."
+		},
+		"about": {
+			"label": "Learn more about Gobiloc"
+		},
+		"register": {
+			"title": "Join us",
+			"text": "Ready to join the Gobiloc community? Create an account now to discover all the features and manage your flat share with ease.",
+			"submit": "Create an account"
+		},
+		"useGobiloc": {
+			"title": "Back to Gobiloc",
+			"loginText": "Already have a Gobiloc account? Log in to get to your flat share and use all the features.",
+			"login": "Log in",
+			"homeText": "Already logged in? Head to the home page to start using Gobiloc.",
+			"home": "Go to the home page"
+		},
+		"useful": {
+			"title": "Useful links",
+			"text": "For more information about our terms of use and our privacy policy, please see the links below.",
+			"terms": "Terms of Use",
+			"privacy": "Privacy Policy"
+		}
+	}
+}

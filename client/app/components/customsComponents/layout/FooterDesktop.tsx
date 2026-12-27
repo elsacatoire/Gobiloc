@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
+import { LanguageSwitch } from "../settings/LanguageSwitch";
 
 export function FooterDesktop() {
 	const t = useTranslations("common.footer");
@@ -23,7 +24,8 @@ export function FooterDesktop() {
 				<p>{t("madeWith")}</p>
 				<p>Python, Django Rest Framework, PostgreSQL</p>
 			</div>
-			<div className="flex gap-4">
+			<div className="flex items-center gap-4">
+				<LanguageSwitch />
 				{footerLinks.map((link) => (
 					<Link
 						key={link.key}

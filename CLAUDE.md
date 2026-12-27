@@ -58,8 +58,9 @@ script.
 - Commits: Conventional Commits, in English, imperative (`fix(api): check flat membership on
   create`). One intent per commit.
 - Work is tracked in GitHub issues; the pull request says `Closes #n`.
-- English for code, comments, commits, issues and docs. The interface texts are in French, in
-  the catalogs of `client/i18n/messages/` (never in a component: `docs/i18n.md`).
+- English for code, comments, commits, issues and docs. The interface texts are in French and
+  English, in the catalogs of `client/i18n/messages/` (never in a component: `docs/i18n.md`).
+  A new text goes in both languages.
 - Never commit `.env` files or secrets. Never print a secret value (in chat, in a log, in a
   test). A new variable goes in `.env.example` with an empty value.
 - Details by area: `.claude/rules/backend.md`, `.claude/rules/frontend.md`.

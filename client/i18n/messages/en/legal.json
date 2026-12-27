@@ -1,0 +1,99 @@
+{
+	"terms": {
+		"title": "Terms of use",
+		"intro": "These terms of use (the “Terms”) govern your use of the Gobiloc app and all its services.",
+		"sections": {
+			"acceptance": {
+				"title": "1. Acceptance of the Terms",
+				"p1": "By using the Gobiloc app, you accept these Terms. If you do not accept these Terms, you must not use the app."
+			},
+			"services": {
+				"title": "2. Services offered",
+				"p1": "Gobiloc is a platform that lets flatmates manage their shared home, including managing tasks and budgets and booking events."
+			},
+			"use": {
+				"title": "3. Acceptable use",
+				"p1": "You agree to use Gobiloc in accordance with the law and accepted standards of behaviour, and not to use the app in a way that harms others or breaks the law."
+			},
+			"intellectualProperty": {
+				"title": "4. Intellectual property",
+				"p1": "All content available in the Gobiloc app (text, graphics, logos, etc.) is the exclusive property of Gobiloc or its partners. Any reproduction is prohibited without prior authorisation."
+			},
+			"liability": {
+				"title": "5. Liability",
+				"p1": "We accept no liability if the app malfunctions or data is lost. You use the app at your own risk."
+			},
+			"changes": {
+				"title": "6. Changes to the Terms",
+				"p1": "We reserve the right to change these Terms at any time. Changes will be published on this page, and your continued use of the app means that you accept the new Terms."
+			}
+		},
+		"contact": "If you have any questions about these terms, please contact us at<strong> contact@gobiloc.com</strong>."
+	},
+	"privacy": {
+		"title": "Gobiloc privacy policy",
+		"intro": "This privacy policy describes how we collect, use and share your personal information when you use the Gobiloc app.",
+		"sections": {
+			"collection": {
+				"title": "1. Data collection",
+				"p1": "We collect personal information such as your name, email address and password when you create an account on Gobiloc. This data is needed to provide you with the services the app offers."
+			},
+			"use": {
+				"title": "2. Use of data",
+				"p1": "The data collected is used to let you manage your flat share through Gobiloc, and to contact you if necessary. We do not use your personal information for any other purpose without your explicit consent."
+			},
+			"sharing": {
+				"title": "3. Data sharing",
+				"p1": "We do not share your personal data with third parties, except where the law requires it or to protect our legal rights."
+			},
+			"security": {
+				"title": "4. Data security",
+				"p1": "We implement technical and organisational measures to protect your personal information against any loss, unauthorised access or disclosure."
+			},
+			"rights": {
+				"title": "5. User rights",
+				"p1": "In accordance with data protection regulations, you have the right to access, change or delete your personal data, or to withdraw your consent at any time.",
+				"p2": "You can delete your account from the Profile page (“Delete my account”). Your account and your personal data are then erased. The expenses you recorded stay in the flat share's budget, without your name."
+			},
+			"cookies": {
+				"title": "6. Cookies",
+				"p1": "We use cookies to improve your user experience in the app. You can set your browser to refuse cookies if you wish."
+			},
+			"changes": {
+				"title": "7. Changes to the privacy policy",
+				"p1": "We reserve the right to change this privacy policy at any time. Changes will be published on this page, and your continued use of the app means that you accept the new policy."
+			}
+		},
+		"contact": "If you have any questions about this policy, please contact us at<strong> contact@gobiloc.com</strong>."
+	},
+	"conformity": {
+		"title": "Compliance with the RGESN and RGAA standards",
+		"sections": {
+			"rgesn": {
+				"title": "RGESN compliance",
+				"p1": "The RGESN (Référentiel Général d’Écoconception des Services Numériques, the French general framework for the ecodesign of digital services) is an initiative that aims to reduce the environmental impact of digital services. At Gobiloc, we are committed to following ecodesign principles to limit the ecological footprint of our app. Here are some of the measures taken:",
+				"item1": "Optimising client-side and server-side resources to minimise energy consumption.",
+				"item2": "Reducing network requests and limiting the loading of unnecessary resources.",
+				"item3": "Using eco-responsible cloud infrastructure that promotes better management of hardware resources.",
+				"item4": "Designing simple, lightweight interfaces to limit processing time and resource use.",
+				"item5": "Applying good development practices, such as handling scripts and images efficiently to limit page weight.",
+				"p2": "These efforts help make Gobiloc more sustainable while offering a smooth, high-performing user experience."
+			},
+			"rgaa": {
+				"title": "RGAA compliance",
+				"p1": "The RGAA (Référentiel Général d’Accessibilité pour les Administrations, the French general accessibility framework for public administrations) aims to ensure that digital services are accessible to everyone, including people with disabilities. We have taken care to build accessibility criteria into the design of Gobiloc so that every user can make full use of our features. Here are some key points:",
+				"item1": "Using semantic HTML tags to improve compatibility with screen readers.",
+				"item2": "High contrast between text and backgrounds to ensure optimal readability.",
+				"item3": "Support for browsers and assistive technologies, such as screen readers and keyboard navigation.",
+				"item4": "Accessible forms with clear labels and guidance for each field.",
+				"item5": "The option to increase or reduce the text size without affecting the overall layout.",
+				"item6": "Regular testing to ensure compliance with the latest accessibility guidelines.",
+				"p2": "Our goal is to make Gobiloc inclusive for everyone, regardless of their physical or cognitive abilities."
+			},
+			"commitment": {
+				"title": "Ongoing commitment",
+				"p1": "At Gobiloc, we believe that a quality digital service must be both environmentally friendly and accessible to everyone. We are committed to continuously monitoring and improving our practices to stay compliant with the RGESN and RGAA frameworks. If you have any questions or suggestions about our compliance practices, feel free to contact us at <strong>contact@gobiloc.com</strong>."
+			}
+		}
+	}
+}

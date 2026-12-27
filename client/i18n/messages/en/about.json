@@ -1,0 +1,31 @@
+{
+	"presentation": {
+		"title": "Welcome to Gobiloc",
+		"what": {
+			"title": "What is Gobiloc?",
+			"p1": "Gobiloc is an app that helps flatmates run their home together. Use it to manage your tasks, track your shared expenses, organise events and much more! Join a flat share or create a new one to enjoy friendly features that make living together simpler and better organised.",
+			"p2": "Our goal is to provide one central place where flatmates can manage their day-to-day tasks efficiently, while making it easier to communicate and work together."
+		},
+		"features": {
+			"title": "Main features",
+			"item1": "Flat management. Create and customise your flat share space.",
+			"item2": "Create and manage shared lists (shopping, household chores, etc.).",
+			"item3": "Track shared expenses, with balances calculated automatically.",
+			"item4": "View your account."
+		},
+		"upcoming": {
+			"title": "Upcoming features",
+			"item1": "Event planning, synced with your calendars.",
+			"item2": "Shared document management (contracts, rent receipts, etc.).",
+			"item3": "A system to manage shared access and passwords for the flat share.",
+			"p1": "We update Gobiloc regularly with new features to meet our users' needs."
+		}
+	},
+	"agenda": {
+		"placeholder": "calendar"
+	},
+	"messages": {
+		"placeholder": "messages",
+		"greeting": "Hello {username}"
+	}
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import LogoFullName from "@/app/components/customsComponents/design/LogoFullName";
+import { LanguageSwitch } from "@/app/components/customsComponents/settings/LanguageSwitch";
 import { Button } from "@/app/components/ui/button";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -31,6 +32,7 @@ export default function LandingPage() {
 						<Button>{t("login")}</Button>
 					</Link>
 				</div>
+				<LanguageSwitch className="relative z-10 mt-6 text-sm" />
 				<div className="fixed bottom-0 left-0 w-full h-full pointer-events-none overflow-hidden">
 					{bubbles.map((bubble) => (
 						<div
