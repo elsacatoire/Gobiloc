@@ -1,5 +1,5 @@
 {
-	"loading": "Loading...",
+	"loading": "Loading…",
 	"errorMessage": "Error: {message}",
 	"language": {
 		"label": "Language"
@@ -42,7 +42,7 @@
 	"links": {
 		"contact": {
 			"title": "Contact us",
-			"text": "If you have any questions or suggestions, feel free to email us at<link>{email}</link>."
+			"text": "If you have any questions or suggestions, feel free to email us at <link>{email}</link>."
 		},
 		"about": {
 			"label": "Learn more about Gobiloc"
@@ -62,8 +62,8 @@
 		"useful": {
 			"title": "Useful links",
 			"text": "For more information about our terms of use and our privacy policy, please see the links below.",
-			"terms": "Terms of Use",
-			"privacy": "Privacy Policy"
+			"terms": "Terms of use",
+			"privacy": "Privacy policy"
 		}
 	}
 }

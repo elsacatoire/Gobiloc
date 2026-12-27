@@ -8,7 +8,7 @@
 		},
 		"features": {
 			"title": "Main features",
-			"item1": "Flat management. Create and customise your flat share space.",
+			"item1": "Flat share management: create and customise your space.",
 			"item2": "Create and manage shared lists (shopping, household chores, etc.).",
 			"item3": "Track shared expenses, with balances calculated automatically.",
 			"item4": "View your account."
@@ -18,14 +18,14 @@
 			"item1": "Event planning, synced with your calendars.",
 			"item2": "Shared document management (contracts, rent receipts, etc.).",
 			"item3": "A system to manage shared access and passwords for the flat share.",
-			"p1": "We update Gobiloc regularly with new features to meet our users' needs."
+			"p1": "We update Gobiloc regularly with new features to meet your needs."
 		}
 	},
 	"agenda": {
-		"placeholder": "calendar"
+		"placeholder": "Calendar"
 	},
 	"messages": {
-		"placeholder": "messages",
+		"placeholder": "Messages",
 		"greeting": "Hello {username}"
 	}
 }

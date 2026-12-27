@@ -66,7 +66,9 @@ script.
   A new text goes in both languages.
 - Never commit `.env` files or secrets. Never print a secret value (in chat, in a log, in a
   test). A new variable goes in `.env.example` with an empty value.
-- Details by area: `.claude/rules/backend.md`, `.claude/rules/frontend.md`.
+- Details by area: `.claude/rules/backend.md`, `.claude/rules/frontend.md`,
+  `.claude/rules/writing.md` (how to write an interface text), `.claude/rules/lexicon.md` (the
+  word for each thing, in French and English).
 - When you learn something reusable, add it to `.claude/rules/lessons/<stack>.md`.
 
 ## Skills
@@ -75,3 +77,4 @@ script.
 - `/dev-up`: start the database, the demo data, the API and the client.
 - `/new-endpoint`: add a full API route, from the model to the client service.
 - `/access-probe`: list the routes a non-member can read or change.
+- `/review-writing`: check the interface texts against the writing rules.
