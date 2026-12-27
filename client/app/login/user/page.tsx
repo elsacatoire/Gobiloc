@@ -13,17 +13,17 @@ import {
 } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import AuthContext from "@/context/AuthContext";
 import type { ErrorKey } from "@/i18n/errors";
+import { useAuth } from "@/utils/auth/useAuth";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type React from "react";
-import { useContext, useState } from "react";
+import { useState } from "react";
 
 export default function LoginCard() {
 	const t = useTranslations("auth");
 	const tErrors = useTranslations("errors");
-	const { login } = useContext(AuthContext);
+	const { login } = useAuth();
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 

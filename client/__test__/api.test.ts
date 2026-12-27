@@ -1,13 +1,13 @@
 import apiClient, { apiFlatClient } from "@/utils/api";
-import { clearSession } from "@/utils/auth/authUtils";
+import { clearSession } from "@/utils/auth/session";
 import axios, {
 	AxiosError,
 	type AxiosResponse,
 	type InternalAxiosRequestConfig,
 } from "axios";
 
-jest.mock("@/utils/auth/authUtils", () => ({
-	...jest.requireActual("@/utils/auth/authUtils"),
+jest.mock("@/utils/auth/session", () => ({
+	...jest.requireActual("@/utils/auth/session"),
 	clearSession: jest.fn(),
 }));
 
