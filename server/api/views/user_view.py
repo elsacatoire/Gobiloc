@@ -12,7 +12,6 @@ from api.errors import Conflict
 from api.models import User
 from api.serializers.user_serializer import ChangePasswordSerializer, UserSerializer
 from api.throttles import RegisterIPThrottle
-from api.views.flat_share_view import delete_flat_if_empty
 
 
 class UserViewSet(ModelViewSet):
@@ -67,7 +66,7 @@ class UserViewSet(ModelViewSet):
         with transaction.atomic():
             instance.delete()
             if flat_share is not None:
-                delete_flat_if_empty(flat_share)
+                flat_share.delete_if_empty()
 
     @action(detail=True, methods=["post"], url_path="change-password")
     def change_password(self, request, pk=None):

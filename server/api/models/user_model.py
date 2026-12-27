@@ -134,6 +134,11 @@ class User(AbstractUser):
     REQUIRED_FIELDS = ["username"]
 
     @property
+    def has_flat(self):
+        """A user belongs to one flat at most."""
+        return self.flat_share_id is not None
+
+    @property
     def status_has_ended(self):
         """True when the user said "away until" a day that is now over.
 

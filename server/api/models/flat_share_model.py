@@ -15,3 +15,8 @@ class FlatShare(Model):
 
     name = CharField(max_length=50)
     description = CharField(max_length=255, null=True)
+
+    def delete_if_empty(self):
+        """Delete a flat that has no member left, with its lists and budgets."""
+        if not self.users.exists():
+            self.delete()
