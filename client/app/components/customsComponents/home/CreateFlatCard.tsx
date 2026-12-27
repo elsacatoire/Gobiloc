@@ -68,7 +68,6 @@ const CreateFlatCard: React.FC = () => {
 						type="text"
 						value={name}
 						maxLength={50}
-						className="border border-slate-500"
 						onChange={(e) => setName(e.target.value)}
 					/>
 					<Label htmlFor="flat-description">{t("descriptionLabel")}</Label>
@@ -77,7 +76,6 @@ const CreateFlatCard: React.FC = () => {
 						type="text"
 						value={description}
 						maxLength={255}
-						className="border border-slate-500"
 						onChange={(e) => setDescription(e.target.value)}
 					/>
 					<Label htmlFor="flat-currency">{t("currencyLabel")}</Label>
