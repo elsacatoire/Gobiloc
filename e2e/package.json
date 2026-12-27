@@ -2,9 +2,10 @@
 	"name": "gobiloc-e2e",
 	"version": "0.1.0",
 	"private": true,
-	"description": "End-to-end smoke test of Gobiloc, against a running stack.",
+	"description": "End-to-end tests of Gobiloc, against a running stack: a smoke test and screenshots.",
 	"scripts": {
-		"test": "playwright test"
+		"test": "playwright test --project=chromium",
+		"test:visual": "playwright test --project=visual"
 	},
 	"devDependencies": {
 		"@playwright/test": "1.66.1"
