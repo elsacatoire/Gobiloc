@@ -19,5 +19,18 @@ class Budget(Model):
         max_length=3, choices=CURRENCY_CHOICES, default=DEFAULT_CURRENCY
     )
 
+    @property
+    def is_main(self):
+        """True for the main budget of the flat: the first one it got.
+
+        The main budget is created with the flat and can never be deleted, so
+        the oldest budget of a flat stays the same one for the life of the flat.
+        The others are additional budgets, which can be deleted while empty
+        (BudgetViewSet.perform_destroy).
+        """
+        return not Budget.objects.filter(
+            flat_share_id=self.flat_share_id, pk__lt=self.pk
+        ).exists()
+
     def __str__(self):
         return self.name

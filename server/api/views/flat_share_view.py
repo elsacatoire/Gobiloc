@@ -1,10 +1,6 @@
 # api/views/flat_share_view.py
 # Controller
-from decimal import Decimal
-
 from django.db import transaction
-from django.db.models import DecimalField, Q, Sum, Value
-from django.db.models.functions import Coalesce
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -17,7 +13,10 @@ from api.errors import ErrorCode
 from api.models.budget_model import DEFAULT_BUDGET_NAME, Budget
 from api.models.flat_share_model import FlatShare
 from api.serializers.flat_share_serializer import FlatSerializer
-from api.serializers.user_expense_serializer import UserExpensesSerializer
+from api.serializers.user_expense_serializer import (
+    UserExpensesSerializer,
+    users_with_totals,
+)
 
 
 def delete_flat_if_empty(flat_share):
@@ -47,7 +46,7 @@ class FlatShareViewSet(
 
         with transaction.atomic():
             flat_share = serializer.save()
-            # Every flat has one budget: the client has no screen to create it.
+            # The main budget of the flat: every flat has one, never deleted.
             Budget.objects.create(
                 name=DEFAULT_BUDGET_NAME, flat_share=flat_share, currency=currency
             )
@@ -89,16 +88,11 @@ class FlatShareViewSet(
     @action(detail=True, methods=["get"])
     def users_with_expenses(self, request, pk=None):
         flat_share = self.get_object()
-        # One query. Only the expenses of this flat's budgets count: a user may
-        # have expenses in a flat they left. ("users" is the reverse name of
-        # Expense.user.)
-        users = flat_share.users.annotate(
-            total_expenses=Coalesce(
-                Sum("users__amount", filter=Q(users__budget__flat_share=flat_share)),
-                Value(Decimal("0.00")),
-                output_field=DecimalField(max_digits=12, decimal_places=2),
-            )
-        ).order_by("id")
+        # The main budget only: the budgets of a flat can be in different
+        # currencies, and their amounts are never added. The balance of one
+        # budget is at flat/<id>/budget/<id>/users_with_expenses/.
+        main_budget = flat_share.budgets.order_by("id").values("pk")[:1]
+        users = users_with_totals(flat_share, main_budget)
 
         user_expenses = UserExpensesSerializer(users, many=True).data
         return Response(user_expenses, status=status.HTTP_200_OK)

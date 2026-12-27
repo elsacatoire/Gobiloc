@@ -24,6 +24,8 @@ class FlatIsolationTest(APITestCase):
         self.todo = Todo.objects.create(name="Groceries", flat_share=self.flat)
         self.task = Task.objects.create(todo=self.todo, content="Milk")
         self.budget = Budget.objects.create(name="Common", flat_share=self.flat)
+        # An additional budget without expense: the only kind that can be deleted.
+        self.extra_budget = Budget.objects.create(name="Trip", flat_share=self.flat)
         self.expense = Expense.objects.create(
             budget=self.budget,
             description="Bread",
@@ -59,7 +61,15 @@ class FlatIsolationTest(APITestCase):
             ("get", self._budget_url(), None),
             ("put", self._budget_url(), {"name": "x"}),
             ("patch", self._budget_url(), {"name": "x"}),
-            ("delete", self._budget_url(), None),
+            ("delete", self._budget_url(self.extra_budget), None),
+            (
+                "get",
+                reverse(
+                    "flat-budget-users-with-expenses",
+                    kwargs={**flat, "pk": self.budget.pk},
+                ),
+                None,
+            ),
             (
                 "post",
                 reverse("budget-expense-list", kwargs=budget),
@@ -97,10 +107,10 @@ class FlatIsolationTest(APITestCase):
             },
         )
 
-    def _budget_url(self):
+    def _budget_url(self, budget=None):
         return reverse(
             "flat-budget-detail",
-            kwargs={"flat_pk": self.flat.pk, "pk": self.budget.pk},
+            kwargs={"flat_pk": self.flat.pk, "pk": (budget or self.budget).pk},
         )
 
     def _expense_url(self):
@@ -166,7 +176,7 @@ class FlatIsolationTest(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["flat_share"], self.other_flat.pk)
-        self.assertEqual(self.flat.budgets.count(), 1)
+        self.assertEqual(self.flat.budgets.count(), 2)
 
     def test_expense_cannot_be_created_in_a_budget_of_another_flat_through_the_body(
         self,

@@ -117,6 +117,8 @@ Reasons of a validation error (`errors[].code`):
 | `invitation_expired` | `invitation_code` | The invitation is older than 7 days |
 | `payer_not_in_flat` | `user` | The payer of an expense is not a member of the flat |
 | `currency_not_changeable` | `currency` | Another currency sent for a budget that has at least one expense, or a currency sent in an update of a flat (it is a field of the budget) |
+| `main_budget_not_deletable` | `null` | `DELETE` of the main budget of a flat |
+| `budget_has_expenses` | `null` | `DELETE` of an additional budget that has at least one expense |
 
 In the rest of this page, an error is written as its status and its code; a validation error
 as `field: code`.
@@ -150,7 +152,7 @@ All paths are relative to `/api/v1/`.
 | POST | `user/{id}/change-password/` | Change the password of the current user | Yes |
 | POST | `flat/` | Create a flat | Yes |
 | GET, PUT, PATCH | `flat/{id}/` | Read, update a flat | Yes |
-| GET | `flat/{id}/users_with_expenses/` | Total expenses per flatmate | Yes |
+| GET | `flat/{id}/users_with_expenses/` | Total expenses per flatmate, in the main budget | Yes |
 | POST | `flat/{id}/leave/` | Leave the flat | Yes |
 | POST | `flat/{flat_id}/create-invite/` | Create an invitation code | Yes |
 | POST | `accept-invite/` | Join a flat with a code | Yes |
@@ -160,6 +162,7 @@ All paths are relative to `/api/v1/`.
 | GET, PUT, PATCH, DELETE | `flat/{flat_id}/todo/{todo_id}/task/{id}/` | One task | Yes |
 | GET, POST | `flat/{flat_id}/budget/` | List, create budgets | Yes |
 | GET, PUT, PATCH, DELETE | `flat/{flat_id}/budget/{id}/` | One budget | Yes |
+| GET | `flat/{flat_id}/budget/{id}/users_with_expenses/` | Total expenses per flatmate, in one budget | Yes |
 | POST | `flat/{flat_id}/budget/{budget_id}/expense/` | Create an expense | Yes |
 | DELETE | `flat/{flat_id}/budget/{budget_id}/expense/{id}/` | Delete an expense | Yes |
 
@@ -555,7 +558,11 @@ The current user leaves the flat. No body. Answers 204; 404 when the user is not
 
 ### GET /api/v1/flat/{id}/users_with_expenses/
 
-Total amount of expenses per member of the flat, ordered by user id.
+Total amount of expenses per member of the flat **in its main budget**, ordered by user id.
+The budgets of a flat can be in different currencies, so their amounts are never added: the
+totals of any budget, the main one included, are at
+[`flat/{flat_id}/budget/{id}/users_with_expenses/`](#get-apiv1flatflat_idbudgetidusers_with_expenses),
+which the client uses.
 
 Response, 200: an array.
 
@@ -563,7 +570,7 @@ Response, 200: an array.
 |---|---|---|
 | `id` | integer | User id |
 | `username` | string | |
-| `total_expenses` | number | Sum of the amounts this user paid in the budgets of this flat. `0.0` when there is none |
+| `total_expenses` | number | Sum of the amounts this user paid in the main budget of this flat, in its currency. `0.0` when there is none |
 
 ```json
 [
@@ -573,7 +580,7 @@ Response, 200: an array.
 ```
 
 `total_expenses` is always a JSON number, never a string. Expenses the user paid in another
-flat are not counted.
+flat or in an additional budget are not counted.
 
 Error: 404 when the flat does not exist, or exists but the user is not a member.
 
@@ -752,9 +759,13 @@ Errors for all the task routes, on top of the shared errors of the flat routes:
 ## Budgets
 
 Viewset: `BudgetViewSet` (`server/api/views/budget_view.py`). Serializer: `BudgetSerializer`.
-The client only calls `GET /flat/{flat_id}/budget/` and uses the first budget of the array.
 A budget named "Budget commun" is created with each flat (`POST /api/v1/flat/`), in the
-currency sent with the flat. The client uses the first budget of the flat.
+currency sent with the flat: it is the **main budget** of the flat. The members can open
+**additional budgets**, each with its own currency, and delete them while they are empty.
+
+**Main budget.** The main budget of a flat is its oldest budget (the lowest `id`); there is
+no column for it. It can never be deleted, so it stays the same one for the life of the flat.
+The design note is `docs/design/additional-budgets.md`.
 
 Budget fields:
 
@@ -764,6 +775,7 @@ Budget fields:
 | `name` | string | 100 characters at most |
 | `flat_share` | integer | Read only. Flat id, taken from `{flat_id}` in the path |
 | `currency` | string | The currency of every amount of the budget. Can be changed while the budget has no expense. Default `"EUR"` |
+| `is_main` | boolean | Read only. `true` for the main budget of the flat, which cannot be deleted |
 | `expenses` | array of expenses | Read only. See [Expenses](#expenses) |
 
 **Currencies.** `currency` is an ISO 4217 code. The supported currencies are the
@@ -779,7 +791,8 @@ conventions of the language of the reader.
 
 ### GET /api/v1/flat/{flat_id}/budget/
 
-Response, 200: an array of the budgets of the flat, each with its expenses.
+Response, 200: an array of the budgets of the flat, each with its expenses, oldest first: the
+main budget is the first item.
 
 Errors: the shared errors of the flat routes.
 
@@ -792,7 +805,9 @@ Request:
 | `name` | string | Yes |
 | `currency` | string | No. One of the supported currencies. Default `"EUR"` |
 
-A `flat_share` sent in the body is ignored.
+A `flat_share` or an `is_main` sent in the body is ignored. The new budget is an additional
+budget, without expense. Nothing limits the number of budgets of a flat, and two budgets can
+have the same name.
 
 Response, 201: the budget fields.
 
@@ -807,7 +822,23 @@ currency (`currency: invalid_choice`), plus the shared errors of the flat routes
   one of the budget returns 400 with `currency: currency_not_changeable` (the same value is
   always accepted, so a `PUT` can send back what it read). A currency that is not supported
   returns `currency: invalid_choice`.
-- `DELETE` returns 204. The expenses of the budget are deleted with it.
+- `DELETE` deletes an additional budget that has no expense, and returns 204. It is refused
+  with 400 for the main budget (`null: main_budget_not_deletable`, whatever it holds) and for
+  a budget that has at least one expense (`null: budget_has_expenses`): delete its expenses
+  first. Nothing is deleted when it is refused.
+
+Errors: 404 when the budget does not exist or belongs to another flat, plus the shared errors
+of the flat routes.
+
+### GET /api/v1/flat/{flat_id}/budget/{id}/users_with_expenses/
+
+Total amount of expenses per member of the flat in this budget, ordered by user id: what the
+balance of the budget is computed from. The amounts are in the currency of the budget.
+
+Response, 200: an array, with the fields of
+[`flat/{id}/users_with_expenses/`](#get-apiv1flatidusers_with_expenses). Every member of the
+flat is listed, with `0.0` when they paid nothing in this budget. Expenses of the other
+budgets of the flat are not counted.
 
 Errors: 404 when the budget does not exist or belongs to another flat, plus the shared errors
 of the flat routes.
