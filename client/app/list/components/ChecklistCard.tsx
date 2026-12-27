@@ -30,6 +30,7 @@ const ChecklistCard: React.FC<ChecklistCardProps> = ({ list, onDelete }) => {
 						<Button
 							variant="destructive"
 							size="icon"
+							aria-label={`Supprimer la liste ${list.name}`}
 							onClick={() => onDelete(list.id)}
 						>
 							<Trash2

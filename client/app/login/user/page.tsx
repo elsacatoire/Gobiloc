@@ -60,9 +60,9 @@ export default function LoginCard() {
 						<div className="flex justify-center mb-5">
 							<LogoFullName />
 						</div>
-						<CardTitle>Login</CardTitle>
+						<CardTitle>Connexion</CardTitle>
 						<CardDescription>
-							Connecte toi pour accéder à ton espace et ta colloc. Pas encore de
+							Connecte toi pour accéder à ton espace et ta coloc. Pas encore de
 							compte ?
 							<Link
 								href="/register"
@@ -90,10 +90,10 @@ export default function LoginCard() {
 								/>
 							</div>
 							<div className="flex flex-col space-y-1.5">
-								<Label htmlFor="password">Mot de passe</Label>
+								<Label htmlFor="login-password">Mot de passe</Label>
 								<Input
 									type="password"
-									id="password"
+									id="login-password"
 									name="password"
 									required
 									value={password}

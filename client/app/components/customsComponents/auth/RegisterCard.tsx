@@ -102,7 +102,7 @@ export const RegisterCard: React.FC = () => {
 						</div>
 						<CardTitle>Ouvrir un compte</CardTitle>
 						<CardDescription className="text-black">
-							Enregistre toi pour rejoindre ta colloc et profiter des
+							Enregistre toi pour rejoindre ta coloc et profiter des
 							fonctionnalités de gobiloc. Tu as déjà un compte ?
 							<Link
 								href="/login/user"

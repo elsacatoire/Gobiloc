@@ -18,7 +18,7 @@ const FlatshareDetails: React.FC = () => {
 				setFlatshare(data);
 			} catch (err) {
 				console.error(err);
-				setError("Failed to fetch flatshare data.");
+				setError("Impossible de récupérer les données de la colocation.");
 			} finally {
 				setLoading(false);
 			}
@@ -28,7 +28,7 @@ const FlatshareDetails: React.FC = () => {
 
 	return (
 		<div>
-			{loading && <p>Loading...</p>}
+			{loading && <p>Chargement...</p>}
 			{error && <p>Erreur : {error}</p>}
 			{flatshare && (
 				<div className="flex flex-col gap-3">

@@ -43,6 +43,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
 						<TableRow key={task.id}>
 							<TableCell className="font-medium">
 								<Checkbox
+									aria-label={task.content}
 									checked={task.done}
 									onCheckedChange={() => onCheckBoxChange(task.id, task.done)}
 								/>
@@ -52,6 +53,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
 								<Button
 									variant="ghost"
 									size="icon"
+									aria-label={`Supprimer la tâche ${task.content}`}
 									onClick={() => onDeleteTask(task.id)}
 								>
 									<Trash2 color="darkred" className="h-5 w-5" />

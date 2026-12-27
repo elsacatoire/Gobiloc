@@ -61,7 +61,7 @@ export function NavBarDesktop() {
 									: ""
 							}
 						>
-							<Avatar src={profileImgSrc} alt="Avatar" />
+							<Avatar src={profileImgSrc} alt="Mon profil" />
 						</Link>
 					</nav>
 				)}

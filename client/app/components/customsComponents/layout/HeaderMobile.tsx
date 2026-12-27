@@ -28,7 +28,7 @@ export function HeaderMobile({ title }: HeaderProps) {
 			</h1>
 			{isAuthenticated && (
 				<Link href="/profile">
-					<Avatar src={profileImgSrc} alt="Avatar" />
+					<Avatar src={profileImgSrc} alt="Mon profil" />
 				</Link>
 			)}
 		</div>
