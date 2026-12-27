@@ -10,14 +10,14 @@ const second = { name: `e2e-${run}-b`, email: `e2e-${run}-b@example.test` };
 
 const register = async (page: Page, account: typeof first) => {
 	await page.goto("/register");
-	await page.getByLabel("Nom", { exact: true }).fill(account.name);
-	await page.getByLabel("Email").fill(account.email);
+	await page.getByLabel("Pseudo", { exact: true }).fill(account.name);
+	await page.getByLabel("E-mail").fill(account.email);
 	await page.getByLabel("Mot de passe").fill(password);
 	await page.getByRole("checkbox").check();
 	await page.getByRole("button", { name: "Créer mon compte" }).click();
 	// Registering logs in: the home page of a user without a flat.
 	await expect(
-		page.getByText("Tu n'as pas encore de colocation."),
+		page.getByText("Tu n’as pas encore de colocation."),
 	).toBeVisible();
 };
 
@@ -36,7 +36,7 @@ const expectBalance = async (
 ) => {
 	const cells = page
 		.locator("table")
-		.filter({ hasText: "Équilibre" })
+		.filter({ hasText: "Solde" })
 		.getByRole("row")
 		.filter({ hasText: name })
 		.getByRole("cell");
@@ -57,7 +57,7 @@ test("register, share a flat, a list and an expense between two accounts", async
 
 	await page.getByRole("link", { name: "Listes" }).first().click();
 	await page.getByRole("button", { name: "Créer une liste" }).click();
-	await page.getByLabel("Titre").fill("Courses");
+	await page.getByLabel("Nom de la liste").fill("Courses");
 	await page.getByRole("button", { name: "Créer la liste" }).click();
 	await expect(page).toHaveURL(/\/list\/\d+$/);
 	await expect(page.getByRole("heading", { name: "Courses" })).toBeVisible();
@@ -79,7 +79,7 @@ test("register, share a flat, a list and an expense between two accounts", async
 	await page.getByRole("link", { name: "Coloc" }).first().click();
 	await page.getByRole("button", { name: "Inviter à rejoindre" }).click();
 	const code = await page
-		.getByText("Voici le code d‘invitation")
+		.getByText("Voici le code d’invitation")
 		.locator("span")
 		.innerText();
 	expect(code).not.toBe("");
@@ -89,7 +89,7 @@ test("register, share a flat, a list and an expense between two accounts", async
 	const other = await otherContext.newPage();
 	await register(other, second);
 
-	await other.getByLabel("Code d'invitation").fill(code);
+	await other.getByLabel("Code d’invitation").fill(code);
 	await other.getByRole("button", { name: "Rejoindre la colocation" }).click();
 	await expect(other.getByText("Ceci est ton espace")).toBeVisible();
 

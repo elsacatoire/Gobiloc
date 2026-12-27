@@ -24,8 +24,8 @@ const fill = (label: string, value: string) =>
 const submit = () =>
 	fireEvent.click(screen.getByRole("button", { name: "Créer mon compte" }));
 const fillAll = () => {
-	fill("Nom", "jane");
-	fill("Email", "jane@example.org");
+	fill("Pseudo", "jane");
+	fill("E-mail", "jane@example.org");
 	fill("Mot de passe", "Passw0rd!");
 	fireEvent.click(screen.getByRole("checkbox"));
 };
@@ -78,12 +78,14 @@ describe("RegisterCard", () => {
 	});
 
 	it("does not call the server without the consent", () => {
-		fill("Nom", "jane");
-		fill("Email", "jane@example.org");
+		fill("Pseudo", "jane");
+		fill("E-mail", "jane@example.org");
 		fill("Mot de passe", "Passw0rd!");
 		submit();
 
-		expect(screen.getByRole("alert")).toHaveTextContent("conditions générales");
+		expect(screen.getByRole("alert")).toHaveTextContent(
+			"conditions générales d’utilisation",
+		);
 		expect(post).not.toHaveBeenCalled();
 	});
 
@@ -99,9 +101,9 @@ describe("RegisterCard", () => {
 		submit();
 
 		expect(await screen.findByRole("alert")).toHaveTextContent(
-			"Un compte existe déjà avec cette adresse email.",
+			"Un compte existe déjà avec cette adresse e-mail.",
 		);
-		expect(screen.getByLabelText("Email")).toHaveValue("jane@example.org");
+		expect(screen.getByLabelText("E-mail")).toHaveValue("jane@example.org");
 		expect(login).not.toHaveBeenCalled();
 	});
 
@@ -109,13 +111,13 @@ describe("RegisterCard", () => {
 		fillAll();
 		fireEvent.click(screen.getByRole("button", { name: "Effacer" }));
 
-		expect(screen.getByLabelText("Nom")).toHaveValue("");
+		expect(screen.getByLabelText("Pseudo")).toHaveValue("");
 		expect(screen.getByRole("checkbox")).not.toBeChecked();
 	});
 
 	it("links to the terms and to the privacy policy", () => {
 		expect(
-			screen.getByRole("link", { name: "conditions générales" }),
+			screen.getByRole("link", { name: "conditions générales d’utilisation" }),
 		).toHaveAttribute("href", "/gobiloc/terms");
 		expect(
 			screen.getByRole("link", { name: "politique de confidentialité" }),

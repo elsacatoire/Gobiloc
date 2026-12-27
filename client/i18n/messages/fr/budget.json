@@ -1,7 +1,7 @@
 {
-	"noBudget": "Cette colocation n'a pas encore de budget.",
+	"noBudget": "Cette colocation n’a pas encore de budget.",
 	"form": {
-		"title": "Ajouter ma dépense",
+		"title": "Ajouter une dépense",
 		"descriptionPlaceholder": "Dépense",
 		"descriptionLabel": "Description de la dépense",
 		"amountPlaceholder": "Montant",
@@ -11,18 +11,18 @@
 	},
 	"list": {
 		"title": "Détail des dépenses",
-		"empty": "Il n‘y a pas encore de dépense",
+		"empty": "Aucune dépense pour le moment.",
 		"formerFlatmate": "Ex-colocataire"
 	},
 	"summary": {
-		"total": "Total des dépenses : <amount>{total}</amount>"
+		"total": "Total des dépenses\u00a0: <amount>{total}</amount>"
 	},
 	"balance": {
-		"title": "Balance du compte",
+		"title": "Soldes des colocataires",
 		"flatmate": "Colocataire",
 		"paid": "Payé",
-		"balance": "Équilibre",
+		"balance": "Solde",
 		"total": "Total",
-		"average": "Moy: {amount}"
+		"average": "Moy.\u00a0: {amount}"
 	}
 }
