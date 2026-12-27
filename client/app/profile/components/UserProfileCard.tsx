@@ -6,16 +6,20 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/app/components/ui/card";
+import type { Locale } from "@/i18n/config";
 import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
-import { formatDistanceToNow } from "date-fns";
-import { fr } from "date-fns/locale";
+import { type Locale as DateFnsLocale, formatDistanceToNow } from "date-fns";
+import { enGB, fr } from "date-fns/locale";
 import { AtSign, Atom } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
 import Avatar from "./Avatar";
 import EditUserProfile from "./EditProfile";
 import FlatshareDetails from "./FlatshareDetails";
+
+// The date-fns locale of each language, for "joined 3 months ago".
+const dateFnsLocales: Record<Locale, DateFnsLocale> = { fr, en: enGB };
 
 type UserProfileProps = {
 	username?: string;
@@ -34,10 +38,14 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 	onProfileSaved,
 }) => {
 	const t = useTranslations("profile.card");
+	const locale = useLocale();
 	const { user } = useAuth();
 
 	const joinedSince = joinedDate
-		? formatDistanceToNow(joinedDate, { addSuffix: true, locale: fr })
+		? formatDistanceToNow(joinedDate, {
+				addSuffix: true,
+				locale: dateFnsLocales[locale],
+			})
 		: "";
 
 	return (

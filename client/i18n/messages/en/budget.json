@@ -1,0 +1,28 @@
+{
+	"noBudget": "This flat share doesn't have a budget yet.",
+	"form": {
+		"title": "Add my expense",
+		"descriptionPlaceholder": "Expense",
+		"descriptionLabel": "Expense description",
+		"amountPlaceholder": "Amount",
+		"amountLabel": "Amount in euros",
+		"dateLabel": "Expense date",
+		"submit": "Add an expense"
+	},
+	"list": {
+		"title": "Expense details",
+		"empty": "There are no expenses yet",
+		"formerFlatmate": "Former flatmate"
+	},
+	"summary": {
+		"total": "Total expenses: <amount>{total}</amount>"
+	},
+	"balance": {
+		"title": "Account balance",
+		"flatmate": "Flatmate",
+		"paid": "Paid",
+		"balance": "Balance",
+		"total": "Total",
+		"average": "Avg: {amount}"
+	}
+}

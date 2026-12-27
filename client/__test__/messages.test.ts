@@ -1,4 +1,4 @@
-import { locales } from "@/i18n/config";
+import { defaultLocale, locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { IntlMessageFormat } from "intl-messageformat";
 
@@ -26,3 +26,30 @@ describe.each(locales)("messages of %s", (locale) => {
 		expect(() => new IntlMessageFormat(text, locale)).not.toThrow();
 	});
 });
+
+// The variables ({name}) and tags (<link>) of a text.
+const placeholders = (text: string) =>
+	[...text.matchAll(/\{(\w+)|<\/?(\w+)>/g)]
+		.map((match) => match[1] ?? match[2])
+		.sort();
+
+const reference = flatten(getMessages(defaultLocale));
+
+describe.each(locales.filter((locale) => locale !== defaultLocale))(
+	"messages of %s against the French ones",
+	(locale) => {
+		const translated = new Map(flatten(getMessages(locale)));
+
+		it("has the same keys", () => {
+			expect([...translated.keys()].sort()).toEqual(
+				reference.map(([key]) => key).sort(),
+			);
+		});
+
+		it.each(reference)("%s has the same variables and tags", (key, text) => {
+			expect(placeholders(translated.get(key) ?? "")).toEqual(
+				placeholders(text),
+			);
+		});
+	},
+);

@@ -1,6 +1,9 @@
 {
 	"loading": "Chargement...",
 	"errorMessage": "Erreur : {message}",
+	"language": {
+		"label": "Langue"
+	},
 	"titles": {
 		"lists": "Listes",
 		"login": "Connexion",

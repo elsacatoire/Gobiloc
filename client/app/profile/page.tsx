@@ -3,6 +3,7 @@
 import { handleError } from "@/api/handleError";
 import { leaveFlat } from "@/api/services/flatService";
 import { deleteAccount, fetchCurrentUser } from "@/api/services/userService";
+import { LanguageSwitch } from "@/app/components/customsComponents/settings/LanguageSwitch";
 import AuthContext from "@/context/AuthContext";
 import type { ErrorKey } from "@/i18n/errors";
 import isAuth from "@/utils/auth/isAuth";
@@ -143,6 +144,12 @@ const ProfilePage: React.FC = () => {
 							</CardContent>
 						</Card>
 					)}
+
+					<Card>
+						<CardContent className="p-6">
+							<LanguageSwitch className="justify-center" />
+						</CardContent>
+					</Card>
 
 					<Card>
 						<CardHeader className="font-bold">{t("account.title")}</CardHeader>

@@ -12,6 +12,8 @@ export default defineConfig({
 	reporter: "list",
 	use: {
 		baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
+		// The test reads the French texts: the app follows the language of the browser.
+		locale: "fr-FR",
 		trace: "off",
 		screenshot: "only-on-failure",
 	},

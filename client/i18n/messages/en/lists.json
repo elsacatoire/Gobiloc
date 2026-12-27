@@ -1,0 +1,51 @@
+{
+	"categories": {
+		"grocery": "groceries",
+		"cleaning": "cleaning",
+		"shopping": "shopping",
+		"tasklist": "to do",
+		"other": "other"
+	},
+	"overview": {
+		"create": "Create a list",
+		"empty": "No lists yet.",
+		"deleteConfirm": "Delete this list and all its tasks?"
+	},
+	"card": {
+		"deleteLabel": "Delete the list {name}"
+	},
+	"createDialog": {
+		"openLabel": "Create a list",
+		"title": "Create a list"
+	},
+	"form": {
+		"typeLabel": "Type",
+		"typePlaceholder": "Choose a type",
+		"titleLabel": "Title",
+		"submit": "Create the list"
+	},
+	"tasks": {
+		"doneHeader": "Done",
+		"taskHeader": "Task",
+		"actionHeader": "Action",
+		"deleteLabel": "Delete the task {content}",
+		"deleteSelected": "Selected",
+		"deleteAll": "All",
+		"deleteAllConfirm": "Delete all the tasks in this list?"
+	},
+	"header": {
+		"nameLabel": "List name",
+		"saveLabel": "Save the name",
+		"cancelLabel": "Cancel",
+		"renameLabel": "Rename the list",
+		"category": "Category: {category}"
+	},
+	"taskForm": {
+		"inputLabel": "Add a task",
+		"placeholder": "New task",
+		"submit": "Add"
+	},
+	"notFound": {
+		"title": "The list you’re looking for doesn’t exist."
+	}
+}

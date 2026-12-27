@@ -7,6 +7,7 @@ import {
 	TableCell,
 	TableRow,
 } from "@/app/components/ui/table";
+import { type Locale, formatLocales } from "@/i18n/config";
 import type { ExpenseType } from "@/types/ExpenseType";
 import { useLocale, useTranslations } from "next-intl";
 import React from "react";
@@ -15,14 +16,14 @@ type ExpenseListProps = {
 	expenses: ExpenseType[];
 };
 
-const formatDate = (date: Date | string | number, locale: string) => {
+const formatDate = (date: Date | string | number, locale: Locale) => {
 	const parsedDate = new Date(date);
 	return parsedDate.getFullYear() === new Date().getFullYear()
-		? parsedDate.toLocaleDateString(locale, {
+		? parsedDate.toLocaleDateString(formatLocales[locale], {
 				day: "2-digit",
 				month: "2-digit",
 			})
-		: parsedDate.toLocaleDateString(locale);
+		: parsedDate.toLocaleDateString(formatLocales[locale]);
 };
 
 const ExpenseList: React.FC<ExpenseListProps> = React.memo(({ expenses }) => {
