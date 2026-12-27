@@ -81,13 +81,9 @@ The details are in [`docs/`](docs/README.md):
 
 ## Layout
 
-| Path | Content |
-|---|---|
-| `client/` | Next.js 16 app (App Router, TypeScript, Tailwind, shadcn/ui). Pages in `client/app/`, API calls in `client/api/` |
-| `server/` | Django 5 project `gobiloc` and its `api` app (models, serializers, views, tests) |
-| `docs/` | The documentation: setup, architecture, API routes, deployment, roadmap, audit |
-| `compose.yaml`, `docker/` | Docker services (database, pgAdmin, API, client) |
-| `.github/workflows/ci.yml` | The checks run on each pull request |
+`client/` is the Next.js 16 app, `server/` the Django 5 project `gobiloc` with its `api` app,
+`e2e/` the end-to-end smoke test, `docs/` the documentation. The map of the folders, file by
+file, is in [Getting started](docs/getting-started.md#where-things-are).
 
 ## Team
 
