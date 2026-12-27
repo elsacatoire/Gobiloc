@@ -28,7 +28,7 @@ export function NavBarDesktop() {
 				<div className="px-4 flex gap-1 justify-start items-center">
 					<Link
 						href="/"
-						className="`flex h-8 w-auto items-center justify-center rounded-full"
+						className="flex h-8 w-auto items-center justify-center rounded-full"
 					>
 						<LogoLetter />
 					</Link>
