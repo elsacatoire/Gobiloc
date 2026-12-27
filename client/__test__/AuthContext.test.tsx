@@ -1,14 +1,17 @@
+import { fetchCurrentUser } from "@/api/services/userService";
 import AuthContext, { AuthProvider } from "@/context/AuthContext";
 import apiClient from "@/utils/api";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { useContext } from "react";
+import { clearCookies } from "./helpers/cookies";
 import { inOneHour, makeToken, oneHourAgo } from "./helpers/token";
 
 const push = jest.fn();
+const refresh = jest.fn();
 
 jest.mock("next/navigation", () => ({
-	useRouter: () => ({ push }),
+	useRouter: () => ({ push, refresh }),
 }));
 jest.mock("@/utils/api", () => ({
 	__esModule: true,
@@ -21,6 +24,8 @@ jest.mock("@/api/services/flatService", () => ({
 jest.mock("@/api/services/userService", () => ({
 	fetchCurrentUser: jest.fn(),
 }));
+
+const currentUser = fetchCurrentUser as jest.Mock;
 
 const fetchMock = jest.fn();
 global.fetch = fetchMock;
@@ -62,7 +67,11 @@ const tokens = () => ({
 
 beforeEach(() => {
 	localStorage.clear();
+	clearCookies();
 	fetchMock.mockReset();
+	currentUser.mockReset();
+	push.mockClear();
+	refresh.mockClear();
 });
 
 describe("login", () => {
@@ -112,6 +121,55 @@ describe("login", () => {
 		expect(push).not.toHaveBeenCalled();
 	});
 
+	it("renders the app in the language and writing style of the account", async () => {
+		fetchMock.mockReturnValue(answer(200, tokens()));
+		currentUser.mockResolvedValue([
+			{ username: "jane", language: "en", writing_style: "inclusive" },
+		]);
+		await renderProvider();
+
+		await act(async () => {
+			await auth.login("jane@example.org", "Passw0rd!");
+		});
+
+		expect(document.cookie).toContain("locale=en");
+		expect(document.cookie).toContain("writing=inclusive");
+		expect(push).toHaveBeenCalledWith("/");
+		expect(refresh).toHaveBeenCalled();
+	});
+
+	it("keeps the cookies of the browser for an account that never chose", async () => {
+		document.cookie = "locale=en; path=/";
+		fetchMock.mockReturnValue(answer(200, tokens()));
+		currentUser.mockResolvedValue([
+			{ username: "jane", language: null, writing_style: null },
+		]);
+		await renderProvider();
+
+		await act(async () => {
+			await auth.login("jane@example.org", "Passw0rd!");
+		});
+
+		expect(document.cookie).toBe("locale=en");
+		expect(push).toHaveBeenCalledWith("/");
+		expect(refresh).not.toHaveBeenCalled();
+	});
+
+	it("logs in when the choices of the account cannot be read", async () => {
+		fetchMock.mockReturnValue(answer(200, tokens()));
+		currentUser.mockRejectedValue(new Error("userFetchFailed"));
+		await renderProvider();
+
+		let message: string | null = "not called";
+		await act(async () => {
+			message = await auth.login("jane@example.org", "Passw0rd!");
+		});
+
+		expect(message).toBeNull();
+		expect(document.cookie).toBe("");
+		expect(push).toHaveBeenCalledWith("/");
+	});
+
 	it("returns an error key when the server does not answer", async () => {
 		fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
 		await renderProvider();
@@ -146,6 +204,18 @@ describe("stored session", () => {
 		await renderProvider();
 
 		expect(screen.getByText("ready:jane")).toBeInTheDocument();
+	});
+
+	it("takes the choices of the account, changed on another device", async () => {
+		store(inOneHour());
+		currentUser.mockResolvedValue([
+			{ username: "jane", language: "en", writing_style: null },
+		]);
+
+		await renderProvider();
+
+		await waitFor(() => expect(refresh).toHaveBeenCalled());
+		expect(document.cookie).toBe("locale=en");
 	});
 
 	it("is dropped when its refresh token is expired", async () => {

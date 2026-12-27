@@ -23,7 +23,7 @@ export const formatLocales: Record<Locale, string> = {
 // The cookie that keeps the language chosen by the user.
 export const LOCALE_COOKIE = "locale";
 
-const isLocale = (value: string): value is Locale =>
+export const isLocale = (value: string): value is Locale =>
 	locales.some((locale) => locale === value);
 
 // The locale to use: the one the user chose (cookie) when it is known, else
@@ -80,7 +80,7 @@ export const hasInclusiveVariant = (
 // The cookie that keeps the writing style chosen by the user.
 export const WRITING_COOKIE = "writing";
 
-const isWritingStyle = (value: string): value is WritingStyle =>
+export const isWritingStyle = (value: string): value is WritingStyle =>
 	writingStyles.some((style) => style === value);
 
 // The writing style to use: the one the user chose (cookie) when it is known,
