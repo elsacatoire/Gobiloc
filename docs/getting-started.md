@@ -237,7 +237,7 @@ The import alias `@/` points to `client/`.
 | `client/app/enums/` | The checklist categories |
 | `client/api/services/` | The API calls, one file per resource (`budgetService.ts`, `checklistService.ts`, `flatInviteService.ts`, `flatService.ts`, `taskService.ts`, `userService.ts`) |
 | `client/utils/api.ts` | The Axios clients: `apiClient` for `/api/v1/`, `apiFlatClient` for the routes of the user's flat |
-| `client/utils/auth/` | Token storage helpers (`authUtils.ts`), the `useAuth` hook, and `isAuth`, a wrapper that sends logged-out visitors to `/login` |
+| `client/utils/auth/` | The stored session (`session.ts`, the only module that touches `localStorage`), the `useAuth` hook, and `isAuth`, a wrapper that sends logged-out visitors to `/login` |
 | `client/utils/formatDate.ts` | Date formatting |
 | `client/context/AuthContext.tsx` | Login, logout and the current user, shared with every page |
 | `client/types/` | TypeScript types of the API resources |
