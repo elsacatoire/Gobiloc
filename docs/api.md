@@ -116,7 +116,7 @@ Reasons of a validation error (`errors[].code`):
 | `invitation_invalid` | `invitation_code` | No invitation with this code, or no code sent |
 | `invitation_expired` | `invitation_code` | The invitation is older than 7 days |
 | `payer_not_in_flat` | `user` | The payer of an expense is not a member of the flat |
-| `currency_not_changeable` | `currency` | Another currency sent for a budget that exists, or a currency sent in an update of a flat: the currency is chosen at creation |
+| `currency_not_changeable` | `currency` | Another currency sent for a budget that has at least one expense, or a currency sent in an update of a flat (it is a field of the budget) |
 
 In the rest of this page, an error is written as its status and its code; a validation error
 as `field: code`.
@@ -463,7 +463,8 @@ Error: 404 when the flat does not exist, or exists but the user is not a member.
 Response, 200: the flat fields.
 
 Errors: 404 as for `GET`, 400 on validation errors. A `currency` sent here returns 400 with
-`currency: currency_not_changeable`: it is chosen when the flat is created.
+`currency: currency_not_changeable`: the currency is a field of the budget, changed with
+`PATCH /flat/{flat_id}/budget/{id}/` while the budget has no expense.
 
 ### POST /api/v1/flat/{id}/leave/
 
@@ -683,15 +684,17 @@ Budget fields:
 | `id` | integer | Read only |
 | `name` | string | 100 characters at most |
 | `flat_share` | integer | Read only. Flat id, taken from `{flat_id}` in the path |
-| `currency` | string | The currency of every amount of the budget. Set at creation, never changed. Default `"EUR"` |
+| `currency` | string | The currency of every amount of the budget. Can be changed while the budget has no expense. Default `"EUR"` |
 | `expenses` | array of expenses | Read only. See [Expenses](#expenses) |
 
-**Currencies.** `currency` is an ISO 4217 code. The supported currencies are `EUR`, `USD`,
-`GBP`, `CHF` and `CAD`; the list is `CURRENCIES` in `server/api/currencies.py`, and all of
-them have two decimals, like the amounts. A budget keeps the currency it was created with: its
-expenses are numbers without a rate, so changing the currency would change what they are
-worth. Another currency means another budget (`POST /flat/{flat_id}/budget/`). The budgets
-that existed before the field are in euros. The API stores and returns amounts as plain
+**Currencies.** `currency` is an ISO 4217 code. The supported currencies are the
+European ones and the US and Canadian dollars: `EUR`, `GBP`, `CHF`, `SEK`, `NOK`, `DKK`, `PLN`,
+`CZK`, `HUF`, `RON`, `USD` and `CAD`; the list is `CURRENCIES` in `server/api/currencies.py`,
+and all of them have two decimals, like the amounts (`ISK`, which has none, is left out). The
+currency of a budget can be changed while it has no expense. From its first expense on it is
+locked: expenses are numbers without a rate, so changing the currency would change what they
+are worth, and one budget never mixes two currencies. The budgets that existed before the
+field are in euros, and follow the same rule. The API stores and returns amounts as plain
 numbers (`"30.00"`); the client formats them with the currency of the budget and the
 conventions of the language of the reader.
 
@@ -720,10 +723,11 @@ currency (`currency: invalid_choice`), plus the shared errors of the flat routes
 ### GET, PUT, PATCH, DELETE /api/v1/flat/{flat_id}/budget/{id}/
 
 - `GET` returns the budget with its expenses, 200.
-- `PUT` and `PATCH` take `name`. Both return the budget, 200. The currency cannot be changed:
-  a `currency` that is not the one of the budget returns 400 with
-  `currency: currency_not_changeable` (the same value is accepted, so a `PUT` can send back
-  what it read).
+- `PUT` and `PATCH` take `name` and `currency`. Both return the budget, 200. The currency
+  changes only while the budget has no expense: once it has one, a `currency` that is not the
+  one of the budget returns 400 with `currency: currency_not_changeable` (the same value is
+  always accepted, so a `PUT` can send back what it read). A currency that is not supported
+  returns `currency: invalid_choice`.
 - `DELETE` returns 204. The expenses of the budget are deleted with it.
 
 Errors: 404 when the budget does not exist or belongs to another flat, plus the shared errors
