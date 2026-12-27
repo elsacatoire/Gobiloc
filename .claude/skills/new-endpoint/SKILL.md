@@ -40,8 +40,10 @@ Read `.claude/rules/backend.md` and `.claude/rules/frontend.md` first. Work on a
    `urlpatterns`.
 
 7. **Tests.** `server/api/tests/<subject>/test_<name>_view.py` (each folder has an
-   `__init__.py`), with `APITestCase`, `reverse("<basename>-list" | "<basename>-detail")` and
-   two flats with one user each. For each method the route has:
+   `__init__.py`; the subject is the resource, not the layer), with `APITestCase`,
+   `reverse("<basename>-list" | "<basename>-detail")` and two flats with one user each, built
+   with the factories of `server/api/tests/helpers.py` and logged in with
+   `force_authenticate`. For each method the route has:
    - the member succeeds;
    - the member of another flat gets 403 or 404, and nothing is written (count the rows);
    - an anonymous request gets 401.

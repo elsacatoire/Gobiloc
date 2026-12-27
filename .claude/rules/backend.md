@@ -7,7 +7,8 @@
 - Views: DRF viewsets, `api/views/<name>_view.py`.
 - Routes: all in `gobiloc/urls.py`, under `api/v1/`. Routes of a flat are nested routers
   (`rest_framework_nested`): the URL gives `flat_pk`, then `todo_pk` or `budget_pk`.
-- Tests: `api/tests/<subject>/test_*.py`, each folder with an `__init__.py`.
+- Tests: `api/tests/<subject>/test_*.py`, each folder with an `__init__.py`. See
+  [Tests](#tests) below.
 - Authentication is JWT and `IsAuthenticated` is the default permission (`settings.py`).
 - Rate limits: `api/throttles.py`, with the rates in `THROTTLE_RATES` (`settings.py`). The
   test runner (`gobiloc/test_runner.py`) turns them off; a test about a limit sets its own
@@ -28,6 +29,22 @@
 4. **Tests**, with the "member of another flat" case for each method the route has: read
    (list and detail), create, update, delete. Expect 403 or 404, and assert that nothing was
    written.
+
+## Tests
+
+- One folder per subject (`authentication/`, `budget/`, `flat_share/`, `invitation/`,
+  `management/`, `profile/`, `todo/`), never per layer: no `models/`, `serializers/` or
+  `views/` folder. The model, serializer and view tests of a budget are all in `budget/`
+  (`test_budget_model.py`, `test_budget_serializer.py`, `test_budget_view.py`); expenses go
+  with their budget, tasks with their checklist. Only the tests about the API as a whole
+  (`test_errors.py`, `test_settings.py`) are at the root.
+- Build the data with the factories of `api/tests/helpers.py`: `make_flat(name)`,
+  `make_user(name, flat)` (email `<name>@test.com`, extra model fields as keywords),
+  `make_budget(flat, name)`, `make_todo(flat, name)`. No `_user` helper in a test class, no
+  `create_user` or `FlatShare.objects.create` in a `setUp`. A direct `Model.objects.create`
+  stays where the creation is what the test is about.
+- Log in with `self.client.force_authenticate(user=…)`. Only the tests about tokens (login,
+  refresh, logout, an invalid token) send a real JWT.
 
 ## Errors
 
