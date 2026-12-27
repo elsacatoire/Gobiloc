@@ -58,5 +58,27 @@
 		"save": "Save",
 		"saving": "Saving…",
 		"saved": "Profile saved."
+	},
+	"flatmate": {
+		"status": {
+			"do_not_disturb": "Do not disturb",
+			"away": "Away",
+			"awayUntil": "Away until {date}"
+		},
+		"pronouns": "Pronouns: {pronouns}",
+		"gender": "Gender: {gender}",
+		"diet": {
+			"omnivore": "Omnivore diet",
+			"flexitarian": "Flexitarian diet",
+			"vegetarian": "Vegetarian diet",
+			"vegan": "Vegan diet",
+			"pescatarian": "Pescatarian diet",
+			"other": "Other diet"
+		},
+		"empty": "No information yet.",
+		"popoverLabel": "{name}’s profile",
+		"viewProfile": "View profile",
+		"back": "Back to the home page",
+		"notFound": "This profile isn’t in your flat share."
 	}
 }

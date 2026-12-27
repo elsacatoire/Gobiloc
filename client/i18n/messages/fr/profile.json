@@ -58,5 +58,27 @@
 		"save": "Enregistrer",
 		"saving": "Enregistrement…",
 		"saved": "Profil enregistré."
+	},
+	"flatmate": {
+		"status": {
+			"do_not_disturb": "Ne pas déranger",
+			"away": "Absence",
+			"awayUntil": "Absence jusqu’au {date}"
+		},
+		"pronouns": "Pronoms\u00a0: {pronouns}",
+		"gender": "Genre\u00a0: {gender}",
+		"diet": {
+			"omnivore": "Régime omnivore",
+			"flexitarian": "Régime flexitarien",
+			"vegetarian": "Régime végétarien",
+			"vegan": "Régime végane",
+			"pescatarian": "Régime pescétarien",
+			"other": "Autre régime alimentaire"
+		},
+		"empty": "Aucune information pour le moment.",
+		"popoverLabel": "Profil de {name}",
+		"viewProfile": "Voir le profil",
+		"back": "Retour à la page d’accueil",
+		"notFound": "Ce profil n’existe pas dans ta colocation."
 	}
 }
