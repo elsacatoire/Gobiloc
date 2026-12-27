@@ -253,10 +253,11 @@ request is sent. The address of the server comes from `NEXT_PUBLIC_API_URL`.
 loads, as long as the refresh token is not expired. The `isAuth` wrapper waits for that
 before it redirects, and it is the only page protection: there is no Next.js middleware.
 
-**Language and writing style.** At login and when the session is restored, `AuthContext.tsx`
-reads the user (`GET /user/`) and copies the `language` and `writing_style` of the account to
-the `locale` and `writing` cookies, which the server layout reads to render the pages
-([i18n.md](i18n.md), "In the account").
+**Language and writing style.** For a logged-in user the account is the source of truth
+(`language`, `writing_style`); the `locale` and `writing` cookies, which the server layout
+reads to render the pages, are its copy. `AuthContext.tsx` reads the user (`GET /user/`) and
+copies the choices to the cookies at login, and once per browser session when a stored session
+is restored ([i18n.md](i18n.md), "In the account").
 
 Current limits, tracked in the [audit](audit/AUDIT.md):
 
