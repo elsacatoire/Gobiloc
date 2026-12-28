@@ -5,12 +5,11 @@ import type { ErrorKey } from "@/i18n/errors";
 import {
 	accountPreferencesWereRead,
 	applyAccountPreferences,
-	forgetAccountPreferencesRead,
 	markAccountPreferencesRead,
 } from "@/i18n/preferences";
 import type { DecodedToken } from "@/types/TokenType";
 import apiClient, { API_URL } from "@/utils/api";
-import { getRefreshToken } from "@/utils/auth/authUtils";
+import { getRefreshToken, removeStoredSession } from "@/utils/auth/authUtils";
 import { jwtDecode } from "jwt-decode";
 import { useRouter } from "next/navigation";
 import { createContext, useEffect, useState } from "react";
@@ -83,14 +82,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 						});
 					}
 				} else {
-					localStorage.removeItem("authTokens");
-					localStorage.removeItem("user");
+					removeStoredSession();
 				}
 			}
 		} catch {
 			// Unreadable stored data: start logged out.
-			localStorage.removeItem("authTokens");
-			localStorage.removeItem("user");
+			removeStoredSession();
 		}
 		setReady(true);
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, when the page loads
@@ -178,9 +175,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 				.catch(() => undefined);
 		}
 		router.push("/login");
-		localStorage.removeItem("authTokens");
-		localStorage.removeItem("user");
-		forgetAccountPreferencesRead();
+		removeStoredSession();
 		setUser(null);
 	};
 

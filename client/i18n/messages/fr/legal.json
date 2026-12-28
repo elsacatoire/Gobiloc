@@ -57,8 +57,14 @@
 				"p2": "Vous pouvez supprimer votre compte depuis la page Profil («\u00a0Supprimer mon compte\u00a0»). Votre compte et vos données personnelles sont alors effacés. Les dépenses que vous avez enregistrées restent dans le budget de la colocation, sans votre nom."
 			},
 			"cookies": {
-				"title": "6. Cookies",
-				"p1": "Nous utilisons des cookies pour améliorer votre expérience sur l’application. Vous pouvez configurer votre navigateur pour refuser les cookies si vous le souhaitez."
+				"title": "6. Cookies et stockage dans le navigateur",
+				"p1": "Gobiloc n’enregistre dans votre navigateur que ce qui sert à vous connecter et à retenir vos réglages\u00a0:",
+				"item1": "Le cookie «\u00a0locale\u00a0» retient la langue que vous avez choisie. Il est conservé un an au plus.",
+				"item2": "Le cookie «\u00a0writing\u00a0» retient l’écriture que vous avez choisie (standard ou inclusive). Il est conservé un an au plus.",
+				"item3": "Le stockage local de votre navigateur garde, le temps de votre session, vos jetons de connexion, votre pseudo, votre avatar et les identifiants de votre compte et de votre colocation. Ces données sont effacées quand vous vous déconnectez.",
+				"item4": "Le stockage de session de votre navigateur garde un marqueur indiquant que les réglages de votre compte ont déjà été lus. Il est effacé quand vous fermez l’onglet ou quand vous vous déconnectez.",
+				"p2": "Les deux cookies ne sont écrits que lorsque vous choisissez une langue ou une écriture, ou lorsque vous vous connectez à un compte qui a ces réglages. Ils ne contiennent aucun identifiant. Gobiloc n’utilise aucun cookie publicitaire, aucun cookie de mesure d’audience et aucun cookie provenant de tiers.",
+				"p3": "Vous pouvez supprimer ou refuser ces cookies dans les réglages de votre navigateur\u00a0: l’application s’affiche alors dans la langue de votre navigateur lorsqu’elle est disponible, avec l’écriture standard. Le stockage local est nécessaire pour se connecter."
 			},
 			"changes": {
 				"title": "7. Modifications de la politique de confidentialité",
