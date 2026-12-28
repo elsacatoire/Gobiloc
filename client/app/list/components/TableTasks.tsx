@@ -78,7 +78,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
 					onClick={onDeleteSelectedTasks}
 					disabled={selectedTasks.length === 0}
 				>
-					<Trash2 color="white" className="h-5 w-5 m-1 justify-left" />
+					<Trash2 color="white" className="h-5 w-5 m-1" />
 					<span> {t("tasks.deleteSelected")}</span>
 				</Button>
 				<Button
@@ -87,7 +87,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
 					onClick={onDeleteAllTasks}
 					disabled={tasks.length === 0}
 				>
-					<Trash2 color="white" className="h-5 w-5 m-1 justify-left" />
+					<Trash2 color="white" className="h-5 w-5 m-1" />
 					<span> {t("tasks.deleteAll")}</span>
 				</Button>
 			</div>
