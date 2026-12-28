@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import WakeUpNotice from "../common/WakeUpNotice";
 import { FooterDesktop } from "./FooterDesktop";
 import { HeaderMobile } from "./HeaderMobile";
 import { NavigationBar } from "./Navbar";
@@ -52,6 +53,7 @@ export const AppShell = ({ children }: AppShellProps) => {
 				<header className="md:hidden">
 					<HeaderMobile title={title} />
 				</header>
+				<WakeUpNotice />
 				<main className="flex-grow pt-20 p-4 md:mt-10">{children}</main>
 				<footer className="md:hidden">
 					<NavigationBar />
