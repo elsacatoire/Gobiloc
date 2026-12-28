@@ -1,5 +1,5 @@
 // The avatars a user can pick. The keys are the values the API accepts
-// (AVATAR_CHOICES in server/api/models/user_model.py).
+// (AVATAR_CHOICES in server/api/models/user_model.py; a test compares the two).
 export const AVATARS: Record<string, string> = {
 	avatar3: "/images/avatar3.jpg",
 	avatar5: "/images/avatar5.jpg",

@@ -1,7 +1,7 @@
 import type { Locale, WritingStyle } from "@/i18n/config";
 
 // The diets, the allergens and the statuses of the API
-// (server/api/models/user_model.py).
+// (server/api/models/user_model.py; a test compares the lists).
 export const diets = [
 	"omnivore",
 	"flexitarian",

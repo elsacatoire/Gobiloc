@@ -7,6 +7,12 @@
   `fetch` or bare `axios` call in a component or a context.
 - One function per call, in `client/api/services/<resource>Service.ts`, typed with the types
   of `client/types/`. Components call these functions, not the clients.
+- A type of `client/types/` says what the serializer sends, and a `…DTO` type what it accepts:
+  no field the API ignores (the flat, the checklist and the budget come from the URL), no id
+  the answer does not carry. Change both in the same pull request.
+- A list of values kept on both sides (avatars, diets, allergens, statuses, languages, writing
+  styles, currencies) has a Jest test that compares it with the server file
+  (`client/__test__/sharedLists.test.ts`, `currency.test.ts`). A new shared list joins it.
 - No hard-coded URL. The address of the API comes from one place (an environment variable read
   by the client). It is `NEXT_PUBLIC_API_URL`, read in `utils/api.ts` only.
 
