@@ -102,7 +102,8 @@ anyway, and the API would serve a native app as it is.
 
 ## Proposal
 
-One issue: **"Gobiloc can be installed on a phone or a computer"**. Done when:
+One issue, [#256](https://github.com/elsacatoire/Gobiloc/issues/256): **"Gobiloc can be installed on a
+phone or a computer"**. Done when:
 
 - [ ] the app has a manifest with its name, colours and icons (192, 512, one with a margin for
       Android, one for iPhone), and Chromium reports no installability error;
