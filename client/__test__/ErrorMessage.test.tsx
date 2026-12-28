@@ -26,6 +26,6 @@ describe("ErrorMessage", () => {
 	it("takes where it sits from the caller, and keeps its look", () => {
 		renderWithIntl(<ErrorMessage error="forbidden" className="w-full" />);
 
-		expect(screen.getByRole("alert")).toHaveClass("w-full", "text-red-500");
+		expect(screen.getByRole("alert")).toHaveClass("w-full", "text-red-700");
 	});
 });
