@@ -10,13 +10,15 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [api.md](api.md) | Look up a route: method, path, fields, errors |
 | [i18n.md](i18n.md) | Add or change an interface text, add a language |
 | [design/inclusive-writing.md](design/inclusive-writing.md) | Read why inclusive writing is an option and why the API sends error codes: the decisions, built since (#176 to #184) |
+| [design/browser-storage.md](design/browser-storage.md) | Know what the app keeps in the browser (cookies, `localStorage`, `sessionStorage`), why, and what is proposed next |
 | [deployment.md](deployment.md) | Know the state of CI, environment variables and Docker, and what is missing before going live |
 | [roadmap.md](roadmap.md) | See what is planned and what is only a placeholder today |
 | [audit/2026-12-security-and-upgrade.md](audit/2026-12-security-and-upgrade.md) | Read the first audit, of December 2026: security, client, dependencies, tests. Closed |
 | [audit/2026-12-security-and-upgrade-plan.md](audit/2026-12-security-and-upgrade-plan.md) | Read the 33 tickets that came out of it. Closed: #110 and #111 remain |
+| [audit/2026-12-styling.md](audit/2026-12-styling.md) | Read the audit of styling, theming and UI structure (issue #203), with the issues it proposes |
 
-The first audit and its plan describe `main` at commit `0b7b61a`. The other pages describe the
-current code.
+The first audit and its plan describe `main` at commit `0b7b61a`, the styling audit `main` at
+commit `ee5ff15`. The other pages describe the current code.
 
 Work is tracked in GitHub issues. The entry point is the
 [tracking issue #114](https://github.com/elsacatoire/Gobiloc/issues/114).
