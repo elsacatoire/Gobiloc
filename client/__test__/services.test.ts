@@ -27,7 +27,11 @@ import {
 	updateFlat,
 } from "@/api/services/flatService";
 import { sendProfileSuggestion } from "@/api/services/profileSuggestionService";
-import { createTask, deleteTask, updateTask } from "@/api/services/taskService";
+import {
+	createTask,
+	deleteTasks,
+	updateTask,
+} from "@/api/services/taskService";
 import { changePassword, deleteAccount } from "@/api/services/userService";
 import apiClient, { apiFlatClient } from "@/utils/api";
 import { AxiosError } from "axios";
@@ -105,7 +109,7 @@ const calls: [string, () => Promise<unknown>, string][] = [
 	["renameBudget", () => renameBudget(1, "x"), "budgetRenameFailed"],
 	["updateTask", () => updateTask(1, 2, { done: true }), "updateFailed"],
 	["createTask", () => createTask(1, "x"), "createFailed"],
-	["deleteTask", () => deleteTask(1, 2), "deleteFailed"],
+	["deleteTasks", () => deleteTasks(1, [2, 3]), "deleteFailed"],
 	["fetchDocuments", () => fetchDocuments(), "documentsFetchFailed"],
 	["createDocument", () => createDocument({} as never), "documentAddFailed"],
 	[

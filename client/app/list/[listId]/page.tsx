@@ -6,7 +6,11 @@ import { useState } from "react";
 import { handleError } from "@/api/handleError";
 import { changeData, checklistsQuery } from "@/api/queries";
 import { updateChecklistName } from "@/api/services/checklistService";
-import { createTask, deleteTask, updateTask } from "@/api/services/taskService";
+import {
+	createTask,
+	deleteTasks,
+	updateTask,
+} from "@/api/services/taskService";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import { Card, CardHeader } from "@/app/components/ui/card";
 import { getCategoryName } from "@/app/enums/ChecklistCategoryEnum";
@@ -49,8 +53,8 @@ function ChecklistPage() {
 			tasks: change(current.tasks),
 		}));
 
-	// What the API did before it failed is not known (a flatmate may have
-	// deleted the task, or some tasks of a group are gone): read it again.
+	// A flatmate may have changed or deleted what the action was about: read the
+	// checklists again.
 	const fail = (failure: unknown) => {
 		setActionError(handleError(failure));
 		queryClient.invalidateQueries({ queryKey: query.queryKey });
@@ -82,11 +86,9 @@ function ChecklistPage() {
 		}
 	};
 
-	const deleteTasks = async (taskIds: number[]) => {
+	const removeTasks = async (taskIds: number[]) => {
 		try {
-			await Promise.all(
-				taskIds.map((taskId) => deleteTask(checklistId, taskId)),
-			);
+			await deleteTasks(checklistId, taskIds);
 			updateTasks((current) =>
 				current.filter((task) => !taskIds.includes(task.id)),
 			);
@@ -104,7 +106,7 @@ function ChecklistPage() {
 		if (!window.confirm(t("tasks.deleteAllConfirm"))) {
 			return;
 		}
-		await deleteTasks(tasks.map((task) => task.id));
+		await removeTasks(tasks.map((task) => task.id));
 	};
 
 	// The two editions say themselves that they failed, where the text is.
@@ -161,8 +163,8 @@ function ChecklistPage() {
 						tasks={tasks}
 						onCheckBoxChange={handleCheckBox}
 						onEditTask={handleEditTask}
-						onDeleteTask={(taskId) => deleteTasks([taskId])}
-						onDeleteSelectedTasks={() => deleteTasks(selectedTasks)}
+						onDeleteTask={(taskId) => removeTasks([taskId])}
+						onDeleteSelectedTasks={() => removeTasks(selectedTasks)}
 						onDeleteAllTasks={handleDeleteAllTasks}
 						selectedTasks={selectedTasks}
 					/>

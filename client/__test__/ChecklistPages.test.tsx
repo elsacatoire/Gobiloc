@@ -5,7 +5,11 @@ import {
 	fetchChecklists,
 	updateChecklistName,
 } from "@/api/services/checklistService";
-import { createTask, deleteTask, updateTask } from "@/api/services/taskService";
+import {
+	createTask,
+	deleteTasks,
+	updateTask,
+} from "@/api/services/taskService";
 import ChecklistPage from "@/app/list/[listId]/page";
 import ChecklistsPage from "@/app/list/page";
 import { AppError } from "@/i18n/errors";
@@ -41,7 +45,7 @@ jest.mock("@/api/services/checklistService", () => ({
 jest.mock("@/api/services/taskService", () => ({
 	updateTask: jest.fn(),
 	createTask: jest.fn(),
-	deleteTask: jest.fn(),
+	deleteTasks: jest.fn(),
 }));
 
 const fetchLists = fetchChecklists as jest.Mock;
@@ -228,17 +232,13 @@ describe("the page of one checklist", () => {
 		await waitFor(() =>
 			expect(screen.getAllByRole("checkbox")).toHaveLength(1),
 		);
-		expect((deleteTask as jest.Mock).mock.calls).toEqual([
-			[1, 12],
-			[1, 13],
-		]);
+		// One call for the two of them.
+		expect((deleteTasks as jest.Mock).mock.calls).toEqual([[1, [12, 13]]]);
 	});
 
-	it("reads the checklists again when a group of deletions half failed", async () => {
+	it("reads the checklists again when a deletion failed", async () => {
 		await openList();
-		(deleteTask as jest.Mock)
-			.mockResolvedValueOnce(undefined)
-			.mockRejectedValueOnce(new AppError("deleteFailed"));
+		(deleteTasks as jest.Mock).mockRejectedValue(new AppError("deleteFailed"));
 
 		fireEvent.click(screen.getByRole("button", { name: "Sélection" }));
 

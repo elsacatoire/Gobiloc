@@ -158,12 +158,14 @@ All paths are relative to `/api/v1/`.
 | GET | `flat/{id}/users_with_expenses/` | Total expenses per flatmate, in the main budget | Yes |
 | POST | `flat/{id}/leave/` | Leave the flat | Yes |
 | POST | `flat/{flat_id}/create-invite/` | Create an invitation code | Yes |
+| POST | `flat/{flat_id}/create-invite/many/` | Create several invitation codes | Yes |
 | POST | `accept-invite/` | Join a flat with a code | Yes |
 | POST | `profile-suggestion/` | Suggest a value for a list of the profile | Yes |
 | GET, POST | `flat/{flat_id}/todo/` | List, create checklists | Yes |
 | GET, PUT, PATCH, DELETE | `flat/{flat_id}/todo/{id}/` | One checklist | Yes |
 | GET, POST | `flat/{flat_id}/todo/{todo_id}/task/` | List, create tasks | Yes |
 | GET, PUT, PATCH, DELETE | `flat/{flat_id}/todo/{todo_id}/task/{id}/` | One task | Yes |
+| POST | `flat/{flat_id}/todo/{todo_id}/task/delete-many/` | Delete several tasks | Yes |
 | GET, POST | `flat/{flat_id}/budget/` | List, create budgets | Yes |
 | GET, PUT, PATCH, DELETE | `flat/{flat_id}/budget/{id}/` | One budget | Yes |
 | GET | `flat/{flat_id}/budget/{id}/users_with_expenses/` | Total expenses per flatmate, in one budget | Yes |
@@ -666,6 +668,14 @@ Errors:
 | The flat does not exist | 404 | `flat_not_found` |
 | The user is not a member of this flat, or has no flat | 403 | `not_flat_member` |
 
+### POST /api/v1/flat/{flat_id}/create-invite/many/
+
+Create several invitation codes in one call, one per person to invite: all of them, or none if it
+fails.
+
+Request: `{"count": 3}`, 1 to 10. Response, 201: a list of invitations, with the fields above. The
+errors are those of the route above, and `count: max_value`, `min_value`, `required` or `invalid`.
+
 ### POST /api/v1/accept-invite/
 
 Join the flat of an invitation.
@@ -789,6 +799,15 @@ Error: 400 when `content` is missing.
 - `PUT` needs `content`. `PATCH` takes `content`, `done` or both, for example
   `{"done": true}`. Both return the task, 200.
 - `DELETE` returns 204.
+
+### POST /api/v1/flat/{flat_id}/todo/{todo_id}/task/delete-many/
+
+Delete several tasks of the checklist in one call: all of them, or none if it fails.
+
+Request: `{"ids": [12, 13]}`, 1 to 500 ids. Response, 204, no body.
+
+An id that is not in this checklist is ignored: a flatmate may have deleted the task a moment
+before, and a task of another checklist is never touched.
 
 Errors for all the task routes, on top of the shared errors of the flat routes:
 

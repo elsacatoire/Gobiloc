@@ -12,3 +12,9 @@ class InvitationSerializer(serializers.ModelSerializer):
         model = Invitation
         fields = ["invited_by", "flat_share", "code", "created_at", "expires_at"]
         read_only_fields = ["flat_share", "code"]
+
+
+class InvitationCountSerializer(serializers.Serializer):
+    """How many invitations to create together: one per person, 10 at most."""
+
+    count = serializers.IntegerField(min_value=1, max_value=10)

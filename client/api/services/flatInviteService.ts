@@ -3,13 +3,19 @@ import type { FlatInviteType } from "@/types/FlatType";
 import type { InviteCodeDTO } from "@/types/InviteCodeType";
 import apiClient, { apiFlatClient } from "@/utils/api";
 
-// Creates an invitation code for the user's flat. Right after the flat was
-// created, the session does not know its id yet: pass the one the API gave.
-export const createFlatInvite = (flatId?: number): Promise<FlatInviteType> =>
+// Creates an invitation code for the user's flat.
+export const createFlatInvite = (): Promise<FlatInviteType> =>
+	request(apiFlatClient.post("/create-invite/"), "inviteFailed");
+
+// Creates several codes in one call: all of them, or none when it fails. It is
+// used right after the flat was created, when the session does not know its id
+// yet: pass the one the API gave.
+export const createFlatInvites = (
+	flatId: number,
+	count: number,
+): Promise<FlatInviteType[]> =>
 	request(
-		flatId === undefined
-			? apiFlatClient.post("/create-invite/")
-			: apiClient.post(`/flat/${flatId}/create-invite/`),
+		apiClient.post(`/flat/${flatId}/create-invite/many/`, { count }),
 		"inviteFailed",
 	);
 

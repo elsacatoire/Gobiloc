@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest import mock
 
 from django.urls import reverse
 from django.utils import timezone
@@ -15,6 +16,9 @@ class InvitationRulesTest(APITestCase):
         self.owner = make_user("owner", self.flat)
         self.create_url = reverse(
             "create-invite-list", kwargs={"flat_pk": self.flat.pk}
+        )
+        self.many_url = reverse(
+            "create-invite-create-many", kwargs={"flat_pk": self.flat.pk}
         )
         self.accept_url = reverse("accept-invite-list")
 
@@ -87,3 +91,51 @@ class InvitationRulesTest(APITestCase):
             self.assertEqual(response.status_code, status.HTTP_200_OK)
             newcomer.refresh_from_db()
             self.assertEqual(newcomer.flat_share, self.flat)
+
+    def test_several_invitations_are_created_in_one_call(self):
+        self.client.force_authenticate(user=self.owner)
+
+        response = self.client.post(self.many_url, {"count": 3}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        codes = {invitation["code"] for invitation in response.data}
+        self.assertEqual(len(codes), 3)
+        self.assertEqual(self.flat.invitations.filter(code__in=codes).count(), 3)
+        self.assertEqual(response.data[0]["invited_by"], self.owner.username)
+
+    def test_several_invitations_all_fail_together(self):
+        self.client.force_authenticate(user=self.owner)
+        self.client.raise_request_exception = False
+
+        save, calls = Invitation.save, []
+
+        def fail_on_the_third(invitation, **kwargs):
+            calls.append(invitation)
+            if len(calls) == 3:
+                raise RuntimeError("the third one fails")
+            save(invitation, **kwargs)
+
+        with mock.patch.object(Invitation, "save", fail_on_the_third):
+            response = self.client.post(self.many_url, {"count": 3}, format="json")
+
+        self.assertEqual(response.status_code, 500)
+        self.assertFalse(self.flat.invitations.exists())
+
+    def test_the_number_of_invitations_is_limited(self):
+        self.client.force_authenticate(user=self.owner)
+
+        for count in (0, 11, "many", None):
+            with self.subTest(count=count):
+                response = self.client.post(
+                    self.many_url, {"count": count}, format="json"
+                )
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(self.flat.invitations.exists())
+
+    def test_someone_of_another_flat_creates_no_invitation(self):
+        self.client.force_authenticate(user=make_user("x", make_flat("Flat B")))
+
+        response = self.client.post(self.many_url, {"count": 2}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(self.flat.invitations.exists())

@@ -1,7 +1,7 @@
 "use client";
 
 import { handleError } from "@/api/handleError";
-import { createFlatInvite } from "@/api/services/flatInviteService";
+import { createFlatInvites } from "@/api/services/flatInviteService";
 import { createFlat } from "@/api/services/flatService";
 import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import type { ErrorKey } from "@/i18n/errors";
@@ -31,25 +31,23 @@ type CreateFlatCardProps = {
 	onCreated?: (result: FlatSetupResult) => void;
 };
 
-// One invitation per name. The code is null when an invitation failed.
+// One invitation per name, in one call. When it fails the codes are null: the
+// result card offers to try again, name by name.
 const inviteAll = async (
 	flatId: number,
 	names: string[],
 ): Promise<SetupInvitation[]> => {
-	const invitations: SetupInvitation[] = [];
-	for (const name of names) {
-		try {
-			const invitation = await createFlatInvite(flatId);
-			invitations.push({ name, code: invitation.code });
-		} catch {
-			invitations.push({ name, code: null });
-		}
+	if (names.length === 0) return [];
+	try {
+		const created = await createFlatInvites(flatId, names.length);
+		return names.map((name, index) => ({ name, code: created[index].code }));
+	} catch {
+		return names.map((name) => ({ name, code: null }));
 	}
-	return invitations;
 };
 
 // Form shown to a user who has no flat yet: the flat and the people to invite,
-// in one go. It creates the flat, then one invitation per person named, and
+// in one go. It creates the flat, then the invitations of the people named, and
 // hands the result to the page, which shows the invitation links. An
 // invitation that fails does not undo the flat: the result says which one.
 // Then the session takes the new flat, so that the rest of the app sees it.
