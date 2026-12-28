@@ -200,11 +200,11 @@ and logout.
 
 | Route | View | Role |
 |---|---|---|
-| `POST /api/v1/token/` | `MyTokenObtainPairView` (`server/api/views/token_view.py`) | Log in with `email` and `password`; returns `access` and `refresh` |
+| `POST /api/v1/token/` | `LoginView` (`server/api/views/token_view.py`) | Log in with `email` and `password`; returns `access` and `refresh` |
 | `POST /api/v1/token/refresh/` | simplejwt's `TokenRefreshView` | Exchange a refresh token for a new pair |
 | `POST /api/v1/token/logout/` | simplejwt's `TokenBlacklistView` | Log out: blacklist the refresh token sent in the body |
 
-`MyTokenObtainPairView` lower-cases the e-mail before the check, as registration does. It adds
+`LoginView` lower-cases the e-mail before the check, as registration does. It adds
 three claims to the token, next to the standard `user_id`: `username`, `avatar` and `flat_id`. The client
 decodes them to know who is logged in and which flat to call.
 
