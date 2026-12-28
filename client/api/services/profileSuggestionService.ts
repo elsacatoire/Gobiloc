@@ -1,5 +1,4 @@
-import { apiErrorKey } from "@/api/apiError";
-import { AppError } from "@/i18n/errors";
+import { request } from "@/api/request";
 import type { ProfileSuggestion } from "@/types/ProfileSuggestionType";
 import apiClient from "@/utils/api";
 
@@ -8,9 +7,8 @@ import apiClient from "@/utils/api";
 export const sendProfileSuggestion = async (
 	suggestion: ProfileSuggestion,
 ): Promise<void> => {
-	try {
-		await apiClient.post("/profile-suggestion/", suggestion);
-	} catch (error) {
-		throw new AppError(apiErrorKey(error) ?? "suggestionSendFailed");
-	}
+	await request(
+		apiClient.post("/profile-suggestion/", suggestion),
+		"suggestionSendFailed",
+	);
 };

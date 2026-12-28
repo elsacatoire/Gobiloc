@@ -30,6 +30,8 @@ describe("login", () => {
 	it.each([
 		[apiError(401, "no_active_account"), "loginInvalid"],
 		[apiError(429, "throttled"), "tooManyAttempts"],
+		[apiError(500, "server_error"), "serverError"],
+		[otherError(401, {}), "loginInvalid"],
 		[new AxiosError("Network Error"), "loginServerUnreachable"],
 		[otherError(502), "loginServerUnreachable"],
 	])("throws the key of a refused login (%#)", async (error, key) => {
@@ -49,6 +51,14 @@ describe("logout", () => {
 
 		expect(post).toHaveBeenCalledWith("/token/logout/", {
 			refresh: "refresh-1",
+		});
+	});
+
+	it("throws a key when the token cannot be revoked", async () => {
+		post.mockRejectedValue(new AxiosError("Network Error"));
+
+		await expect(logout("refresh-1")).rejects.toMatchObject({
+			key: "unknown",
 		});
 	});
 });

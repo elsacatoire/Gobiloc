@@ -215,7 +215,7 @@ The import alias `@/` points to `client/`.
 | `client/app/<page>/components/` | Components used by one page only |
 | `client/app/enums/` | The checklist categories |
 | `client/app/lib/utils.ts` | `cn`, the class-name helper of the shadcn components |
-| `client/api/services/` | The API calls, one file per resource (`budgetService.ts`, `checklistService.ts`, `flatInviteService.ts`, `flatService.ts`, `taskService.ts`, `userService.ts`) |
+| `client/api/services/` | The API calls, one file per resource (`authService.ts`, `budgetService.ts`, `checklistService.ts`, `documentService.ts`, `flatInviteService.ts`, `flatService.ts`, `taskService.ts`, `userService.ts`) |
 | `client/api/apiError.ts`, `client/api/handleError.ts` | From an API error code to the key of a message (`apiErrorKeys`), and from anything thrown to that key (`handleError`). See [i18n.md](i18n.md#errors) |
 | `client/utils/api.ts` | The Axios clients: `apiClient` for `/api/v1/`, `apiFlatClient` for the routes of the user's flat |
 | `client/utils/auth/` | The stored session (`session.ts`, the only module that touches `localStorage`), the `useAuth` hook, and `isAuth`, a wrapper that sends logged-out visitors to `/login` |

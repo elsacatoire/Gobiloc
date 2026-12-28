@@ -1,5 +1,6 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import { createChecklist } from "@/api/services/checklistService";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
@@ -54,7 +55,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 			const response = await createChecklist(newChecklist);
 			onSuccess(response.id);
 		} catch (error) {
-			setError("listCreateFailed");
+			setError(handleError(error));
 		}
 	};
 

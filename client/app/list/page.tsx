@@ -61,7 +61,7 @@ function ChecklistPage() {
 				checklist.filter((checklist) => checklist.id !== idToDelete),
 			);
 		} catch (error) {
-			setError("listDeleteFailed");
+			setError(handleError(error));
 		}
 	};
 
