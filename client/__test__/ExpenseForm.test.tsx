@@ -46,9 +46,8 @@ describe("ExpenseForm", () => {
 			{
 				description: "Courses",
 				amount: 12.5,
-				date: new Date("2026-12-24"),
+				date: "2026-12-24T00:00:00.000Z",
 				user: 4,
-				budget: 9,
 			},
 			9,
 		);

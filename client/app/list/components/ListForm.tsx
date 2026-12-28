@@ -25,16 +25,12 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 
 type ChecklistFormProps = {
-	flatShareId: number;
 	onSuccess: (checklistId: number) => void;
 };
 
-export const ChecklistForm: React.FC<ChecklistFormProps> = ({
-	flatShareId,
-	onSuccess,
-}) => {
+export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
 	const t = useTranslations("lists");
-	const [category, setCategory] = useState<string | null>(null);
+	const [category, setCategory] = useState<number | null>(null);
 	const [name, setName] = useState("");
 	const [error, setError] = useState<ErrorKey | null>(null);
 
@@ -47,12 +43,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 		e.preventDefault();
 		setError(null);
 		try {
-			const newChecklist = {
-				flat_share: flatShareId,
-				name,
-				category,
-			};
-			const response = await createChecklist(newChecklist);
+			const response = await createChecklist({ name, category });
 			onSuccess(response.id);
 		} catch (error) {
 			setError(handleError(error));
@@ -71,7 +62,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 							<SelectValue
 								placeholder={
 									category
-										? t(`categories.${getCategoryName(Number(category))}`)
+										? t(`categories.${getCategoryName(category)}`)
 										: t("form.typePlaceholder")
 								}
 							/>

@@ -33,7 +33,7 @@ export const CreateList: React.FC = () => {
 				<DialogHeader>
 					<DialogTitle>{t("createDialog.title")}</DialogTitle>
 				</DialogHeader>
-				<ChecklistForm flatShareId={1} onSuccess={handleSuccess} />
+				<ChecklistForm onSuccess={handleSuccess} />
 			</DialogContent>
 		</Dialog>
 	);

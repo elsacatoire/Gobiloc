@@ -69,12 +69,13 @@ export type ProfileDetails = ProfileItems & {
 	away_until: string | null;
 };
 
+// The logged-in user as the API sends them (`UserSerializer`). The id is not
+// in the answer: it is in the token (`DecodedToken.user_id`).
 export type UserType = Partial<ProfileDetails> & {
 	username: string;
 	email: string;
 	date_joined: string;
 	flat_share_id: number | null;
-	user_id: number;
 	avatar?: string;
 	// The choices kept in the account; null until the user chooses.
 	language?: Locale | null;

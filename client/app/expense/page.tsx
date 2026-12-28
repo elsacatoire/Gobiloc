@@ -4,6 +4,7 @@ import { fetchFlatBudget } from "@/api/services/budgetService";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import type { ExpenseType } from "@/types/ExpenseType";
 import isAuth from "@/utils/auth/isAuth";
+import type { Currency } from "@/utils/currency";
 import { useLoad } from "@/utils/useLoad";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -31,7 +32,7 @@ const ExpensePage: React.FC = () => {
 		setExpenses((prevExpenses) => [...prevExpenses, newExpense]);
 	};
 
-	const onCurrencyChanged = (currency: string) => {
+	const onCurrencyChanged = (currency: Currency) => {
 		setBudget((current) => (current ? { ...current, currency } : current));
 	};
 

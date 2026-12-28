@@ -1,11 +1,11 @@
 import { request } from "@/api/request";
-import type { TaskType } from "@/types/TaskType";
+import type { TaskChanges, TaskType } from "@/types/TaskType";
 import { apiFlatClient } from "@/utils/api";
 
 export const checkTask = (
 	idChecklist: number,
 	idTask: number,
-	updatedData: Partial<TaskType>,
+	updatedData: TaskChanges,
 ): Promise<TaskType> =>
 	request(
 		apiFlatClient.patch(`/todo/${idChecklist}/task/${idTask}/`, updatedData),
@@ -17,10 +17,7 @@ export const createTask = (
 	data: string,
 ): Promise<TaskType> =>
 	request(
-		apiFlatClient.post(`/todo/${idChecklist}/task/`, {
-			todo: idChecklist,
-			content: data,
-		}),
+		apiFlatClient.post(`/todo/${idChecklist}/task/`, { content: data }),
 		"createFailed",
 	);
 

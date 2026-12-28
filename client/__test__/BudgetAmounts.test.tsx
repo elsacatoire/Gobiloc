@@ -16,7 +16,7 @@ const expense = (id: number, amount: string): ExpenseType => ({
 	id,
 	amount,
 	description: `Expense ${id}`,
-	date: new Date("2026-12-24"),
+	date: "2026-12-24T00:00:00Z",
 	username: "Alice",
 	budget: 1,
 	user: 1,

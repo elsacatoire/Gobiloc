@@ -6,12 +6,8 @@ import apiClient, { apiFlatClient } from "@/utils/api";
 export const createFlatInvite = (): Promise<FlatInviteType> =>
 	request(apiFlatClient.post("/create-invite/"), "inviteFailed");
 
-export const acceptFlatInvite = async (
-	code: InviteCodeDTO,
-): Promise<string> => {
-	const answer = await request<{ message: string } | undefined>(
-		apiClient.post("/accept-invite/", code),
-		"inviteCodeFailed",
-	);
-	return answer?.message as string;
+// The logged-in user joins the flat of the code. The API answers a message
+// in English that nothing shows.
+export const acceptFlatInvite = async (code: InviteCodeDTO): Promise<void> => {
+	await request(apiClient.post("/accept-invite/", code), "inviteCodeFailed");
 };

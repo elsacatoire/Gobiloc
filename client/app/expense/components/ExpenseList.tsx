@@ -19,7 +19,7 @@ type ExpenseListProps = {
 	currency: string;
 };
 
-const formatDate = (date: Date | string | number, locale: Locale) => {
+const formatDate = (date: string, locale: Locale) => {
 	const parsedDate = new Date(date);
 	return parsedDate.getFullYear() === new Date().getFullYear()
 		? parsedDate.toLocaleDateString(formatLocales[locale], {
@@ -58,7 +58,7 @@ const ExpenseList: React.FC<ExpenseListProps> = React.memo(
 										</TableCell>
 										<TableCell>
 											<span className="text-slate-700">
-												{formatDate(new Date(expense.date), locale)}
+												{formatDate(expense.date, locale)}
 											</span>
 										</TableCell>
 										<TableCell className="italic">
