@@ -44,3 +44,13 @@ export const createExpense = (
 		apiFlatClient.post(`/budget/${flatBudgetId}/expense/`, expense),
 		"expenseCreateFailed",
 	);
+
+// Deletes an expense. The API lets any member of the flat do it.
+export const deleteExpense = (
+	budgetId: number,
+	expenseId: number,
+): Promise<void> =>
+	request(
+		apiFlatClient.delete(`/budget/${budgetId}/expense/${expenseId}/`),
+		"expenseDeleteFailed",
+	);

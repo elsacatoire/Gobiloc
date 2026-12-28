@@ -49,9 +49,8 @@ erase what the flatmates owe each other in it, with no way back.
 
 The main budget answers `main_budget_not_deletable`, whatever it holds.
 
-Consequence to know: the client has no way to delete an expense yet (the API has
-`DELETE …/expense/{id}/`), so from the client, a budget that got an expense stays. See the
-questions below.
+An expense entered by mistake is deleted from the list of expenses, after a confirmation. Once
+its last expense is gone, a budget can be deleted, and its currency can be changed again.
 
 ### 3. The balance is per budget, in the API too
 
@@ -94,9 +93,8 @@ The lexicon says "Créer" / "Create" for making a thing, so the button reads "Cr
 1. **Expenses of a deleted budget.** Keep the rule "only an empty budget can be deleted"? The
    alternatives: delete the budget with its expenses after a confirmation that gives their
    number, or archive the budget (hidden, kept).
-2. **Deleting an expense from the client.** It does not exist yet. With the rule above, a
-   budget opened by mistake that got one expense cannot be removed from the client. A button
-   to delete an expense would settle it (and would also unlock the currency again).
+2. **Who can delete an expense.** Any member of the flat, whoever paid it, like every other
+   action in a flat. Should it be the person who paid only?
 3. **Main budget = the first budget of the flat.** Is that the right meaning, or should the
    flat be able to choose which budget is the main one?
 4. **Who can delete.** Any member of the flat can open and delete a budget, like every other

@@ -40,6 +40,7 @@
 	"mainBudgetNotDeletable": "Le budget principal ne peut pas être supprimé.",
 	"budgetHasExpenses": "Ce budget a des dépenses\u00a0: il ne peut pas être supprimé.",
 	"expenseCreateFailed": "Impossible d’ajouter la dépense. Réessaie.",
+	"expenseDeleteFailed": "Impossible de supprimer la dépense. Réessaie.",
 	"expenseInvalid": "Indique une description, un montant positif et une date.",
 	"payerNotInFlat": "La personne qui a payé ne fait pas partie de la colocation.",
 	"listsFetchFailed": "Impossible de charger les listes. Réessaie.",
