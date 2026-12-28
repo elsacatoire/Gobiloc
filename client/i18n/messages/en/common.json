@@ -17,14 +17,17 @@
 		"profile": "Profile",
 		"agenda": "Calendar",
 		"budget": "Budget",
+		"documents": "Documents",
 		"messages": "Bubbles",
 		"register": "Create an account",
-		"flatmate": "Flatmate"
+		"flatmate": "Flatmate",
+		"join": "Invitation"
 	},
 	"nav": {
 		"home": "Flat",
 		"lists": "Lists",
-		"budget": "Budget"
+		"budget": "Budget",
+		"documents": "Documents"
 	},
 	"header": {
 		"profileAlt": "My profile"

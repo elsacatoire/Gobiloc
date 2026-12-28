@@ -92,6 +92,7 @@ French:
 - A **non-breaking space** before `:` `;` `!` `?`, and inside the quotation marks `«` `»`. It is
   written as the escape `\u00a0` in the JSON files, so that it can be seen in a review:
   `"Erreur\u00a0: {message}"`, `"Copié\u00a0!"`, `"«\u00a0Supprimer mon compte\u00a0»"`.
+  The colon of an address (`https://`) is not punctuation: it takes no space.
 - Quotation marks are `«` and `»`.
 - An amount is the number, a non-breaking space, then the symbol: "40,00 €". The code formats
   it with the locale; a text never holds the symbol next to a variable.

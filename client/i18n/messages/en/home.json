@@ -9,7 +9,33 @@
 		"currencyLabel": "Budget currency",
 		"currencyOption": "{code} – {name}",
 		"currencyWarning": "You can change the currency as long as the budget has no expenses. After the first expense, it can no longer be changed.",
+		"flatmatesLegend": "Your flatmates (optional)",
+		"flatmatesHint": "One line per person to invite. Gobiloc prepares an invitation for each of them, which you then send yourself. The name is only there to help you tell them apart.",
+		"flatmateLabel": "First name or username of person {number}",
+		"flatmatePlaceholder": "First name or username",
+		"flatmateRemoveLabel": "Delete line {number}",
+		"flatmateAdd": "Add a person",
+		"submitting": "Creating…",
 		"submit": "Create the flat share"
+	},
+	"setupResult": {
+		"title": "The flat share “{name}” has been created",
+		"noInvitation": "To invite your flatmates, use “Invite someone to join” on this page.",
+		"howTo": "Send each person their invitation link. They create an account or log in, then accept to join the flat share.",
+		"warning": "A link is valid for 7 days, and anyone who has it can join the flat share: only send it to your flatmates.",
+		"someFailed": "The flat share has been created, but {count, plural, one {# invitation} other {# invitations}} could not be.",
+		"linkLabel": "Invitation link for {name}",
+		"copy": "Copy the link",
+		"copyLabel": "Copy the invitation link for {name}",
+		"copied": "Copied!",
+		"code": "Invitation code: <value>{code}</value>",
+		"failed": "The invitation for {name} could not be created.",
+		"retry": "Try again",
+		"retryLabel": "Create the invitation for {name} again",
+		"retrying": "Creating…",
+		"copyFailed": "The copy failed: select the link to copy it.",
+		"shownOnce": "Copy these links before closing: they will not be shown again.",
+		"close": "Close"
 	},
 	"manageFlat": {
 		"title": "Manage the flat share"
@@ -33,9 +59,19 @@
 	"joinFlat": {
 		"title": "Join a flat share",
 		"hint": "To join a flat share, use an invitation code.",
+		"fromLink": "Your invitation code is already filled in. All that’s left is to join the flat share.",
 		"codeLabel": "Invitation code",
 		"codePlaceholder": "Invitation code",
 		"submit": "Join the flat share",
 		"inProgress": "Loading…"
+	},
+	"joinLink": {
+		"title": "Invitation to join a flat share",
+		"anonymous": "You have received an invitation to join a flat share on Gobiloc. Create an account or log in: you can then accept it.",
+		"register": "Create an account",
+		"login": "Log in",
+		"alreadyInFlat": "You’re already in a flat share. To join another one, first leave yours from your profile.",
+		"home": "Go to the home page",
+		"invalid": "This invitation link is incomplete. Ask the person who sent it to you for a new one."
 	}
 }
