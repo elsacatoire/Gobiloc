@@ -111,6 +111,11 @@ DATABASES = {
     }
 }
 
+# A hosted database is reached over the internet: DB_SSLMODE=require refuses a
+# connection that is not encrypted. Empty, the driver decides (local development).
+if config("DB_SSLMODE", default=""):
+    DATABASES["default"]["OPTIONS"] = {"sslmode": config("DB_SSLMODE")}
+
 # Password validation
 # https://docs.djangoproject.com/en/5.0/ref/settings/#auth-password-validators
 
@@ -173,6 +178,11 @@ REST_FRAMEWORK = {
     ],
     # Every error has the same shape, with a stable code: api/errors.py.
     "EXCEPTION_HANDLER": "api.errors.exception_handler",
+    # The reverse proxies in front of the API, for the rate limits per address
+    # (api/throttles.py): each one adds the address it saw to X-Forwarded-For.
+    # 0: the header is ignored. It must never stay unset: DRF would then trust the
+    # whole header, and a client escapes the limits by sending a new one each time.
+    "NUM_PROXIES": config("NUM_PROXIES", default=0, cast=int),
 }
 
 # Rate limits (api/throttles.py), as "<number>/<sec|min|hour|day>". Each can be

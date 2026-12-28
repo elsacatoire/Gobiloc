@@ -32,5 +32,10 @@ RUN SECRET_KEY=build-only DB_NAME=x DB_USER=x DB_PASSWORD=x DB_HOST=x DB_PORT=54
 RUN useradd --system --no-create-home gobiloc
 USER gobiloc
 
-# Migrations are not applied here: run `python manage.py migrate` as a deploy step.
-CMD ["gunicorn", "gobiloc.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+# PORT and WEB_CONCURRENCY come from the host when it sets them (Render gives PORT).
+ENV PORT=8000 \
+    WEB_CONCURRENCY=3
+
+# Migrations are not applied here: run `python manage.py migrate` as a deploy step
+# (render.yaml does it in its start command, the free plan having no deploy step).
+CMD ["sh", "-c", "exec gunicorn gobiloc.wsgi:application --bind 0.0.0.0:$PORT --workers $WEB_CONCURRENCY --access-logfile -"]

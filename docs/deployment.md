@@ -2,8 +2,8 @@
 
 ## Current state
 
-**Gobiloc is not deployed.** There is no hosted instance, no deployment pipeline, and no
-hosting has been chosen. Production images exist and were run locally: see
+**Gobiloc is not deployed.** There is no hosted instance. A setup for Render is ready
+([On Render](#on-render)) but no account uses it. Production images exist and were run locally: see
 [Production images](#production-images). The application runs on a developer's machine only
 (see [getting-started.md](getting-started.md)).
 
@@ -29,7 +29,7 @@ list of checks lives in `server/Makefile` and `client/package.json` only:
 |---|---|---|
 | `server` | Ubuntu, Python 3.11, with a `postgres:16` service container | `make install`, then each target of `make check`, in `server/` |
 | `client` | Ubuntu, Node 24 | `npm ci`, then each script of `npm run check`, in `client/` |
-| `docker` | Ubuntu, Docker | `docker compose up --build`, waits for the API and the client, then the end-to-end scenarios and the screenshot check of [`e2e/`](../e2e/README.md) |
+| `docker` | Ubuntu, Docker | `docker compose up --build`, waits for the API and the client, then the end-to-end scenarios and the screenshot check of [`e2e/`](../e2e/README.md). Builds and starts the two production images too |
 
 The workflow checks the code and that the Docker development stack starts. It deploys nothing.
 
@@ -64,6 +64,8 @@ Optional, with a default made for local development:
 | `DEBUG` | `False` | Debug mode, parsed as a boolean (`True`, `False`, `1`, `0`…). Off, it also turns on the HTTPS redirect, secure cookies and HSTS |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Host names the API answers to, separated by commas |
 | `TRUST_PROXY_HEADERS` | `False` | `True` behind a reverse proxy that ends HTTPS: Django then reads `X-Forwarded-Proto` to know the request was secure. Only when the proxy sets that header itself |
+| `NUM_PROXIES` | `0` | How many reverse proxies add an address to `X-Forwarded-For`. The rate limits per address read the client's address from it. `0`: the header is ignored and the address of the connection counts, which behind a proxy is the proxy's, the same for everyone. Too high, a client can forge its address and escape the limits |
+| `DB_SSLMODE` | Empty | `require` for a hosted database: a connection that is not encrypted is refused. Empty, the driver decides |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Origins of the clients allowed to call the API (`scheme://host:port`), separated by commas |
 | `THROTTLE_LOGIN_IP` | `20/min` | Logins per client address |
 | `THROTTLE_LOGIN_ACCOUNT` | `10/hour` | Logins per account, from any address |
@@ -156,19 +158,20 @@ Each Dockerfile builds two images, chosen with `--target`:
 
 | File | Stage `dev` | Stage `production` (the default) |
 |---|---|---|
-| `server/Dockerfile` (`python:3.11-slim`) | `migrate`, then Django's development server | Gunicorn with 3 workers, static files collected, user `gobiloc` |
+| `server/Dockerfile` (`python:3.11-slim`) | `migrate`, then Django's development server | Gunicorn on `PORT` (8000) with `WEB_CONCURRENCY` workers (3), static files collected, user `gobiloc` |
 | `client/Dockerfile` (`node:24-slim`) | `next dev` | `node server.js` on the standalone build, user `node` |
 
 `server/.dockerignore` and `client/.dockerignore` keep `.env` files, installed packages and
 caches out of the images.
 
 CI builds the `dev` images, starts the stack and runs the end-to-end smoke test on it on each
-pull request (job `docker`). It does
-not build the `production` images.
+pull request (job `docker`). It then
+builds the `production` images and starts them once, to see the API and the client answer.
 
 ## Production images
 
-No host is chosen yet, so this part stops at the images and at what any host must provide.
+The images run on any host that provides what is listed below. A ready-made setup exists for
+one: see [On Render](#on-render).
 
 ### What a host must provide
 
@@ -229,6 +232,73 @@ Both images were built and run on a developer's machine against a throwaway data
 marked as HTTPS by `X-Forwarded-Proto` reached the API, the admin style sheet and a page and
 a picture of the client were served, and both containers ran as a non-root user. Nothing was
 run on a real host or behind a real proxy.
+
+## On Render
+
+`render.yaml`, at the root, is a Render Blueprint: it describes the API and the client as two
+free web services in Frankfurt, each built from the last stage (`production`) of its
+Dockerfile. Nothing is deployed until someone creates the Blueprint in a Render account.
+
+### What the free plan means
+
+- **A service sleeps after 15 minutes without a visit**, and the next visit waits about one
+  minute while it starts. The API and the client sleep separately. A sleeping service uses no
+  machine: that is the point of the plan, and the price of it.
+- **750 hours a month** for the whole workspace, enough for two services that sleep.
+- **0.1 CPU and 512 MB**: the API runs one Gunicorn worker (`WEB_CONCURRENCY=1`).
+- **No deploy step**: the migrations run in the start command of the API, before Gunicorn.
+  Fine with one instance; with several, move them to a pre-deploy command (paid plans).
+- **The rate limits are counted in memory**: they start again from zero each time the API
+  wakes up.
+
+A paid instance (the smallest one) does not sleep; nothing else changes in this file but
+`plan`.
+
+### The database is elsewhere
+
+A free Render database is deleted 30 days after its creation, so `render.yaml` declares none.
+Any hosted PostgreSQL works; [Neon](https://neon.com) has a free plan that does not expire
+(1 GB; it also sleeps, after 5 minutes without a query, and wakes at the next one). Choose a
+region close to Frankfurt.
+Create the database there first and keep its host, name, user and password at hand.
+
+### First deployment
+
+1. Create the PostgreSQL database (see above).
+2. In Render: **New > Blueprint**, choose this repository. Render reads `render.yaml` and asks
+   for the values marked `sync: false`:
+
+   | Service | Variable | Value |
+   |---|---|---|
+   | `gobiloc-api` | `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_PORT` | Those of the database (`DB_PORT` is `5432`) |
+   | `gobiloc-api` | `ALLOWED_HOSTS` | The host name of the API, for example `gobiloc-api.onrender.com` |
+   | `gobiloc-api` | `CORS_ALLOWED_ORIGINS` | The origin of the client, for example `https://gobiloc-client.onrender.com` |
+   | `gobiloc-client` | `NEXT_PUBLIC_API_URL` | The address of the API, for example `https://gobiloc-api.onrender.com` |
+
+   Render gives each service the address `https://<name>.onrender.com` when the name is free,
+   and another one when it is taken: read the real addresses on the two service pages, then
+   correct the three values if they differ. `SECRET_KEY` is generated by Render.
+3. Changing `NEXT_PUBLIC_API_URL` needs a new build of the client (**Manual Deploy**), not a
+   restart: the address is written into its JavaScript.
+4. Create an administrator. The free plan has no shell: run `createsuperuser` from a
+   developer's machine, with a `server/.env` that points to the hosted database
+   (`DB_SSLMODE=require`), and remove that `.env` afterwards.
+
+5. Set `NUM_PROXIES` on `gobiloc-api`. Without it, all visitors share one counter (20 logins a
+   minute and 10 registrations an hour for the whole app): safe, but too strict once people
+   use it. The number of proxies in front of a Render service was not checked. To find it,
+   log the `X-Forwarded-For` of one request sent with a made-up value in that header: the
+   number is how many addresses come after the made-up one.
+
+After that, each merge on `main` is deployed once the checks pass
+(`autoDeployTrigger: checksPass`).
+
+### Not checked
+
+`render.yaml` was never loaded by Render: no account was created. Its start command was run
+on a developer's machine (migrations, Gunicorn on the given port, HTTPS redirect behind a
+proxy header), and CI builds and starts the two images. The connection to a hosted database
+with `DB_SSLMODE=require` is covered by a test of the setting only.
 
 ## Before going live
 

@@ -70,3 +70,24 @@ class SettingsFromEnvironmentTest(SimpleTestCase):
         )
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+PRINT_DATABASE_OPTIONS = """
+import django
+from django.conf import settings
+django.setup()
+print(settings.DATABASES["default"].get("OPTIONS", {}))
+"""
+
+
+class DatabaseSslModeTest(SimpleTestCase):
+    def options(self, **environment):
+        result = run_python(["-c", PRINT_DATABASE_OPTIONS], **environment)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.strip()
+
+    def test_no_ssl_mode_leaves_the_choice_to_the_driver(self):
+        self.assertEqual(self.options(DB_SSLMODE=""), "{}")
+
+    def test_ssl_mode_is_passed_to_the_driver(self):
+        self.assertEqual(self.options(DB_SSLMODE="require"), "{'sslmode': 'require'}")
