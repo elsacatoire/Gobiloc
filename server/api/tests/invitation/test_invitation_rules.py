@@ -5,25 +5,18 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import FlatShare, Invitation, User
+from api.models import Invitation
+from api.tests.helpers import make_flat, make_user
 
 
 class InvitationRulesTest(APITestCase):
     def setUp(self):
-        self.flat = FlatShare.objects.create(name="Flat A")
-        self.owner = self._user("owner", self.flat)
+        self.flat = make_flat("Flat A")
+        self.owner = make_user("owner", self.flat)
         self.create_url = reverse(
             "create-invite-list", kwargs={"flat_pk": self.flat.pk}
         )
         self.accept_url = reverse("accept-invite-list")
-
-    def _user(self, name, flat=None):
-        user = User.objects.create_user(
-            username=name, email=f"{name}@test.com", password="password"
-        )
-        user.flat_share = flat
-        user.save()
-        return user
 
     def _invitation(self, code, age):
         invitation = Invitation.objects.create(
@@ -68,7 +61,7 @@ class InvitationRulesTest(APITestCase):
 
     def test_an_expired_invitation_is_refused_and_deleted(self):
         self._invitation("expired", timedelta(days=7, minutes=1))
-        newcomer = self._user("newcomer")
+        newcomer = make_user("newcomer")
         self.client.force_authenticate(user=newcomer)
 
         response = self.client.post(
@@ -84,7 +77,7 @@ class InvitationRulesTest(APITestCase):
         self._invitation("shared", timedelta(days=1))
 
         for name in ("first", "second"):
-            newcomer = self._user(name)
+            newcomer = make_user(name)
             self.client.force_authenticate(user=newcomer)
 
             response = self.client.post(

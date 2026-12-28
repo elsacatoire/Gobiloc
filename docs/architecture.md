@@ -201,11 +201,11 @@ and logout.
 
 | Route | View | Role |
 |---|---|---|
-| `POST /api/v1/token/` | `MyTokenObtainPairView` (`server/api/views/token_view.py`) | Log in with `email` and `password`; returns `access` and `refresh` |
+| `POST /api/v1/token/` | `LoginView` (`server/api/views/token_view.py`) | Log in with `email` and `password`; returns `access` and `refresh` |
 | `POST /api/v1/token/refresh/` | simplejwt's `TokenRefreshView` | Exchange a refresh token for a new pair |
 | `POST /api/v1/token/logout/` | simplejwt's `TokenBlacklistView` | Log out: blacklist the refresh token sent in the body |
 
-`MyTokenObtainPairView` lower-cases the e-mail before the check, as registration does. It adds
+`LoginView` lower-cases the e-mail before the check, as registration does. It adds
 three claims to the token, next to the standard `user_id`: `username`, `avatar` and `flat_id`. The client
 decodes them to know who is logged in and which flat to call.
 
@@ -364,8 +364,9 @@ The serializers close the other door, the request body:
 - The payer of an expense (`user`) may come from the body, and `ExpenseSerializer` checks
   that this user is a member of the flat of the URL. Left out, it is the logged-in user.
 
-The tests for this rule are in `server/api/tests/views/test_flat_isolation.py` and
-`test_expense_and_task_rules.py`. `make -C server probe` replays, on every route under
+The tests for this rule are in `server/api/tests/flat_share/test_flat_isolation.py`,
+`server/api/tests/budget/test_expense_rules.py` and `server/api/tests/todo/test_task_rules.py`.
+`make -C server probe` replays, on every route under
 `/flat/<id>/`, each method as a member of another flat, and lists any route that answers.
 
 ### Why a permission class

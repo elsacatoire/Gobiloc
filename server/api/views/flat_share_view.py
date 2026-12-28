@@ -17,21 +17,13 @@ from api.serializers.user_expense_serializer import (
 )
 
 
-def delete_flat_if_empty(flat_share):
-    """Delete a flat that has no member left, with its lists and budgets."""
-    if not flat_share.users.exists():
-        flat_share.delete()
-
-
 class FlatShareViewSet(
     GenericViewSet, CreateModelMixin, RetrieveModelMixin, UpdateModelMixin
 ):
     serializer_class = FlatSerializer
 
     def create(self, request, *args, **kwargs):
-        has_already_a_flat = FlatShare.objects.filter(users=self.request.user).exists()
-
-        if has_already_a_flat:
+        if request.user.has_flat:
             raise ValidationError(
                 "User is already in a flat.", code=ErrorCode.ALREADY_IN_FLAT
             )
@@ -71,7 +63,7 @@ class FlatShareViewSet(
             request.user.save(update_fields=["flat_share"])
             # A code sent by someone who left must not let anyone in.
             request.user.sent_invitations.filter(flat_share=flat_share).delete()
-            delete_flat_if_empty(flat_share)
+            flat_share.delete_if_empty()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["get"])

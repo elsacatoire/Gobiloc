@@ -25,7 +25,8 @@ The detailed map, folder by folder, is in
 for a file, and update it there when something moves. In short:
 
 - `server/`: Django project `gobiloc` (`settings.py`, `urls.py`) and its `api` app, one file
-  per model, serializer and viewset; tests in `server/api/tests/`.
+  per model, serializer and viewset; tests in `server/api/tests/`, one folder
+  per subject.
 - `client/`: pages and components in `app/`, API calls in `api/services/`, interface texts in
   `i18n/`, Jest tests in `__test__/`.
 - `e2e/`: end-to-end smoke test (Playwright), `make e2e`.

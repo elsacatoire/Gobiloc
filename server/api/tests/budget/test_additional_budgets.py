@@ -9,41 +9,27 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
-from api.models import Budget, Expense, FlatShare, User
-from api.tests.helpers import field_codes
+from api.models import Budget, Expense
+from api.tests.helpers import field_codes, make_budget, make_flat, make_user
 
 
 class AdditionalBudgetsTest(APITestCase):
     """A flat has a main budget, and additional ones that can be deleted."""
 
     def setUp(self):
-        self.flat = FlatShare.objects.create(name="Flat")
-        self.alice = self._user("alice", self.flat)
-        self.bob = self._user("bob", self.flat)
-        self.main = Budget.objects.create(name="Common", flat_share=self.flat)
-        self.trip = Budget.objects.create(
-            name="Trip", flat_share=self.flat, currency="SEK"
-        )
+        self.flat = make_flat("Flat")
+        self.alice = make_user("alice", self.flat)
+        self.bob = make_user("bob", self.flat)
+        self.main = make_budget(self.flat, "Common")
+        self.trip = make_budget(self.flat, "Trip", currency="SEK")
 
-        self.other_flat = FlatShare.objects.create(name="Other flat")
-        self.outsider = self._user("mallory", self.other_flat)
-        self.other_main = Budget.objects.create(
-            name="Theirs", flat_share=self.other_flat
-        )
-        self.other_extra = Budget.objects.create(
-            name="Theirs too", flat_share=self.other_flat
-        )
+        self.other_flat = make_flat("Other flat")
+        self.outsider = make_user("mallory", self.other_flat)
+        self.other_main = make_budget(self.other_flat, "Theirs")
+        self.other_extra = make_budget(self.other_flat, "Theirs too")
 
         self.list_url = reverse("flat-budget-list", kwargs={"flat_pk": self.flat.pk})
         self.client.force_authenticate(user=self.alice)
-
-    def _user(self, name, flat):
-        user = User.objects.create_user(
-            username=name, email=f"{name}@test.com", password="password"
-        )
-        user.flat_share = flat
-        user.save()
-        return user
 
     def _url(self, budget, flat=None):
         return reverse(
@@ -255,14 +241,10 @@ class DeleteBudgetWhileAnExpenseIsAddedTest(TransactionTestCase):
     """Two requests at the same time, each on its own database connection."""
 
     def test_an_expense_is_never_accepted_then_deleted_with_its_budget(self):
-        flat = FlatShare.objects.create(name="Flat")
-        alice = User.objects.create_user(
-            username="alice", email="alice@test.com", password="password"
-        )
-        alice.flat_share = flat
-        alice.save()
-        Budget.objects.create(name="Common", flat_share=flat)
-        trip = Budget.objects.create(name="Trip", flat_share=flat)
+        flat = make_flat("Flat")
+        alice = make_user("alice", flat)
+        make_budget(flat, "Common")
+        trip = make_budget(flat, "Trip")
         added = []
 
         def add_expense():
