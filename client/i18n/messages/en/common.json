@@ -19,7 +19,8 @@
 		"documents": "Documents",
 		"messages": "Bubbles",
 		"register": "Create an account",
-		"flatmate": "Flatmate"
+		"flatmate": "Flatmate",
+		"join": "Invitation"
 	},
 	"nav": {
 		"home": "Flat",
