@@ -1,0 +1,240 @@
+import {
+	createBudget,
+	createExpense,
+	deleteBudget,
+	fetchFlatBudgets,
+	getFlatmatesBalance,
+} from "@/api/services/budgetService";
+import ExpensePage from "@/app/expense/page";
+import { AppError } from "@/i18n/errors";
+import type { BudgetType } from "@/types/BudgetType";
+import {
+	act,
+	fireEvent,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
+import "@testing-library/jest-dom";
+import { renderWithIntl } from "./helpers/render";
+import { plainSpaces } from "./helpers/spaces";
+
+jest.mock("@/utils/auth/isAuth", () => ({
+	__esModule: true,
+	default: (Component: React.ComponentType) => Component,
+}));
+jest.mock("@/utils/auth/useAuth", () => ({
+	useAuth: () => ({ user: { user_id: 7 } }),
+}));
+jest.mock("@/api/services/budgetService", () => ({
+	fetchFlatBudgets: jest.fn(),
+	getFlatmatesBalance: jest.fn(),
+	createBudget: jest.fn(),
+	deleteBudget: jest.fn(),
+	createExpense: jest.fn(),
+	updateBudgetCurrency: jest.fn(),
+}));
+
+const fetchBudgets = fetchFlatBudgets as jest.Mock;
+const balance = getFlatmatesBalance as jest.Mock;
+const create = createBudget as jest.Mock;
+const remove = deleteBudget as jest.Mock;
+const addExpense = createExpense as jest.Mock;
+
+const expense = (id: number, budget: number, amount: string) => ({
+	id,
+	budget,
+	amount,
+	description: `Expense ${id}`,
+	date: new Date("2026-12-24"),
+	user: 7,
+	username: "sam",
+});
+
+const main: BudgetType = {
+	id: 1,
+	name: "Budget commun",
+	currency: "EUR",
+	flat_share: 1,
+	is_main: true,
+	expenses: [expense(11, 1, "30.00")],
+};
+const trip: BudgetType = {
+	id: 2,
+	name: "Vacances",
+	currency: "SEK",
+	flat_share: 1,
+	is_main: false,
+	expenses: [expense(21, 2, "900.00"), expense(22, 2, "100.00")],
+};
+
+// What each budget answers for its balance, in its own currency.
+const totals: Record<number, number> = { 1: 30, 2: 1000 };
+
+const picker = () => screen.findByLabelText("Budget affiché");
+const text = () => plainSpaces(document.body.textContent ?? "");
+
+let confirm: jest.SpyInstance;
+
+beforeEach(() => {
+	jest.resetAllMocks();
+	confirm = jest.spyOn(window, "confirm").mockReturnValue(true);
+	fetchBudgets.mockResolvedValue([main, trip]);
+	balance.mockImplementation(async (budgetId: number) => [
+		{ id: 7, username: "sam", total_expenses: totals[budgetId] ?? 0 },
+	]);
+});
+
+afterEach(async () => {
+	// Let the balance that is still loading settle before the test ends.
+	await act(async () => {});
+	confirm.mockRestore();
+});
+
+describe("the budget page", () => {
+	it("shows the main budget first, with its own total and balance", async () => {
+		renderWithIntl(<ExpensePage />);
+
+		expect(await picker()).toHaveValue("1");
+		expect(text()).toContain("Total des dépenses : 30,00 €");
+		await waitFor(() => expect(balance).toHaveBeenCalledWith(1));
+		expect(balance).not.toHaveBeenCalledWith(2);
+		expect(screen.queryByText("Expense 21")).not.toBeInTheDocument();
+	});
+
+	it("switches to another budget: its expenses, its currency, its balance", async () => {
+		renderWithIntl(<ExpensePage />);
+
+		fireEvent.change(await picker(), { target: { value: "2" } });
+
+		expect(screen.getAllByText("Expense 21").length).toBeGreaterThan(0);
+		expect(screen.queryByText("Expense 11")).not.toBeInTheDocument();
+		// 900 + 100 kronor: the 30 euros of the main budget are not added.
+		expect(text()).toContain("Total des dépenses : 1 000,00 SEK");
+		expect(text()).not.toContain("1 030");
+		await waitFor(() => expect(balance).toHaveBeenLastCalledWith(2));
+		const row = (await screen.findByText("Total")).closest("tr");
+		expect(
+			plainSpaces(
+				within(row as HTMLElement).getAllByRole("cell")[1].textContent ?? "",
+			),
+		).toBe("1 000,00 SEK");
+		expect(screen.getByLabelText("Montant (SEK)")).toBeVisible();
+	});
+
+	it("adds an expense to the budget that is shown only", async () => {
+		addExpense.mockResolvedValue(expense(23, 2, "50.00"));
+		renderWithIntl(<ExpensePage />);
+		fireEvent.change(await picker(), { target: { value: "2" } });
+		// The balance of the budget now shown has loaded.
+		await act(async () => {});
+
+		fireEvent.change(screen.getByLabelText("Description de la dépense"), {
+			target: { value: "Ferry" },
+		});
+		fireEvent.change(screen.getByLabelText("Montant (SEK)"), {
+			target: { value: "50" },
+		});
+		fireEvent.change(screen.getByLabelText("Date de la dépense"), {
+			target: { value: "2026-12-24" },
+		});
+		await act(async () => {
+			fireEvent.click(
+				screen.getByRole("button", { name: "Ajouter une dépense" }),
+			);
+		});
+
+		await waitFor(() =>
+			expect(text()).toContain("Total des dépenses : 1 050,00 SEK"),
+		);
+		expect(addExpense.mock.calls[0][1]).toBe(2);
+
+		fireEvent.change(await picker(), { target: { value: "1" } });
+		await act(async () => {});
+		expect(text()).toContain("Total des dépenses : 30,00 €");
+	});
+
+	it("opens an additional budget and shows it", async () => {
+		create.mockResolvedValue({
+			id: 3,
+			name: "Fêtes",
+			currency: "CHF",
+			flat_share: 1,
+			is_main: false,
+			expenses: [],
+		});
+		renderWithIntl(<ExpensePage />);
+		await picker();
+
+		fireEvent.click(screen.getByRole("button", { name: "Créer un budget" }));
+		fireEvent.change(screen.getByLabelText("Nom du budget"), {
+			target: { value: "Fêtes" },
+		});
+		fireEvent.change(screen.getByLabelText("Devise"), {
+			target: { value: "CHF" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Créer le budget" }));
+
+		await waitFor(async () => expect(await picker()).toHaveValue("3"));
+		expect(
+			screen.getAllByRole("option", { name: /Fêtes \(CHF\)/ }),
+		).toHaveLength(1);
+		expect(screen.getByLabelText("Montant (CHF)")).toBeVisible();
+		// Empty: its currency can still be changed, and it can be deleted.
+		expect(screen.getByLabelText("Devise du budget")).toHaveValue("CHF");
+		expect(
+			screen.getByRole("button", { name: "Supprimer ce budget" }),
+		).toBeVisible();
+	});
+
+	it("deletes an empty additional budget and goes back to the main one", async () => {
+		fetchBudgets.mockResolvedValue([main, { ...trip, expenses: [] }]);
+		remove.mockResolvedValue(undefined);
+		renderWithIntl(<ExpensePage />);
+		fireEvent.change(await picker(), { target: { value: "2" } });
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Supprimer ce budget" }),
+		);
+
+		expect(remove).toHaveBeenCalledWith(2);
+		await waitFor(async () => expect(await picker()).toHaveValue("1"));
+		expect(
+			screen.queryByRole("option", { name: /Vacances/ }),
+		).not.toBeInTheDocument();
+		expect(text()).toContain("Total des dépenses : 30,00 €");
+	});
+
+	it("never offers to delete the main budget", async () => {
+		fetchBudgets.mockResolvedValue([{ ...main, expenses: [] }]);
+		renderWithIntl(<ExpensePage />);
+		await picker();
+
+		expect(
+			screen.queryByRole("button", { name: "Supprimer ce budget" }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.getByText("Le budget principal ne peut pas être supprimé."),
+		).toBeVisible();
+	});
+
+	it("says so when the flat has no budget", async () => {
+		fetchBudgets.mockResolvedValue([]);
+		renderWithIntl(<ExpensePage />);
+
+		expect(
+			await screen.findByText("Cette colocation n’a pas encore de budget."),
+		).toBeVisible();
+	});
+
+	it("says so when the budgets cannot be loaded", async () => {
+		const logged = jest.spyOn(console, "error").mockImplementation(() => {});
+		fetchBudgets.mockRejectedValue(new AppError("budgetFetchFailed"));
+		renderWithIntl(<ExpensePage />);
+
+		expect(
+			await screen.findByText(/Impossible de charger le budget. Réessaie./),
+		).toBeVisible();
+		logged.mockRestore();
+	});
+});

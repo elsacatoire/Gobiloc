@@ -5,9 +5,9 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import FlatShare, User
+from api.models import User
 from api.models.user_model import ALLERGEN_CHOICES
-from api.tests.helpers import field_codes
+from api.tests.helpers import field_codes, make_flat, make_user
 
 PASSWORD = "a-Long-enough-passphrase-42"
 
@@ -31,18 +31,12 @@ class OwnProfileTest(APITestCase):
     """The optional profile data a user keeps in their account."""
 
     def setUp(self):
-        self.flat = FlatShare.objects.create(name="Flat A")
-        self.user = User.objects.create_user(
-            username="carol",
-            email="carol@test.com",
+        self.flat = make_flat("Flat A")
+        self.user = make_user("carol", self.flat, password=PASSWORD)
+        self.flatmate = make_user(
+            "dave",
+            self.flat,
             password=PASSWORD,
-            flat_share=self.flat,
-        )
-        self.flatmate = User.objects.create_user(
-            username="dave",
-            email="dave@test.com",
-            password=PASSWORD,
-            flat_share=self.flat,
             gender="man",
             pronouns="he/him",
             diet="vegan",

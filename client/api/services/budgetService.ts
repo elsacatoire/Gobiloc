@@ -14,6 +14,30 @@ export const fetchFlatBudget = async (): Promise<BudgetType | null> => {
 	return budgets[0] ?? null;
 };
 
+// Opens an additional budget for the flat, in its own currency.
+export const createBudget = async (
+	name: string,
+	currency: Currency,
+): Promise<BudgetType> => {
+	try {
+		const response = await apiFlatClient.post("/budget/", { name, currency });
+		return response.data;
+	} catch (error) {
+		throw new AppError(apiErrorKey(error) ?? "budgetCreateFailed");
+	}
+};
+
+// Deletes an additional budget. The API refuses the main budget
+// (`main_budget_not_deletable`) and a budget that has expenses
+// (`budget_has_expenses`).
+export const deleteBudget = async (budgetId: number): Promise<void> => {
+	try {
+		await apiFlatClient.delete(`/budget/${budgetId}/`);
+	} catch (error) {
+		throw new AppError(apiErrorKey(error) ?? "budgetDeleteFailed");
+	}
+};
+
 // Changes the currency of a budget. The API accepts it while the budget has
 // no expense, and refuses with `currency_not_changeable` afterwards.
 export const updateBudgetCurrency = (
