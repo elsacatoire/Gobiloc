@@ -3,7 +3,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from api.models import User
-from api.tests.helpers import field_codes
+from api.tests.helpers import field_codes, make_user
 
 PASSWORD = "a-Long-enough-passphrase-42"
 NEW_PASSWORD = "another-Long-passphrase-77"
@@ -11,12 +11,8 @@ NEW_PASSWORD = "another-Long-passphrase-77"
 
 class PasswordAndEmailTest(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(
-            username="carol", email="carol@test.com", password=PASSWORD
-        )
-        self.other = User.objects.create_user(
-            username="dave", email="dave@test.com", password=PASSWORD
-        )
+        self.user = make_user("carol", password=PASSWORD)
+        self.other = make_user("dave", password=PASSWORD)
         self.detail_url = reverse("user-detail", kwargs={"pk": self.user.pk})
         self.change_url = reverse("user-change-password", kwargs={"pk": self.user.pk})
         self.token_url = reverse("token_obtain_pair")
@@ -149,9 +145,7 @@ class PasswordAndEmailTest(APITestCase):
 
 class ProfileUpdateTest(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(
-            username="carol", email="carol@test.com", password=PASSWORD
-        )
+        self.user = make_user("carol", password=PASSWORD)
         self.detail_url = reverse("user-detail", kwargs={"pk": self.user.pk})
         self.client.force_authenticate(user=self.user)
 
@@ -175,9 +169,7 @@ class ProfileUpdateTest(APITestCase):
         self.assertEqual(self.user.avatar, "avatar3")
 
     def test_username_of_someone_else_is_refused(self):
-        User.objects.create_user(
-            username="dave", email="dave@test.com", password=PASSWORD
-        )
+        make_user("dave", password=PASSWORD)
 
         response = self.client.patch(
             self.detail_url, {"username": "dave"}, format="json"

@@ -1,5 +1,23 @@
 {
 	"noBudget": "Cette colocation n’a pas encore de budget.",
+	"picker": {
+		"label": "Budget affiché",
+		"option": "{isMain, select, true {{name} ({currency}) – budget principal} other {{name} ({currency})}}",
+		"create": "Créer un budget",
+		"delete": "Supprimer ce budget",
+		"deleteConfirm": "Supprimer le budget «\u00a0{name}\u00a0»\u00a0? Cette action est définitive.",
+		"mainHint": "Le budget principal ne peut pas être supprimé.",
+		"hasExpensesHint": "{count, plural, one {# dépense dans ce budget\u00a0: il ne peut pas être supprimé.} other {# dépenses dans ce budget\u00a0: il ne peut pas être supprimé.}}"
+	},
+	"create": {
+		"title": "Créer un budget",
+		"nameLabel": "Nom du budget",
+		"currencyLabel": "Devise",
+		"currencyOption": "{code} – {name}",
+		"hint": "Chaque budget a sa devise et son solde. Tu peux changer la devise tant que le budget n’a aucune dépense.",
+		"submit": "Créer le budget",
+		"cancel": "Annuler"
+	},
 	"form": {
 		"title": "Ajouter une dépense",
 		"descriptionPlaceholder": "Dépense",

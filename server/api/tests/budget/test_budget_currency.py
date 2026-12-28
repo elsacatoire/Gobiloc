@@ -3,35 +3,25 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from api.currencies import CURRENCIES, DEFAULT_CURRENCY
-from api.models import Budget, Expense, FlatShare, User
-from api.tests.helpers import field_codes
+from api.models import Budget, Expense, FlatShare
+from api.tests.helpers import field_codes, make_budget, make_flat, make_user
 
 
 class BudgetCurrencyTest(APITestCase):
     """The currency of a budget: free until its first expense, then locked."""
 
     def setUp(self):
-        self.flat = FlatShare.objects.create(name="Flat")
-        self.user = User.objects.create_user(
-            username="alice", email="alice@test.com", password="password"
-        )
-        self.user.flat_share = self.flat
-        self.user.save()
-        self.budget = Budget.objects.create(
-            name="Common", flat_share=self.flat, currency="USD"
-        )
+        self.flat = make_flat("Flat")
+        self.user = make_user("alice", self.flat)
+        self.budget = make_budget(self.flat, "Common", currency="USD")
         self.list_url = reverse("flat-budget-list", kwargs={"flat_pk": self.flat.pk})
         self.detail_url = reverse(
             "flat-budget-detail",
             kwargs={"flat_pk": self.flat.pk, "pk": self.budget.pk},
         )
 
-        self.other_flat = FlatShare.objects.create(name="Other flat")
-        self.outsider = User.objects.create_user(
-            username="mallory", email="mallory@test.com", password="password"
-        )
-        self.outsider.flat_share = self.other_flat
-        self.outsider.save()
+        self.other_flat = make_flat("Other flat")
+        self.outsider = make_user("mallory", self.other_flat)
 
         self.client.force_authenticate(user=self.user)
 
@@ -128,7 +118,7 @@ class BudgetCurrencyTest(APITestCase):
         self.assertEqual(response.data["currency"], "EUR")
 
     def test_the_expenses_of_another_budget_do_not_lock_the_currency(self):
-        other = Budget.objects.create(name="Holidays", flat_share=self.flat)
+        other = make_budget(self.flat, "Holidays")
         Expense.objects.create(
             budget=other,
             description="Train",
@@ -214,7 +204,7 @@ class BudgetCurrencyTest(APITestCase):
         self.assertEqual((self.budget.name, self.budget.currency), ("Common", "USD"))
 
     def test_the_budget_of_another_flat_is_not_found_under_my_flat(self):
-        theirs = Budget.objects.create(name="Theirs", flat_share=self.other_flat)
+        theirs = make_budget(self.other_flat, "Theirs")
         url = reverse(
             "flat-budget-detail", kwargs={"flat_pk": self.flat.pk, "pk": theirs.pk}
         )
@@ -230,9 +220,7 @@ class FlatCurrencyTest(APITestCase):
     """The currency given with a new flat is the one of its budget."""
 
     def setUp(self):
-        self.user = User.objects.create_user(
-            username="alice", email="alice@test.com", password="password"
-        )
+        self.user = make_user("alice")
         self.client.force_authenticate(user=self.user)
         self.url = reverse("flat-list")
 

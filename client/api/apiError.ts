@@ -28,6 +28,7 @@ export const apiErrorKeys = {
 	not_acceptable: "unknown",
 	unsupported_media_type: "unknown",
 	throttled: "tooManyAttempts",
+	suggestion_limit_reached: "suggestionLimitReached",
 	server_error: "serverError",
 	// Reasons of a validation error (errors[].code).
 	required: "fieldRequired",
@@ -55,6 +56,8 @@ export const apiErrorKeys = {
 	invitation_expired: "invitationExpired",
 	payer_not_in_flat: "payerNotInFlat",
 	currency_not_changeable: "currencyNotChangeable",
+	main_budget_not_deletable: "mainBudgetNotDeletable",
+	budget_has_expenses: "budgetHasExpenses",
 	url_not_https: "urlNotHttps",
 } as const satisfies Record<string, ErrorKey>;
 

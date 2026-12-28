@@ -81,11 +81,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 								{Object.values(ChecklistCategory).map((category) => {
 									const label = t(`categories.${category}`);
 									return (
-										<SelectItem
-											key={category}
-											value={category}
-											className="text-slate-900"
-										>
+										<SelectItem key={category} value={category}>
 											{label.charAt(0).toUpperCase() + label.slice(1)}
 										</SelectItem>
 									);

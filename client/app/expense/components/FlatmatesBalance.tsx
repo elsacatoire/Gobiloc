@@ -10,13 +10,16 @@ import { useLoad } from "@/utils/useLoad";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
 
-type ExpenseSummaryProps = {
+type FlatmatesBalanceProps = {
+	budgetId: number;
+	// The expenses of this budget: the balance never counts another budget.
 	expenses: ExpenseType[];
 	// The currency of the budget (ISO 4217 code).
 	currency: string;
 };
 
-const FlatmatesBalance: React.FC<ExpenseSummaryProps> = ({
+const FlatmatesBalance: React.FC<FlatmatesBalanceProps> = ({
+	budgetId,
 	expenses,
 	currency,
 }) => {
@@ -24,10 +27,10 @@ const FlatmatesBalance: React.FC<ExpenseSummaryProps> = ({
 	const locale = useLocale();
 	const amount = (value: number) => formatAmount(value, currency, locale);
 	// Read again each time the expenses change, to follow a new expense.
-	const { data: flatmates, error } = useLoad(getFlatmatesBalance, {
-		enabled: expenses.length > 0,
-		key: expenses,
-	});
+	const { data: flatmates, error } = useLoad(
+		() => getFlatmatesBalance(budgetId),
+		{ enabled: expenses.length > 0, key: expenses },
+	);
 	const { rows, total, average } = computeBalance(flatmates ?? []);
 
 	return (

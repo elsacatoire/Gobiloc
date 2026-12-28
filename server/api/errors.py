@@ -49,6 +49,7 @@ class ErrorCode(StrEnum):
     NOT_ACCEPTABLE = "not_acceptable"
     UNSUPPORTED_MEDIA_TYPE = "unsupported_media_type"
     THROTTLED = "throttled"
+    SUGGESTION_LIMIT_REACHED = "suggestion_limit_reached"
     SERVER_ERROR = "server_error"
 
     # --- Reasons of a validation error: `errors[].code` ---
@@ -81,6 +82,8 @@ class ErrorCode(StrEnum):
     # Budget.
     PAYER_NOT_IN_FLAT = "payer_not_in_flat"
     CURRENCY_NOT_CHANGEABLE = "currency_not_changeable"
+    MAIN_BUDGET_NOT_DELETABLE = "main_budget_not_deletable"
+    BUDGET_HAS_EXPENSES = "budget_has_expenses"
     # Documents.
     URL_NOT_HTTPS = "url_not_https"
 

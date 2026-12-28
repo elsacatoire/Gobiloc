@@ -5,15 +5,14 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import Budget, FlatShare, User
+from api.models import FlatShare
 from api.models.budget_model import DEFAULT_BUDGET_NAME
+from api.tests.helpers import make_budget, make_flat, make_user
 
 
 class DefaultBudgetTest(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(
-            username="alice", email="alice@test.com", password="password"
-        )
+        self.user = make_user("alice")
         self.client.force_authenticate(user=self.user)
 
     def test_creating_a_flat_creates_its_budget(self):
@@ -39,9 +38,9 @@ class DefaultBudgetTest(APITestCase):
         self.assertEqual(response.data[0]["expenses"], [])
 
     def test_migration_adds_a_budget_only_to_flats_without_one(self):
-        empty = FlatShare.objects.create(name="No budget")
-        equipped = FlatShare.objects.create(name="Has a budget")
-        Budget.objects.create(name="Existing", flat_share=equipped)
+        empty = make_flat("No budget")
+        equipped = make_flat("Has a budget")
+        make_budget(equipped, "Existing")
         migration = import_module("api.migrations.0010_default_budget_for_flats")
 
         migration.add_missing_budgets(apps, None)

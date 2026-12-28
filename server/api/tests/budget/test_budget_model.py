@@ -1,6 +1,7 @@
 from django.test import TestCase
 
-from api.models import Budget, FlatShare
+from api.models import Budget
+from api.tests.helpers import make_flat
 
 
 class BudgetModelTest(TestCase):
@@ -10,7 +11,7 @@ class BudgetModelTest(TestCase):
         """
         Set up a FlatShare instance for use in the tests.
         """
-        self.flat_share = FlatShare.objects.create(name="Test FlatShare")
+        self.flat_share = make_flat("Test FlatShare")
 
     def test_create_budget(self):
         """

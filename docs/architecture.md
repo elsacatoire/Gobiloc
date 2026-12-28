@@ -126,6 +126,7 @@ erDiagram
 | `FlatShare` | `flat_share_model.py` | A flat. Everything else hangs from it |
 | `User` | `user_model.py` | An account. Extends Django's `AbstractUser`, so it also has the usual Django fields (`is_staff`, `is_active`, `last_login`…) |
 | `Invitation` | `invitation_model.py` | A code that lets another user join a flat |
+| `ProfileSuggestion` | `profile_suggestion_model.py` | A value a user would like in a list of the profile. Linked to nothing, not even its author; read in the admin ([design](design/profile-suggestions.md)) |
 | `Todo` | `todo_model.py` | A checklist of a flat |
 | `Task` | `task_model.py` | A line of a checklist |
 | `Category` | `category_model.py` | A label for checklists |
@@ -157,14 +158,15 @@ Facts worth knowing:
   (`CASCADE`), and its document links. Its users are kept, with an empty flat (`SET_NULL`).
 - **Deleting a user** deletes the expenses and invitations of that user (`CASCADE`).
 - **Deleting a category** keeps its checklists, with an empty category (`SET_NULL`).
-- **A flat can have several budgets** in the database. The client uses the first one only.
+- **A flat can have several budgets**: its main budget, created with it (the oldest one, no
+  column says so) and never deleted, and additional budgets that the members open and delete
+  while they are empty (`docs/design/additional-budgets.md`). There is no exchange rate, so
+  totals and balances are given per budget, never across budgets.
 - **A budget has one currency**, an ISO 4217 code of the list in `server/api/currencies.py`
   (`EUR` by default, and for the budgets that existed before the field). It is chosen when the
   budget is created (with the flat, for its first budget) and can be changed while the budget
   has no expense (the budget page of the client has the control). From the first expense on
-  the API refuses to change it: expenses are numbers without a rate. The balance of the flat
-  (`flat/{id}/users_with_expenses/`) adds the expenses of all the budgets of the flat, whatever
-  their currency.
+  the API refuses to change it: expenses are numbers without a rate.
 - **`amount`** is a decimal with 10 digits, 2 of them after the point. The model has no lower
   bound; the serializer refuses anything under 0.01.
 - **Invitations** have no expiry column. The view compares `created_at` to the current time,
@@ -200,11 +202,11 @@ and logout.
 
 | Route | View | Role |
 |---|---|---|
-| `POST /api/v1/token/` | `MyTokenObtainPairView` (`server/api/views/token_view.py`) | Log in with `email` and `password`; returns `access` and `refresh` |
+| `POST /api/v1/token/` | `LoginView` (`server/api/views/token_view.py`) | Log in with `email` and `password`; returns `access` and `refresh` |
 | `POST /api/v1/token/refresh/` | simplejwt's `TokenRefreshView` | Exchange a refresh token for a new pair |
 | `POST /api/v1/token/logout/` | simplejwt's `TokenBlacklistView` | Log out: blacklist the refresh token sent in the body |
 
-`MyTokenObtainPairView` lower-cases the e-mail before the check, as registration does. It adds
+`LoginView` lower-cases the e-mail before the check, as registration does. It adds
 three claims to the token, next to the standard `user_id`: `username`, `avatar` and `flat_id`. The client
 decodes them to know who is logged in and which flat to call.
 
@@ -383,8 +385,9 @@ The serializers close the other door, the request body:
 - The payer of an expense (`user`) may come from the body, and `ExpenseSerializer` checks
   that this user is a member of the flat of the URL. Left out, it is the logged-in user.
 
-The tests for this rule are in `server/api/tests/views/test_flat_isolation.py` and
-`test_expense_and_task_rules.py`. `make -C server probe` replays, on every route under
+The tests for this rule are in `server/api/tests/flat_share/test_flat_isolation.py`,
+`server/api/tests/budget/test_expense_rules.py` and `server/api/tests/todo/test_task_rules.py`.
+`make -C server probe` replays, on every route under
 `/flat/<id>/`, each method as a member of another flat, and lists any route that answers.
 
 ### Why a permission class
