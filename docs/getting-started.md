@@ -228,7 +228,7 @@ The import alias `@/` points to `client/`.
 | `client/scripts/` | Node scripts: `i18n-check.mjs`, run by `npm run i18n:check` (catalogs against each other and against the code) |
 | `client/types/` | TypeScript types of the API resources |
 | `client/public/images/` | Pictures served as they are |
-| `client/__test__/` | Jest tests; `helpers/` holds what they share (`render.tsx` for `renderWithIntl`) |
+| `client/__test__/` | Jest tests; `fixtures/` holds the builders of the objects they share (`aUser()`, `aFlat()`…), `helpers/` the rendering (`renderWithIntl`) and the mocks of the router and of the session |
 | `client/Dockerfile` | The `dev` and `production` images. See [deployment.md](deployment.md#dockerfiles) |
 
 Pages in `client/app/`:

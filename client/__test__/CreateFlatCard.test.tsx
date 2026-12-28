@@ -2,11 +2,10 @@ import { renderWithIntl } from "@/__test__/helpers/render";
 import { createFlatInvite } from "@/api/services/flatInviteService";
 import { createFlat } from "@/api/services/flatService";
 import CreateFlatCard from "@/app/components/customsComponents/home/CreateFlatCard";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { AppError } from "@/i18n/errors";
-
-const refreshUserData = jest.fn();
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { aFlat } from "./fixtures/flat";
+import { authActions } from "./helpers/auth";
 
 jest.mock("@/api/services/flatService", () => ({
 	createFlat: jest.fn(),
@@ -14,12 +13,14 @@ jest.mock("@/api/services/flatService", () => ({
 jest.mock("@/api/services/flatInviteService", () => ({
 	createFlatInvite: jest.fn(),
 }));
-jest.mock("@/utils/auth/useAuth", () => ({
-	useAuth: () => ({ refreshUserData }),
-}));
+jest.mock(
+	"@/utils/auth/useAuth",
+	() => jest.requireActual("./helpers/auth").useAuthModule,
+);
 
 const createFlatMock = createFlat as jest.Mock;
 const createFlatInviteMock = createFlatInvite as jest.Mock;
+const { refreshUserData } = authActions;
 const onCreated = jest.fn();
 
 beforeEach(() => jest.clearAllMocks());
@@ -35,7 +36,7 @@ const person = (number: number) =>
 
 describe("CreateFlatCard", () => {
 	it("creates the flat, then refreshes the user", async () => {
-		createFlatMock.mockResolvedValue({ id: 7, name: "Rue Malbec" });
+		createFlatMock.mockResolvedValue(aFlat({ id: 7, name: "Rue Malbec" }));
 		renderWithIntl(<CreateFlatCard />);
 
 		fill("Nom de la colocation", "  Rue Malbec ");
@@ -51,7 +52,7 @@ describe("CreateFlatCard", () => {
 	});
 
 	it("sends no description as null", async () => {
-		createFlatMock.mockResolvedValue({ id: 7, name: "Rue Malbec" });
+		createFlatMock.mockResolvedValue(aFlat({ id: 7, name: "Rue Malbec" }));
 		renderWithIntl(<CreateFlatCard />);
 
 		fill("Nom de la colocation", "Rue Malbec");
@@ -66,7 +67,7 @@ describe("CreateFlatCard", () => {
 	});
 
 	it("lets the user choose the currency of the budget", async () => {
-		createFlatMock.mockResolvedValue({ id: 7, name: "Rue Malbec" });
+		createFlatMock.mockResolvedValue(aFlat({ id: 7, name: "Rue Malbec" }));
 		renderWithIntl(<CreateFlatCard />);
 
 		const select = screen.getByLabelText("Devise du budget");

@@ -2,26 +2,25 @@ import { RegisterCard } from "@/app/components/customsComponents/auth/RegisterCa
 import AuthContext from "@/context/AuthContext";
 import apiClient from "@/utils/api";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { AxiosError, type AxiosResponse } from "axios";
 import { apiError } from "./helpers/apiError";
 import { clearCookies } from "./helpers/cookies";
+import { router } from "./helpers/navigation";
 import { renderWithIntl } from "./helpers/render";
-import "./helpers/resizeObserver";
 
-const push = jest.fn();
-const refresh = jest.fn();
 const login = jest.fn();
 
-jest.mock("next/navigation", () => ({
-	useRouter: () => ({ push, refresh }),
-}));
+jest.mock(
+	"next/navigation",
+	() => jest.requireActual("./helpers/navigation").nextNavigation,
+);
 jest.mock("@/utils/api", () => ({
 	__esModule: true,
 	default: { post: jest.fn() },
 }));
 
 const post = apiClient.post as jest.Mock;
+const { push, refresh } = router;
 
 // The input or the select of a label (an item of the optional part also has
 // a group of the same name).

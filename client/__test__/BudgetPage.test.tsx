@@ -7,7 +7,6 @@ import {
 } from "@/api/services/budgetService";
 import ExpensePage from "@/app/expense/page";
 import { AppError } from "@/i18n/errors";
-import type { BudgetType } from "@/types/BudgetType";
 import {
 	act,
 	fireEvent,
@@ -15,7 +14,8 @@ import {
 	waitFor,
 	within,
 } from "@testing-library/react";
-import "@testing-library/jest-dom";
+import { aBudget, anExpense } from "./fixtures/budget";
+import { logIn } from "./helpers/auth";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 
@@ -23,9 +23,10 @@ jest.mock("@/utils/auth/isAuth", () => ({
 	__esModule: true,
 	default: (Component: React.ComponentType) => Component,
 }));
-jest.mock("@/utils/auth/useAuth", () => ({
-	useAuth: () => ({ user: { user_id: 7 } }),
-}));
+jest.mock(
+	"@/utils/auth/useAuth",
+	() => jest.requireActual("./helpers/auth").useAuthModule,
+);
 jest.mock("@/api/services/budgetService", () => ({
 	fetchFlatBudgets: jest.fn(),
 	getFlatmatesBalance: jest.fn(),
@@ -41,32 +42,20 @@ const create = createBudget as jest.Mock;
 const remove = deleteBudget as jest.Mock;
 const addExpense = createExpense as jest.Mock;
 
-const expense = (id: number, budget: number, amount: string) => ({
-	id,
-	budget,
-	amount,
-	description: `Expense ${id}`,
-	date: new Date("2026-12-24").toISOString(),
-	user: 7,
-	username: "sam",
-});
+const expense = (id: number, budget: number, amount: string) =>
+	anExpense({ id, budget, amount, description: `Expense ${id}`, user: 7 });
 
-const main: BudgetType = {
-	id: 1,
+const main = aBudget({
 	name: "Budget commun",
-	currency: "EUR",
-	flat_share: 1,
-	is_main: true,
 	expenses: [expense(11, 1, "30.00")],
-};
-const trip: BudgetType = {
+});
+const trip = aBudget({
 	id: 2,
 	name: "Vacances",
 	currency: "SEK",
-	flat_share: 1,
 	is_main: false,
 	expenses: [expense(21, 2, "900.00"), expense(22, 2, "100.00")],
-};
+});
 
 // What each budget answers for its balance, in its own currency.
 const totals: Record<number, number> = { 1: 30, 2: 1000 };
@@ -78,6 +67,7 @@ let confirm: jest.SpyInstance;
 
 beforeEach(() => {
 	jest.resetAllMocks();
+	logIn({ user_id: 7 });
 	confirm = jest.spyOn(window, "confirm").mockReturnValue(true);
 	fetchBudgets.mockResolvedValue([main, trip]);
 	balance.mockImplementation(async (budgetId: number) => [

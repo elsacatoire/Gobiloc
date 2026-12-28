@@ -1,32 +1,22 @@
 import { savePreferences } from "@/api/services/userService";
 import { LanguageSwitch } from "@/app/components/customsComponents/settings/LanguageSwitch";
-import AuthContext from "@/context/AuthContext";
 import { AppError } from "@/i18n/errors";
-import type { DecodedToken } from "@/types/TokenType";
 import { fireEvent, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
-import { type ContextType, useContext } from "react";
+import { LoggedIn } from "./helpers/auth";
 import { clearCookies } from "./helpers/cookies";
+import { router } from "./helpers/navigation";
 import { renderWithIntl } from "./helpers/render";
 
-const refresh = jest.fn();
-jest.mock("next/navigation", () => ({
-	useRouter: () => ({ refresh }),
-}));
+jest.mock(
+	"next/navigation",
+	() => jest.requireActual("./helpers/navigation").nextNavigation,
+);
 jest.mock("@/api/services/userService", () => ({
 	savePreferences: jest.fn(() => Promise.resolve()),
 }));
 
 const save = savePreferences as jest.Mock;
-
-// Gives the switch a logged-in user.
-const LoggedIn = ({ children }: { children: React.ReactNode }) => {
-	const value: ContextType<typeof AuthContext> = {
-		...useContext(AuthContext),
-		user: { user_id: 4, username: "jane", flat_id: null } as DecodedToken,
-	};
-	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
+const { refresh } = router;
 
 beforeEach(() => {
 	clearCookies();

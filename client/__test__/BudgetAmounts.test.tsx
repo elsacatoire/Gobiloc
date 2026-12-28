@@ -2,9 +2,8 @@ import { getFlatmatesBalance } from "@/api/services/budgetService";
 import ExpenseSummary from "@/app/expense/components/ExpenseSummary";
 import FlatmatesBalance from "@/app/expense/components/FlatmatesBalance";
 import { AppError } from "@/i18n/errors";
-import type { ExpenseType } from "@/types/ExpenseType";
 import { screen, within } from "@testing-library/react";
-import "@testing-library/jest-dom";
+import { anExpense } from "./fixtures/budget";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 
@@ -12,15 +11,8 @@ jest.mock("@/api/services/budgetService", () => ({
 	getFlatmatesBalance: jest.fn(),
 }));
 
-const expense = (id: number, amount: string): ExpenseType => ({
-	id,
-	amount,
-	description: `Expense ${id}`,
-	date: "2026-12-24T00:00:00Z",
-	username: "Alice",
-	budget: 1,
-	user: 1,
-});
+const expense = (id: number, amount: string) =>
+	anExpense({ id, amount, description: `Expense ${id}` });
 const expenses = [expense(1, "1000.00"), expense(2, "234.50")];
 
 // The texts of the cells of a row, with plain spaces.

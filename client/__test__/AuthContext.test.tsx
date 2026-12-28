@@ -3,17 +3,16 @@ import { fetchCurrentUser, savePreferences } from "@/api/services/userService";
 import AuthContext, { AuthProvider } from "@/context/AuthContext";
 import { AppError } from "@/i18n/errors";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { useContext } from "react";
+import { aSessionUser, aUser } from "./fixtures/user";
 import { clearCookies } from "./helpers/cookies";
+import { router } from "./helpers/navigation";
 import { inOneHour, makeToken, oneHourAgo } from "./helpers/token";
 
-const push = jest.fn();
-const refresh = jest.fn();
-
-jest.mock("next/navigation", () => ({
-	useRouter: () => ({ push, refresh }),
-}));
+jest.mock(
+	"next/navigation",
+	() => jest.requireActual("./helpers/navigation").nextNavigation,
+);
 jest.mock("@/api/services/authService", () => ({
 	login: jest.fn(),
 	logout: jest.fn(() => Promise.resolve()),
@@ -24,6 +23,7 @@ jest.mock("@/api/services/userService", () => ({
 }));
 
 const currentUser = fetchCurrentUser as jest.Mock;
+const { push, refresh } = router;
 
 const requestTokens = login as jest.Mock;
 
@@ -50,12 +50,7 @@ const renderProvider = async () => {
 };
 
 const tokens = () => ({
-	access: makeToken({
-		user_id: 4,
-		username: "jane",
-		flat_id: 2,
-		exp: inOneHour(),
-	}),
+	access: makeToken(aSessionUser()),
 	refresh: makeToken({ exp: inOneHour() }),
 });
 
@@ -114,11 +109,9 @@ describe("login", () => {
 
 	it("renders the app in the language and writing style of the account", async () => {
 		requestTokens.mockResolvedValue(tokens());
-		currentUser.mockResolvedValue({
-			username: "jane",
-			language: "en",
-			writing_style: "inclusive",
-		});
+		currentUser.mockResolvedValue(
+			aUser({ language: "en", writing_style: "inclusive" }),
+		);
 		await renderProvider();
 
 		await act(async () => {
@@ -134,11 +127,9 @@ describe("login", () => {
 	it("keeps the cookies of the browser for an account that never chose", async () => {
 		document.cookie = "locale=en; path=/";
 		requestTokens.mockResolvedValue(tokens());
-		currentUser.mockResolvedValue({
-			username: "jane",
-			language: null,
-			writing_style: null,
-		});
+		currentUser.mockResolvedValue(
+			aUser({ language: null, writing_style: null }),
+		);
 		await renderProvider();
 
 		await act(async () => {
@@ -179,7 +170,7 @@ describe("stored session", () => {
 		);
 		localStorage.setItem(
 			"user",
-			JSON.stringify({ user_id: 4, username: "jane", flat_id: null }),
+			JSON.stringify(aSessionUser({ flat_id: null })),
 		);
 	};
 
@@ -193,11 +184,9 @@ describe("stored session", () => {
 
 	it("takes the choices of the account, changed on another device", async () => {
 		store(inOneHour());
-		currentUser.mockResolvedValue({
-			username: "jane",
-			language: "en",
-			writing_style: null,
-		});
+		currentUser.mockResolvedValue(
+			aUser({ language: "en", writing_style: null }),
+		);
 
 		await renderProvider();
 
@@ -207,11 +196,9 @@ describe("stored session", () => {
 
 	it("reads the account once per browser session, not at every reload", async () => {
 		store(inOneHour());
-		currentUser.mockResolvedValue({
-			username: "jane",
-			language: "en",
-			writing_style: null,
-		});
+		currentUser.mockResolvedValue(
+			aUser({ language: "en", writing_style: null }),
+		);
 
 		await renderProvider();
 		await waitFor(() => expect(currentUser).toHaveBeenCalledTimes(1));
@@ -226,11 +213,9 @@ describe("stored session", () => {
 	it("reads the account again at the next reload when the read failed", async () => {
 		store(inOneHour());
 		currentUser.mockRejectedValueOnce(new Error("userFetchFailed"));
-		currentUser.mockResolvedValue({
-			username: "jane",
-			language: "en",
-			writing_style: null,
-		});
+		currentUser.mockResolvedValue(
+			aUser({ language: "en", writing_style: null }),
+		);
 
 		await renderProvider();
 		await waitFor(() => expect(currentUser).toHaveBeenCalledTimes(1));
@@ -286,11 +271,9 @@ describe("logout", () => {
 
 	it("reads the account again at the next login", async () => {
 		requestTokens.mockResolvedValue(tokens());
-		currentUser.mockResolvedValue({
-			username: "jane",
-			language: "en",
-			writing_style: null,
-		});
+		currentUser.mockResolvedValue(
+			aUser({ language: "en", writing_style: null }),
+		);
 		await renderProvider();
 		await act(async () => {
 			await auth.login("jane@example.org", "Passw0rd!");
