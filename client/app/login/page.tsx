@@ -22,10 +22,7 @@ export default function LandingPage() {
 				<p>{t("tagline")}</p>
 				<div className="flex flex-col md:flex-row items-center justify-center w-full mt-4">
 					<Link href="/register">
-						<Button
-							className="mr-0 md:mr-3 mb-3 md:mb-0"
-							variant="defaultSecondary"
-						>
+						<Button className="mr-0 md:mr-3 mb-3 md:mb-0" variant="cta">
 							{t("register")}
 						</Button>
 					</Link>

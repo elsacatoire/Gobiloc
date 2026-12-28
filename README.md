@@ -27,6 +27,7 @@ Gobiloc started as a learning project by the Gobisoft team (see [Team](#team)).
 | Checklists and tasks | Works |
 | Budget: expenses and balance between flatmates | Works |
 | Budget in the currency the flat chooses | Works |
+| Additional budgets, each with its own currency and balance | Works |
 | Documents: links to the files of the flat, kept in the storage of the flatmates (no upload, no preview) | Works |
 | Profile: username, avatar, gender, pronouns, diet, allergens, status; change them, delete the account | Works |
 | A flatmate's profile, in a popover and on a page | Works |

@@ -1,6 +1,8 @@
 import {
+	createBudget,
 	createExpense,
-	fetchFlatBudget,
+	deleteBudget,
+	fetchFlatBudgets,
 	getFlatmatesBalance,
 	updateBudgetCurrency,
 } from "@/api/services/budgetService";
@@ -11,12 +13,19 @@ import {
 	fetchChecklists,
 	updateChecklistName,
 } from "@/api/services/checklistService";
+import {
+	createDocument,
+	deleteDocument,
+	fetchDocuments,
+	updateDocument,
+} from "@/api/services/documentService";
 import { createFlatInvite } from "@/api/services/flatInviteService";
 import {
 	createFlat,
 	fetchFlatshare,
 	leaveFlat,
 } from "@/api/services/flatService";
+import { sendProfileSuggestion } from "@/api/services/profileSuggestionService";
 import { checkTask, createTask, deleteTask } from "@/api/services/taskService";
 import { deleteAccount } from "@/api/services/userService";
 import apiClient, { apiFlatClient } from "@/utils/api";
@@ -47,7 +56,9 @@ const expense = { amount: 1, name: "bread", date: new Date(), user: 1 };
 // Every call of the services that goes through `request`, with the key it
 // falls back on when the API gives no code.
 const calls: [string, () => Promise<unknown>, string][] = [
-	["fetchFlatBudget", () => fetchFlatBudget(), "budgetFetchFailed"],
+	["fetchFlatBudgets", () => fetchFlatBudgets(), "budgetFetchFailed"],
+	["createBudget", () => createBudget("Trip", "SEK"), "budgetCreateFailed"],
+	["deleteBudget", () => deleteBudget(1), "budgetDeleteFailed"],
 	[
 		"updateBudgetCurrency",
 		() => updateBudgetCurrency(1, "EUR"),
@@ -58,7 +69,7 @@ const calls: [string, () => Promise<unknown>, string][] = [
 		() => createExpense(expense as never, 1),
 		"expenseCreateFailed",
 	],
-	["getFlatmatesBalance", () => getFlatmatesBalance(), "balanceFetchFailed"],
+	["getFlatmatesBalance", () => getFlatmatesBalance(1), "balanceFetchFailed"],
 	["fetchChecklist", () => fetchChecklist(1), "listFetchFailed"],
 	["fetchChecklists", () => fetchChecklists(), "listsFetchFailed"],
 	[
@@ -72,6 +83,11 @@ const calls: [string, () => Promise<unknown>, string][] = [
 		() => updateChecklistName(1, "x"),
 		"listUpdateFailed",
 	],
+	[
+		"sendProfileSuggestion",
+		() => sendProfileSuggestion({ kind: "diet", text: "x" }),
+		"suggestionSendFailed",
+	],
 	["createFlatInvite", () => createFlatInvite(), "inviteFailed"],
 	["fetchFlatshare", () => fetchFlatshare(), "flatFetchFailed"],
 	[
@@ -83,6 +99,14 @@ const calls: [string, () => Promise<unknown>, string][] = [
 	["checkTask", () => checkTask(1, 2, { done: true } as never), "updateFailed"],
 	["createTask", () => createTask(1, "x"), "createFailed"],
 	["deleteTask", () => deleteTask(1, 2), "deleteFailed"],
+	["fetchDocuments", () => fetchDocuments(), "documentsFetchFailed"],
+	["createDocument", () => createDocument({} as never), "documentAddFailed"],
+	[
+		"updateDocument",
+		() => updateDocument(1, {} as never),
+		"documentUpdateFailed",
+	],
+	["deleteDocument", () => deleteDocument(1), "documentDeleteFailed"],
 	["deleteAccount", () => deleteAccount(1), "accountDeleteFailed"],
 ];
 
@@ -105,15 +129,5 @@ describe("fetchChecklist", () => {
 		answerWith(() => Promise.reject(apiError(404, "not_found")));
 
 		await expect(fetchChecklist(1)).resolves.toBeNull();
-	});
-});
-
-describe("fetchFlatBudget", () => {
-	it("returns the one budget of the flat, or null", async () => {
-		answerWith(() => Promise.resolve({ data: [{ id: 3 }] }));
-		await expect(fetchFlatBudget()).resolves.toEqual({ id: 3 });
-
-		answerWith(() => Promise.resolve({ data: [] }));
-		await expect(fetchFlatBudget()).resolves.toBeNull();
 	});
 });

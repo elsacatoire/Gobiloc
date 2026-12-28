@@ -31,3 +31,7 @@
   (API error codes, issue #181, 2026-12-27)
 - Django password validators carry a code on each error (`password_too_short`…):
   `e.messages` drops it, `e.error_list` keeps it. (API error codes, issue #181, 2026-12-27)
+- A route that needs its own code on a rate limit overrides `throttled()` on the view and
+  raises `Throttled(wait, detail=..., code=ErrorCode.<NAME>)`: the handler keeps the code and
+  the `Retry-After` header. The throttle class itself cannot choose the code. (profile
+  suggestions, issue #206, 2026-12-27)
