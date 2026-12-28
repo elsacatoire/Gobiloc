@@ -3,6 +3,7 @@ import { createChecklist } from "@/api/services/checklistService";
 import { ChecklistForm } from "@/app/list/components/ListForm";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { aChecklist } from "./fixtures/checklist";
 
 jest.mock("@/api/services/checklistService", () => ({
 	createChecklist: jest.fn(),
@@ -25,7 +26,7 @@ beforeEach(() => {
 describe("ChecklistForm", () => {
 	// The flat is the one of the URL: the API ignores one sent in the body.
 	it("sends the name and the category, and nothing else", async () => {
-		create.mockResolvedValue({ id: 12 });
+		create.mockResolvedValue(aChecklist({ id: 12 }));
 
 		submitNamed("Courses");
 

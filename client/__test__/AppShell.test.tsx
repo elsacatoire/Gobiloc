@@ -1,19 +1,20 @@
 import { AppShell } from "@/app/components/customsComponents/layout/AppShell";
 import { screen, within } from "@testing-library/react";
+import { route } from "./helpers/navigation";
 import { renderWithIntl } from "./helpers/render";
 
-let pathname = "/";
-jest.mock("next/navigation", () => ({
-	usePathname: () => pathname,
-	useRouter: () => ({ push: jest.fn(), refresh: jest.fn() }),
-}));
-jest.mock("@/utils/auth/useAuth", () => ({
-	useAuth: () => ({ isAuthenticated: false, user: null }),
-}));
+jest.mock(
+	"next/navigation",
+	() => jest.requireActual("./helpers/navigation").nextNavigation,
+);
+jest.mock(
+	"@/utils/auth/useAuth",
+	() => jest.requireActual("./helpers/auth").useAuthModule,
+);
 
 // The title of the mobile header: the <h1> of the header shown under `md`.
 const mobileTitle = (path: string, locale: "fr" | "en" = "fr") => {
-	pathname = path;
+	route.pathname = path;
 	const { unmount } = renderWithIntl(
 		<AppShell>
 			<p>page</p>

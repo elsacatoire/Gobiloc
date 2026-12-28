@@ -2,6 +2,7 @@ import { updateBudgetCurrency } from "@/api/services/budgetService";
 import BudgetCurrency from "@/app/expense/components/BudgetCurrency";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { aBudget } from "./fixtures/budget";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 
@@ -30,7 +31,7 @@ beforeEach(() => {
 
 describe("BudgetCurrency", () => {
 	it("lets the currency of a budget without expense be changed", async () => {
-		update.mockResolvedValue({ id: 9, currency: "SEK" });
+		update.mockResolvedValue(aBudget({ id: 9, currency: "SEK" }));
 		renderCurrency(false);
 
 		const select = screen.getByLabelText("Devise du budget");

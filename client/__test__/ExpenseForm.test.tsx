@@ -2,15 +2,17 @@ import { renderWithIntl } from "@/__test__/helpers/render";
 import { createExpense } from "@/api/services/budgetService";
 import ExpenseForm from "@/app/expense/components/ExpenseForm";
 import { AppError } from "@/i18n/errors";
-import { useAuth } from "@/utils/auth/useAuth";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { anExpense } from "./fixtures/budget";
+import { logIn } from "./helpers/auth";
 
 jest.mock("@/api/services/budgetService", () => ({
 	createExpense: jest.fn(),
 }));
-jest.mock("@/utils/auth/useAuth", () => ({
-	useAuth: jest.fn(),
-}));
+jest.mock(
+	"@/utils/auth/useAuth",
+	() => jest.requireActual("./helpers/auth").useAuthModule,
+);
 
 const createExpenseMock = createExpense as jest.Mock;
 const onExpenseAdded = jest.fn();
@@ -26,7 +28,7 @@ const submit = () =>
 	fireEvent.submit(screen.getByRole("button", { name: "Ajouter une dépense" }));
 
 beforeEach(() => {
-	(useAuth as jest.Mock).mockReturnValue({ user: { user_id: 4 } });
+	logIn({ user_id: 4 });
 	renderWithIntl(
 		<ExpenseForm budgetId={9} currency="CHF" onExpenseAdded={onExpenseAdded} />,
 	);
@@ -34,7 +36,7 @@ beforeEach(() => {
 
 describe("ExpenseForm", () => {
 	it("sends the expense for the logged-in user and empties the form", async () => {
-		const saved = { id: 1, description: "Courses" };
+		const saved = anExpense({ description: "Courses" });
 		createExpenseMock.mockResolvedValue(saved);
 
 		fillAll();

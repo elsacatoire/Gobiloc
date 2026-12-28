@@ -21,6 +21,7 @@ import { checkTask, createTask, deleteTask } from "@/api/services/taskService";
 import { deleteAccount } from "@/api/services/userService";
 import apiClient, { apiFlatClient } from "@/utils/api";
 import { AxiosError } from "axios";
+import { aBudget } from "./fixtures/budget";
 import { apiError } from "./helpers/apiError";
 
 jest.mock("@/utils/api", () => {
@@ -111,8 +112,9 @@ describe("fetchChecklist", () => {
 
 describe("fetchFlatBudget", () => {
 	it("returns the one budget of the flat, or null", async () => {
-		answerWith(() => Promise.resolve({ data: [{ id: 3 }] }));
-		await expect(fetchFlatBudget()).resolves.toEqual({ id: 3 });
+		const budget = aBudget({ id: 3 });
+		answerWith(() => Promise.resolve({ data: [budget] }));
+		await expect(fetchFlatBudget()).resolves.toEqual(budget);
 
 		answerWith(() => Promise.resolve({ data: [] }));
 		await expect(fetchFlatBudget()).resolves.toBeNull();

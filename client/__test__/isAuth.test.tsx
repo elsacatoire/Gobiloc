@@ -1,23 +1,24 @@
 import isAuth from "@/utils/auth/isAuth";
-import { useAuth } from "@/utils/auth/useAuth";
 import { screen } from "@testing-library/react";
+import { logIn, logOut } from "./helpers/auth";
+import { router } from "./helpers/navigation";
 import { renderWithIntl } from "./helpers/render";
 
-const push = jest.fn();
+jest.mock(
+	"next/navigation",
+	() => jest.requireActual("./helpers/navigation").nextNavigation,
+);
+jest.mock(
+	"@/utils/auth/useAuth",
+	() => jest.requireActual("./helpers/auth").useAuthModule,
+);
 
-jest.mock("next/navigation", () => ({
-	useRouter: () => ({ push }),
-}));
-jest.mock("@/utils/auth/useAuth", () => ({
-	useAuth: jest.fn(),
-}));
-
-const useAuthMock = useAuth as jest.Mock;
+const { push } = router;
 const Guarded = isAuth(() => <p>Page privée</p>);
 
 describe("isAuth", () => {
 	it("shows the page to a logged-in user", () => {
-		useAuthMock.mockReturnValue({ isReady: true, isAuthenticated: true });
+		logIn();
 
 		renderWithIntl(<Guarded />);
 
@@ -26,7 +27,7 @@ describe("isAuth", () => {
 	});
 
 	it("sends a visitor to the login page", () => {
-		useAuthMock.mockReturnValue({ isReady: true, isAuthenticated: false });
+		logOut();
 
 		renderWithIntl(<Guarded />);
 
@@ -35,7 +36,7 @@ describe("isAuth", () => {
 	});
 
 	it("waits for the stored session before deciding", () => {
-		useAuthMock.mockReturnValue({ isReady: false, isAuthenticated: false });
+		logOut({ isReady: false });
 
 		const { container } = renderWithIntl(<Guarded />);
 
