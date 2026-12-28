@@ -32,11 +32,13 @@ erDiagram
     FlatShare ||--o{ Todo : "has"
     FlatShare ||--o{ Budget : "has"
     FlatShare ||--o{ Invitation : "has"
+    FlatShare ||--o{ Document : "has"
     Category |o--o{ Todo : "labels"
     Todo ||--o{ Task : "contains"
     Budget ||--o{ Expense : "contains"
     User ||--o{ Expense : "paid"
     User ||--o{ Invitation : "sent"
+    User |o--o{ Document : "added"
 
     FlatShare {
         bigint id PK
@@ -107,6 +109,17 @@ erDiagram
         decimal amount
         datetime date
     }
+    Document {
+        bigint id PK
+        bigint flat_share_id FK
+        bigint added_by_id FK "nullable"
+        string title
+        string category "a choice"
+        string url "https only, never requested by the server"
+        string note
+        datetime created_at
+        datetime updated_at
+    }
 ```
 
 ### The models, one by one
@@ -121,6 +134,7 @@ erDiagram
 | `Category` | `category_model.py` | A label for checklists |
 | `Budget` | `budget_model.py` | A budget of a flat |
 | `Expense` | `expense_model.py` | An amount paid by a user, in a budget |
+| `Document` | `document_model.py` | A link to a document of a flat, kept in a storage that is not Gobiloc |
 
 Facts worth knowing:
 
@@ -143,7 +157,7 @@ Facts worth knowing:
   the account is created (the optional part of the registration form). Deleting the account deletes them with
   the row.
 - **Deleting a flat** deletes its checklists, tasks, budgets, expenses and invitations
-  (`CASCADE`). Its users are kept, with an empty flat (`SET_NULL`).
+  (`CASCADE`), and its document links. Its users are kept, with an empty flat (`SET_NULL`).
 - **Deleting a user** deletes the expenses and invitations of that user (`CASCADE`).
 - **Deleting a category** keeps its checklists, with an empty category (`SET_NULL`).
 - **A flat can have several budgets** in the database. The client uses the first one only.
@@ -158,6 +172,13 @@ Facts worth knowing:
   bound; the serializer refuses anything under 0.01.
 - **Invitations** have no expiry column. The view compares `created_at` to the current time,
   and refuses and deletes a code older than 7 days.
+- **A document is a link, not a file.** `Document` holds a title, a category of a closed list
+  (`DocumentCategory`), an `https://` address and a note. Gobiloc stores no file and the
+  server never requests the address: `DocumentSerializer` checks its shape when it is written,
+  and the browser of a flatmate opens it. Who can open the file is decided by the storage it
+  is in. Any member of the flat can change or delete a link; the author (`added_by`) is kept
+  for information, and emptied when the account is deleted
+  ([design/flat-documents.md](design/flat-documents.md)).
 - **Field names are not uniform**: `Todo.updateDate` is in camel case, `Task.update_date` in
   snake case. The API exposes them as they are.
 
@@ -302,7 +323,8 @@ This is the central rule of the application.
 > they are not a member of.
 
 "Belongs to" means `request.user.flat_share` is the flat of the URL. The rule covers the flat
-itself and everything nested under it: invitations, checklists, tasks, budgets, expenses. It
+itself and everything nested under it: invitations, checklists, tasks, budgets, expenses,
+document links. It
 also covers ids sent in a request body: a user named in the body must be in the flat of the
 URL, and the flat, the checklist and the budget are never read from the body.
 
@@ -330,6 +352,7 @@ Every viewset nested under a flat declares
 | `/flat/<id>/todo/…` | `TodoViewSet` | The queryset holds the checklists of this flat only. On create, the flat comes from the URL |
 | `/flat/<id>/todo/<id>/task/…` | `TaskViewSet` | `get_todo` loads the checklist of the URL **in this flat**, or answers 404. On create, the checklist comes from the URL |
 | `/flat/<id>/budget/…` | `BudgetViewSet` | The queryset holds the budgets of this flat only. On create, the flat comes from the URL |
+| `/flat/<id>/document/…` | `DocumentViewSet` | The queryset holds the document links of this flat only. On create, the flat comes from the URL and the author is the user |
 | `/flat/<id>/budget/<id>/expense/…` | `ExpenseViewSet` | `get_budget` loads the budget of the URL **in this flat**, or answers 404. On create, the budget comes from the URL |
 
 Two routes do not use the permission, because their id is the flat itself and not a prefix:

@@ -1,8 +1,9 @@
 # Gobiloc
 
-A web app for people who share a flat: checklists, a common budget, invitations. A Next.js 16
-client (`client/`) talks to a Django 5 + DRF API (`server/`, JWT with simplejwt) backed by
-PostgreSQL. Not deployed. `README.md` has the quick start.
+A web app for people who share a flat: checklists, a common budget, links to the flat's
+documents, invitations. A Next.js 16 client (`client/`) talks to a Django 5 + DRF API
+(`server/`, JWT with simplejwt) backed by PostgreSQL. Not deployed. `README.md` has the quick
+start.
 
 ## The core rule
 
