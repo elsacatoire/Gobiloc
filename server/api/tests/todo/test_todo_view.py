@@ -2,34 +2,24 @@ import json
 
 from django.urls import reverse
 from rest_framework import status
-from rest_framework.test import APIClient, APITestCase
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.test import APITestCase
 
-from api.models import FlatShare, Todo, User
+from api.models import Todo
+from api.tests.helpers import make_flat, make_todo, make_user
 
 
 class TestTodoViewSet(APITestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.flat_share = FlatShare.objects.create(name="Test FlatShare")
-
-        cls.user = User.objects.get_or_create(
-            username="testuser", email="testuser@test.com", password="testpassword"
-        )[0]
-
-        cls.user.flat_share = cls.flat_share
-        cls.user.save()
-
-        refresh = RefreshToken.for_user(cls.user)
-        cls.token = str(refresh.access_token)
+        cls.flat_share = make_flat("Test FlatShare")
+        cls.user = make_user("testuser", cls.flat_share)
 
     def setUp(self):
-        self.client = APIClient()
-        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {self.token}")
+        self.client.force_authenticate(user=self.user)
 
     def test_get_todos_success(self):
         # Given
-        todo1 = Todo.objects.create(flat_share=self.flat_share, name="Test Todo 1")
+        todo1 = make_todo(self.flat_share, "Test Todo 1")
         url = reverse("flat-todo-list", kwargs={"flat_pk": self.flat_share.id})
 
         # When
@@ -80,7 +70,7 @@ class TestTodoViewSet(APITestCase):
 
     def test_update_todo_success(self):
         # Given
-        todo = Todo.objects.create(flat_share=self.flat_share, name="Old Name")
+        todo = make_todo(self.flat_share, "Old Name")
         data = {"name": "Updated Name"}
         url = reverse(
             "flat-todo-detail", kwargs={"flat_pk": self.flat_share.id, "pk": todo.id}
@@ -97,9 +87,7 @@ class TestTodoViewSet(APITestCase):
 
     def test_delete_todo_success(self):
         # Given
-        todo = Todo.objects.create(
-            flat_share=self.flat_share, name="Test Todo to delete"
-        )
+        todo = make_todo(self.flat_share, "Test Todo to delete")
         url = reverse(
             "flat-todo-detail", kwargs={"flat_pk": self.flat_share.id, "pk": todo.id}
         )

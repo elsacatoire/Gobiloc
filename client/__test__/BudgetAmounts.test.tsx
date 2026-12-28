@@ -60,7 +60,9 @@ describe("FlatmatesBalance", () => {
 	});
 
 	it("writes what each flatmate paid and is owed the French way", async () => {
-		renderWithIntl(<FlatmatesBalance expenses={expenses} currency="EUR" />);
+		renderWithIntl(
+			<FlatmatesBalance budgetId={1} expenses={expenses} currency="EUR" />,
+		);
 
 		const alice = (await screen.findByText("Alice")).closest("tr");
 		const bob = screen.getByText("Bob").closest("tr");
@@ -80,9 +82,12 @@ describe("FlatmatesBalance", () => {
 	});
 
 	it("writes them the English way, in the currency of the budget", async () => {
-		renderWithIntl(<FlatmatesBalance expenses={expenses} currency="GBP" />, {
-			locale: "en",
-		});
+		renderWithIntl(
+			<FlatmatesBalance budgetId={1} expenses={expenses} currency="GBP" />,
+			{
+				locale: "en",
+			},
+		);
 
 		const alice = (await screen.findByText("Alice")).closest("tr");
 		const bob = screen.getByText("Bob").closest("tr");

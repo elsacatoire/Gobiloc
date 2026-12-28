@@ -3,7 +3,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from api.models import User
-from api.tests.helpers import field_codes
+from api.tests.helpers import field_codes, make_user
 
 PASSWORD = "a-Long-enough-passphrase-42"
 
@@ -12,15 +12,9 @@ class PreferencesTest(APITestCase):
     """The language and the writing style a user keeps in their account."""
 
     def setUp(self):
-        self.user = User.objects.create_user(
-            username="carol", email="carol@test.com", password=PASSWORD
-        )
-        self.other = User.objects.create_user(
-            username="dave",
-            email="dave@test.com",
-            password=PASSWORD,
-            language="fr",
-            writing_style="standard",
+        self.user = make_user("carol", password=PASSWORD)
+        self.other = make_user(
+            "dave", password=PASSWORD, language="fr", writing_style="standard"
         )
         self.list_url = reverse("user-list")
         self.detail_url = reverse("user-detail", kwargs={"pk": self.user.pk})

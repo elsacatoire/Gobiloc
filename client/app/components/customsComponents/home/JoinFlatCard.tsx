@@ -58,7 +58,6 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 						aria-label={t("codeLabel")}
 						placeholder={t("codePlaceholder")}
 						value={inviteCode ?? ""}
-						className="border border-slate-500"
 						onChange={(e) => setInviteCode(e.target.value)}
 					/>
 					{error && (

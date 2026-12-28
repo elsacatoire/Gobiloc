@@ -10,13 +10,16 @@ import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
 import { useEffect, useState } from "react";
 
-type ExpenseSummaryProps = {
+type FlatmatesBalanceProps = {
+	budgetId: number;
+	// The expenses of this budget: the balance never counts another budget.
 	expenses: ExpenseType[];
 	// The currency of the budget (ISO 4217 code).
 	currency: string;
 };
 
-const FlatmatesBalance: React.FC<ExpenseSummaryProps> = ({
+const FlatmatesBalance: React.FC<FlatmatesBalanceProps> = ({
+	budgetId,
 	expenses,
 	currency,
 }) => {
@@ -32,14 +35,14 @@ const FlatmatesBalance: React.FC<ExpenseSummaryProps> = ({
 		}
 		const fetchFlatmatesBalance = async () => {
 			try {
-				const response = await getFlatmatesBalance();
+				const response = await getFlatmatesBalance(budgetId);
 				setFlatmates(response);
 			} catch (error) {
 				console.error(error);
 			}
 		};
 		fetchFlatmatesBalance();
-	}, [expenses]); // Used to update the balance when a new expense is added
+	}, [expenses, budgetId]); // Used to update the balance when a new expense is added
 
 	return (
 		<Card>

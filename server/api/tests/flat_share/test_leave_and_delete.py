@@ -3,18 +3,19 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import Budget, Expense, FlatShare, Todo, User
+from api.models import Expense, FlatShare, Todo, User
 from api.models.invitation_model import Invitation
+from api.tests.helpers import make_budget, make_flat, make_todo, make_user
 
 
 class LeaveAndDeleteTestCase(APITestCase):
     def setUp(self):
-        self.flat = FlatShare.objects.create(name="Flat A")
-        self.other_flat = FlatShare.objects.create(name="Flat B")
-        self.alice = self._user("alice", self.flat)
-        self.bob = self._user("bob", self.flat)
-        self.carol = self._user("carol", self.other_flat)
-        self.budget = Budget.objects.create(name="Common", flat_share=self.flat)
+        self.flat = make_flat("Flat A")
+        self.other_flat = make_flat("Flat B")
+        self.alice = make_user("alice", self.flat)
+        self.bob = make_user("bob", self.flat)
+        self.carol = make_user("carol", self.other_flat)
+        self.budget = make_budget(self.flat, "Common")
         self.expense = Expense.objects.create(
             budget=self.budget,
             description="Groceries",
@@ -22,14 +23,6 @@ class LeaveAndDeleteTestCase(APITestCase):
             user=self.alice,
             date=timezone.now(),
         )
-
-    def _user(self, name, flat):
-        user = User.objects.create_user(
-            username=name, email=f"{name}@test.com", password="password"
-        )
-        user.flat_share = flat
-        user.save()
-        return user
 
     def _leave(self, flat):
         return self.client.post(reverse("flat-leave", kwargs={"pk": flat.pk}))
@@ -69,7 +62,7 @@ class LeaveFlatTest(LeaveAndDeleteTestCase):
         )
 
     def test_flat_is_deleted_when_the_last_member_leaves(self):
-        Todo.objects.create(name="Shopping", flat_share=self.other_flat)
+        make_todo(self.other_flat, "Shopping")
         self.client.force_authenticate(user=self.carol)
 
         response = self._leave(self.other_flat)
@@ -136,9 +129,7 @@ class DeleteAccountTest(LeaveAndDeleteTestCase):
         self.assertFalse(FlatShare.objects.filter(pk=self.other_flat.pk).exists())
 
     def test_account_without_a_flat_is_deleted(self):
-        loner = User.objects.create_user(
-            username="dan", email="dan@test.com", password="password"
-        )
+        loner = make_user("dan")
         self.client.force_authenticate(user=loner)
 
         response = self._delete(loner)
