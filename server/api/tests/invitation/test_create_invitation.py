@@ -18,7 +18,6 @@ class CreateInvitationIntegrationTest(APITestCase):
 
     def setUp(self):
         self.client = APIClient()
-        # Simule l'authentification de l'utilisateur
         self.client.force_authenticate(user=self.user)
 
     def test_success_create_invitation(self):

@@ -126,28 +126,3 @@ class LoginTest(APITestCase):
         # ASSERT
         self.assertEqual(protected_response.status_code, status.HTTP_200_OK)
         self.assertEqual(protected_response.data["username"], "modified")
-
-    # def test_failure_access_protected_view_with_expired_jwt(self):
-    #     # GIVEN
-    #     # Create an expired JWT token
-    #     refresh = RefreshToken.for_user(self.user)
-    #     expired_token = refresh.access_token
-    #
-    #     refresh = RefreshToken.for_user(self.user)
-    #     refresh.blacklist()
-    #
-    #     print(f"Token blacklisted: {refresh.is_blacklisted}")
-    #
-    #     user_id = self.user.id
-    #     patch_url = reverse('user-detail', args=[user_id])
-    #
-    #     # WHEN
-    #     # Try to access a protected view with the expired token
-    #     self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {expired_token}')
-    #     protected_response = self.client.get(patch_url, {'username': 'modified'}, format='json')
-    #
-    #     # THEN
-    #     # Assert that the status code is 401 Unauthorized
-    #     self.assertEqual(protected_response.status_code, status.HTTP_401_UNAUTHORIZED)
-    #     self.assertIn('detail', protected_response.data)
-    #     self.assertEqual(protected_response.data['detail'], 'Token is invalid or expired')

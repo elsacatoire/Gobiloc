@@ -4,13 +4,12 @@ from rest_framework.mixins import CreateModelMixin, DestroyModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import GenericViewSet
 
-from api.models.budget_model import Budget
-from api.models.expense_model import Expense
+from api.models import Budget, Expense
 from api.permissions import IsFlatMember
 from api.serializers.expense_serializer import ExpenseSerializer
 
 
-class ExpenseViewSet(GenericViewSet, CreateModelMixin, DestroyModelMixin):
+class ExpenseViewSet(CreateModelMixin, DestroyModelMixin, GenericViewSet):
     serializer_class = ExpenseSerializer
     permission_classes = [IsAuthenticated, IsFlatMember]
 
@@ -26,7 +25,7 @@ class ExpenseViewSet(GenericViewSet, CreateModelMixin, DestroyModelMixin):
     @transaction.atomic
     def perform_create(self, serializer):
         payer = serializer.validated_data.get("user", self.request.user)
-        # Locked until the end: a budget being deleted at the same time is waited
-        # for, then not found (BudgetViewSet.perform_destroy).
+        # Locked: a budget being deleted is waited for, then not found
+        # (BudgetViewSet.perform_destroy).
         budget = self.get_budget(Budget.objects.select_for_update())
         serializer.save(budget=budget, user=payer)

@@ -3,8 +3,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from api.errors import ErrorCode
-from api.models.expense_model import Expense
-from api.models.user_model import User
+from api.models import Expense, User
 
 
 class ExpenseSerializer(serializers.ModelSerializer):

@@ -1,5 +1,3 @@
-# api/views/profile_suggestion_view.py
-
 from rest_framework.exceptions import Throttled
 from rest_framework.mixins import CreateModelMixin
 from rest_framework.viewsets import GenericViewSet

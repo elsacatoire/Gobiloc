@@ -1,17 +1,23 @@
-from rest_framework.serializers import ChoiceField, ModelSerializer, ValidationError
+from django.db import transaction
+from rest_framework.serializers import (
+    ChoiceField,
+    CreateOnlyDefault,
+    ModelSerializer,
+    ValidationError,
+)
 
-from api.currencies import CURRENCIES
+from api.currencies import CURRENCIES, DEFAULT_CURRENCY
 from api.errors import ErrorCode
-from api.models.flat_share_model import FlatShare
+from api.models import DEFAULT_BUDGET_NAME, Budget, FlatShare
 from api.serializers.user_serializer import FlatmateSerializer
 
 
 class FlatSerializer(ModelSerializer):
     users = FlatmateSerializer(many=True, read_only=True)
-    # The currency of the budget created with the flat. A flat has no currency
-    # of its own: the field is read at creation only, and never returned. To
-    # change it afterwards, update the budget (while it has no expense).
-    currency = ChoiceField(choices=CURRENCIES, write_only=True, required=False)
+    # The currency of the budget created with the flat: read at creation only.
+    currency = ChoiceField(
+        choices=CURRENCIES, write_only=True, default=CreateOnlyDefault(DEFAULT_CURRENCY)
+    )
 
     class Meta:
         model = FlatShare
@@ -24,3 +30,13 @@ class FlatSerializer(ModelSerializer):
                 code=ErrorCode.CURRENCY_NOT_CHANGEABLE,
             )
         return value
+
+    @transaction.atomic
+    def create(self, validated_data):
+        """Create the flat and its main budget."""
+        currency = validated_data.pop("currency")
+        flat_share = super().create(validated_data)
+        Budget.objects.create(
+            name=DEFAULT_BUDGET_NAME, flat_share=flat_share, currency=currency
+        )
+        return flat_share

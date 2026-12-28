@@ -64,7 +64,7 @@ PROFILES = {
 }
 
 TODO_NAME = "Demo checklist"
-# (content, done)
+# The content of each task, and whether it is done.
 TASKS = [
     ("Buy washing-up liquid", True),
     ("Take the bins out", False),
@@ -73,7 +73,7 @@ TASKS = [
 
 BUDGET_NAME = "Demo budget"
 BUDGET_CURRENCY = "EUR"
-# (description, amount, username, date)
+# The description, the amount, the username of the payer and the date.
 EXPENSES = [
     (
         "Groceries",

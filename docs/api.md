@@ -704,7 +704,7 @@ Checklist fields in responses:
 | `name` | string | 50 characters at most |
 | `category` | integer or `null` | Id of a `Category` |
 | `tasks` | array of tasks | Read only. See [Tasks](#tasks) |
-| `updateDate` | datetime | Read only, set on each save |
+| `updated_at` | datetime | Read only, set on each save |
 
 ```json
 {
@@ -715,7 +715,7 @@ Checklist fields in responses:
     { "id": 1, "todo": 20, "content": "Tofu", "done": false },
     { "id": 2, "todo": 20, "content": "Patate", "done": true }
   ],
-  "updateDate": "2024-10-20T17:45:00.786275Z"
+  "updated_at": "2024-10-20T17:45:00.786275Z"
 }
 ```
 

@@ -11,7 +11,7 @@ class InvitationSerializerTest(TestCase):
         self.flat = make_flat("Test Flat")
 
     def test_serializer_fields(self):
-        """Vérifie que le serializer retourne les champs attendus."""
+        """The serializer sends the expected fields."""
         invitation = Invitation.objects.create(
             invited_by=self.user, flat_share=self.flat, code="01234567890123456789"
         )
@@ -19,6 +19,6 @@ class InvitationSerializerTest(TestCase):
         data = serializer.data
 
         self.assertEqual(data["invited_by"], self.user.username)
-        self.assertEqual(data["flat_share"], self.flat.id)  # PrimaryKeyField par défaut
+        self.assertEqual(data["flat_share"], self.flat.id)
         self.assertEqual(data["code"], "01234567890123456789")
         self.assertIn("created_at", data)
