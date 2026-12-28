@@ -35,7 +35,7 @@ class BudgetViewSet(ModelViewSet):
 
     @transaction.atomic
     def perform_destroy(self, instance):
-        # Locked until the end: an expense added meanwhile waits, then is refused,
+        # Locked until the end: an expense added meanwhile waits, then finds no budget,
         # instead of being accepted and deleted with a budget just found empty.
         budget = get_object_or_404(Budget.objects.select_for_update(), pk=instance.pk)
         # The main budget is the one every flat has: it is never deleted.

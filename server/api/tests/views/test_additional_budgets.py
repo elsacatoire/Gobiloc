@@ -266,7 +266,7 @@ class DeleteBudgetWhileAnExpenseIsAddedTest(TransactionTestCase):
         added = []
 
         def add_expense():
-            client = APIClient(raise_request_exception=False)
+            client = APIClient()
             client.force_authenticate(user=alice)
             url = reverse(
                 "budget-expense-list",
@@ -296,6 +296,5 @@ class DeleteBudgetWhileAnExpenseIsAddedTest(TransactionTestCase):
         request.join(timeout=10)
 
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-        # The one who adds it is told that it failed: nothing is lost in silence.
-        self.assertEqual(len(added), 1)
-        self.assertNotEqual(added[0], status.HTTP_201_CREATED)
+        # The one who adds it is told that the budget is gone.
+        self.assertEqual(added, [status.HTTP_404_NOT_FOUND])
