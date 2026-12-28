@@ -2,6 +2,9 @@
 	"loading": "Chargement…",
 	"errorMessage": "Erreur\u00a0: {message}",
 	"wakeUp": "Gobiloc se réveille. Pour économiser de l’énergie, l’application s’éteint quand personne ne l’utilise. Encore quelques secondes…",
+	"dialog": {
+		"close": "Fermer"
+	},
 	"language": {
 		"label": "Langue"
 	},

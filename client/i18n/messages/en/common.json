@@ -2,6 +2,9 @@
 	"loading": "Loading…",
 	"errorMessage": "Error: {message}",
 	"wakeUp": "Gobiloc is waking up. To save energy, the app turns off when nobody uses it. A few more seconds…",
+	"dialog": {
+		"close": "Close"
+	},
 	"language": {
 		"label": "Language"
 	},
