@@ -232,12 +232,13 @@ The import alias `@/` points to `client/`.
 | `client/app/` | Pages (Next.js App Router). One folder per URL, each with a `page.tsx` |
 | `client/app/layout.tsx` | The layout around every page: authentication provider, header, navigation |
 | `client/app/components/ui/` | shadcn/ui components, added with `npx shadcn@latest add <name>` from `client/` (`client/components.json`). Biome ignores them; `.claude/rules/frontend.md` says what may be changed there |
-| `client/app/components/customsComponents/` | The components of the app, grouped by `auth`, `common` (`ErrorMessage`, `PageStatus`), `design`, `flatmates`, `home`, `layout`, `links`, `settings` |
+| `client/app/components/customsComponents/` | The components of the app, grouped by `auth`, `common` (`ErrorMessage`, `PageStatus`, `WakeUpNotice`), `design`, `flatmates`, `home`, `layout`, `links`, `settings` |
 | `client/app/<page>/components/` | Components used by one page only |
 | `client/app/enums/` | The checklist categories |
 | `client/api/services/` | The API calls, one file per resource (`authService.ts`, `budgetService.ts`, `checklistService.ts`, `flatInviteService.ts`, `flatService.ts`, `taskService.ts`, `userService.ts`) |
 | `client/utils/api.ts` | The Axios clients: `apiClient` for `/api/v1/`, `apiFlatClient` for the routes of the user's flat |
 | `client/utils/auth/` | The stored session (`session.ts`, the only module that touches `localStorage`), the `useAuth` hook, and `isAuth`, a wrapper that sends logged-out visitors to `/login` |
+| `client/utils/apiWait.ts` | The wait for an API that starts: the delays, and whether a request has been waiting long enough to say so |
 | `client/utils/useLoad.ts` | The hook a page loads its data with: `{ data, setData, isLoading, error }` |
 | `client/utils/formatDate.ts` | Date formatting |
 | `client/context/AuthContext.tsx` | Login, logout and the current user, shared with every page |
