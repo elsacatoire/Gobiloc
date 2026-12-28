@@ -5,6 +5,7 @@ from rest_framework_nested.routers import NestedSimpleRouter
 from rest_framework_simplejwt.views import TokenBlacklistView, TokenRefreshView
 
 from api.views.budget_view import BudgetViewSet
+from api.views.document_view import DocumentViewSet
 from api.views.expense_view import ExpenseViewSet
 from api.views.flat_share_view import FlatShareViewSet
 from api.views.invitation_view import AcceptInvitationViewSet, CreateInvitationViewSet
@@ -51,6 +52,10 @@ budget_router.register(r"budget", BudgetViewSet, basename="flat-budget")
 expense_router = NestedSimpleRouter(budget_router, r"budget", lookup="budget")
 expense_router.register(r"expense", ExpenseViewSet, basename="budget-expense")
 
+# Create a NestedSimpleRouter for the document links, nested under flats
+document_router = NestedSimpleRouter(router, r"flat", lookup="flat")
+document_router.register(r"document", DocumentViewSet, basename="flat-document")
+
 # Errors raised outside a view of the API keep the shape of the API errors.
 handler404 = "api.errors.not_found"
 handler500 = "api.errors.server_error"
@@ -64,6 +69,7 @@ urlpatterns = [
     path(prefix, include(task_router.urls)),
     path(prefix, include(budget_router.urls)),
     path(prefix, include(expense_router.urls)),
+    path(prefix, include(document_router.urls)),
     path(
         f"{prefix}token/", MyTokenObtainPairView.as_view(), name="token_obtain_pair"
     ),  # Custom token to get more user data
