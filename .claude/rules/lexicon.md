@@ -36,7 +36,14 @@ Words are given in sentence case, as in a title or a button.
 | What a person cannot eat, in the profile | allergie alimentaire | food allergy | fr: allergène (as the name of the item), intolérance · en: allergen (as the name of the item), intolerance | the word people use for themselves; the list is the 14 allergens of EU regulation 1169/2011 |
 | The picture of a person | avatar | avatar | fr: photo, image de profil · en: picture, photo | |
 | What one flatmate sends to let another join | invitation | invitation | fr: invite · en: invite (as a noun) | |
-| The code of an invitation | code d’invitation | invitation code | fr: code, lien d’invitation · en: invite code | |
+| The code of an invitation | code d’invitation | invitation code | fr: code (alone) · en: invite code | |
+| The address that opens Gobiloc with an invitation code (`/join#<code>`) | lien d’invitation | invitation link | fr: lien (alone, when the code is meant), URL · en: invite link | the link carries the code; the code alone still works, typed on the home page |
+| Someone to invite, in the form that creates a flat share | personne | person | fr: invité, contact · en: guest, contact | not a flatmate yet, and "invité" is gendered |
+| A document of the flat share (lease, bill…), as an entry of the documents page | document | document | fr: fichier (for the entry), pièce, papier · en: file (for the entry), paper | the entry is a link with a name; "fichier" / "file" is the thing kept elsewhere |
+| The address of a document | lien | link | fr: URL, adresse, hyperlien · en: URL, address | "URL" is a word of the code |
+| Where the flatmates keep their files, outside Gobiloc | espace de stockage | storage space | fr: drive, cloud, stockage (alone) · en: drive, cloud | no brand, no jargon |
+| A site that is not Gobiloc, where a link leads | site externe | external site | fr: site tiers, autre site · en: third-party site | |
+| The house rules, as a category of documents | règles de vie | house rules | fr: règlement intérieur · en: rules (alone) | |
 | The first page after login | page d’accueil | home page | fr: accueil (alone, in a sentence), tableau de bord · en: homepage, dashboard | |
 | A thing the app can do | fonctionnalité | feature | fr: fonction, option · en: function | |
 | The calendar page (not built yet) | agenda | calendar | fr: calendrier, planning · en: agenda, planner | "agenda" in English is the list of points of a meeting |
@@ -71,7 +78,7 @@ Words are given in sentence case, as in a title or a button.
 | Go to the next step (not used yet) | Continuer | Continue | fr: suivant, poursuivre · en: next, proceed | reserved for the day a flow has several steps |
 | Pass a step (not used yet) | Passer | Skip | fr: ignorer, sauter · en: ignore, pass | |
 | Go one step back (not used yet) | Retour | Back | fr: précédent, revenir · en: previous, return | |
-| Close a dialog | Fermer | Close | fr: quitter · en: dismiss, exit | |
+| Close a dialog or a result panel | Fermer | Close | fr: quitter · en: dismiss, exit | |
 | Write to the team | Nous contacter, Contact (menu) | Contact us, Contact | | |
 
 ## Recurring wordings

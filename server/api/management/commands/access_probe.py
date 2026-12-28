@@ -24,7 +24,16 @@ from django.urls import URLPattern, URLResolver, get_resolver, reverse
 from rest_framework.test import APIClient
 
 from api.management.debug_guard import require_debug
-from api.models import Budget, Expense, FlatShare, Invitation, Task, Todo, User
+from api.models import (
+    Budget,
+    Document,
+    Expense,
+    FlatShare,
+    Invitation,
+    Task,
+    Todo,
+    User,
+)
 
 METHODS = ("GET", "POST", "PATCH", "DELETE")
 BLOCKED = {401, 403, 404}
@@ -105,6 +114,13 @@ class Command(BaseCommand):
             invited_by=member, flat_share=flat, code=suffix
         )
 
+        document = Document.objects.create(
+            flat_share=flat,
+            title="probe",
+            url="https://probe.test/document",
+            added_by=member,
+        )
+
         # What `pk` means depends on the model the route serves.
         details = {
             FlatShare: flat.pk,
@@ -113,6 +129,7 @@ class Command(BaseCommand):
             Budget: budget.pk,
             Expense: expense.pk,
             Invitation: invitation.pk,
+            Document: document.pk,
         }
         parents = {"flat_pk": flat.pk, "todo_pk": todo.pk, "budget_pk": budget.pk}
         # A valid body, so that only the access check can refuse the request.
@@ -129,6 +146,7 @@ class Command(BaseCommand):
                 "date": date.isoformat(),
             },
             Invitation: {},
+            Document: {"title": "probe-changed", "url": "https://probe.test/changed"},
         }
 
         routes, skipped = [], []
