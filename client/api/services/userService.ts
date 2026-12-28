@@ -5,7 +5,6 @@ import type { ProfileDetails, UserType } from "@/types/UserType";
 import apiClient from "@/utils/api";
 
 export const fetchCurrentUser = async () => {
-	//if (!user) return;
 	try {
 		const response = await apiClient.get("/user/");
 		const user: UserType[] = response.data;

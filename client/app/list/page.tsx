@@ -74,11 +74,6 @@ function ChecklistPage() {
 	return (
 		<div className="flex flex-col">
 			<div className="flex flex-grow flex-col content-between px-6 md:max-w-4xl md:m-auto">
-				{error && (
-					<p className="text-red-500" role="alert">
-						{tErrors(error)}
-					</p>
-				)}
 				<div className="flex flex-wrap justify-center gap-3 sm:gap-8">
 					<div className="md:w-full">
 						<Card className="flex max-w-sm md:m-auto sm:h-full min-w-80">

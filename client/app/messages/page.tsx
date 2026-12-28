@@ -7,14 +7,7 @@ import React, { useContext } from "react";
 
 const Messages = () => {
 	const t = useTranslations("about.messages");
-	const tErrors = useTranslations("errors");
-	const context = useContext(AuthContext);
-
-	if (!context) {
-		return <div>{tErrors("contextMissing")}</div>;
-	}
-
-	const { user } = context;
+	const { user } = useContext(AuthContext);
 
 	return (
 		<div>

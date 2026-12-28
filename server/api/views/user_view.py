@@ -1,5 +1,3 @@
-# api/views/user_view.py
-
 from django.db import transaction
 from rest_framework import status
 from rest_framework.decorators import action
