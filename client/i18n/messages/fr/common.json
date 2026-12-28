@@ -19,7 +19,8 @@
 		"documents": "Documents",
 		"messages": "Bulles",
 		"register": "Créer un compte",
-		"flatmate": "Colocataire"
+		"flatmate": "Colocataire",
+		"join": "Invitation"
 	},
 	"nav": {
 		"home": "Coloc",

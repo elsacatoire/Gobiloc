@@ -10,7 +10,7 @@ All the work is followed in one place: the
 | Feature | State |
 |---|---|
 | Sign up, log in (JWT) | Works |
-| Flat: create one or join with an invitation code, list of flatmates | Works |
+| Flat: create one and invite its flatmates in one form, join with an invitation link or code, list of flatmates | Works ([design](design/flat-setup.md)) |
 | Checklists and tasks | Works |
 | Budget: expenses and balance between flatmates | Works. Each flat gets its main budget when it is created; the flatmates can open additional budgets, each with its own currency and balance |
 | Documents: links to the files of the flat, kept in the flatmates' own storage | Works. Links only: no upload, no preview ([design](design/flat-documents.md)) |
