@@ -93,4 +93,5 @@ Words are given in sentence case, as in a title or a button.
 | Nothing to show yet | Aucun(e) <chose> pour le moment. | No <things> yet. |
 | A field is optional | (facultatif) | (optional) |
 | A label and its value | <Nom> : {value} | <Name>: {value} |
+| The API is starting (`common.wakeUp`) | Gobiloc se réveille. | Gobiloc is waking up. |
 | Average, in a table | Moy. | Avg |

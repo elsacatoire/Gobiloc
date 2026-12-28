@@ -4,6 +4,7 @@ import axios, {
 	type AxiosInstance,
 	type InternalAxiosRequestConfig,
 } from "axios";
+import { API_TIMEOUT_MS, trackRequest } from "./apiWait";
 import {
 	clearSession,
 	getAuthToken,
@@ -17,6 +18,9 @@ const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 export const API_URL = `${API_ORIGIN}/api/v1`;
 
 type RetriableRequest = InternalAxiosRequestConfig & { _retry?: boolean };
+type TrackedRequest = InternalAxiosRequestConfig & {
+	_endWait?: (answered: boolean) => void;
+};
 
 // One refresh at a time: requests that fail together wait for the same answer.
 let refreshing: Promise<string> | null = null;
@@ -36,8 +40,36 @@ const refreshAccessToken = (): Promise<string> => {
 	return refreshing;
 };
 
+// A client that waits for an API that is starting (utils/apiWait.ts): no
+// answer after API_TIMEOUT_MS is a failure, and each request is tracked from
+// the moment it is sent to its answer, so the app can say that it waits.
+// Interceptors added later run before this one on a request and after it on
+// an answer: a request they refuse is never tracked.
+const createWaitingClient = (): AxiosInstance => {
+	const client = axios.create({ baseURL: API_URL, timeout: API_TIMEOUT_MS });
+
+	client.interceptors.request.use((config: TrackedRequest) => {
+		config._endWait = trackRequest();
+		return config;
+	});
+	client.interceptors.response.use(
+		(response) => {
+			(response.config as TrackedRequest)._endWait?.(true);
+			return response;
+		},
+		(error: AxiosError) => {
+			(error.config as TrackedRequest | undefined)?._endWait?.(
+				Boolean(error.response),
+			);
+			return Promise.reject(error);
+		},
+	);
+
+	return client;
+};
+
 const createClient = (flatScoped: boolean): AxiosInstance => {
-	const client = axios.create({ baseURL: API_URL });
+	const client = createWaitingClient();
 
 	client.interceptors.request.use((config) => {
 		if (!API_ORIGIN) {
@@ -92,7 +124,7 @@ const createClient = (flatScoped: boolean): AxiosInstance => {
 
 // Routes that take no token, and whose 401 is an answer to show rather than
 // an expired session: /token/.
-export const apiPublicClient = axios.create({ baseURL: API_URL });
+export const apiPublicClient = createWaitingClient();
 
 // Routes outside a flat: /user/, /token/, /accept-invite/, /flat/.
 const apiClient = createClient(false);

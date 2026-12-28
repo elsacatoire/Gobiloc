@@ -16,6 +16,12 @@
 - No hard-coded URL. The address of the API comes from one place (an environment variable read
   by the client). It is `NEXT_PUBLIC_API_URL`, read in `utils/api.ts` only.
 
+- A slow API is handled once. The clients have a timeout and report each request to
+  `client/utils/apiWait.ts`; `WakeUpNotice`, mounted in `AppShell`, says that the app is waking
+  up. No timeout, no "this takes long" message and no retry in a page, a service or a hook; the
+  delays are the constants of `apiWait.ts`, not environment variables. A new axios client is
+  built with `createWaitingClient`.
+
 ## Loading data and showing status
 
 - A page or a component loads its data with `useLoad(fetcher)` (`client/utils/useLoad.ts`), which

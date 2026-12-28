@@ -297,6 +297,24 @@ removed and the browser goes back to `/login`.
 write short paths such as `/todo/`. The flat id is read from the stored user each time a
 request is sent. The address of the server comes from `NEXT_PUBLIC_API_URL`.
 
+**Waiting for an API that starts.** A host may stop the API when nobody uses the app; it then
+needs about a minute to start, and a request sent meanwhile gets its answer late, not an
+error. The three clients are built by `createWaitingClient` (`client/utils/api.ts`), which
+tells `client/utils/apiWait.ts` when a request is sent and when it ends. That module holds the
+three delays, as constants:
+
+| Constant | Value | Effect |
+|---|---|---|
+| `WAKE_UP_NOTICE_DELAY_MS` | 4 s | A request with no answer after this delay shows the notice "Gobiloc is waking up…" (`common.wakeUp`) |
+| `WAKE_UP_NOTICE_MIN_DISPLAY_MS` | 2 s | Once shown, the notice stays at least this long. It sits above the page: the page shows its content as soon as the answer comes |
+| `API_TIMEOUT_MS` | 90 s | The timeout of the clients. The request fails like any request with no answer, with the message the app already has for it (the fallback of the service, `loginServerUnreachable` at login, `serverUnreachable` from `handleError`), and the notice leaves at once |
+
+`WakeUpNotice` (`client/app/components/customsComponents/common/`) shows the notice in a
+`role="status"` region. It is mounted once, in `AppShell`: pages and forms do nothing for it,
+and a request is never sent twice. Not covered: the refresh of the token, which follows an
+answer of the API, and the client's own start on a host that stops it too (nothing is shown
+before the first page).
+
 **After a reload.** `AuthContext.tsx` restores the user from `localStorage` when the page
 loads (`restoreSession`), as long as the refresh token is not expired. The `isAuth` wrapper
 waits for that before it redirects, and it is the only page protection: there is no Next.js
