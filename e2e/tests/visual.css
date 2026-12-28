@@ -1,0 +1,6 @@
+/* Added to a page while its screenshot is taken (playwright.config.ts). */
+
+/* The indicator and the error overlay of `next dev`. */
+nextjs-portal {
+	display: none !important;
+}

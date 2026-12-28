@@ -42,7 +42,7 @@ test: install ## Run the test suite (needs the database of .env)
 run: install ## Start the development server on http://localhost:8000
 	$(BIN)/python manage.py runserver
 
-seed: install ## Create the demo data: 2 flats, 3 accounts (needs DEMO_PASSWORD)
+seed: install ## Create the demo data: 2 flats, 4 accounts (needs DEMO_PASSWORD)
 	$(BIN)/python manage.py seed_demo
 
 probe: install ## List the /flat/<id>/ routes a non-member can use (rolled back)

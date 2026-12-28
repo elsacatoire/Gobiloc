@@ -1,4 +1,4 @@
-"""Create demo data for local development: 2 flats, 3 accounts.
+"""Create demo data for local development: 2 flats, 4 accounts.
 
     python manage.py seed_demo --password <password>
     DEMO_PASSWORD=<password> python manage.py seed_demo
@@ -26,11 +26,13 @@ FLATS = [
     {"name": "Demo flat B", "description": "One flatmate, to test access rules."},
 ]
 
-# (username, email, first name, last name, index of the flat in FLATS)
+# (username, email, first name, last name, index of the flat in FLATS). Dave has
+# no flat: the home page of a new account, for the screenshots of `e2e/`.
 USERS = [
     ("demo-alice", "alice@demo.gobiloc.test", "Alice", "Demo", 0),
     ("demo-bob", "bob@demo.gobiloc.test", "Bob", "Demo", 0),
     ("demo-carol", "carol@demo.gobiloc.test", "Carol", "Demo", 1),
+    ("demo-dave", "dave@demo.gobiloc.test", "Dave", "Demo", None),
 ]
 
 # Optional profile data of the demo accounts, set when the account is created
@@ -131,12 +133,12 @@ def first_or_create(model, defaults=None, **lookup):
 
 
 class Command(BaseCommand):
-    help = "Create demo data for local development (2 flats, 3 accounts)."
+    help = "Create demo data for local development (2 flats, 4 accounts)."
 
     def add_arguments(self, parser):
         parser.add_argument(
             "--password",
-            help=f"Password of the 3 demo accounts (default: ${PASSWORD_ENV}).",
+            help=f"Password of the demo accounts (default: ${PASSWORD_ENV}).",
         )
 
     def handle(self, *args, **options):
@@ -173,7 +175,7 @@ class Command(BaseCommand):
                 if user is None:
                     user = User(username=username, email=email)
                     created += 1
-                    for field, value in PROFILES[username].items():
+                    for field, value in PROFILES.get(username, {}).items():
                         setattr(user, field, value)
                     if user.status == "away":
                         user.away_until = timezone.localdate() + timedelta(
@@ -181,7 +183,7 @@ class Command(BaseCommand):
                         )
                 user.first_name = first_name
                 user.last_name = last_name
-                user.flat_share = flats[flat_index]
+                user.flat_share = None if flat_index is None else flats[flat_index]
                 user.set_password(password)
                 user.save()
                 users[username] = user
@@ -230,6 +232,9 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(f"Demo data ready ({created} created)."))
         for username, email, _first, _last, flat_index in USERS:
+            if flat_index is None:
+                self.stdout.write(f"  {email}  ({username}, no flat)")
+                continue
             flat = flats[flat_index]
             self.stdout.write(
                 f"  {email}  ({username}, {flat.name}, flat id {flat.pk})"
