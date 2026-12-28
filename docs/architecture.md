@@ -262,7 +262,7 @@ sequenceDiagram
 | File | Role |
 |---|---|
 | `client/context/AuthContext.tsx` | `AuthProvider` wraps the whole app (`client/app/layout.tsx`). It holds the current user and provides `loginUser`, `logoutUser` and `refreshUserData` |
-| `client/utils/auth/authUtils.ts` | `getAuthToken`, `getRefreshToken`, `saveTokens`: read and write the tokens |
+| `client/utils/auth/authUtils.ts` | `getAuthToken`, `getRefreshToken`, `saveTokens`: read and write the tokens; `removeStoredSession`, `clearSession`: end the stored session |
 | `client/utils/auth/useAuth.ts` | Hook that returns the user and `isAuthenticated` |
 | `client/utils/auth/isAuth.tsx` | Wrapper for a page: a logged-out visitor is sent to `/login` |
 | `client/utils/api.ts` | The two Axios clients, which add the token to each request |
@@ -275,11 +275,14 @@ to the browser's `localStorage`:
 | `authTokens` | `{"access": "…", "refresh": "…"}` |
 | `user` | The decoded access token: `user_id`, `username`, `flat_id`, `exp`… |
 
-The home page also stores the list of flatmates under `flatmates`.
+Nothing else is kept there. [design/browser-storage.md](design/browser-storage.md) lists
+everything the app stores in the browser (these two keys, the two cookies below, one flag in
+`sessionStorage`) and why.
 
 **Logging out.** `logoutUser` posts the refresh token to `/api/v1/token/logout/`, without
-waiting for the answer, then removes the three keys and goes to `/login`. The local logout
-happens even when that request fails.
+waiting for the answer, then removes the stored session (`removeStoredSession` in
+`authUtils.ts`: the two keys and the `sessionStorage` flag of the account settings) and goes
+to `/login`. The local logout happens even when that request fails.
 
 **Sending the token.** Both Axios clients have a request interceptor that reads the access
 token from `localStorage` and sets `Authorization: Bearer <token>`.
@@ -308,6 +311,8 @@ Current limits, tracked in the [audit](audit/AUDIT.md):
 
 - Tokens in `localStorage` can be read by any script that runs in the page (C9). The shorter
   lifetimes limit what a stolen token is worth; they do not remove the problem.
+  [design/browser-storage.md](design/browser-storage.md) proposes an `HttpOnly` cookie for
+  the refresh token.
 
 ## Per-flat isolation
 

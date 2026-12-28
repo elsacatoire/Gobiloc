@@ -52,8 +52,24 @@ const readCookie = (name: string): string | undefined =>
 		.find((entry) => entry.startsWith(`${name}=`))
 		?.slice(name.length + 1);
 
+// A cookie of the interface, as document.cookie takes it. SameSite=Lax: the
+// cookie is not sent with requests made from another site, but it is when a
+// link brings the user here, so the first page is in the right language. On an
+// HTTPS page it is marked Secure, so it never travels in clear text. It
+// cannot be HttpOnly: the browser writes it, and it holds no secret.
+export const preferenceCookie = (
+	name: string,
+	value: string,
+	secure: boolean,
+): string =>
+	`${name}=${value}; path=/; max-age=${ONE_YEAR}; samesite=lax${secure ? "; secure" : ""}`;
+
 const writeCookie = (name: string, value: string) => {
-	document.cookie = `${name}=${value}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
+	document.cookie = preferenceCookie(
+		name,
+		value,
+		window.location.protocol === "https:",
+	);
 };
 
 // The cookies the server layout reads to render the pages (app/layout.tsx).

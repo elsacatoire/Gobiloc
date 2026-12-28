@@ -76,13 +76,6 @@ const LandingPage: React.FC = () => {
 
 					if (flatshareData?.users) {
 						setFlatmates(flatshareData.users);
-						// Names only: what a flatmate says about themself is not
-						// kept in the browser.
-						const names = flatshareData.users.map(({ id, username }) => ({
-							id,
-							username,
-						}));
-						localStorage.setItem("flatmates", JSON.stringify(names));
 					} else {
 						setError("flatmatesInvalidData");
 					}

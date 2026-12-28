@@ -38,7 +38,7 @@ on every method. `make -C server probe` replays these probes on all the routes.
 | `client/scripts/` | Node scripts of the client: `i18n-check.mjs` (`npm run i18n:check`, catalogs against each other and against the code) |
 | `client/__test__/` | Jest tests |
 | `e2e/` | End-to-end smoke test (Playwright), run against a running stack with `make e2e` |
-| `docs/` | `docs/api.md` (routes), `docs/architecture.md` (data model, JWT, flat isolation), `docs/getting-started.md`, `docs/deployment.md`, `docs/i18n.md` (interface texts) |
+| `docs/` | `docs/api.md` (routes), `docs/architecture.md` (data model, JWT, flat isolation), `docs/getting-started.md`, `docs/deployment.md`, `docs/i18n.md` (interface texts), `docs/design/browser-storage.md` (cookies and browser storage) |
 | `.claude/` | Rules (`rules/`), lessons (`rules/lessons/`), skills (`skills/`) |
 
 ## Commands

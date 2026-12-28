@@ -23,10 +23,12 @@
   formatting. `npm run check` formats before it builds, so it passes locally and Biome fails
   in CI: after an upgrade, build once, run `npm run format`, and commit. (issue #104,
   2026-12-24)
-- The shadcn CLI (`npx shadcn@latest add <name>`, from `client/`) writes to `client/components/ui/`
-  and imports `@/lib/utils`, because of the aliases of `components.json`: move the file to
-  `app/components/ui/` and change the import to `@/app/lib/utils`, like the other files there.
-  (flatmate popover, 2026-12-27)
+- The shadcn CLI (`npx shadcn@latest add <name>`, from `client/`) writes where the aliases of
+  `components.json` say, resolved through the `paths` of `tsconfig.json` (`@/*` is `client/*`):
+  `ui` is `@/app/components/ui` and `utils` is `@/app/lib/utils`. An alias that points to a
+  folder that does not exist does not fail: the CLI creates the folder and the import breaks.
+  `add <name> --diff` shows what the registry would change and writes nothing. (issue #213,
+  2026-12-27)
 - jsdom has no `ResizeObserver`, which Radix uses (checkbox, popover): a test that renders one
   imports `__test__/helpers/resizeObserver.ts`, or the render fails with a bare `AggregateError`.
   (profile page, 2026-12-27)
