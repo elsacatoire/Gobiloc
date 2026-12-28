@@ -1,5 +1,3 @@
-# api/views/flat_share_view.py
-# Controller
 from decimal import Decimal
 
 from django.db import transaction
@@ -7,7 +5,7 @@ from django.db.models import DecimalField, Q, Sum, Value
 from django.db.models.functions import Coalesce
 from rest_framework import status
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import ValidationError
 from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin, UpdateModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
@@ -61,15 +59,6 @@ class FlatShareViewSet(
 
     def get_queryset(self):
         return FlatShare.objects.filter(users=self.request.user)
-
-    def perform_update(self, serializer):
-        if self.request.user not in self.get_object().users.all():
-            raise PermissionDenied(
-                "Only users in the flat can update it.",
-                code=ErrorCode.NOT_FLAT_MEMBER,
-            )
-
-        return super().perform_update(serializer)
 
     @action(detail=True, methods=["post"])
     def leave(self, request, pk=None):

@@ -14,21 +14,3 @@ export type ChecklistDTO = {
 	name: string;
 	category: null | string;
 };
-
-export const emptyChecklist: ChecklistType = {
-	category: 0,
-	flat_share_id: 0,
-	id: 0,
-	name: "emptyList not uploaded",
-	updateDate: new Date().toISOString(),
-	tasks: [],
-};
-
-export const errorChecklist: ChecklistType = {
-	category: 0,
-	flat_share_id: 0,
-	id: 0,
-	name: "error",
-	updateDate: new Date().toISOString(),
-	tasks: [],
-};
