@@ -1,9 +1,13 @@
+import threading
 from decimal import Decimal
+from unittest import mock
 
+from django.db import connection
+from django.test import TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
-from rest_framework.test import APITestCase
+from rest_framework.test import APIClient, APITestCase
 
 from api.models import Budget, Expense, FlatShare, User
 from api.tests.helpers import field_codes
@@ -245,3 +249,53 @@ class AdditionalBudgetsTest(APITestCase):
         response = self.client.post(self._balance_url(self.trip), {}, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+
+class DeleteBudgetWhileAnExpenseIsAddedTest(TransactionTestCase):
+    """Two requests at the same time, each on its own database connection."""
+
+    def test_an_expense_is_never_accepted_then_deleted_with_its_budget(self):
+        flat = FlatShare.objects.create(name="Flat")
+        alice = User.objects.create_user(
+            username="alice", email="alice@test.com", password="password"
+        )
+        alice.flat_share = flat
+        alice.save()
+        Budget.objects.create(name="Common", flat_share=flat)
+        trip = Budget.objects.create(name="Trip", flat_share=flat)
+        added = []
+
+        def add_expense():
+            client = APIClient(raise_request_exception=False)
+            client.force_authenticate(user=alice)
+            url = reverse(
+                "budget-expense-list",
+                kwargs={"flat_pk": flat.pk, "budget_pk": trip.pk},
+            )
+            body = {"description": "x", "amount": "5.00", "date": timezone.now()}
+            added.append(client.post(url, body, format="json").status_code)
+            connection.close()
+
+        request = threading.Thread(target=add_expense)
+        delete = Budget.delete
+
+        def delete_after_the_expense_arrives(budget):
+            # The budget was found empty; the expense arrives just now.
+            request.start()
+            request.join(timeout=1)
+            return delete(budget)
+
+        client = APIClient()
+        client.force_authenticate(user=alice)
+        with mock.patch.object(Budget, "delete", delete_after_the_expense_arrives):
+            response = client.delete(
+                reverse(
+                    "flat-budget-detail", kwargs={"flat_pk": flat.pk, "pk": trip.pk}
+                )
+            )
+        request.join(timeout=10)
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        # The one who adds it is told that it failed: nothing is lost in silence.
+        self.assertEqual(len(added), 1)
+        self.assertNotEqual(added[0], status.HTTP_201_CREATED)

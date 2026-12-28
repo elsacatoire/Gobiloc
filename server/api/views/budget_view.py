@@ -1,3 +1,5 @@
+from django.db import transaction
+from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -31,21 +33,25 @@ class BudgetViewSet(ModelViewSet):
         # IsFlatMember has checked that flat_pk is the id of the user's flat.
         serializer.save(flat_share_id=int(self.kwargs["flat_pk"]))
 
+    @transaction.atomic
     def perform_destroy(self, instance):
+        # Locked until the end: an expense added meanwhile waits, then is refused,
+        # instead of being accepted and deleted with a budget just found empty.
+        budget = get_object_or_404(Budget.objects.select_for_update(), pk=instance.pk)
         # The main budget is the one every flat has: it is never deleted.
-        if instance.is_main:
+        if budget.is_main:
             raise ValidationError(
                 "The main budget of a flat cannot be deleted.",
                 code=ErrorCode.MAIN_BUDGET_NOT_DELETABLE,
             )
         # Deleting a budget would delete its expenses with it (CASCADE), and
         # change what the flatmates owe each other: only an empty one goes.
-        if instance.expenses.exists():
+        if budget.expenses.exists():
             raise ValidationError(
                 "A budget that has expenses cannot be deleted.",
                 code=ErrorCode.BUDGET_HAS_EXPENSES,
             )
-        instance.delete()
+        budget.delete()
 
     @action(detail=True, methods=["get"])
     def users_with_expenses(self, request, flat_pk=None, pk=None):
