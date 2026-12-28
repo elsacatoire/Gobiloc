@@ -10,6 +10,13 @@
 - No hard-coded URL. The address of the API comes from one place (an environment variable read
   by the client). It is `NEXT_PUBLIC_API_URL`, read in `utils/api.ts` only.
 
+## Session
+
+- `client/utils/auth/session.ts` is the only file that reads or writes `localStorage` and that
+  names its keys. A new stored value, or a new way to end the session, goes there.
+- A component reaches the session with `useAuth()` (`client/utils/auth/useAuth.ts`), never with
+  `useContext(AuthContext)`.
+
 ## Errors
 
 - An error reaches the user: a failed call shows a message on the screen. `console.log` alone

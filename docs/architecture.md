@@ -261,13 +261,14 @@ sequenceDiagram
 | File | Role |
 |---|---|
 | `client/context/AuthContext.tsx` | `AuthProvider` wraps the whole app (`client/app/layout.tsx`). It holds the current user and provides `login`, `logoutUser` and `refreshUserData` |
-| `client/utils/auth/authUtils.ts` | `getAuthToken`, `getRefreshToken`, `saveTokens`: read and write the tokens; `removeStoredSession`, `clearSession`: end the stored session |
-| `client/utils/auth/useAuth.ts` | Hook that returns the user and `isAuthenticated` |
+| `client/utils/auth/session.ts` | The stored session, and the only module that touches `localStorage`: `getAuthToken`, `getRefreshToken`, `saveTokens`, `saveSession`, `saveUser`, `getFlatId`, `restoreSession`, `removeStoredSession`, `clearSession` |
+| `client/utils/auth/useAuth.ts` | Hook that returns the user, `isAuthenticated` and the functions of the context. Components use it, never `useContext(AuthContext)` |
 | `client/utils/auth/isAuth.tsx` | Wrapper for a page: a logged-out visitor is sent to `/login` |
-| `client/utils/api.ts` | The two Axios clients, which add the token to each request |
+| `client/api/services/authService.ts` | `login` (asks for the tokens) and `logout` (revokes the refresh token) |
+| `client/utils/api.ts` | The two Axios clients, which add the token to each request, and `apiPublicClient`, without a token, for the login |
 
-**Storing the tokens.** At login, `login` posts the form to `/api/v1/token/`, then writes
-to the browser's `localStorage`:
+**Storing the tokens.** At login, `login` posts the form to `/api/v1/token/` (`authService.ts`),
+then `saveSession` (`session.ts`) writes to the browser's `localStorage`:
 
 | Key | Content |
 |---|---|
@@ -280,7 +281,7 @@ everything the app stores in the browser (these two keys, the two cookies below,
 
 **Logging out.** `logoutUser` posts the refresh token to `/api/v1/token/logout/`, without
 waiting for the answer, then removes the stored session (`removeStoredSession` in
-`authUtils.ts`: the two keys and the `sessionStorage` flag of the account settings) and goes
+`session.ts`: the two keys and the `sessionStorage` flag of the account settings) and goes
 to `/login`. The local logout happens even when that request fails.
 
 **Sending the token.** Both Axios clients have a request interceptor that reads the access
@@ -297,8 +298,9 @@ write short paths such as `/todo/`. The flat id is read from the stored user eac
 request is sent. The address of the server comes from `NEXT_PUBLIC_API_URL`.
 
 **After a reload.** `AuthContext.tsx` restores the user from `localStorage` when the page
-loads, as long as the refresh token is not expired. The `isAuth` wrapper waits for that
-before it redirects, and it is the only page protection: there is no Next.js middleware.
+loads (`restoreSession`), as long as the refresh token is not expired. The `isAuth` wrapper
+waits for that before it redirects, and it is the only page protection: there is no Next.js
+middleware.
 
 **Language and writing style.** For a logged-in user the account is the source of truth
 (`language`, `writing_style`); the `locale` and `writing` cookies, which the server layout

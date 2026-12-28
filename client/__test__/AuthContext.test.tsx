@@ -1,6 +1,7 @@
+import { login, logout } from "@/api/services/authService";
 import { fetchCurrentUser, savePreferences } from "@/api/services/userService";
 import AuthContext, { AuthProvider } from "@/context/AuthContext";
-import apiClient from "@/utils/api";
+import { AppError } from "@/i18n/errors";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { useContext } from "react";
@@ -13,10 +14,9 @@ const refresh = jest.fn();
 jest.mock("next/navigation", () => ({
 	useRouter: () => ({ push, refresh }),
 }));
-jest.mock("@/utils/api", () => ({
-	__esModule: true,
-	API_URL: "http://api.test/api/v1",
-	default: { post: jest.fn(() => Promise.resolve({})) },
+jest.mock("@/api/services/authService", () => ({
+	login: jest.fn(),
+	logout: jest.fn(() => Promise.resolve()),
 }));
 jest.mock("@/api/services/userService", () => ({
 	fetchCurrentUser: jest.fn(),
@@ -25,11 +25,7 @@ jest.mock("@/api/services/userService", () => ({
 
 const currentUser = fetchCurrentUser as jest.Mock;
 
-const fetchMock = jest.fn();
-global.fetch = fetchMock;
-
-const answer = (status: number, body: unknown) =>
-	Promise.resolve({ status, json: () => Promise.resolve(body) });
+const requestTokens = login as jest.Mock;
 
 // Shows the state of the context and keeps its functions for the test.
 let auth: React.ContextType<typeof AuthContext>;
@@ -68,7 +64,7 @@ beforeEach(() => {
 	sessionStorage.clear();
 	clearCookies();
 	(savePreferences as jest.Mock).mockClear();
-	fetchMock.mockReset();
+	requestTokens.mockReset();
 	currentUser.mockReset();
 	push.mockClear();
 	refresh.mockClear();
@@ -77,7 +73,7 @@ beforeEach(() => {
 describe("login", () => {
 	it("stores the session and opens the app", async () => {
 		const session = tokens();
-		fetchMock.mockReturnValue(answer(200, session));
+		requestTokens.mockResolvedValue(session);
 		await renderProvider();
 
 		let message: string | null = "not called";
@@ -86,16 +82,7 @@ describe("login", () => {
 		});
 
 		expect(message).toBeNull();
-		expect(fetchMock).toHaveBeenCalledWith(
-			"http://api.test/api/v1/token/",
-			expect.objectContaining({
-				method: "POST",
-				body: JSON.stringify({
-					email: "jane@example.org",
-					password: "Passw0rd!",
-				}),
-			}),
-		);
+		expect(requestTokens).toHaveBeenCalledWith("jane@example.org", "Passw0rd!");
 		expect(JSON.parse(localStorage.getItem("authTokens") ?? "{}")).toEqual(
 			session,
 		);
@@ -105,27 +92,33 @@ describe("login", () => {
 	});
 
 	it.each([
-		[401, "loginInvalid"],
-		[429, "tooManyAttempts"],
-	])("returns an error key for a %i answer", async (status, expected) => {
-		fetchMock.mockReturnValue(answer(status, { detail: "refused" }));
-		await renderProvider();
+		"loginInvalid",
+		"tooManyAttempts",
+		"loginServerUnreachable",
+	] as const)(
+		"returns the error key %s of a refused login",
+		async (expected) => {
+			requestTokens.mockRejectedValue(new AppError(expected));
+			await renderProvider();
 
-		let message: string | null = null;
-		await act(async () => {
-			message = await auth.login("jane@example.org", "wrong");
-		});
+			let message: string | null = null;
+			await act(async () => {
+				message = await auth.login("jane@example.org", "wrong");
+			});
 
-		expect(message).toBe(expected);
-		expect(localStorage.getItem("authTokens")).toBeNull();
-		expect(push).not.toHaveBeenCalled();
-	});
+			expect(message).toBe(expected);
+			expect(localStorage.getItem("authTokens")).toBeNull();
+			expect(push).not.toHaveBeenCalled();
+		},
+	);
 
 	it("renders the app in the language and writing style of the account", async () => {
-		fetchMock.mockReturnValue(answer(200, tokens()));
-		currentUser.mockResolvedValue([
-			{ username: "jane", language: "en", writing_style: "inclusive" },
-		]);
+		requestTokens.mockResolvedValue(tokens());
+		currentUser.mockResolvedValue({
+			username: "jane",
+			language: "en",
+			writing_style: "inclusive",
+		});
 		await renderProvider();
 
 		await act(async () => {
@@ -140,10 +133,12 @@ describe("login", () => {
 
 	it("keeps the cookies of the browser for an account that never chose", async () => {
 		document.cookie = "locale=en; path=/";
-		fetchMock.mockReturnValue(answer(200, tokens()));
-		currentUser.mockResolvedValue([
-			{ username: "jane", language: null, writing_style: null },
-		]);
+		requestTokens.mockResolvedValue(tokens());
+		currentUser.mockResolvedValue({
+			username: "jane",
+			language: null,
+			writing_style: null,
+		});
 		await renderProvider();
 
 		await act(async () => {
@@ -158,7 +153,7 @@ describe("login", () => {
 	});
 
 	it("logs in when the choices of the account cannot be read", async () => {
-		fetchMock.mockReturnValue(answer(200, tokens()));
+		requestTokens.mockResolvedValue(tokens());
 		currentUser.mockRejectedValue(new Error("userFetchFailed"));
 		await renderProvider();
 
@@ -170,18 +165,6 @@ describe("login", () => {
 		expect(message).toBeNull();
 		expect(document.cookie).toBe("");
 		expect(push).toHaveBeenCalledWith("/");
-	});
-
-	it("returns an error key when the server does not answer", async () => {
-		fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-		await renderProvider();
-
-		let message: string | null = null;
-		await act(async () => {
-			message = await auth.login("jane@example.org", "Passw0rd!");
-		});
-
-		expect(message).toBe("loginServerUnreachable");
 	});
 });
 
@@ -210,9 +193,11 @@ describe("stored session", () => {
 
 	it("takes the choices of the account, changed on another device", async () => {
 		store(inOneHour());
-		currentUser.mockResolvedValue([
-			{ username: "jane", language: "en", writing_style: null },
-		]);
+		currentUser.mockResolvedValue({
+			username: "jane",
+			language: "en",
+			writing_style: null,
+		});
 
 		await renderProvider();
 
@@ -222,9 +207,11 @@ describe("stored session", () => {
 
 	it("reads the account once per browser session, not at every reload", async () => {
 		store(inOneHour());
-		currentUser.mockResolvedValue([
-			{ username: "jane", language: "en", writing_style: null },
-		]);
+		currentUser.mockResolvedValue({
+			username: "jane",
+			language: "en",
+			writing_style: null,
+		});
 
 		await renderProvider();
 		await waitFor(() => expect(currentUser).toHaveBeenCalledTimes(1));
@@ -239,9 +226,11 @@ describe("stored session", () => {
 	it("reads the account again at the next reload when the read failed", async () => {
 		store(inOneHour());
 		currentUser.mockRejectedValueOnce(new Error("userFetchFailed"));
-		currentUser.mockResolvedValue([
-			{ username: "jane", language: "en", writing_style: null },
-		]);
+		currentUser.mockResolvedValue({
+			username: "jane",
+			language: "en",
+			writing_style: null,
+		});
 
 		await renderProvider();
 		await waitFor(() => expect(currentUser).toHaveBeenCalledTimes(1));
@@ -278,7 +267,7 @@ describe("stored session", () => {
 describe("logout", () => {
 	it("revokes the refresh token, clears the session and opens the login page", async () => {
 		const session = tokens();
-		fetchMock.mockReturnValue(answer(200, session));
+		requestTokens.mockResolvedValue(session);
 		await renderProvider();
 		await act(async () => {
 			await auth.login("jane@example.org", "Passw0rd!");
@@ -286,9 +275,7 @@ describe("logout", () => {
 
 		act(() => auth.logoutUser());
 
-		expect(apiClient.post).toHaveBeenCalledWith("/token/logout/", {
-			refresh: session.refresh,
-		});
+		expect(logout).toHaveBeenCalledWith(session.refresh);
 		expect(localStorage.getItem("authTokens")).toBeNull();
 		expect(localStorage.getItem("user")).toBeNull();
 		await waitFor(() =>
@@ -298,10 +285,12 @@ describe("logout", () => {
 	});
 
 	it("reads the account again at the next login", async () => {
-		fetchMock.mockReturnValue(answer(200, tokens()));
-		currentUser.mockResolvedValue([
-			{ username: "jane", language: "en", writing_style: null },
-		]);
+		requestTokens.mockResolvedValue(tokens());
+		currentUser.mockResolvedValue({
+			username: "jane",
+			language: "en",
+			writing_style: null,
+		});
 		await renderProvider();
 		await act(async () => {
 			await auth.login("jane@example.org", "Passw0rd!");

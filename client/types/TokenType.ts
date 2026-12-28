@@ -1,3 +1,9 @@
+// The pair of tokens the API gives at login and at each refresh.
+export type AuthTokens = {
+	access: string;
+	refresh: string;
+};
+
 export type DecodedToken = {
 	token_type: string;
 	exp: number;
