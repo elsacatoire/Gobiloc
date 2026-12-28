@@ -37,6 +37,8 @@
 		"deleteConfirm": "Supprimer la dépense «\u00a0{description}\u00a0» de {amount}\u00a0? Les soldes de toute la colocation vont changer."
 	},
 	"summary": {
+		"byMonth": "Total par mois",
+		"month": "{month}\u00a0: {total}",
 		"total": "Total des dépenses\u00a0: <amount>{total}</amount>"
 	},
 	"currency": {
@@ -47,6 +49,9 @@
 		"fixedHint": "La devise ne peut plus être modifiée\u00a0: le budget a déjà une dépense."
 	},
 	"balance": {
+		"settleTitle": "Pour équilibrer les comptes",
+		"settled": "Personne ne doit rien.",
+		"transfer": "{from} doit {amount} à {to}",
 		"title": "Soldes des colocataires",
 		"flatmate": "Colocataire",
 		"paid": "Payé",

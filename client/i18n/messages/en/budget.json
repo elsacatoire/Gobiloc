@@ -37,6 +37,8 @@
 		"deleteConfirm": "Delete the expense “{description}” of {amount}? The balances of the whole flat share will change."
 	},
 	"summary": {
+		"byMonth": "Total per month",
+		"month": "{month}: {total}",
 		"total": "Total expenses: <amount>{total}</amount>"
 	},
 	"currency": {
@@ -47,6 +49,9 @@
 		"fixedHint": "The currency can no longer be changed: the budget already has an expense."
 	},
 	"balance": {
+		"settleTitle": "To settle up",
+		"settled": "Nobody owes anything.",
+		"transfer": "{from} owes {to} {amount}",
 		"title": "Flatmates’ balances",
 		"flatmate": "Flatmate",
 		"paid": "Paid",
