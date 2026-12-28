@@ -1,16 +1,12 @@
 from django.contrib.auth.password_validation import validate_password
-from django.core import exceptions
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.serializers import ModelSerializer
 
 from api.errors import ErrorCode, password_errors
-from api.models.user_model import (
-    ALLERGEN_CHOICES,
-    HIDEABLE_PROFILE_FIELDS,
-    STATUS_AWAY,
-    User,
-)
+from api.models import Allergen, User, UserStatus
+from api.models.user_model import HIDEABLE_PROFILE_FIELDS
 
 # Optional texts: an empty one is stored as "not given" (null).
 OPTIONAL_TEXT_FIELDS = ("gender", "pronouns")
@@ -52,7 +48,7 @@ class UserSerializer(ModelSerializer):
             self.fields["password"].required = False
 
     def to_internal_value(self, data):
-        # Emails are stored and compared in lower case, on registration and update.
+        # Emails are stored and compared in lower case.
         if isinstance(data.get("email"), str):
             data = data.copy()
             data["email"] = data["email"].strip().lower()
@@ -70,12 +66,11 @@ class UserSerializer(ModelSerializer):
         # A return date belongs to the status "away": it goes with it.
         status = attrs.get("status", getattr(self.instance, "status", None))
         until = attrs.get("away_until", getattr(self.instance, "away_until", None))
-        if status != STATUS_AWAY:
+        if status != UserStatus.AWAY:
             attrs["away_until"] = None
         elif until is not None and until < timezone.localdate():
-            # The return date has passed: the status has ended, and this
-            # update deletes it. Saying "away" again without a new date keeps
-            # the status and drops the old date.
+            # The status has ended: this update deletes it, unless the user says
+            # "away" again without a date.
             if "status" in attrs and "away_until" not in attrs:
                 attrs["away_until"] = None
             else:
@@ -85,7 +80,7 @@ class UserSerializer(ModelSerializer):
 
     def validate_allergens(self, value):
         # Each allergen once, in the order of the list.
-        return [code for code, _ in ALLERGEN_CHOICES if code in value]
+        return [code for code in Allergen.values if code in value]
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -95,18 +90,17 @@ class UserSerializer(ModelSerializer):
         return data
 
     def create(self, validated_data):
-        """
-        Stronger criteria for password validation
-        """
-        # Set register time and updatetime (?)
+        password = validated_data.pop("password")
         user = User(**validated_data)
+        # Here and not in `validate_password`: the password is compared with the
+        # name and the email of the user.
         try:
-            validate_password(validated_data["password"], user=user)
-
-        except exceptions.ValidationError as e:
-            raise serializers.ValidationError({"password": password_errors(e)}) from e
-
-        user.set_password(validated_data["password"])
+            validate_password(password, user=user)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(
+                {"password": password_errors(error)}
+            ) from error
+        user.set_password(password)
         user.save()
         return user
 
@@ -114,10 +108,8 @@ class UserSerializer(ModelSerializer):
 class FlatmateSerializer(ModelSerializer):
     """What the members of a flat read about each other: the public profile.
 
-    Never the e-mail nor the preferences. The optional data (gender, pronouns,
-    diet, allergens) is left out when the user hides it or has not given it;
-    the status and the return date are left out when there is none, or when
-    the return date has passed.
+    Never the e-mail nor the preferences. What the user hides or has not given is
+    left out, and so is a status that has ended.
     """
 
     class Meta:
@@ -168,8 +160,8 @@ class ChangePasswordSerializer(serializers.Serializer):
     def validate_new_password(self, value):
         try:
             validate_password(value, user=self.context["request"].user)
-        except exceptions.ValidationError as e:
-            raise serializers.ValidationError(password_errors(e)) from e
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(password_errors(error)) from error
         return value
 
     def save(self, **kwargs):

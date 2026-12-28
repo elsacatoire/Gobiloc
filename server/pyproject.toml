@@ -6,7 +6,17 @@ extend-exclude = ["api/migrations"]
 
 [tool.ruff.lint]
 # Explicit rule set, so that a new Ruff release does not change what is checked.
-select = ["E4", "E7", "E9", "F", "I", "B", "RUF"]
-# RUF012 flags the declarative class attributes of Django and DRF
-# (`fields = [...]`, `REQUIRED_FIELDS = [...]`), which are never mutated.
-ignore = ["RUF012"]
+select = [
+    "E4", "E7", "E9", "F", "I", "B", "RUF",
+    "E501", # a comment longer than a line
+    "N", # names: snake_case, PascalCase
+    "DJ", # Django: field order, `__str__`
+    "ERA", # code left in a comment
+    "UP", "SIM", "C4", "PIE", "RET", # the simpler way to write it
+]
+ignore = [
+    # The class attributes of Django and DRF (`fields = [...]`) are never mutated.
+    "RUF012",
+    # `null=True` on a text: here null means "not given" (User) and is part of the API.
+    "DJ001",
+]

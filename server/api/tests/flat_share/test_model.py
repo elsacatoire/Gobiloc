@@ -3,7 +3,7 @@
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 
-from api.models.flat_share_model import FlatShare
+from api.models import FlatShare
 from api.tests.helpers import make_flat, make_user
 
 

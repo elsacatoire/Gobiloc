@@ -1,11 +1,9 @@
-# api/serializers/profile_suggestion_serializer.py
-
 import unicodedata
 
 from rest_framework import serializers
 
 from api.errors import ErrorCode
-from api.models.profile_suggestion_model import ProfileSuggestion
+from api.models import ProfileSuggestion
 
 
 class ProfileSuggestionSerializer(serializers.ModelSerializer):

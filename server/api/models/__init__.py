@@ -1,5 +1,6 @@
-# This file is used to retrieve models when there are several model files
+"""The models of the API: import them from here (`from api.models import Budget`)."""
 
+from .budget_model import DEFAULT_BUDGET_NAME as DEFAULT_BUDGET_NAME
 from .budget_model import Budget as Budget
 from .category_model import Category as Category
 from .document_model import Document as Document
@@ -10,4 +11,6 @@ from .invitation_model import Invitation as Invitation
 from .profile_suggestion_model import ProfileSuggestion as ProfileSuggestion
 from .task_model import Task as Task
 from .todo_model import Todo as Todo
+from .user_model import Allergen as Allergen
 from .user_model import User as User
+from .user_model import UserStatus as UserStatus

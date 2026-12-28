@@ -4,6 +4,8 @@ from api.errors import ErrorCode
 
 
 class CheckEmptyPatchMixin:
+    """Refuse a PATCH that changes nothing."""
+
     def partial_update(self, request, *args, **kwargs):
         if not request.data:
             raise ValidationError(

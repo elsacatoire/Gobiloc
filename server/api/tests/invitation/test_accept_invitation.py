@@ -15,7 +15,6 @@ class AcceptInvitationIntegrationTest(APITestCase):
         cls.flat = make_flat("Owner Flat")
         cls.owner = make_user("owner", cls.flat)
 
-        # Création d'une invitation
         cls.invitation = Invitation.objects.create(
             invited_by=cls.owner,
             flat_share=cls.flat,
@@ -29,7 +28,7 @@ class AcceptInvitationIntegrationTest(APITestCase):
         self.client = APIClient()
 
     def test_accept_invitation_success(self):
-        """Vérifie qu'un user sans flat_share peut rejoindre avec un code valide."""
+        """A user without a flat joins one with a valid code."""
         user_no_flat = make_user("guest")
         self.client.force_authenticate(user=user_no_flat)
         data = {"invitation_code": "INVITE_123"}
@@ -41,8 +40,8 @@ class AcceptInvitationIntegrationTest(APITestCase):
         self.assertEqual(user_no_flat.flat_share, self.flat)
 
     def test_accept_invitation_already_in_flat(self):
-        """Vérifie qu'un user déjà membre d'une flat ne peut pas accepter une invitation."""
-        self.client.force_authenticate(user=self.owner)  # user déjà dans un flat
+        """A member of a flat cannot join another one."""
+        self.client.force_authenticate(user=self.owner)
         data = {"invitation_code": "INVITE_123"}
         response = self.client.post(self.accept_invite_url, data, format="json")
 
@@ -50,7 +49,7 @@ class AcceptInvitationIntegrationTest(APITestCase):
         self.assertEqual(field_codes(response), [(None, "already_in_flat")])
 
     def test_invalid_invitation_code(self):
-        """Vérifie qu'un code invalide retourne une erreur 400."""
+        """An unknown code is refused."""
         user_no_flat = make_user("anotherUser")
         self.client.force_authenticate(user=user_no_flat)
         data = {"invitation_code": "WRONG_CODE"}
@@ -61,7 +60,7 @@ class AcceptInvitationIntegrationTest(APITestCase):
         )
 
     def test_expired_invitation(self):
-        """Vérifie qu'une invitation plus vieille que 7 jours est considérée comme expirée."""
+        """An invitation older than 7 days is refused."""
         self.invitation.created_at = timezone.now() - timedelta(days=8)
         self.invitation.save()
 

@@ -3,8 +3,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
 
 from api.mixins.check_empty_patch_mixin import CheckEmptyPatchMixin
-from api.models.task_model import Task
-from api.models.todo_model import Todo
+from api.models import Task, Todo
 from api.permissions import IsFlatMember
 from api.serializers.task_serializer import TaskSerializer
 

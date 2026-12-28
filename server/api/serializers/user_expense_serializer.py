@@ -10,13 +10,12 @@ from api.models import User
 def users_with_totals(flat_share, budget_ids):
     """The members of a flat, each with `total_expenses` paid in these budgets.
 
-    One query. The budgets are budgets of this flat in one currency: amounts
-    of two currencies are never added. A user may have expenses in a flat they
-    left: they are not counted. ("users" is the reverse name of Expense.user.)
+    The budgets must be in one currency. The expenses of someone who has left the
+    flat are not counted.
     """
     return flat_share.users.annotate(
         total_expenses=Coalesce(
-            Sum("users__amount", filter=Q(users__budget__in=budget_ids)),
+            Sum("expenses__amount", filter=Q(expenses__budget__in=budget_ids)),
             Value(Decimal("0.00")),
             output_field=DecimalField(max_digits=12, decimal_places=2),
         )
@@ -24,11 +23,7 @@ def users_with_totals(flat_share, budget_ids):
 
 
 class UserExpensesSerializer(serializers.ModelSerializer):
-    """A flatmate with the total paid in one flat.
-
-    `total_expenses` is computed by `users_with_totals` in the same
-    query as the users. It is always sent as a JSON number.
-    """
+    """A flatmate of `users_with_totals`, with the total as a JSON number."""
 
     total_expenses = serializers.DecimalField(
         max_digits=12, decimal_places=2, coerce_to_string=False, read_only=True

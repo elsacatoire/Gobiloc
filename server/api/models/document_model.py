@@ -1,5 +1,3 @@
-# api/models/document_model.py
-
 from django.db.models import (
     CASCADE,
     SET_NULL,
@@ -28,9 +26,8 @@ class DocumentCategory(TextChoices):
 class Document(Model):
     """A link to a document of a flat, kept in a storage that is not Gobiloc.
 
-    Gobiloc stores the link and what the flatmates say about it, never the
-    file. The server never requests `url`: it is text, checked when written
-    (`DocumentSerializer`) and opened by the browser of a flatmate.
+    The server never requests `url`: it is checked when written
+    (`DocumentSerializer`), then opened by the browser of a flatmate.
     """
 
     flat_share = ForeignKey("FlatShare", related_name="documents", on_delete=CASCADE)
@@ -51,4 +48,4 @@ class Document(Model):
         ordering = ["category", "title", "id"]
 
     def __str__(self):
-        return f"{self.title}"
+        return self.title

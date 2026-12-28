@@ -65,7 +65,7 @@ class BudgetSerializerTest(TestCase):
         self.assertNotIn("flat_share", serializer.validated_data)
 
     def test_budget_serializer_too_long_name(self):
-        """Test that the serializer raises a validation error when the name exceeds max_length."""
+        """A name that is too long is refused."""
         data = {
             "name": "a" * 101,  # Max length is 100
             "flat_share": self.flat_share.id,

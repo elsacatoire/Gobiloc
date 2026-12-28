@@ -1,7 +1,7 @@
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
 
-from api.models.document_model import Document
+from api.models import Document
 from api.permissions import IsFlatMember
 from api.serializers.document_serializer import DocumentSerializer
 

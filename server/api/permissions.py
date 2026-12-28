@@ -2,7 +2,7 @@ from rest_framework.exceptions import NotFound
 from rest_framework.permissions import BasePermission
 
 from api.errors import ErrorCode
-from api.models.flat_share_model import FlatShare
+from api.models import FlatShare
 
 
 class IsFlatMember(BasePermission):
