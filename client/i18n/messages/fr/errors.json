@@ -21,6 +21,8 @@
 	"usernameTaken": "Ce pseudo est déjà pris.",
 	"passwordTooCommon": "Ce mot de passe est trop courant.",
 	"passwordTooSimilar": "Ce mot de passe est trop proche de ton pseudo ou de ton e-mail.",
+	"passwordsDiffer": "Les deux nouveaux mots de passe sont différents.",
+	"passwordChangeFailed": "Impossible de modifier le mot de passe. Réessaie.",
 	"currentPasswordWrong": "Le mot de passe actuel est incorrect.",
 	"registrationFailed": "L’inscription a échoué. Réessaie.",
 	"inviteFailed": "Impossible de charger l’invitation. Réessaie.",

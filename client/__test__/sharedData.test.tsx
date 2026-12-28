@@ -178,7 +178,7 @@ describe("the profile page", () => {
 		open(<ProfilePage />);
 		await screen.findByRole("heading", { name: "jane" });
 
-		fireEvent.click(screen.getByRole("button", { name: /Modifier/ }));
+		fireEvent.click(screen.getByRole("button", { name: "Modifier le profil" }));
 		fireEvent.submit(
 			(await screen.findByRole("dialog")).querySelector(
 				"form",

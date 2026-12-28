@@ -10,6 +10,17 @@
 		"logout": "Se déconnecter",
 		"delete": "Supprimer mon compte"
 	},
+	"password": {
+		"open": "Modifier mon mot de passe",
+		"current": "Mot de passe actuel",
+		"next": "Nouveau mot de passe",
+		"repeated": "Nouveau mot de passe, encore une fois",
+		"rules": "Au moins 8 caractères, pas uniquement des chiffres. Les caractères spéciaux sont acceptés.",
+		"otherDevices": "Tes autres appareils restent connectés.",
+		"save": "Enregistrer",
+		"saving": "Enregistrement…",
+		"done": "Ton mot de passe est modifié."
+	},
 	"conformityLink": "Conformité accessibilité et écoconception",
 	"card": {
 		"avatarAlt": "Avatar de {username}",

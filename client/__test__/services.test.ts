@@ -28,7 +28,7 @@ import {
 } from "@/api/services/flatService";
 import { sendProfileSuggestion } from "@/api/services/profileSuggestionService";
 import { createTask, deleteTask, updateTask } from "@/api/services/taskService";
-import { deleteAccount } from "@/api/services/userService";
+import { changePassword, deleteAccount } from "@/api/services/userService";
 import apiClient, { apiFlatClient } from "@/utils/api";
 import { AxiosError } from "axios";
 import { apiError } from "./helpers/apiError";
@@ -115,6 +115,7 @@ const calls: [string, () => Promise<unknown>, string][] = [
 	],
 	["deleteDocument", () => deleteDocument(1), "documentDeleteFailed"],
 	["deleteAccount", () => deleteAccount(1), "accountDeleteFailed"],
+	["changePassword", () => changePassword(1, "a", "b"), "passwordChangeFailed"],
 ];
 
 describe.each(calls)("%s", (_name, call, fallbackKey) => {
