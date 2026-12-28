@@ -2,6 +2,8 @@
 
 from .budget_model import Budget as Budget
 from .category_model import Category as Category
+from .document_model import Document as Document
+from .document_model import DocumentCategory as DocumentCategory
 from .expense_model import Expense as Expense
 from .flat_share_model import FlatShare as FlatShare
 from .invitation_model import Invitation as Invitation

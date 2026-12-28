@@ -22,12 +22,13 @@ One workflow: `.github/workflows/ci.yml`, named "Checks".
 - **Secrets**: none. The values it uses are for a throwaway database, so the checks also run
   on pull requests from forks and from Dependabot.
 
-It has three jobs. The first two call the same scripts as `make check`:
+It has three jobs. The first two run what `make check` runs, one step per check, so that the
+list of checks lives in `server/Makefile` and `client/package.json` only:
 
 | Job | Runs on | Steps |
 |---|---|---|
-| `server` | Ubuntu, Python 3.11, with a `postgres:16` service container | `make install`, `make lint`, `make migrations-check`, `make test`, in `server/` |
-| `client` | Ubuntu, Node 24 | `npm ci`, then `npm run typecheck`, `lint`, `format:check`, `test`, `build`, in `client/` |
+| `server` | Ubuntu, Python 3.11, with a `postgres:16` service container | `make install`, then each target of `make check`, in `server/` |
+| `client` | Ubuntu, Node 24 | `npm ci`, then each script of `npm run check`, in `client/` |
 | `docker` | Ubuntu, Docker | `docker compose up --build`, waits for the API and the client, then the end-to-end smoke test of [`e2e/`](../e2e/README.md). Then builds and starts the two production images |
 
 The workflow checks the code and that the Docker development stack starts. It deploys nothing.
@@ -300,9 +301,10 @@ with `DB_SSLMODE=require` is covered by a test of the setting only.
 
 ## Before going live
 
-A list drawn from the [audit](audit/AUDIT.md). The finding ids (S1, C2…) point to it, and the
-[plan](audit/PLAN.md) gives the ticket for each. The audit is a snapshot of an older commit:
-the first part below says what the code has fixed since.
+A list drawn from the [first audit](audit/2026-12-security-and-upgrade.md). The finding ids
+(S1, C2…) point to it, and its [plan](audit/2026-12-security-and-upgrade-plan.md) gives the
+ticket for each. That audit is a closed record of an older commit: the first part below says
+what the code has fixed since.
 
 ### Fixed in the code
 
