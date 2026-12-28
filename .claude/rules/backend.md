@@ -5,8 +5,12 @@
 - Models: `api/models/<name>_model.py`, re-exported in `api/models/__init__.py`.
 - Serializers: `api/serializers/<name>_serializer.py`.
 - Views: DRF viewsets, `api/views/<name>_view.py`.
-- Routes: all in `gobiloc/urls.py`, under `api/v1/`. Routes of a flat are nested routers
-  (`rest_framework_nested`): the URL gives `flat_pk`, then `todo_pk` or `budget_pk`.
+- Routes: all in `gobiloc/urls.py`, under `api/v1/`. Routes of a flat are on one nested router
+  (`flat_router`, `rest_framework_nested`), with one more for each second level: the URL gives
+  `flat_pk`, then `todo_pk` or `budget_pk`.
+- Rules about a model live in its model file (`Invitation.LIFETIME`, `expires_at`,
+  `FlatShare.delete_if_empty`, `User.has_flat`), not in a view: views and serializers both
+  import models, never each other.
 - Tests: `api/tests/<subject>/test_*.py`, each folder with an `__init__.py`.
 - Authentication is JWT and `IsAuthenticated` is the default permission (`settings.py`).
 - Rate limits: `api/throttles.py`, with the rates in `THROTTLE_RATES` (`settings.py`). The

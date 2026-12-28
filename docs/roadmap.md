@@ -7,31 +7,17 @@ All the work is followed in one place: the
 
 ## What exists today
 
-| Feature | State |
-|---|---|
-| Sign up, log in (JWT) | Works |
-| Flat: create one or join with an invitation code, list of flatmates | Works |
-| Checklists and tasks | Works |
-| Budget: expenses and balance between flatmates | Works. Each flat gets one budget when it is created |
-| Documents: links to the files of the flat, kept in the flatmates' own storage | Works. Links only: no upload, no preview ([design](design/flat-documents.md)) |
-| Profile | Partly: display only |
+The one table of features, with the state of each, is in the root
+[README](../README.md#what-works-what-is-planned). This page details what is planned.
 
-"Works" means the feature exists in the code. The [audit](audit/AUDIT.md) lists the bugs and
-security problems found in these features. The application is not ready for real users.
-
-## First: repair what exists
-
-Before any new feature, the [plan](audit/PLAN.md) repairs the existing application in 33
-tickets, in this order:
-
-1. Foundation: checks, CI, README, this documentation.
-2. Backend security, starting with the
-   [per-flat isolation on writes](architecture.md#per-flat-isolation).
-3. A client that works outside a development machine.
-4. Dependency upgrades.
-5. Unfinished features: finish them or remove them.
-6. Docker and deployment.
-7. Tests.
+The repair of the existing application came first: the
+[first audit](audit/2026-12-security-and-upgrade.md) of December 2026 and its
+[plan](audit/2026-12-security-and-upgrade-plan.md) in 33 tickets. 31 are done. Two remain,
+both about Docker and deployment:
+[#110](https://github.com/elsacatoire/Gobiloc/issues/110) (Docker setup) and
+[#111](https://github.com/elsacatoire/Gobiloc/issues/111) (production images and a host). The
+application is not deployed: [deployment.md](deployment.md#before-going-live) lists what is
+left before going live.
 
 ## Planned features
 
@@ -39,8 +25,8 @@ None of these has code on the server side: there is no model, no route and no te
 
 | Feature | Idea | In the code today |
 |---|---|---|
-| **Agenda** | An agenda for the flat. Not specified further | A placeholder page, `client/app/agenda/page.tsx`. It shows the word "agenda" |
-| **Messages** | Messages between flatmates | A placeholder page, `client/app/messages/page.tsx`. It shows the word "messages" and a greeting with the username |
+| **Agenda** | An agenda for the flat. Not specified further | A placeholder page, `client/app/agenda/page.tsx`. It shows one word |
+| **Messages** | Messages between flatmates | A placeholder page, `client/app/messages/page.tsx`. It shows one word and a greeting with the username |
 | **Shared documents** | Documents shared in the flat. Not specified further | Nothing |
 | **Version for owners** | Rent, contracts and reminders, for the owner of a flat | Nothing |
 

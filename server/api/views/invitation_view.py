@@ -1,9 +1,5 @@
-# api/views/invitation_views.py
-
 import secrets
-from datetime import timedelta
 
-from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.mixins import CreateModelMixin
@@ -17,23 +13,13 @@ from api.permissions import IsFlatMember
 from api.serializers.invitation_serializer import InvitationSerializer
 from api.throttles import AcceptInviteIPThrottle, AcceptInviteUserThrottle
 
-# An invitation code can be used by any number of people for 7 days after its
-# creation; then it is refused and deleted.
-INVITATION_LIFETIME = timedelta(days=7)
-
-
-def delete_expired_invitations():
-    Invitation.objects.filter(
-        created_at__lte=timezone.now() - INVITATION_LIFETIME
-    ).delete()
-
 
 class CreateInvitationViewSet(GenericViewSet, CreateModelMixin):
     serializer_class = InvitationSerializer
     permission_classes = [IsAuthenticated, IsFlatMember]
 
     def create(self, request, *args, **kwargs):
-        delete_expired_invitations()
+        Invitation.delete_expired()
 
         # IsFlatMember has checked that the flat of the URL is the user's flat.
         invitation = Invitation(
@@ -62,7 +48,7 @@ class AcceptInvitationViewSet(GenericViewSet, CreateModelMixin):
 
     def create(self, request, *args, **kwargs):
         user = request.user
-        if user.flat_share:
+        if user.has_flat:
             raise ValidationError(
                 "User is already in a flat.", code=ErrorCode.ALREADY_IN_FLAT
             )
@@ -77,7 +63,7 @@ class AcceptInvitationViewSet(GenericViewSet, CreateModelMixin):
                 code=ErrorCode.INVITATION_INVALID,
             ) from e
 
-        if invitation.created_at <= timezone.now() - INVITATION_LIFETIME:
+        if invitation.is_expired:
             invitation.delete()
             raise ValidationError(
                 {"invitation_code": "Invitation expired."},

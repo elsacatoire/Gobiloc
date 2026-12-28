@@ -1,6 +1,9 @@
 {
 	"loading": "Chargement…",
 	"errorMessage": "Erreur\u00a0: {message}",
+	"dialog": {
+		"close": "Fermer"
+	},
 	"language": {
 		"label": "Langue"
 	},
@@ -19,7 +22,8 @@
 		"documents": "Documents",
 		"messages": "Bulles",
 		"register": "Créer un compte",
-		"flatmate": "Colocataire"
+		"flatmate": "Colocataire",
+		"join": "Invitation"
 	},
 	"nav": {
 		"home": "Coloc",

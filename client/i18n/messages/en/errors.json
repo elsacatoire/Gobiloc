@@ -10,7 +10,6 @@
 	"fieldRequired": "A required field is empty.",
 	"noFlat": "You don’t have a flat share yet.",
 	"invalidData": "The data received is invalid.",
-	"contextMissing": "Error: context not defined.",
 	"loginServerUnreachable": "Could not connect to the server. Please try again later.",
 	"loginInvalid": "Incorrect email or password.",
 	"usernameRequired": "Please choose a username.",

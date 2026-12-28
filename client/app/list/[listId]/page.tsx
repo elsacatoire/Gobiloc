@@ -12,11 +12,7 @@ import { checkTask, createTask, deleteTask } from "@/api/services/taskService";
 import { Card, CardHeader } from "@/app/components/ui/card";
 import { getCategoryName } from "@/app/enums/ChecklistCategoryEnum";
 import type { ErrorKey } from "@/i18n/errors";
-import {
-	type ChecklistType,
-	emptyChecklist,
-	errorChecklist,
-} from "@/types/ChecklistType";
+import type { ChecklistType } from "@/types/ChecklistType";
 import type { TaskType } from "@/types/TaskType";
 import isAuth from "@/utils/auth/isAuth";
 import { useTranslations } from "next-intl";
@@ -29,7 +25,7 @@ function ChecklistPage() {
 	const tCommon = useTranslations("common");
 	const tErrors = useTranslations("errors");
 	const [currentChecklist, setCurrentChecklist] =
-		useState<ChecklistType>(emptyChecklist);
+		useState<ChecklistType | null>(null);
 	const [allTasks, setAllTasks] = useState<TaskType[]>([]);
 	const [isMissing, setMissing] = useState(false);
 	const [isLoading, setLoading] = useState(true);
@@ -148,7 +144,7 @@ function ChecklistPage() {
 		try {
 			await updateChecklistName(currentChecklistId, newChecklistName);
 			setCurrentChecklist((prevList) =>
-				prevList ? { ...prevList, name: newChecklistName } : errorChecklist,
+				prevList ? { ...prevList, name: newChecklistName } : prevList,
 			);
 			setEditing(false);
 		} catch (error) {
@@ -169,7 +165,7 @@ function ChecklistPage() {
 						isEditing={isEditing}
 						newChecklistName={newChecklistName}
 						category={t(
-							`categories.${getCategoryName(currentChecklist.category)}`,
+							`categories.${getCategoryName(currentChecklist?.category ?? null)}`,
 						)}
 						onNameChange={handleNameChange}
 						onSave={handleNameSave}

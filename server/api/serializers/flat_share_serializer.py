@@ -1,7 +1,3 @@
-# api/serializers/flat_share_serializer.py
-
-# DTO
-
 from rest_framework.serializers import ChoiceField, ModelSerializer, ValidationError
 
 from api.currencies import CURRENCIES

@@ -1,6 +1,9 @@
 {
 	"loading": "Loading…",
 	"errorMessage": "Error: {message}",
+	"dialog": {
+		"close": "Close"
+	},
 	"language": {
 		"label": "Language"
 	},
@@ -19,7 +22,8 @@
 		"documents": "Documents",
 		"messages": "Bubbles",
 		"register": "Create an account",
-		"flatmate": "Flatmate"
+		"flatmate": "Flatmate",
+		"join": "Invitation"
 	},
 	"nav": {
 		"home": "Flat",

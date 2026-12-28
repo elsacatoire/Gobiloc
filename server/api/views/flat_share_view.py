@@ -1,5 +1,3 @@
-# api/views/flat_share_view.py
-# Controller
 from decimal import Decimal
 
 from django.db import transaction
@@ -7,7 +5,7 @@ from django.db.models import DecimalField, Q, Sum, Value
 from django.db.models.functions import Coalesce
 from rest_framework import status
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import ValidationError
 from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin, UpdateModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
@@ -20,21 +18,13 @@ from api.serializers.flat_share_serializer import FlatSerializer
 from api.serializers.user_expense_serializer import UserExpensesSerializer
 
 
-def delete_flat_if_empty(flat_share):
-    """Delete a flat that has no member left, with its lists and budgets."""
-    if not flat_share.users.exists():
-        flat_share.delete()
-
-
 class FlatShareViewSet(
     GenericViewSet, CreateModelMixin, RetrieveModelMixin, UpdateModelMixin
 ):
     serializer_class = FlatSerializer
 
     def create(self, request, *args, **kwargs):
-        has_already_a_flat = FlatShare.objects.filter(users=self.request.user).exists()
-
-        if has_already_a_flat:
+        if request.user.has_flat:
             raise ValidationError(
                 "User is already in a flat.", code=ErrorCode.ALREADY_IN_FLAT
             )
@@ -62,15 +52,6 @@ class FlatShareViewSet(
     def get_queryset(self):
         return FlatShare.objects.filter(users=self.request.user)
 
-    def perform_update(self, serializer):
-        if self.request.user not in self.get_object().users.all():
-            raise PermissionDenied(
-                "Only users in the flat can update it.",
-                code=ErrorCode.NOT_FLAT_MEMBER,
-            )
-
-        return super().perform_update(serializer)
-
     @action(detail=True, methods=["post"])
     def leave(self, request, pk=None):
         """
@@ -83,7 +64,7 @@ class FlatShareViewSet(
             request.user.save(update_fields=["flat_share"])
             # A code sent by someone who left must not let anyone in.
             request.user.sent_invitations.filter(flat_share=flat_share).delete()
-            delete_flat_if_empty(flat_share)
+            flat_share.delete_if_empty()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["get"])
