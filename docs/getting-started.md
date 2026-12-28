@@ -222,7 +222,8 @@ The import alias `@/` points to `client/`.
 | `client/utils/api.ts` | The Axios clients: `apiClient` for `/api/v1/`, `apiFlatClient` for the routes of the user's flat |
 | `client/utils/auth/` | The stored session (`session.ts`, the only module that touches `localStorage`), the `useAuth` hook, and `isAuth`, a wrapper that sends logged-out visitors to `/login` |
 | `client/utils/apiWait.ts` | The wait for an API that starts: the delays, and whether a request has been waiting long enough to say so |
-| `client/utils/useLoad.ts` | The hook a page loads its data with: `{ data, setData, isLoading, error }` |
+| `client/api/queries.ts` | Everything the app reads from the API, for `useQuery`, and `changeData` to change it after an action |
+| `client/api/queryClient.ts` | The cache the pages share, and how long its data stays fresh |
 | `client/utils/` (other files) | `currency.ts` (the currencies, `formatAmount`), `formatDate.ts`, `balance.ts` (who owes whom), `avatar.ts`, `registration.ts` (checks of the registration form) |
 | `client/context/AuthContext.tsx` | Login, logout and the current user, shared with every page |
 | `client/i18n/` | Interface texts: `config.ts` (locales, writing styles), `messages/<locale>/<namespace>.json` (catalogs), `I18nProvider.tsx`, `errors.ts` (`AppError`), `preferences.ts` (cookies and the account). See [i18n.md](i18n.md) |
