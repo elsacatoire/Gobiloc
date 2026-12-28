@@ -100,7 +100,6 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 					</Label>
 					<Input
 						id="checklist-title"
-						className="col-span-3"
 						value={name}
 						onChange={handleNameChange}
 					/>
