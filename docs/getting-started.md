@@ -211,14 +211,16 @@ The import alias `@/` points to `client/`.
 | `client/app/` | Pages (Next.js App Router). One folder per URL, each with a `page.tsx` |
 | `client/app/layout.tsx` | The layout around every page: texts provider, authentication provider, header and navigation (`AppShell`) |
 | `client/app/components/ui/` | shadcn/ui components, added with `npx shadcn@latest add <name>` from `client/` (`client/components.json`). Biome ignores them; `.claude/rules/frontend.md` says what may be changed there |
-| `client/app/components/customsComponents/` | The components of the app, grouped by `auth`, `design`, `flatmates`, `home`, `layout`, `links`, `settings` (the language and writing-style switches) |
+| `client/app/components/customsComponents/` | The components of the app, grouped by `auth`, `common` (`ErrorMessage`, `PageStatus`), `design`, `flatmates`, `home`, `layout`, `links`, `settings` (the language and writing-style switches) |
 | `client/app/<page>/components/` | Components used by one page only |
 | `client/app/enums/` | The checklist categories |
 | `client/app/lib/utils.ts` | `cn`, the class-name helper of the shadcn components |
 | `client/api/services/` | The API calls, one file per resource (`authService.ts`, `budgetService.ts`, `checklistService.ts`, `documentService.ts`, `flatInviteService.ts`, `flatService.ts`, `taskService.ts`, `userService.ts`) |
+| `client/api/request.ts` | `request(call, fallbackKey)`: what every service sends its calls through |
 | `client/api/apiError.ts`, `client/api/handleError.ts` | From an API error code to the key of a message (`apiErrorKeys`), and from anything thrown to that key (`handleError`). See [i18n.md](i18n.md#errors) |
 | `client/utils/api.ts` | The Axios clients: `apiClient` for `/api/v1/`, `apiFlatClient` for the routes of the user's flat |
 | `client/utils/auth/` | The stored session (`session.ts`, the only module that touches `localStorage`), the `useAuth` hook, and `isAuth`, a wrapper that sends logged-out visitors to `/login` |
+| `client/utils/useLoad.ts` | The hook a page loads its data with: `{ data, setData, isLoading, error }` |
 | `client/utils/` (other files) | `currency.ts` (the currencies, `formatAmount`), `formatDate.ts`, `balance.ts` (who owes whom), `avatar.ts`, `registration.ts` (checks of the registration form) |
 | `client/context/AuthContext.tsx` | Login, logout and the current user, shared with every page |
 | `client/i18n/` | Interface texts: `config.ts` (locales, writing styles), `messages/<locale>/<namespace>.json` (catalogs), `I18nProvider.tsx`, `errors.ts` (`AppError`), `preferences.ts` (cookies and the account). See [i18n.md](i18n.md) |

@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { savePreferences } from "@/api/services/userService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { type Locale, localeNames, locales } from "@/i18n/config";
 import type { ErrorKey } from "@/i18n/errors";
 import { writeLocaleCookie } from "@/i18n/preferences";
@@ -28,7 +29,6 @@ export const LanguageSwitch = ({
 	const locale = useLocale();
 	const router = useRouter();
 	const id = useId();
-	const tErrors = useTranslations("errors");
 	const { user } = useAuth();
 	const [error, setError] = useState<ErrorKey | null>(null);
 
@@ -62,11 +62,7 @@ export const LanguageSwitch = ({
 					</option>
 				))}
 			</select>
-			{error && (
-				<p className="w-full text-center text-sm text-red-500" role="alert">
-					{tErrors(error)}
-				</p>
-			)}
+			<ErrorMessage error={error} className="w-full text-center" />
 		</div>
 	);
 };

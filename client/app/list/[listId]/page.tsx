@@ -1,7 +1,7 @@
 "use client";
 
 import { notFound, useParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { handleError } from "@/api/handleError";
 import {
@@ -9,12 +9,14 @@ import {
 	updateChecklistName,
 } from "@/api/services/checklistService";
 import { checkTask, createTask, deleteTask } from "@/api/services/taskService";
+import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import { Card, CardHeader } from "@/app/components/ui/card";
 import { getCategoryName } from "@/app/enums/ChecklistCategoryEnum";
 import type { ErrorKey } from "@/i18n/errors";
 import type { ChecklistType } from "@/types/ChecklistType";
 import type { TaskType } from "@/types/TaskType";
 import isAuth from "@/utils/auth/isAuth";
+import { useLoad } from "@/utils/useLoad";
 import { useTranslations } from "next-intl";
 import TaskTable from "../components/TableTasks";
 import ChecklistHeader from "./components/ChecklistHeader";
@@ -22,13 +24,11 @@ import TaskForm from "./components/TaskForm";
 
 function ChecklistPage() {
 	const t = useTranslations("lists");
-	const tCommon = useTranslations("common");
-	const tErrors = useTranslations("errors");
 	const [currentChecklist, setCurrentChecklist] =
 		useState<ChecklistType | null>(null);
 	const [allTasks, setAllTasks] = useState<TaskType[]>([]);
 	const [isMissing, setMissing] = useState(false);
-	const [isLoading, setLoading] = useState(true);
+	// A failed action takes the place of the page, like a failed load.
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isEditing, setEditing] = useState(false);
 	const [newChecklistName, setNewChecklistName] = useState("");
@@ -36,34 +36,20 @@ function ChecklistPage() {
 
 	const params = useParams<{ listId: string }>();
 	const currentChecklistId = Number(params.listId);
-	const didMountRef = useRef(false);
 
-	useEffect(() => {
-		if (didMountRef.current) return;
-		didMountRef.current = true;
-
-		const getChecklistData = async () => {
-			try {
-				setLoading(true);
-				const data = Number.isInteger(currentChecklistId)
-					? await fetchChecklist(currentChecklistId)
-					: null;
-				if (!data) {
-					setMissing(true);
-					return;
-				}
-				setCurrentChecklist(data);
-				setAllTasks(data.tasks || []);
-				setNewChecklistName(data.name);
-			} catch (error) {
-				setError(handleError(error));
-			} finally {
-				setLoading(false);
-			}
-		};
-
-		getChecklistData();
-	}, [currentChecklistId]);
+	const { isLoading, error: loadError } = useLoad(async () => {
+		const data = Number.isInteger(currentChecklistId)
+			? await fetchChecklist(currentChecklistId)
+			: null;
+		if (!data) {
+			setMissing(true);
+			return null;
+		}
+		setCurrentChecklist(data);
+		setAllTasks(data.tasks || []);
+		setNewChecklistName(data.name);
+		return data;
+	});
 
 	const handleTaskAdd = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
@@ -153,9 +139,9 @@ function ChecklistPage() {
 	};
 
 	if (isMissing) notFound();
-	if (isLoading) return <p>{tCommon("loading")}</p>;
-	if (error)
-		return <p>{tCommon("errorMessage", { message: tErrors(error) })}</p>;
+	if (isLoading || loadError || error) {
+		return <PageStatus isLoading={isLoading} error={loadError ?? error} />;
+	}
 
 	return (
 		<div className="flex flex-col">

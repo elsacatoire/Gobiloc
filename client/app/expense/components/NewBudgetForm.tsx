@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { createBudget } from "@/api/services/budgetService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import type { ErrorKey } from "@/i18n/errors";
@@ -27,7 +28,6 @@ const NewBudgetForm: React.FC<NewBudgetFormProps> = ({
 	onCancel,
 }) => {
 	const t = useTranslations("budget.create");
-	const tErrors = useTranslations("errors");
 	const locale = useLocale();
 	const id = useId();
 	const [name, setName] = useState("");
@@ -90,11 +90,7 @@ const NewBudgetForm: React.FC<NewBudgetFormProps> = ({
 			<p id={`${id}-hint`} className="text-slate-700">
 				{t("hint")}
 			</p>
-			{error && (
-				<p className="text-red-700" role="alert">
-					{tErrors(error)}
-				</p>
-			)}
+			<ErrorMessage error={error} />
 			<div className="flex flex-wrap gap-2">
 				<Button type="submit" disabled={isSaving}>
 					{t("submit")}

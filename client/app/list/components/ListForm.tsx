@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { createChecklist } from "@/api/services/checklistService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -33,7 +34,6 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 	onSuccess,
 }) => {
 	const t = useTranslations("lists");
-	const tErrors = useTranslations("errors");
 	const [category, setCategory] = useState<string | null>(null);
 	const [name, setName] = useState("");
 	const [error, setError] = useState<ErrorKey | null>(null);
@@ -102,11 +102,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 					/>
 				</div>
 
-				{error && (
-					<p className="text-red-500" role="alert">
-						{tErrors(error)}
-					</p>
-				)}
+				<ErrorMessage error={error} />
 			</div>
 			<div className="flex justify-end">
 				<Button type="submit">{t("form.submit")}</Button>

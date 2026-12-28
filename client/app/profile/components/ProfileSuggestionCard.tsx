@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { sendProfileSuggestion } from "@/api/services/profileSuggestionService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import {
 	Card,
@@ -30,7 +31,6 @@ const selectClass =
 // changes nothing in the profile; the team reads it later.
 const ProfileSuggestionCard: React.FC = () => {
 	const t = useTranslations("profile.suggestion");
-	const tErrors = useTranslations("errors");
 	const locale = useLocale() as Locale;
 	const id = useId();
 	// Nothing is preselected.
@@ -103,11 +103,7 @@ const ProfileSuggestionCard: React.FC = () => {
 							}}
 						/>
 					</div>
-					{error && (
-						<p className="text-red-500" role="alert">
-							{tErrors(error)}
-						</p>
-					)}
+					<ErrorMessage error={error} />
 					<div className="flex flex-wrap items-center justify-end gap-4">
 						{/* Always there, so that a screen reader says the text when it comes. */}
 						<output className="text-sm text-teal-700">

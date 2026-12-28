@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { acceptFlatInvite } from "@/api/services/flatInviteService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import type { ErrorKey } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
 import { clearPendingInvite } from "@/utils/invitation";
@@ -25,7 +26,6 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 }) => {
 	const t = useTranslations("home.joinFlat");
 	const tCommon = useTranslations("common");
-	const tErrors = useTranslations("errors");
 	const { refreshUserData } = useAuth();
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
@@ -60,11 +60,7 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 						value={inviteCode ?? ""}
 						onChange={(e) => setInviteCode(e.target.value)}
 					/>
-					{error && (
-						<p className="text-red-500" role="alert">
-							{tErrors(error)}
-						</p>
-					)}
+					<ErrorMessage error={error} />
 					<Button
 						className="w-full"
 						type="submit"

@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { savePreferences } from "@/api/services/userService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { useWritingStyle } from "@/i18n/I18nProvider";
 import {
 	type WritingStyle,
@@ -35,7 +36,6 @@ export const WritingStyleSwitch = ({
 	const writingStyle = useWritingStyle();
 	const router = useRouter();
 	const id = useId();
-	const tErrors = useTranslations("errors");
 	const { user } = useAuth();
 	const [error, setError] = useState<ErrorKey | null>(null);
 
@@ -74,11 +74,7 @@ export const WritingStyleSwitch = ({
 					</option>
 				))}
 			</select>
-			{error && (
-				<p className="w-full text-center text-sm text-red-500" role="alert">
-					{tErrors(error)}
-				</p>
-			)}
+			<ErrorMessage error={error} className="w-full text-center" />
 		</div>
 	);
 };

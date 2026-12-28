@@ -1,13 +1,13 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { fetchFlatBudgets } from "@/api/services/budgetService";
-import type { ErrorKey } from "@/i18n/errors";
+import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import type { BudgetType } from "@/types/BudgetType";
 import type { ExpenseType } from "@/types/ExpenseType";
 import isAuth from "@/utils/auth/isAuth";
+import { useLoad } from "@/utils/useLoad";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import BudgetCurrency from "./components/BudgetCurrency";
 import BudgetPicker from "./components/BudgetPicker";
 import ExpenseForm from "./components/ExpenseForm";
@@ -17,14 +17,15 @@ import FlatmatesBalance from "./components/FlatmatesBalance";
 
 const ExpensePage: React.FC = () => {
 	const t = useTranslations("budget");
-	const tCommon = useTranslations("common");
-	const tErrors = useTranslations("errors");
 	// The budgets of the flat, the main one first, and the one that is shown.
-	const [budgets, setBudgets] = useState<BudgetType[]>([]);
+	const {
+		data,
+		setData: setBudgets,
+		isLoading,
+		error,
+	} = useLoad(fetchFlatBudgets);
+	const budgets = data ?? [];
 	const [selectedId, setSelectedId] = useState<number | null>(null);
-	const didMountRef = useRef(false);
-	const [isLoading, setLoading] = useState(true);
-	const [error, setError] = useState<ErrorKey | null>(null);
 
 	// The main budget until another one is chosen, and again when the chosen
 	// one is deleted.
@@ -37,7 +38,9 @@ const ExpensePage: React.FC = () => {
 		change: (current: BudgetType) => BudgetType,
 	) => {
 		setBudgets((current) =>
-			current.map((item) => (item.id === budgetId ? change(item) : item)),
+			(current ?? []).map((item) =>
+				item.id === budgetId ? change(item) : item,
+			),
 		);
 	};
 
@@ -55,35 +58,20 @@ const ExpensePage: React.FC = () => {
 	};
 
 	const onBudgetCreated = (created: BudgetType) => {
-		setBudgets((current) => [...current, created]);
+		setBudgets((current) => [...(current ?? []), created]);
 		setSelectedId(created.id);
 	};
 
 	const onBudgetDeleted = (budgetId: number) => {
-		setBudgets((current) => current.filter((item) => item.id !== budgetId));
+		setBudgets((current) =>
+			(current ?? []).filter((item) => item.id !== budgetId),
+		);
 		setSelectedId(null);
 	};
 
-	useEffect(() => {
-		if (didMountRef.current) return;
-		didMountRef.current = true;
-		const getExpenses = async () => {
-			try {
-				setBudgets(await fetchFlatBudgets());
-			} catch (error) {
-				console.error(error);
-				setError(handleError(error));
-			} finally {
-				setLoading(false);
-			}
-		};
-		getExpenses();
-	}, []);
-
-	/* ----- Render Loading or Error State ----- */
-	if (isLoading) return <p>{tCommon("loading")}</p>;
-	if (error)
-		return <p>{tCommon("errorMessage", { message: tErrors(error) })}</p>;
+	if (isLoading || error) {
+		return <PageStatus isLoading={isLoading} error={error} />;
+	}
 	if (!budget) {
 		return <p>{t("noBudget")}</p>;
 	}

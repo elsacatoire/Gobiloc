@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { updateBudgetCurrency } from "@/api/services/budgetService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ErrorKey } from "@/i18n/errors";
 import { type Currency, currencies, currencyName } from "@/utils/currency";
@@ -27,7 +28,6 @@ const BudgetCurrency: React.FC<BudgetCurrencyProps> = ({
 	onCurrencyChanged,
 }) => {
 	const t = useTranslations("budget.currency");
-	const tErrors = useTranslations("errors");
 	const locale = useLocale();
 	const id = useId();
 	const [isSaving, setSaving] = useState(false);
@@ -85,11 +85,7 @@ const BudgetCurrency: React.FC<BudgetCurrencyProps> = ({
 						</p>
 					</>
 				)}
-				{error && (
-					<p className="text-red-500" role="alert">
-						{tErrors(error)}
-					</p>
-				)}
+				<ErrorMessage error={error} />
 			</CardContent>
 		</Card>
 	);

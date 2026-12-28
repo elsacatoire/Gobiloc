@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { deleteBudget } from "@/api/services/budgetService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ErrorKey } from "@/i18n/errors";
@@ -32,7 +33,6 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 	onDeleted,
 }) => {
 	const t = useTranslations("budget.picker");
-	const tErrors = useTranslations("errors");
 	const id = useId();
 	const [isCreating, setCreating] = useState(false);
 	const [isDeleting, setDeleting] = useState(false);
@@ -124,11 +124,7 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 						</Button>
 					)}
 				</div>
-				{error && (
-					<p className="text-red-700" role="alert">
-						{tErrors(error)}
-					</p>
-				)}
+				<ErrorMessage error={error} />
 				{isCreating && (
 					<NewBudgetForm
 						onCreated={created}
