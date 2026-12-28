@@ -23,9 +23,6 @@ This page covers the [data model](#data-model), [authentication](#authentication
 
 The models are in `server/api/models/`, one file per model. They are the reference.
 
-`DiagrammeBDD.drawio`, at the root of the repository, is an older diagram. Its boxes are
-named Person, Student, Professor and Address, not after the Gobiloc tables. Do not rely on it.
-
 ```mermaid
 erDiagram
     FlatShare |o--o{ User : "has members"
@@ -309,9 +306,9 @@ reads to render the pages, are its copy. `AuthContext.tsx` reads the user (`GET 
 copies the choices to the cookies at login, and once per browser session when a stored session
 is restored ([i18n.md](i18n.md), "In the account").
 
-Current limits, tracked in the [audit](audit/AUDIT.md):
+A current limit:
 
-- Tokens in `localStorage` can be read by any script that runs in the page (C9). The shorter
+- Tokens in `localStorage` can be read by any script that runs in the page. The shorter
   lifetimes limit what a stolen token is worth; they do not remove the problem.
   [design/browser-storage.md](design/browser-storage.md) proposes an `HttpOnly` cookie for
   the refresh token.
@@ -376,7 +373,7 @@ The tests for this rule are in `server/api/tests/views/test_flat_isolation.py` a
 
 The check used to live in each `get_queryset`. Django REST Framework calls `get_queryset` to
 list, read, update and delete, but not to create, so creations were not checked. That was
-finding S1 of the [audit](audit/AUDIT.md), closed by
+finding S1 of the [first audit](audit/2026-12-security-and-upgrade.md), closed by
 [issue #88](https://github.com/elsacatoire/Gobiloc/issues/88). Do not move the check back
 into a queryset.
 
