@@ -226,7 +226,8 @@ const typographyProblems = (text: string, locale: string) => {
 	if (/ {2}|^\s|\s$/.test(text)) problems.push("extra space");
 	if (/<\w+>\s|\s<\/\w+>/.test(text)) problems.push("space inside a tag");
 	if (locale === "fr") {
-		if (/[^\u00a0][:;!?]|^[:;!?]/.test(text))
+		// The colon of an address ("https://") is not punctuation.
+		if (/[^\u00a0][:;!?]|^[:;!?]/.test(text.replace(/\bhttps?:\/\//g, "")))
 			problems.push("no non-breaking space before : ; ! ?");
 		if (/«[^\u00a0]|[^\u00a0]»/.test(text))
 			problems.push("no non-breaking space inside « »");
@@ -249,6 +250,9 @@ describe("typographyProblems", () => {
 			typographyProblems("«\u00a0Supprimer\u00a0»\u00a0: oui…", "fr"),
 		).toEqual([]);
 		expect(typographyProblems("Don’t have one? “Yes”: no…", "en")).toEqual([]);
+		expect(
+			typographyProblems("Saisis un lien qui commence par https://.", "fr"),
+		).toEqual([]);
 	});
 
 	it("reports each broken rule", () => {
