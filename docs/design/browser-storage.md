@@ -37,7 +37,7 @@ cookies.
 
 | Key | Written | Content | Lifetime | Read by |
 |---|---|---|---|---|
-| `authTokens` | At login (`client/context/AuthContext.tsx:151`) and at each token refresh (`client/utils/auth/authUtils.ts:22`) | `{"access": "…", "refresh": "…"}`: the two JWTs. The access token lives 15 minutes, the refresh token 30 days and is replaced at each refresh (`server/gobiloc/settings.py:192`) | Until logout, or until the session is found expired; otherwise it stays, with a refresh token that the server refuses after 30 days | The API client, which sends the access token in `Authorization: Bearer` (`client/utils/api.ts:66`) and the refresh token in the body of `/token/refresh/` (`api.ts:38`) |
+| `authTokens` | At login (`client/context/AuthContext.tsx:151`) and at each token refresh (`saveTokens` in `client/utils/auth/session.ts`) | `{"access": "…", "refresh": "…"}`: the two JWTs. The access token lives 15 minutes, the refresh token 30 days and is replaced at each refresh (`server/gobiloc/settings.py:192`) | Until logout, or until the session is found expired; otherwise it stays, with a refresh token that the server refuses after 30 days | The API client, which sends the access token in `Authorization: Bearer` (`client/utils/api.ts:66`) and the refresh token in the body of `/token/refresh/` (`api.ts:38`) |
 | `user` | At login (`AuthContext.tsx:152`) and after the user is read again (`AuthContext.tsx:182`) | The decoded access token: `user_id`, `username`, `avatar`, `flat_id`, and the technical fields of the token (`server/api/views/token_view.py:20`) | The same | `AuthContext` to restore the session after a reload (`AuthContext.tsx:84`); the API client for the flat id of the URLs (`api.ts:25`) |
 | `flatmates` (removed) | By the home page, each time it loaded | The id and the username of each flatmate | Until logout | Nothing |
 
@@ -45,7 +45,7 @@ cookies.
 
 | Key | Written | Content | Lifetime | Read by |
 |---|---|---|---|---|
-| `accountPreferencesRead` | After the language and writing style of the account have been read (`client/i18n/preferences.ts:34`) | `1` | The tab; removed when the session ends (`authUtils.ts:34`) | `AuthContext`, to read the account once per browser session and not at every page load (`AuthContext.tsx:101`) |
+| `accountPreferencesRead` | After the language and writing style of the account have been read (`client/i18n/preferences.ts:34`) | `1` | The tab; removed when the session ends (`removeStoredSession` in `session.ts`) | `AuthContext`, to read the account once per browser session and not at every page load (`AuthContext.tsx:101`) |
 
 ## Evaluation
 
@@ -182,9 +182,9 @@ these numbers is large; the choice is made on rendering and privacy, not on byte
   (`preferenceCookie`, `client/i18n/preferences.ts:60`). Nothing changes on
   `http://localhost`.
 - **`flatmates` is no longer written** (`client/app/page.tsx`) nor removed
-  (`AuthContext.tsx`, `authUtils.ts`).
+  (`AuthContext.tsx`, `session.ts`).
 - **One function ends the stored session**, `removeStoredSession`
-  (`client/utils/auth/authUtils.ts:30`): the tokens, the user and the flag of the account
+  (`removeStoredSession` in `client/utils/auth/session.ts`): the tokens, the user and the flag of the account
   settings. Logout, an expired stored session, an unreadable one and a refused refresh all
   call it, so none of them leaves a part behind.
 - **The privacy policy** (`legal.privacy.sections.cookies`, French and English) lists the
@@ -193,7 +193,7 @@ these numbers is large; the choice is made on rendering and privacy, not on byte
   cookies are refused. This changes the meaning of a legal text: the product owner should
   read it before the merge (`.claude/rules/writing.md`, "Legal pages").
 - **Tests**: `client/__test__/preferences.test.ts` (the attributes of the cookie),
-  `authUtils.test.ts` and `AuthContext.test.tsx` (nothing is left when a session ends),
+  `session.test.ts` and `AuthContext.test.tsx` (nothing is left when a session ends),
   `PrivacyPage.test.tsx` (the policy names each cookie the code writes, in every language).
 - **Docs**: `docs/architecture.md` and `docs/i18n.md`.
 
@@ -227,7 +227,7 @@ A reload gets a new access token from the refresh route.
 the same site (two subdomains of one domain), which the deployment issue #111 has not fixed
 yet. `CORS_ALLOW_CREDENTIALS` (`server/gobiloc/settings.py:163`) and `withCredentials` on
 the refresh call become necessary. Files: `server/api/views/token_view.py`,
-`client/context/AuthContext.tsx`, `client/utils/api.ts`, `client/utils/auth/authUtils.ts`,
+`client/context/AuthContext.tsx`, `client/utils/api.ts`, `client/utils/auth/session.ts`,
 `e2e/`. The stored `user` can go at the same time: read it from `GET /user/` after the
 refresh.
 
