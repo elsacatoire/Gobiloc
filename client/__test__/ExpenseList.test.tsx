@@ -11,7 +11,7 @@ describe("ExpenseList", () => {
 			{
 				description: "Groceries",
 				amount: "50.00",
-				date: new Date("2024-11-01"),
+				date: "2024-11-01T00:00:00Z",
 				username: "Alice",
 				budget: 1,
 				user: 1,
@@ -20,7 +20,7 @@ describe("ExpenseList", () => {
 			{
 				description: "Utilities",
 				amount: "100",
-				date: new Date("2024-11-02"),
+				date: "2024-11-02T00:00:00Z",
 				username: "Bob",
 				budget: 2,
 				user: 2,
@@ -45,7 +45,7 @@ describe("ExpenseList", () => {
 			{
 				description: "Rent",
 				amount: "300.00",
-				date: new Date("2024-11-01"),
+				date: "2024-11-01T00:00:00Z",
 				username: null,
 				budget: 1,
 				user: null,
@@ -63,7 +63,7 @@ describe("ExpenseList", () => {
 			{
 				description: "Rent",
 				amount: "1300.50",
-				date: new Date("2024-11-01"),
+				date: "2024-11-01T00:00:00Z",
 				username: "Alice",
 				budget: 1,
 				user: 1,

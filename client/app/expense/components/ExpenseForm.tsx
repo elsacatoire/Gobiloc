@@ -47,9 +47,8 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 		const newExpense: ExpenseDTO = {
 			description: title.trim(),
 			amount: value,
-			date: new Date(date),
+			date: new Date(date).toISOString(),
 			user: user.user_id,
-			budget: budgetId,
 		};
 		try {
 			onExpenseAdded(await createExpense(newExpense, budgetId));

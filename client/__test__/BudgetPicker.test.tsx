@@ -2,6 +2,7 @@ import { createBudget, deleteBudget } from "@/api/services/budgetService";
 import BudgetPicker from "@/app/expense/components/BudgetPicker";
 import { AppError } from "@/i18n/errors";
 import type { BudgetType } from "@/types/BudgetType";
+import type { Currency } from "@/utils/currency";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { renderWithIntl } from "./helpers/render";
@@ -21,7 +22,7 @@ const onDeleted = jest.fn();
 const budget = (
 	id: number,
 	name: string,
-	currency: string,
+	currency: Currency,
 	expenseCount = 0,
 ): BudgetType => ({
 	id,
@@ -34,7 +35,7 @@ const budget = (
 		budget: id,
 		description: "x",
 		amount: "1.00",
-		date: new Date("2026-12-24"),
+		date: new Date("2026-12-24").toISOString(),
 		user: 7,
 		username: "sam",
 	})),

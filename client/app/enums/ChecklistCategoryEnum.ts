@@ -23,10 +23,10 @@ export function getCategoryName(categoryId: number | null): ChecklistCategory {
 		: ChecklistCategory.OTHER;
 }
 
-// Function to get a category id by name
-export function getCategoryId(categoryName: ChecklistCategory): string | null {
+// The id of a category, as the API takes it.
+export function getCategoryId(categoryName: ChecklistCategory): number | null {
 	const entry = Object.entries(categoryMap).find(
 		([, value]) => value === categoryName,
 	);
-	return entry ? entry[0] : null;
+	return entry ? Number(entry[0]) : null;
 }

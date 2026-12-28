@@ -46,7 +46,7 @@ const expense = (id: number, budget: number, amount: string) => ({
 	budget,
 	amount,
 	description: `Expense ${id}`,
-	date: new Date("2026-12-24"),
+	date: new Date("2026-12-24").toISOString(),
 	user: 7,
 	username: "sam",
 });

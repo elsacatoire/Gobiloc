@@ -14,7 +14,6 @@ jest.mock("@/api/services/userService", () => ({
 const save = updateProfile as jest.Mock;
 
 const account: UserType = {
-	user_id: 4,
 	username: "jane",
 	email: "jane@test.com",
 	date_joined: "2026-01-01T00:00:00Z",
