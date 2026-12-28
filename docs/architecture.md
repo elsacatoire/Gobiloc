@@ -255,6 +255,10 @@ then `saveSession` (`session.ts`) writes to the browser's `localStorage`:
 | `authTokens` | `{"access": "…", "refresh": "…"}` |
 | `user` | The decoded access token: `user_id`, `username`, `flat_id`, `exp`… |
 
+Nothing else is kept there. [design/browser-storage.md](design/browser-storage.md) lists
+everything the app stores in the browser (these two keys, the two cookies below, one flag in
+`sessionStorage`) and why.
+
 **Logging out.** `logoutUser` posts the refresh token to `/api/v1/token/logout/`, without
 waiting for the answer, then removes the stored session (`removeStoredSession` in
 `session.ts`: the two keys and the `sessionStorage` flag of the account settings) and goes
@@ -288,6 +292,8 @@ Current limits, tracked in the [audit](audit/AUDIT.md):
 
 - Tokens in `localStorage` can be read by any script that runs in the page (C9). The shorter
   lifetimes limit what a stolen token is worth; they do not remove the problem.
+  [design/browser-storage.md](design/browser-storage.md) proposes an `HttpOnly` cookie for
+  the refresh token.
 
 ## Per-flat isolation
 
