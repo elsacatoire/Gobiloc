@@ -2,6 +2,7 @@ import about from "./about.json";
 import auth from "./auth.json";
 import budget from "./budget.json";
 import common from "./common.json";
+import documents from "./documents.json";
 import errors from "./errors.json";
 import home from "./home.json";
 import legal from "./legal.json";
@@ -13,6 +14,7 @@ const messages = {
 	auth,
 	budget,
 	common,
+	documents,
 	errors,
 	home,
 	legal,

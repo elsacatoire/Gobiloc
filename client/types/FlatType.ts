@@ -25,8 +25,9 @@ export type FlatType = {
 };
 
 export type FlatInviteType = {
-	inivited_by: string;
+	invited_by: string;
 	flat_share: number;
 	code: string;
 	created_at: string;
+	expires_at: string;
 };
