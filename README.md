@@ -84,7 +84,7 @@ The details are in [`docs/`](docs/README.md):
 ## Layout
 
 `client/` is the Next.js 16 app, `server/` the Django 5 project `gobiloc` with its `api` app,
-`e2e/` the end-to-end smoke test, `docs/` the documentation. The map of the folders, file by
+`e2e/` the end-to-end tests, `docs/` the documentation. The map of the folders, file by
 file, is in [Getting started](docs/getting-started.md#where-things-are).
 
 ## Team

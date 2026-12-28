@@ -29,7 +29,7 @@ list of checks lives in `server/Makefile` and `client/package.json` only:
 |---|---|---|
 | `server` | Ubuntu, Python 3.11, with a `postgres:16` service container | `make install`, then each target of `make check`, in `server/` |
 | `client` | Ubuntu, Node 24 | `npm ci`, then each script of `npm run check`, in `client/` |
-| `docker` | Ubuntu, Docker | `docker compose up --build`, waits for the API and the client, then the end-to-end smoke test of [`e2e/`](../e2e/README.md) |
+| `docker` | Ubuntu, Docker | `docker compose up --build`, waits for the API and the client, then the end-to-end scenarios and the screenshot check of [`e2e/`](../e2e/README.md) |
 
 The workflow checks the code and that the Docker development stack starts. It deploys nothing.
 
