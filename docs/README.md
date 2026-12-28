@@ -11,14 +11,16 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [i18n.md](i18n.md) | Add or change an interface text, add a language |
 | [design/inclusive-writing.md](design/inclusive-writing.md) | Read why inclusive writing is an option and why the API sends error codes: the decisions, built since (#176 to #184) |
 | [design/browser-storage.md](design/browser-storage.md) | Know what the app keeps in the browser (cookies, `localStorage`, `sessionStorage`), why, and what is proposed next |
+| [design/flat-documents.md](design/flat-documents.md) | Read the design of the documents page: links to files kept elsewhere, the rules on the link, what is left out |
 | [deployment.md](deployment.md) | Know the state of CI, environment variables and Docker, and what is missing before going live |
 | [roadmap.md](roadmap.md) | See what is planned and what is only a placeholder today |
 | [audit/2026-12-security-and-upgrade.md](audit/2026-12-security-and-upgrade.md) | Read the first audit, of December 2026: security, client, dependencies, tests. Closed |
 | [audit/2026-12-security-and-upgrade-plan.md](audit/2026-12-security-and-upgrade-plan.md) | Read the 33 tickets that came out of it. Closed: #110 and #111 remain |
 | [audit/2026-12-styling.md](audit/2026-12-styling.md) | Read the audit of styling, theming and UI structure (issue #203), with the issues it proposes |
+| [audit/2026-12-clean-code.md](audit/2026-12-clean-code.md) | Read the clean-code and architecture audit of `main` at `ee5ff15`: duplicated logic, naming, stale docs, the AI setup, and twelve proposed issues |
 
-The first audit and its plan describe `main` at commit `0b7b61a`, the styling audit `main` at
-commit `ee5ff15`. The other pages describe the current code.
+The first audit and its plan describe `main` at commit `0b7b61a`; the styling audit and the
+clean-code audit describe `ee5ff15`. The other pages describe the current code.
 
 Work is tracked in GitHub issues. The entry point is the
 [tracking issue #114](https://github.com/elsacatoire/Gobiloc/issues/114).
