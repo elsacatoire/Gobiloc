@@ -1,5 +1,3 @@
-# api/views/invitation_views.py
-
 import secrets
 from datetime import timedelta
 

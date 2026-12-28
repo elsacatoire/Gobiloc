@@ -1,9 +1,9 @@
 "use client";
 
+import { AppDialogContent } from "@/app/components/customsComponents/common/AppDialogContent";
 import { Button } from "@/app/components/ui/button";
 import {
 	Dialog,
-	DialogContent,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
@@ -29,12 +29,12 @@ export const CreateList: React.FC = () => {
 					</Button>
 				</span>
 			</DialogTrigger>
-			<DialogContent className="sm:max-w-[425px]">
+			<AppDialogContent className="sm:max-w-[425px]">
 				<DialogHeader>
 					<DialogTitle>{t("createDialog.title")}</DialogTitle>
 				</DialogHeader>
 				<ChecklistForm flatShareId={1} onSuccess={handleSuccess} />
-			</DialogContent>
+			</AppDialogContent>
 		</Dialog>
 	);
 };

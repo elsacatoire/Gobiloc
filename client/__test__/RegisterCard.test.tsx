@@ -54,11 +54,9 @@ beforeEach(() => {
 		<AuthContext.Provider
 			value={{
 				user: null,
-				flatshare: null,
 				login,
 				logoutUser: jest.fn(),
 				refreshUserData: jest.fn(),
-				curentUserId: null,
 				isReady: true,
 			}}
 		>
