@@ -1,25 +1,15 @@
-import { randomBytes } from "node:crypto";
 import { type Page, expect, test } from "@playwright/test";
+import { newRun, register as registerAccount } from "./helpers";
 
-// One journey over the whole app: two new accounts, one flat. Each run creates
-// its own accounts, so it can run again on the same database.
-const run = randomBytes(4).toString("hex");
-const password = `E2e-${randomBytes(12).toString("base64url")}`;
-const first = { name: `e2e-${run}-a`, email: `e2e-${run}-a@example.test` };
-const second = { name: `e2e-${run}-b`, email: `e2e-${run}-b@example.test` };
+// One journey over the whole app: two new accounts, one flat.
+const { run, password, account } = newRun();
+const first = account("a");
+const second = account("b");
+// `.test` never resolves: the link is read, never opened.
+const documentUrl = `https://drive.example.test/${run}/bail.pdf`;
 
-const register = async (page: Page, account: typeof first) => {
-	await page.goto("/register");
-	await page.getByLabel("Pseudo", { exact: true }).fill(account.name);
-	await page.getByLabel("E-mail").fill(account.email);
-	await page.getByLabel("Mot de passe").fill(password);
-	await page.getByRole("checkbox").check();
-	await page.getByRole("button", { name: "Créer mon compte" }).click();
-	// Registering logs in: the home page of a user without a flat.
-	await expect(
-		page.getByText("Tu n’as pas encore de colocation."),
-	).toBeVisible();
-};
+const register = (page: Page, who: typeof first) =>
+	registerAccount(page, who, password);
 
 // The budget page renders its list twice, for narrow and wide screens: keep
 // the one that is shown.
@@ -45,7 +35,7 @@ const expectBalance = async (
 	await expect(cells.nth(2)).toHaveText(new RegExp(`^${balance}\\s€$`));
 };
 
-test("register, share a flat, a list and an expense between two accounts", async ({
+test("register, share a flat, a list, an expense and a document between two accounts", async ({
 	page,
 	browser,
 }) => {
@@ -82,6 +72,26 @@ test("register, share a flat, a list and an expense between two accounts", async
 	// Alone in the flat: paid 30, owed nothing.
 	await expectBalance(page, first.name, "30,00", "0,00");
 
+	// --- A document: a link to a file kept elsewhere --------------------------
+	await page.getByRole("link", { name: "Documents" }).first().click();
+	await page.getByRole("button", { name: "Ajouter un document" }).click();
+	await page.getByLabel("Nom du document").fill("Bail");
+	await page.getByLabel("Catégorie").selectOption("lease");
+	// Refused before it is sent: the link must be https.
+	await page
+		.getByLabel("Lien", { exact: true })
+		.fill("http://drive.example.test/bail");
+	await page.getByRole("button", { name: "Ajouter le document" }).click();
+	await expect(
+		page.getByRole("alert").filter({ hasText: "https://" }),
+	).toBeVisible();
+	await page.getByLabel("Lien", { exact: true }).fill(documentUrl);
+	await page.getByRole("button", { name: "Ajouter le document" }).click();
+	await expect(page.getByRole("link", { name: /^Bail/ })).toHaveAttribute(
+		"href",
+		documentUrl,
+	);
+
 	// --- Invitation ---------------------------------------------------------
 	await page.getByRole("link", { name: "Coloc" }).first().click();
 	await page.getByRole("button", { name: "Inviter à rejoindre" }).click();
@@ -106,6 +116,12 @@ test("register, share a flat, a list and an expense between two accounts", async
 
 	await other.getByRole("link", { name: "Budget" }).first().click();
 	await expect(visibleText(other, "Courses du mois")).toBeVisible();
+	await other.getByRole("link", { name: "Documents" }).first().click();
+	const documentLink = other.getByRole("link", { name: /^Bail/ });
+	await expect(documentLink).toHaveAttribute("href", documentUrl);
+	await expect(documentLink).toHaveAttribute("rel", "noopener noreferrer");
+	await other.getByRole("link", { name: "Budget" }).first().click();
+
 	// 30 for two: the payer is owed 15, the newcomer owes 15.
 	await expectBalance(other, first.name, "30,00", "15,00");
 	await expectBalance(other, second.name, "0,00", "-15,00");
