@@ -96,16 +96,17 @@ The command asks for an e-mail, a username and a password. The e-mail is the log
 
 ### 6. Create the first data
 
-The quick way is the demo data: two flats and three accounts, with a checklist and a budget
-in the first flat. Choose one password for the three accounts and pass it in the shell:
+The quick way is the demo data: two flats and four accounts, with a checklist and a budget
+in the first flat. Choose one password for the four accounts and pass it in the shell:
 
 ```bash
 DEMO_PASSWORD=<your password> make -C server seed
 ```
 
-The accounts are `alice@demo.gobiloc.test` and `bob@demo.gobiloc.test` (Demo flat A) and
-`carol@demo.gobiloc.test` (Demo flat B). The command can be run again, and refuses to run
-when `DEBUG` is off.
+The accounts are `alice@demo.gobiloc.test` and `bob@demo.gobiloc.test` (Demo flat A),
+`carol@demo.gobiloc.test` (Demo flat B) and `dave@demo.gobiloc.test`, who has no flat (each
+run takes him out of the flat he joined since). The command can be run again, and refuses to
+run when `DEBUG` is off.
 
 To build your own data instead: a new account has no flat, and some data cannot be created
 from the client yet. Use the admin site, or the API, for these:
@@ -168,7 +169,7 @@ folder or a file of this list moves, change it here.
 |---|---|
 | `client/` | The Next.js 16 client |
 | `server/` | The Django project |
-| `e2e/` | The end-to-end smoke test (Playwright): `make e2e`, against a running app. See [its README](../e2e/README.md) |
+| `e2e/` | The end-to-end tests (Playwright), against a running app: the scenarios (`make e2e`) and the screenshots of the main pages (`make e2e-visual`). See [its README](../e2e/README.md) |
 | `docs/` | This documentation. [Its index](README.md) lists the pages |
 | `Makefile` | The entry points: `make help` |
 | `compose.yaml`, `compose.db-port.yaml`, `.env.example` | The Docker development stack and its optional variables. See [deployment.md](deployment.md#docker) |

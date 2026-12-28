@@ -1,3 +1,7 @@
 node_modules/
 test-results/
 playwright-report/
+
+# Screenshots recorded on another system than the one of CI (see README.md).
+tests/__screenshots__/*
+!tests/__screenshots__/linux/
