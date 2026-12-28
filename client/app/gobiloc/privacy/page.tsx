@@ -44,6 +44,14 @@ const PrivacyPolicy = () => {
 					{t("sections.cookies.title")}
 				</h2>
 				<p className="mb-4">{t("sections.cookies.p1")}</p>
+				<ul className="list-disc list-inside mb-4">
+					<li>{t("sections.cookies.item1")}</li>
+					<li>{t("sections.cookies.item2")}</li>
+					<li>{t("sections.cookies.item3")}</li>
+					<li>{t("sections.cookies.item4")}</li>
+				</ul>
+				<p className="mb-4">{t("sections.cookies.p2")}</p>
+				<p className="mb-4">{t("sections.cookies.p3")}</p>
 
 				<h2 className="text-xl font-semibold mb-2">
 					{t("sections.changes.title")}
