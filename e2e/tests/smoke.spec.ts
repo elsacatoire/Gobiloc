@@ -1,27 +1,15 @@
-import { randomBytes } from "node:crypto";
 import { type Page, expect, test } from "@playwright/test";
+import { newRun, register as registerAccount } from "./helpers";
 
-// One journey over the whole app: two new accounts, one flat. Each run creates
-// its own accounts, so it can run again on the same database.
-const run = randomBytes(4).toString("hex");
-const password = `E2e-${randomBytes(12).toString("base64url")}`;
-const first = { name: `e2e-${run}-a`, email: `e2e-${run}-a@example.test` };
+// One journey over the whole app: two new accounts, one flat.
+const { run, password, account } = newRun();
+const first = account("a");
+const second = account("b");
 // `.test` never resolves: the link is read, never opened.
 const documentUrl = `https://drive.example.test/${run}/bail.pdf`;
-const second = { name: `e2e-${run}-b`, email: `e2e-${run}-b@example.test` };
 
-const register = async (page: Page, account: typeof first) => {
-	await page.goto("/register");
-	await page.getByLabel("Pseudo", { exact: true }).fill(account.name);
-	await page.getByLabel("E-mail").fill(account.email);
-	await page.getByLabel("Mot de passe").fill(password);
-	await page.getByRole("checkbox").check();
-	await page.getByRole("button", { name: "Créer mon compte" }).click();
-	// Registering logs in: the home page of a user without a flat.
-	await expect(
-		page.getByText("Tu n’as pas encore de colocation."),
-	).toBeVisible();
-};
+const register = (page: Page, who: typeof first) =>
+	registerAccount(page, who, password);
 
 // The budget page renders its list twice, for narrow and wide screens: keep
 // the one that is shown.
@@ -94,7 +82,9 @@ test("register, share a flat, a list, an expense and a document between two acco
 		.getByLabel("Lien", { exact: true })
 		.fill("http://drive.example.test/bail");
 	await page.getByRole("button", { name: "Ajouter le document" }).click();
-	await expect(page.getByRole("alert")).toContainText("https://");
+	await expect(
+		page.getByRole("alert").filter({ hasText: "https://" }),
+	).toBeVisible();
 	await page.getByLabel("Lien", { exact: true }).fill(documentUrl);
 	await page.getByRole("button", { name: "Ajouter le document" }).click();
 	await expect(page.getByRole("link", { name: /^Bail/ })).toHaveAttribute(
