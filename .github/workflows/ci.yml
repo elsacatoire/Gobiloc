@@ -126,6 +126,31 @@ jobs:
         working-directory: e2e
         run: npm test
 
+      # What a host builds (render.yaml): the last stage of each Dockerfile.
+      - name: Build the production images
+        run: |
+          docker build --tag gobiloc-api server
+          docker build --build-arg NEXT_PUBLIC_API_URL=https://api.example.org --tag gobiloc-client client
+
+      # They start as on a host: non-root, DEBUG off, behind a proxy that ends HTTPS.
+      # The database is the one of the stack above, already migrated.
+      - name: Start the production images
+        run: |
+          docker run --detach --name api-production --network gobiloc_default --publish 8001:8000 \
+            --env SECRET_KEY=ci-only-not-a-secret-padded-to-fifty-characters-long-x \
+            --env DB_NAME=gobiloc --env DB_USER=gobiloc --env DB_PASSWORD=gobiloc-dev-only \
+            --env DB_HOST=db --env DB_PORT=5432 \
+            --env TRUST_PROXY_HEADERS=True --env ALLOWED_HOSTS=localhost \
+            gobiloc-api
+          docker run --detach --name client-production --publish 3001:3000 gobiloc-client
+          # The login route answers 405 to a GET: the API is up and reached its database settings.
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' --retry 15 --retry-delay 2 --retry-all-errors --header 'X-Forwarded-Proto: https' http://localhost:8001/api/v1/token/)" = 405
+          curl --silent --show-error --fail --output /dev/null --retry 15 --retry-delay 2 --retry-all-errors http://localhost:3001/login
+
+      - name: Show the logs of the production images
+        if: failure()
+        run: docker logs api-production; docker logs client-production
+
       # The look of the main pages, against the screenshots of
       # e2e/tests/__screenshots__/linux. Skipped as long as there are none.
       - name: Visual check

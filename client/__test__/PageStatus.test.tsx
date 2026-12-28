@@ -1,6 +1,5 @@
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import { screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 

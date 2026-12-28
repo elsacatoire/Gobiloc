@@ -60,6 +60,13 @@ describe("acceptFlatInvite", () => {
 		await expect(acceptFlatInvite(code)).rejects.toMatchObject({ key });
 	});
 
+	it("joins the flat of the code", async () => {
+		post.mockResolvedValue({ data: { message: "Invitation accepted" } });
+
+		await expect(acceptFlatInvite(code)).resolves.toBeUndefined();
+		expect(post).toHaveBeenCalledWith("/accept-invite/", code);
+	});
+
 	it("has a general message when the API gives no code", async () => {
 		post.mockRejectedValue(new AxiosError("Network Error"));
 

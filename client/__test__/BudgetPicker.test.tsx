@@ -2,8 +2,9 @@ import { createBudget, deleteBudget } from "@/api/services/budgetService";
 import BudgetPicker from "@/app/expense/components/BudgetPicker";
 import { AppError } from "@/i18n/errors";
 import type { BudgetType } from "@/types/BudgetType";
+import type { Currency } from "@/utils/currency";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
+import { aBudget, anExpense } from "./fixtures/budget";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 
@@ -21,24 +22,18 @@ const onDeleted = jest.fn();
 const budget = (
 	id: number,
 	name: string,
-	currency: string,
+	currency: Currency,
 	expenseCount = 0,
-): BudgetType => ({
-	id,
-	name,
-	currency,
-	flat_share: 1,
-	is_main: id === 1,
-	expenses: Array.from({ length: expenseCount }, (_, index) => ({
-		id: id * 100 + index,
-		budget: id,
-		description: "x",
-		amount: "1.00",
-		date: new Date("2026-12-24"),
-		user: 7,
-		username: "sam",
-	})),
-});
+) =>
+	aBudget({
+		id,
+		name,
+		currency,
+		is_main: id === 1,
+		expenses: Array.from({ length: expenseCount }, (_, index) =>
+			anExpense({ id: id * 100 + index, budget: id }),
+		),
+	});
 
 const main = budget(1, "Budget commun", "EUR", 1);
 const trip = budget(2, "Vacances", "SEK");

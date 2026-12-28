@@ -1,5 +1,10 @@
+// Runs before each test file (setupFilesAfterEnv in jest.config.ts).
+
+// The matchers on DOM nodes (toBeInTheDocument, toHaveTextContent…).
+import "@testing-library/jest-dom";
+
 // jsdom has no ResizeObserver, which the Radix checkbox uses to measure
-// itself: a test that renders one imports this file.
+// itself.
 class ResizeObserverStub {
 	observe() {}
 	unobserve() {}

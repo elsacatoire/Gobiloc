@@ -20,14 +20,17 @@ export type FlatmateType = {
 export type FlatType = {
 	id: number;
 	name: string;
-	description: string;
+	description: string | null;
 	users: FlatmateType[];
 };
 
+// An invitation as the API sends it (`InvitationSerializer`).
 export type FlatInviteType = {
+	// The username of the flatmate who invites.
 	invited_by: string;
 	flat_share: number;
 	code: string;
 	created_at: string;
+	// The code is refused after this date and time (ISO 8601).
 	expires_at: string;
 };

@@ -5,6 +5,7 @@ import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import type { BudgetType } from "@/types/BudgetType";
 import type { ExpenseType } from "@/types/ExpenseType";
 import isAuth from "@/utils/auth/isAuth";
+import type { Currency } from "@/utils/currency";
 import { useLoad } from "@/utils/useLoad";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -53,7 +54,7 @@ const ExpensePage: React.FC = () => {
 		}));
 	};
 
-	const onCurrencyChanged = (budgetId: number, currency: string) => {
+	const onCurrencyChanged = (budgetId: number, currency: Currency) => {
 		updateBudget(budgetId, (current) => ({ ...current, currency }));
 	};
 

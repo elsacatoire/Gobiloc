@@ -9,17 +9,10 @@ import {
 	saveTokens,
 	saveUser,
 } from "@/utils/auth/session";
+import { aSessionUser } from "./fixtures/user";
 import { inOneHour, makeToken, oneHourAgo } from "./helpers/token";
 
-const jane = {
-	token_type: "access",
-	exp: inOneHour(),
-	iat: 0,
-	jti: "1",
-	user_id: 4,
-	username: "jane",
-	flat_id: 2,
-};
+const jane = aSessionUser();
 
 beforeEach(() => {
 	localStorage.clear();

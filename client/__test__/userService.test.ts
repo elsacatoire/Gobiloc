@@ -6,6 +6,7 @@ import {
 } from "@/api/services/userService";
 import apiClient from "@/utils/api";
 import { AxiosError } from "axios";
+import { aUser } from "./fixtures/user";
 import { apiError } from "./helpers/apiError";
 
 jest.mock("@/utils/api", () => ({
@@ -23,9 +24,10 @@ beforeEach(() => {
 
 describe("fetchCurrentUser", () => {
 	it("returns the user alone, out of the list the API answers", async () => {
-		get.mockResolvedValue({ data: [{ username: "jane" }] });
+		const jane = aUser();
+		get.mockResolvedValue({ data: [jane] });
 
-		await expect(fetchCurrentUser()).resolves.toEqual({ username: "jane" });
+		await expect(fetchCurrentUser()).resolves.toEqual(jane);
 		expect(get).toHaveBeenCalledWith("/user/");
 	});
 
@@ -151,12 +153,13 @@ describe("savePreferences", () => {
 
 describe("updateProfile, for the optional data", () => {
 	it("sends only what changes and returns the profile", async () => {
-		patch.mockResolvedValue({ data: { username: "jane", gender: null } });
+		const saved = aUser({ gender: null });
+		patch.mockResolvedValue({ data: saved });
 
 		const profile = await updateProfile(4, { gender: null });
 
 		expect(patch).toHaveBeenCalledWith("/user/4/", { gender: null });
-		expect(profile).toEqual({ username: "jane", gender: null });
+		expect(profile).toEqual(saved);
 	});
 
 	it("takes the message from the code of the API", async () => {

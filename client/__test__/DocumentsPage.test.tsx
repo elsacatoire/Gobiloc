@@ -7,7 +7,6 @@ import {
 import DocumentsPage from "@/app/documents/page";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 

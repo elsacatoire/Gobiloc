@@ -8,7 +8,14 @@ const createJestConfig = nextJest({
 const config: Config = {
 	testEnvironment: "jsdom",
 	clearMocks: true,
-	testPathIgnorePatterns: ["/node_modules/", "/.next/", "/__test__/helpers/"],
+	testPathIgnorePatterns: [
+		"/node_modules/",
+		"/.next/",
+		"/__test__/helpers/",
+		"/__test__/fixtures/",
+	],
+	// jest-dom and what jsdom lacks, for every test file.
+	setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
 
 	// The "@/" alias of tsconfig.json, also needed for jest.mock().
 	moduleNameMapper: { "^@/(.*)$": "<rootDir>/$1" },

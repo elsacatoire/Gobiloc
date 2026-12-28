@@ -1,4 +1,3 @@
-import "@testing-library/jest-dom";
 import { AppDialogContent } from "@/app/components/customsComponents/common/AppDialogContent";
 import { Dialog, DialogTitle } from "@/app/components/ui/dialog";
 import { fireEvent, screen } from "@testing-library/react";

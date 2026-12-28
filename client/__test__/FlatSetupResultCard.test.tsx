@@ -3,7 +3,6 @@ import { createFlatInvite } from "@/api/services/flatInviteService";
 import FlatSetupResultCard from "@/app/components/customsComponents/home/FlatSetupResultCard";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { plainSpaces } from "./helpers/spaces";
 
 jest.mock("@/api/services/flatInviteService", () => ({

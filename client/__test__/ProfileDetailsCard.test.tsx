@@ -1,11 +1,10 @@
 import { updateProfile } from "@/api/services/userService";
 import ProfileDetailsCard from "@/app/profile/components/ProfileDetailsCard";
 import { AppError } from "@/i18n/errors";
-import type { UserType } from "@/types/UserType";
+import { type UserType, emptyProfileItems } from "@/types/UserType";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import "@testing-library/jest-dom";
+import { aUser } from "./fixtures/user";
 import { renderWithIntl } from "./helpers/render";
-import "./helpers/resizeObserver";
 
 jest.mock("@/api/services/userService", () => ({
 	updateProfile: jest.fn(),
@@ -13,24 +12,11 @@ jest.mock("@/api/services/userService", () => ({
 
 const save = updateProfile as jest.Mock;
 
-const account: UserType = {
-	user_id: 4,
-	username: "jane",
-	email: "jane@test.com",
-	date_joined: "2026-01-01T00:00:00Z",
-	flat_share_id: 1,
-};
+const account = aUser();
 
 const empty: UserType = {
 	...account,
-	gender: null,
-	gender_hidden: true,
-	pronouns: null,
-	pronouns_hidden: false,
-	diet: null,
-	diet_hidden: false,
-	allergens: [],
-	allergens_hidden: false,
+	...emptyProfileItems,
 	status: null,
 	away_until: null,
 };

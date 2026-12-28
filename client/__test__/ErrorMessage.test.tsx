@@ -1,6 +1,5 @@
 import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { renderWithIntl } from "./helpers/render";
 
 describe("ErrorMessage", () => {

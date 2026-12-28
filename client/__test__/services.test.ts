@@ -51,7 +51,12 @@ const answerWith = (answer: () => Promise<unknown>) => {
 	}
 };
 
-const expense = { amount: 1, name: "bread", date: new Date(), user: 1 };
+const expense = {
+	amount: 1,
+	description: "bread",
+	date: "2026-12-24T00:00:00Z",
+	user: 1,
+};
 
 // Every call of the services that goes through `request`, with the key it
 // falls back on when the API gives no code.
@@ -64,17 +69,13 @@ const calls: [string, () => Promise<unknown>, string][] = [
 		() => updateBudgetCurrency(1, "EUR"),
 		"currencySaveFailed",
 	],
-	[
-		"createExpense",
-		() => createExpense(expense as never, 1),
-		"expenseCreateFailed",
-	],
+	["createExpense", () => createExpense(expense, 1), "expenseCreateFailed"],
 	["getFlatmatesBalance", () => getFlatmatesBalance(1), "balanceFetchFailed"],
 	["fetchChecklist", () => fetchChecklist(1), "listFetchFailed"],
 	["fetchChecklists", () => fetchChecklists(), "listsFetchFailed"],
 	[
 		"createChecklist",
-		() => createChecklist({ name: "x" } as never),
+		() => createChecklist({ name: "x", category: null }),
 		"listCreateFailed",
 	],
 	["deleteChecklist", () => deleteChecklist(1), "listDeleteFailed"],
@@ -96,7 +97,7 @@ const calls: [string, () => Promise<unknown>, string][] = [
 		"flatCreateFailed",
 	],
 	["leaveFlat", () => leaveFlat(), "flatLeaveFailed"],
-	["checkTask", () => checkTask(1, 2, { done: true } as never), "updateFailed"],
+	["checkTask", () => checkTask(1, 2, { done: true }), "updateFailed"],
 	["createTask", () => createTask(1, "x"), "createFailed"],
 	["deleteTask", () => deleteTask(1, 2), "deleteFailed"],
 	["fetchDocuments", () => fetchDocuments(), "documentsFetchFailed"],
@@ -129,5 +130,32 @@ describe("fetchChecklist", () => {
 		answerWith(() => Promise.reject(apiError(404, "not_found")));
 
 		await expect(fetchChecklist(1)).resolves.toBeNull();
+	});
+});
+
+// The flat, the checklist and the budget are those of the URL: the API
+// ignores them in a body, so no request carries them.
+describe("the bodies of the requests", () => {
+	const post = apiFlatClient.post as jest.Mock;
+
+	beforeEach(() => answerWith(() => Promise.resolve({ data: {} })));
+
+	it("createChecklist sends the name and the category", async () => {
+		await createChecklist({ name: "x", category: 2 });
+
+		expect(post).toHaveBeenCalledWith("/todo/", { name: "x", category: 2 });
+	});
+
+	it("createTask sends the content", async () => {
+		await createTask(5, "bread");
+
+		expect(post).toHaveBeenCalledWith("/todo/5/task/", { content: "bread" });
+	});
+
+	it("createExpense sends the expense", async () => {
+		await createExpense(expense, 9);
+
+		expect(post).toHaveBeenCalledWith("/budget/9/expense/", expense);
+		expect(expense).not.toHaveProperty("budget");
 	});
 });

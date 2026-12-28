@@ -2,7 +2,6 @@ import { sendProfileSuggestion } from "@/api/services/profileSuggestionService";
 import ProfileSuggestionCard from "@/app/profile/components/ProfileSuggestionCard";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { renderWithIntl } from "./helpers/render";
 
 jest.mock("@/api/services/profileSuggestionService", () => ({

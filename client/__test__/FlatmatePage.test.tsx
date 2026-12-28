@@ -1,34 +1,33 @@
 import { fetchFlatshare } from "@/api/services/flatService";
 import FlatmatePage from "@/app/flatmate/[id]/page";
 import { AppError } from "@/i18n/errors";
-import { useAuth } from "@/utils/auth/useAuth";
 import { screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
+import { aFlat, aFlatmate } from "./fixtures/flat";
+import { logIn } from "./helpers/auth";
+import { route } from "./helpers/navigation";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 
-let routeId = "8";
-jest.mock("next/navigation", () => ({
-	useRouter: () => ({ push: jest.fn() }),
-	useParams: () => ({ id: routeId }),
-}));
-jest.mock("@/utils/auth/useAuth", () => ({
-	useAuth: jest.fn(),
-}));
+jest.mock(
+	"next/navigation",
+	() => jest.requireActual("./helpers/navigation").nextNavigation,
+);
+jest.mock(
+	"@/utils/auth/useAuth",
+	() => jest.requireActual("./helpers/auth").useAuthModule,
+);
 jest.mock("@/api/services/flatService", () => ({
 	fetchFlatshare: jest.fn(),
 }));
 
 const fetchFlat = fetchFlatshare as jest.Mock;
-const useAuthMock = useAuth as jest.Mock;
 
-const flat = {
+const sam = { user_id: 7, username: "sam", flat_id: 1 };
+const flat = aFlat({
 	id: 1,
-	name: "Flat",
-	description: "",
 	users: [
-		{ id: 7, username: "sam" },
-		{
+		aFlatmate({ id: 7, username: "sam", avatar: undefined }),
+		aFlatmate({
 			id: 8,
 			username: "lou",
 			avatar: "avatar5",
@@ -36,17 +35,13 @@ const flat = {
 			diet: "vegan",
 			allergens: ["sesame"],
 			status: "do_not_disturb",
-		},
+		}),
 	],
-};
+});
 
 beforeEach(() => {
-	routeId = "8";
-	useAuthMock.mockReturnValue({
-		isReady: true,
-		isAuthenticated: true,
-		user: { user_id: 7, username: "sam", flat_id: 1 },
-	});
+	route.params = { id: "8" };
+	logIn(sam);
 	fetchFlat.mockResolvedValue(flat);
 });
 
@@ -79,7 +74,7 @@ describe("FlatmatePage", () => {
 	});
 
 	it("says when a flatmate shares nothing", async () => {
-		routeId = "7";
+		route.params = { id: "7" };
 		renderWithIntl(<FlatmatePage />);
 
 		await screen.findByRole("heading", { level: 1, name: "sam" });
@@ -89,7 +84,7 @@ describe("FlatmatePage", () => {
 	});
 
 	it("does not find someone who is not in the flat", async () => {
-		routeId = "99";
+		route.params = { id: "99" };
 		renderWithIntl(<FlatmatePage />);
 
 		expect(
@@ -99,11 +94,7 @@ describe("FlatmatePage", () => {
 	});
 
 	it("finds nobody for a user with no flat, without calling the API", async () => {
-		useAuthMock.mockReturnValue({
-			isReady: true,
-			isAuthenticated: true,
-			user: { user_id: 7, username: "sam", flat_id: null },
-		});
+		logIn({ ...sam, flat_id: null });
 		renderWithIntl(<FlatmatePage />);
 
 		expect(

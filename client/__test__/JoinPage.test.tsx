@@ -4,7 +4,6 @@ import JoinPage from "@/app/join/page";
 import { useAuth } from "@/utils/auth/useAuth";
 import { readPendingInvite, savePendingInvite } from "@/utils/invitation";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { renderWithIntl } from "./helpers/render";
 
 const replace = jest.fn();

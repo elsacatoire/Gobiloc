@@ -1,13 +1,11 @@
 import FlatmatesCard from "@/app/components/customsComponents/home/FlatmatesCard";
-import type { FlatmateType } from "@/types/FlatType";
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import "@testing-library/jest-dom";
+import { aFlatmate } from "./fixtures/flat";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
-import "./helpers/resizeObserver";
 
-const sam: FlatmateType = { id: 7, username: "sam", avatar: "avatar3" };
-const lou: FlatmateType = {
+const sam = aFlatmate();
+const lou = aFlatmate({
 	id: 8,
 	username: "lou",
 	avatar: "avatar5",
@@ -17,8 +15,13 @@ const lou: FlatmateType = {
 	allergens: ["peanuts", "milk"],
 	status: "away",
 	away_until: "2099-01-03",
-};
-const max: FlatmateType = { id: 9, username: "max", status: "do_not_disturb" };
+});
+const max = aFlatmate({
+	id: 9,
+	username: "max",
+	avatar: undefined,
+	status: "do_not_disturb",
+});
 
 const trigger = (name: RegExp) => screen.getByRole("button", { name });
 const popover = () => screen.getByRole("dialog");
