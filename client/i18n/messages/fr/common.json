@@ -16,6 +16,7 @@
 		"profile": "Profil",
 		"agenda": "Agenda",
 		"budget": "Budget",
+		"documents": "Documents",
 		"messages": "Bulles",
 		"register": "Créer un compte",
 		"flatmate": "Colocataire"
@@ -23,7 +24,8 @@
 	"nav": {
 		"home": "Coloc",
 		"lists": "Listes",
-		"budget": "Budget"
+		"budget": "Budget",
+		"documents": "Documents"
 	},
 	"header": {
 		"profileAlt": "Mon profil"

@@ -6,6 +6,8 @@ import { type Page, expect, test } from "@playwright/test";
 const run = randomBytes(4).toString("hex");
 const password = `E2e-${randomBytes(12).toString("base64url")}`;
 const first = { name: `e2e-${run}-a`, email: `e2e-${run}-a@example.test` };
+// `.test` never resolves: the link is read, never opened.
+const documentUrl = `https://drive.example.test/${run}/bail.pdf`;
 const second = { name: `e2e-${run}-b`, email: `e2e-${run}-b@example.test` };
 
 const register = async (page: Page, account: typeof first) => {
@@ -45,7 +47,7 @@ const expectBalance = async (
 	await expect(cells.nth(2)).toHaveText(new RegExp(`^${balance}\\s€$`));
 };
 
-test("register, share a flat, a list and an expense between two accounts", async ({
+test("register, share a flat, a list, an expense and a document between two accounts", async ({
 	page,
 	browser,
 }) => {
@@ -82,6 +84,24 @@ test("register, share a flat, a list and an expense between two accounts", async
 	// Alone in the flat: paid 30, owed nothing.
 	await expectBalance(page, first.name, "30,00", "0,00");
 
+	// --- A document: a link to a file kept elsewhere --------------------------
+	await page.getByRole("link", { name: "Documents" }).first().click();
+	await page.getByRole("button", { name: "Ajouter un document" }).click();
+	await page.getByLabel("Nom du document").fill("Bail");
+	await page.getByLabel("Catégorie").selectOption("lease");
+	// Refused before it is sent: the link must be https.
+	await page
+		.getByLabel("Lien", { exact: true })
+		.fill("http://drive.example.test/bail");
+	await page.getByRole("button", { name: "Ajouter le document" }).click();
+	await expect(page.getByRole("alert")).toContainText("https://");
+	await page.getByLabel("Lien", { exact: true }).fill(documentUrl);
+	await page.getByRole("button", { name: "Ajouter le document" }).click();
+	await expect(page.getByRole("link", { name: /^Bail/ })).toHaveAttribute(
+		"href",
+		documentUrl,
+	);
+
 	// --- Invitation ---------------------------------------------------------
 	await page.getByRole("link", { name: "Coloc" }).first().click();
 	await page.getByRole("button", { name: "Inviter à rejoindre" }).click();
@@ -106,6 +126,12 @@ test("register, share a flat, a list and an expense between two accounts", async
 
 	await other.getByRole("link", { name: "Budget" }).first().click();
 	await expect(visibleText(other, "Courses du mois")).toBeVisible();
+	await other.getByRole("link", { name: "Documents" }).first().click();
+	const documentLink = other.getByRole("link", { name: /^Bail/ });
+	await expect(documentLink).toHaveAttribute("href", documentUrl);
+	await expect(documentLink).toHaveAttribute("rel", "noopener noreferrer");
+	await other.getByRole("link", { name: "Budget" }).first().click();
+
 	// 30 for two: the payer is owed 15, the newcomer owes 15.
 	await expectBalance(other, first.name, "30,00", "15,00");
 	await expectBalance(other, second.name, "0,00", "-15,00");
