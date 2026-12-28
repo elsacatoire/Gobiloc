@@ -231,7 +231,7 @@ The import alias `@/` points to `client/`.
 |---|---|
 | `client/app/` | Pages (Next.js App Router). One folder per URL, each with a `page.tsx` |
 | `client/app/layout.tsx` | The layout around every page: authentication provider, header, navigation |
-| `client/app/components/ui/` | shadcn/ui components. Generated: Biome ignores them |
+| `client/app/components/ui/` | shadcn/ui components, added with `npx shadcn@latest add <name>` from `client/` (`client/components.json`). Biome ignores them; `.claude/rules/frontend.md` says what may be changed there |
 | `client/app/components/customsComponents/` | The components of the app, grouped by `auth`, `design`, `flatmates`, `home`, `layout`, `links` |
 | `client/app/<page>/components/` | Components used by one page only |
 | `client/app/enums/` | The checklist categories |
