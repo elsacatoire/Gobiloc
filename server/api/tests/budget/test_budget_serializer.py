@@ -1,17 +1,16 @@
 from django.test import TestCase
 
-from api.models import Budget, FlatShare
+from api.models import Budget
 from api.serializers.budget_serializer import BudgetSerializer
+from api.tests.helpers import make_budget, make_flat
 
 
 class BudgetSerializerTest(TestCase):
     def setUp(self):
         # Create a test FlatShare object
-        self.flat_share = FlatShare.objects.create(name="Test FlatShare")
+        self.flat_share = make_flat("Test FlatShare")
         # Create a test Budget object
-        self.budget = Budget.objects.create(
-            name="Test Budget", flat_share=self.flat_share
-        )
+        self.budget = make_budget(self.flat_share, "Test Budget")
 
     def test_budget_serializer_valid_data(self):
         """Test that the serializer validates with valid data."""
@@ -58,7 +57,7 @@ class BudgetSerializerTest(TestCase):
 
     def test_budget_serializer_ignores_flat_share_from_the_body(self):
         """The flat comes from the URL: a flat_share sent in the body is not read."""
-        other_flat = FlatShare.objects.create(name="Other FlatShare")
+        other_flat = make_flat("Other FlatShare")
         data = {"name": "Test Budget", "flat_share": other_flat.id}
         serializer = BudgetSerializer(data=data)
         self.assertTrue(serializer.is_valid())

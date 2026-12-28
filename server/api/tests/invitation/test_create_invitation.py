@@ -1,21 +1,16 @@
-from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
-from api.models import FlatShare, Invitation
+from api.models import Invitation
+from api.tests.helpers import make_flat, make_user
 
 
 class CreateInvitationIntegrationTest(APITestCase):
     @classmethod
     def setUpTestData(cls):
-        User = get_user_model()
-        cls.user = User.objects.create_user(
-            username="testuser", email="testuser@test.com", password="testpassword"
-        )
-        cls.flat = FlatShare.objects.create(name="Test Flat")
-        cls.user.flat_share = cls.flat
-        cls.user.save()
+        cls.flat = make_flat("Test Flat")
+        cls.user = make_user("testuser", cls.flat)
 
         cls.create_invite_url = reverse(
             "create-invite-list", kwargs={"flat_pk": cls.flat.pk}
@@ -39,9 +34,7 @@ class CreateInvitationIntegrationTest(APITestCase):
         self.assertTrue(Invitation.objects.filter(code=response.data["code"]).exists())
 
     def test_error_no_flat_share(self):
-        user2 = get_user_model().objects.create_user(
-            username="userNoFlat", email="userNoFlat@test.com", password="password"
-        )
+        user2 = make_user("userNoFlat")
         self.client.force_authenticate(user=user2)
         response = self.client.post(self.create_invite_url, {}, format="json")
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

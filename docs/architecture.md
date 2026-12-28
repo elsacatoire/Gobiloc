@@ -363,8 +363,9 @@ The serializers close the other door, the request body:
 - The payer of an expense (`user`) may come from the body, and `ExpenseSerializer` checks
   that this user is a member of the flat of the URL. Left out, it is the logged-in user.
 
-The tests for this rule are in `server/api/tests/views/test_flat_isolation.py` and
-`test_expense_and_task_rules.py`. `make -C server probe` replays, on every route under
+The tests for this rule are in `server/api/tests/flat_share/test_flat_isolation.py`,
+`server/api/tests/budget/test_expense_rules.py` and `server/api/tests/todo/test_task_rules.py`.
+`make -C server probe` replays, on every route under
 `/flat/<id>/`, each method as a member of another flat, and lists any route that answers.
 
 ### Why a permission class

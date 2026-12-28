@@ -2,7 +2,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import Budget, FlatShare, User
+from api.tests.helpers import make_budget, make_flat, make_user
 
 
 class BudgetViewSetTest(APITestCase):
@@ -10,15 +10,8 @@ class BudgetViewSetTest(APITestCase):
 
     def setUp(self):
         """Set up test data for the tests."""
-        # Create a test user
-        self.user = User.objects.create_user(
-            username="testuser", email="testuser@test.com", password="testpassword"
-        )
-
-        # Create flat share and associate with user
-        self.flat_share = FlatShare.objects.create(name="Test FlatShare")
-        self.user.flat_share = self.flat_share
-        self.user.save()
+        self.flat_share = make_flat("Test FlatShare")
+        self.user = make_user("testuser", self.flat_share)
 
         # URL for the BudgetViewSet with flat_id
         self.url = reverse("flat-budget-list", kwargs={"flat_pk": self.flat_share.id})
@@ -26,7 +19,7 @@ class BudgetViewSetTest(APITestCase):
     def test_get_queryset_success(self):
         """Test that the queryset returns budgets associated with the flat share."""
         self.client.force_authenticate(user=self.user)  # Authenticate the user
-        Budget.objects.create(name="Monthly Budget", flat_share=self.flat_share)
+        make_budget(self.flat_share, "Monthly Budget")
 
         response = self.client.get(self.url)
 
@@ -47,12 +40,7 @@ class BudgetViewSetTest(APITestCase):
 
     def test_get_queryset_permission_denied(self):
         """Test that permission denied is raised when the user does not have access to the flat."""
-        another_user = User.objects.create_user(
-            username="anotheruser", password="anotherpassword"
-        )
-        another_flat_share = FlatShare.objects.create(name="Another FlatShare")
-        another_user.flat_share = another_flat_share
-        another_user.save()
+        another_user = make_user("anotheruser", make_flat("Another FlatShare"))
 
         self.client.force_authenticate(user=another_user)  # Authenticate another user
 
