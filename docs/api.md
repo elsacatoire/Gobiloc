@@ -9,6 +9,7 @@ The routes of the Django REST API, checked against `server/gobiloc/urls.py`, the
 - [Authentication](#authentication)
 - [Rate limits](#rate-limits)
 - [Users](#users)
+- [Profile suggestions](#profile-suggestions)
 - [Flats](#flats)
 - [Invitations](#invitations)
 - [Checklists (todo)](#checklists-todo)
@@ -85,6 +86,7 @@ Kinds of error (`code`):
 | `not_acceptable` | 406 | The `Accept` header asks for a format the API does not have |
 | `unsupported_media_type` | 415 | The body is not JSON (nor a form) |
 | `throttled` | 429 | Rate limit reached, on the [limited routes](#rate-limits). Comes with a `Retry-After` header |
+| `suggestion_limit_reached` | 429 | The user has sent too many [profile suggestions](#profile-suggestions). Comes with a `Retry-After` header |
 | `server_error` | 500 | A bug of the server |
 
 `not_found` for a path that matches no route and `server_error` are answered by Django, not by
@@ -155,6 +157,7 @@ All paths are relative to `/api/v1/`.
 | POST | `flat/{id}/leave/` | Leave the flat | Yes |
 | POST | `flat/{flat_id}/create-invite/` | Create an invitation code | Yes |
 | POST | `accept-invite/` | Join a flat with a code | Yes |
+| POST | `profile-suggestion/` | Suggest a value for a list of the profile | Yes |
 | GET, POST | `flat/{flat_id}/todo/` | List, create checklists | Yes |
 | GET, PUT, PATCH, DELETE | `flat/{flat_id}/todo/{id}/` | One checklist | Yes |
 | GET, POST | `flat/{flat_id}/todo/{todo_id}/task/` | List, create tasks | Yes |
@@ -258,7 +261,8 @@ client calls this route when the user logs out, then deletes its stored tokens.
 
 ## Rate limits
 
-Five limits protect the routes that accept guesses. They are declared in
+Five limits protect the routes that accept guesses, and one the suggestion box of the
+profile. They are declared in
 `server/api/throttles.py`; the rates are `THROTTLE_RATES` in `server/gobiloc/settings.py`.
 
 | Route | Counted per | Default | Environment variable |
@@ -268,11 +272,12 @@ Five limits protect the routes that accept guesses. They are declared in
 | `POST user/` | Client address | 10 per hour | `THROTTLE_REGISTER_IP` |
 | `POST accept-invite/` | Client address | 20 per hour | `THROTTLE_ACCEPT_INVITE_IP` |
 | `POST accept-invite/` | Logged-in user | 10 per hour | `THROTTLE_ACCEPT_INVITE_USER` |
+| `POST profile-suggestion/` | Logged-in user | 5 per day | `THROTTLE_PROFILE_SUGGESTION_USER` |
 
 Every request to the route counts, successful or not.
 
 Over a limit, the response is 429 with a `Retry-After` header (seconds to wait) and the code
-`throttled`.
+`throttled` (`suggestion_limit_reached` on `POST profile-suggestion/`).
 
 A rate is written `<number>/<sec|min|hour|day>`, for example `20/min`. The other routes,
 refresh and logout included, have no limit.
@@ -457,6 +462,40 @@ Errors, all 400:
 | New password rejected | `new_password:` one or more of the password codes listed under registration |
 
 Tokens issued before the change stay valid.
+
+## Profile suggestions
+
+Viewset: `ProfileSuggestionViewSet` (`server/api/views/profile_suggestion_view.py`).
+Serializer: `ProfileSuggestionSerializer`. Design:
+[design/profile-suggestions.md](design/profile-suggestions.md).
+
+### POST /api/v1/profile-suggestion/
+
+Send a suggestion for one of the lists of the profile: a diet or a food allergen to add, a
+gender or pronouns to suggest. Any logged-in user, with or without a flat.
+
+The suggestion is a note for the maintainers, who read it in the Django admin
+(`/admin/api/profilesuggestion/`). It changes no list and no profile, it is saved without its
+author, and no route gives it back: there is no `GET`, `PUT`, `PATCH` or `DELETE`.
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `kind` | `"diet"`, `"allergen"`, `"gender"` or `"pronouns"` | Yes |
+| `text` | string | Yes. One line, 100 characters at most; spaces around it are removed |
+| `language` | `"fr"` or `"en"` | No. The language of the interface the suggestion was written in |
+
+Response, 201: `kind`, `text` and `language` as saved.
+
+Errors:
+
+| Case | Status | Code |
+|---|---|---|
+| A field is missing, empty or not in its list | 400 | `validation_error`, with `kind: required`, `text: blank`, `kind: invalid_choice`, `language: invalid_choice` |
+| `text` is longer than 100 characters | 400 | `validation_error`, with `text: max_length` |
+| `text` holds a line break or another control character | 400 | `validation_error`, with `text: invalid` |
+| More than 5 requests in a day by one user | 429 | `suggestion_limit_reached`. See [Rate limits](#rate-limits) |
 
 ## Flats
 

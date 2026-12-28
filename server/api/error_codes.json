@@ -33,6 +33,7 @@
   "permission_denied",
   "required",
   "server_error",
+  "suggestion_limit_reached",
   "throttled",
   "token_not_valid",
   "unique",

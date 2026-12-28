@@ -28,6 +28,7 @@ export const apiErrorKeys = {
 	not_acceptable: "unknown",
 	unsupported_media_type: "unknown",
 	throttled: "tooManyAttempts",
+	suggestion_limit_reached: "suggestionLimitReached",
 	server_error: "serverError",
 	// Reasons of a validation error (errors[].code).
 	required: "fieldRequired",
