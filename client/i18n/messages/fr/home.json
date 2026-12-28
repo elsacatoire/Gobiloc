@@ -9,7 +9,33 @@
 		"currencyLabel": "Devise du budget",
 		"currencyOption": "{code} – {name}",
 		"currencyWarning": "Tu pourras changer la devise tant que le budget n’a aucune dépense. Après la première dépense, elle ne pourra plus être modifiée.",
+		"flatmatesLegend": "Tes colocataires (facultatif)",
+		"flatmatesHint": "Une ligne par personne à inviter. Gobiloc prépare une invitation pour chacune, que tu lui envoies ensuite. Le nom sert seulement à t’y retrouver.",
+		"flatmateLabel": "Prénom ou pseudo de la personne {number}",
+		"flatmatePlaceholder": "Prénom ou pseudo",
+		"flatmateRemoveLabel": "Supprimer la ligne {number}",
+		"flatmateAdd": "Ajouter une personne",
+		"submitting": "Création…",
 		"submit": "Créer la colocation"
+	},
+	"setupResult": {
+		"title": "La colocation «\u00a0{name}\u00a0» est créée",
+		"noInvitation": "Pour inviter tes colocataires, utilise «\u00a0Inviter à rejoindre\u00a0» sur cette page.",
+		"howTo": "Envoie à chaque personne son lien d’invitation. Elle crée son compte ou se connecte, puis accepte de rejoindre la colocation.",
+		"warning": "Un lien est valable 7 jours, et toute personne qui l’a peut rejoindre la colocation\u00a0: envoie-le seulement à tes colocataires.",
+		"someFailed": "La colocation est créée, mais {count, plural, one {# invitation n’a} other {# invitations n’ont}} pas pu l’être.",
+		"linkLabel": "Lien d’invitation pour {name}",
+		"copy": "Copier le lien",
+		"copyLabel": "Copier le lien d’invitation pour {name}",
+		"copied": "Copié\u00a0!",
+		"code": "Code d’invitation\u00a0: <value>{code}</value>",
+		"failed": "L’invitation pour {name} n’a pas pu être créée.",
+		"retry": "Réessayer",
+		"retryLabel": "Créer de nouveau l’invitation pour {name}",
+		"retrying": "Création…",
+		"copyFailed": "La copie a échoué\u00a0: sélectionne le lien pour le copier.",
+		"shownOnce": "Copie ces liens avant de fermer\u00a0: ils ne seront plus affichés ensuite.",
+		"close": "Fermer"
 	},
 	"manageFlat": {
 		"title": "Gérer la colocation"
@@ -33,9 +59,19 @@
 	"joinFlat": {
 		"title": "Rejoindre une colocation",
 		"hint": "Pour rejoindre une colocation, utilise un code d’invitation.",
+		"fromLink": "Le code de ton invitation est déjà saisi. Il te reste à rejoindre la colocation.",
 		"codeLabel": "Code d’invitation",
 		"codePlaceholder": "Code d’invitation",
 		"submit": "Rejoindre la colocation",
 		"inProgress": "Chargement…"
+	},
+	"joinLink": {
+		"title": "Invitation à rejoindre une colocation",
+		"anonymous": "Tu as reçu une invitation à rejoindre une colocation sur Gobiloc. Crée un compte ou connecte-toi\u00a0: tu pourras ensuite l’accepter.",
+		"register": "Créer un compte",
+		"login": "Se connecter",
+		"alreadyInFlat": "Tu fais déjà partie d’une colocation. Pour en rejoindre une autre, quitte d’abord la tienne depuis ton profil.",
+		"home": "Aller à la page d’accueil",
+		"invalid": "Ce lien d’invitation est incomplet. Demande un nouveau lien à la personne qui te l’a envoyé."
 	}
 }

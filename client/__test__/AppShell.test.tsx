@@ -37,6 +37,7 @@ describe("AppShell", () => {
 		expect(mobileTitle("/profile")).toBe("Profil");
 		expect(mobileTitle("/list/12")).toBe("Listes");
 		expect(mobileTitle("/expense")).toBe("Budget");
+		expect(mobileTitle("/documents")).toBe("Documents");
 	});
 
 	it("names the page of a flatmate", () => {
