@@ -1,6 +1,13 @@
 # Gobiloc upgrade plan
 
-Follow-up to the audit ([AUDIT.md](AUDIT.md), commit `0b7b61a`). The references `S1`, `C3`… point to its findings.
+> **Closed on 27/12/2026.** A dated record: 31 of the 33 tickets are done (issues #81 to #113,
+> closed). Open: [#110](https://github.com/elsacatoire/Gobiloc/issues/110) (T30, Docker setup)
+> and [#111](https://github.com/elsacatoire/Gobiloc/issues/111) (T31, production images and
+> host). The checkboxes below were not ticked as the work went: the state of each ticket is
+> the state of its issue. `AUDIT.md` and `PLAN.md` in the text are the former names of the
+> audit and of this page.
+
+Follow-up to the audit ([2026-12-security-and-upgrade.md](2026-12-security-and-upgrade.md), commit `0b7b61a`). The references `S1`, `C3`… point to its findings.
 
 - **33 tickets, 7 phases.** One ticket = one PR, in order: each ticket assumes the previous ones are merged, unless marked "independent".
 - **Titles in English**, ready to become GitHub issues; the rest was written in French for review, and is translated here.

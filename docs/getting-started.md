@@ -121,60 +121,28 @@ from the client yet. Use the admin site, or the API, for these:
 The client reads the flat id from the token at login. After you change the flat of a user in
 the admin, log out and log in again.
 
-The client has other known bugs that you may meet while trying it. They are listed in the
-[audit](audit/AUDIT.md).
-
 ## Commands
 
-### From the root (`Makefile`)
+Three entry points, from the root:
 
 | Command | What it does |
 |---|---|
-| `make help` | Lists the targets |
-| `make install` | Installs the backend and client dependencies |
 | `make dev` | Database, migrations, then the API on port 8000 and the client on port 3000 |
-| `make db` | Starts the database only, unless one is already listening |
 | `make check` | Every check CI runs: backend first, then client |
-| `make check-server` | Backend checks only |
-| `make check-client` | Client checks only |
+| `make help` | Lists the targets of the root `Makefile` |
 
-### Backend (`server/Makefile`)
+The full lists are not copied here: each tool prints its own.
 
-Run them as `make -C server <target>`, or as `make <target>` from `server/`.
+- **Root** (`Makefile`): `make help`.
+- **Backend** (`server/Makefile`): `make -C server help`. Run a target as
+  `make -C server <target>`, or as `make <target>` from `server/`. `make check-server` runs
+  its `check` target.
+- **Client** (`client/package.json`, `scripts`): run a script as
+  `npm --prefix client run <script>`, or as `npm run <script>` from `client/`.
+  `make check-client` runs its `check` script.
 
-| Target | What it does |
-|---|---|
-| `help` | Lists the targets |
-| `install` | Creates `.venv` and installs the requirements |
-| `lint` | Ruff: lint and check the format |
-| `format` | Ruff: apply safe fixes and format |
-| `wait-db` | Waits until the database of `.env` accepts connections (30 seconds at most) |
-| `migrate` | Applies the migrations |
-| `migrations-check` | Fails when a model change has no migration |
-| `test` | Runs the test suite. Needs the database of `.env` |
-| `run` | Starts the development server on <http://localhost:8000> |
-| `seed` | Creates the demo data: 2 flats, 3 accounts. Needs `DEMO_PASSWORD` |
-| `probe` | Access check: lists the `/flat/<id>/` routes a member of another flat can use. Rolled back, writes nothing. Not part of `check` |
-| `check` | `lint`, `migrations-check` and `test` |
-
-Other Django commands go through the virtual environment, for example
-`server/.venv/bin/python server/manage.py makemigrations`.
-
-### Client (`client/package.json`)
-
-Run them as `npm --prefix client run <script>`, or as `npm run <script>` from `client/`.
-
-| Script | What it does |
-|---|---|
-| `dev` | Next.js development server on <http://localhost:3000> |
-| `build` | Production build |
-| `start` | Serves the production build |
-| `typecheck` | TypeScript, without output files |
-| `lint` | ESLint (`eslint .`, config in `eslint.config.mjs`) |
-| `format` | Biome: fix and format |
-| `format:check` | Biome: check only, as CI does |
-| `test` | Jest |
-| `check` | `typecheck`, `lint`, `format:check`, `test` and `build`, in that order |
+The backend tests need the database of `server/.env`. Other Django commands go through the
+virtual environment, for example `server/.venv/bin/python server/manage.py makemigrations`.
 
 ## Pre-commit
 
@@ -191,37 +159,47 @@ the client: run `npm --prefix client run format` before you commit.
 
 ## Where things are
 
+This is the one detailed map of the repository: `README.md` and `CLAUDE.md` link here. When a
+folder or a file of this list moves, change it here.
+
 ### Root
 
 | Path | Content |
 |---|---|
 | `client/` | The Next.js 16 client |
 | `server/` | The Django project |
-| `docs/` | This documentation |
-| `compose.yaml`, `compose.db-port.yaml` | The Docker development stack. See [deployment.md](deployment.md#docker) |
-| `api-test/` | A Postman collection |
-| `.github/workflows/ci.yml` | The checks run on each pull request |
+| `e2e/` | The end-to-end smoke test (Playwright): `make e2e`, against a running app. See [its README](../e2e/README.md) |
+| `docs/` | This documentation. [Its index](README.md) lists the pages |
+| `Makefile` | The entry points: `make help` |
+| `compose.yaml`, `compose.db-port.yaml`, `.env.example` | The Docker development stack and its optional variables. See [deployment.md](deployment.md#docker) |
+| `docker/`, `client/compose.yaml`, `server/compose.yaml` | Older Docker files that the root `compose.yaml` does not use. Whether they stay is [issue #110](https://github.com/elsacatoire/Gobiloc/issues/110) |
+| `.github/workflows/ci.yml`, `.github/dependabot.yml` | The checks run on each pull request, and the dependency updates. See [deployment.md](deployment.md#ci) |
+| `CLAUDE.md`, `.claude/` | Instructions for Claude Code: rules (`rules/`), lessons (`rules/lessons/`), skills (`skills/`) |
 
 ### Backend: `server/`
 
 | Path | Content |
 |---|---|
+| `server/Makefile` | The backend targets: `make -C server help` |
 | `server/gobiloc/settings.py` | Django settings. Reads `server/.env` |
 | `server/gobiloc/test_runner.py` | Test runner that turns the rate limits off during tests |
-| `server/gobiloc/urls.py` | All the routes of the API |
-| `server/api/models/` | One file per model. See [architecture.md](architecture.md#data-model) |
-| `server/api/serializers/` | One file per serializer: the JSON shape of each resource |
-| `server/api/views/` | One file per viewset: the behaviour of each route |
+| `server/gobiloc/urls.py` | All the routes of the API, under `api/v1/` |
+| `server/api/models/` | One file per model (`<name>_model.py`), re-exported by `__init__.py`. See [architecture.md](architecture.md#data-model) |
+| `server/api/serializers/` | One file per serializer (`<name>_serializer.py`): the JSON shape of each resource |
+| `server/api/views/` | One file per viewset (`<name>_view.py`): the behaviour of each route |
 | `server/api/permissions.py` | `IsFlatMember`, the membership check of every route under `/flat/<id>/` |
 | `server/api/throttles.py` | The rate limits of login, registration and invitation acceptance |
+| `server/api/errors.py`, `server/api/error_codes.json` | The error codes of the API (`ErrorCode`), the handler that gives every error one shape, and the list of the codes that the client tests read, written by `make -C server error-codes`. See [api.md](api.md#errors) |
+| `server/api/currencies.py` | The currencies a budget can be in (`CURRENCIES`). The client has the same list in `client/utils/currency.ts` |
 | `server/api/mixins/` | Shared view code. Today: the refusal of an empty `PATCH` |
-| `server/api/management/commands/` | `seed_demo` (demo data) and `access_probe` (access check) |
+| `server/api/management/commands/` | `seed_demo` (demo data), `access_probe` (access check) and `export_error_codes` (writes `error_codes.json`). `debug_guard.py`, one folder up, makes the first two refuse to run when `DEBUG` is off |
 | `server/api/migrations/` | Database migrations, generated by Django |
-| `server/api/tests/` | Tests, grouped by subject (`authentication/`, `flat_share/`, `invitation/`, `management/`, `todo/`, `models/`, `serializers/`, `views/`) |
+| `server/api/tests/` | Tests, one folder per subject (`authentication/`, `flat_share/`, `invitation/`, `management/`, `models/`, `profile/`, `serializers/`, `todo/`, `views/`), `test_*.py` files, and `helpers.py` |
 | `server/api/admin.py` | The models shown in the admin site |
 | `server/scripts/wait_for_db.py` | Used by `make dev` to probe and wait for the database |
 | `server/pyproject.toml` | Ruff configuration |
 | `server/requirements.txt`, `server/requirements-dev.txt` | Runtime packages, and development tools on top |
+| `server/Dockerfile` | The `dev` and `production` images. See [deployment.md](deployment.md#dockerfiles) |
 
 ### Client: `client/`
 
@@ -229,21 +207,28 @@ The import alias `@/` points to `client/`.
 
 | Path | Content |
 |---|---|
+| `client/package.json` | The client scripts (`scripts`) and packages |
 | `client/app/` | Pages (Next.js App Router). One folder per URL, each with a `page.tsx` |
-| `client/app/layout.tsx` | The layout around every page: authentication provider, header, navigation |
+| `client/app/layout.tsx` | The layout around every page: texts provider, authentication provider, header and navigation (`AppShell`) |
 | `client/app/components/ui/` | shadcn/ui components, added with `npx shadcn@latest add <name>` from `client/` (`client/components.json`). Biome ignores them; `.claude/rules/frontend.md` says what may be changed there |
-| `client/app/components/customsComponents/` | The components of the app, grouped by `auth`, `common` (`ErrorMessage`, `PageStatus`), `design`, `flatmates`, `home`, `layout`, `links`, `settings` |
+| `client/app/components/customsComponents/` | The components of the app, grouped by `auth`, `common` (`ErrorMessage`, `PageStatus`), `design`, `flatmates`, `home`, `layout`, `links`, `settings` (the language and writing-style switches) |
 | `client/app/<page>/components/` | Components used by one page only |
 | `client/app/enums/` | The checklist categories |
-| `client/api/services/` | The API calls, one file per resource (`authService.ts`, `budgetService.ts`, `checklistService.ts`, `flatInviteService.ts`, `flatService.ts`, `taskService.ts`, `userService.ts`) |
+| `client/app/lib/utils.ts` | `cn`, the class-name helper of the shadcn components |
+| `client/api/services/` | The API calls, one file per resource (`authService.ts`, `budgetService.ts`, `checklistService.ts`, `documentService.ts`, `flatInviteService.ts`, `flatService.ts`, `taskService.ts`, `userService.ts`) |
+| `client/api/request.ts` | `request(call, fallbackKey)`: what every service sends its calls through |
+| `client/api/apiError.ts`, `client/api/handleError.ts` | From an API error code to the key of a message (`apiErrorKeys`), and from anything thrown to that key (`handleError`). See [i18n.md](i18n.md#errors) |
 | `client/utils/api.ts` | The Axios clients: `apiClient` for `/api/v1/`, `apiFlatClient` for the routes of the user's flat |
 | `client/utils/auth/` | The stored session (`session.ts`, the only module that touches `localStorage`), the `useAuth` hook, and `isAuth`, a wrapper that sends logged-out visitors to `/login` |
 | `client/utils/useLoad.ts` | The hook a page loads its data with: `{ data, setData, isLoading, error }` |
-| `client/utils/formatDate.ts` | Date formatting |
+| `client/utils/` (other files) | `currency.ts` (the currencies, `formatAmount`), `formatDate.ts`, `balance.ts` (who owes whom), `avatar.ts`, `registration.ts` (checks of the registration form) |
 | `client/context/AuthContext.tsx` | Login, logout and the current user, shared with every page |
+| `client/i18n/` | Interface texts: `config.ts` (locales, writing styles), `messages/<locale>/<namespace>.json` (catalogs), `I18nProvider.tsx`, `errors.ts` (`AppError`), `preferences.ts` (cookies and the account). See [i18n.md](i18n.md) |
+| `client/scripts/` | Node scripts: `i18n-check.mjs`, run by `npm run i18n:check` (catalogs against each other and against the code) |
 | `client/types/` | TypeScript types of the API resources |
-| `client/__test__/` | Jest tests |
-| `e2e/` | The end-to-end smoke test (Playwright): `make e2e`, against a running app. See [its README](../e2e/README.md) |
+| `client/public/images/` | Pictures served as they are |
+| `client/__test__/` | Jest tests; `fixtures/` holds the builders of the objects they share (`aUser()`, `aFlat()`…), `helpers/` the rendering (`renderWithIntl`) and the mocks of the router and of the session |
+| `client/Dockerfile` | The `dev` and `production` images. See [deployment.md](deployment.md#dockerfiles) |
 
 Pages in `client/app/`:
 
@@ -253,7 +238,8 @@ Pages in `client/app/`:
 | `/login` | `app/login/` | Landing page |
 | `/login/user` | `app/login/user/` | Login form |
 | `/register` | `app/register/` | Registration form |
-| `/profile` | `app/profile/` | Profile |
+| `/profile` | `app/profile/` | The user's own profile |
+| `/flatmate/<id>` | `app/flatmate/[id]/` | The profile of a flatmate |
 | `/list`, `/list/<id>` | `app/list/` | Checklists and their tasks |
 | `/expense` | `app/expense/` | Budget and expenses |
 | `/agenda`, `/messages` | `app/agenda/`, `app/messages/` | Placeholders. See [roadmap.md](roadmap.md) |
