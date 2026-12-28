@@ -903,7 +903,6 @@ Errors, on top of the shared errors of the flat routes:
 - **No Swagger or OpenAPI route.**
 - **No password reset** (a forgotten password cannot be recovered).
 - **No route for categories.** `Category` rows are managed in the admin site.
-- A Postman collection is in `api-test/`. It was not checked against this page.
 
 ## Documents
 
