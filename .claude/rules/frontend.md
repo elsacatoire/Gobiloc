@@ -73,3 +73,7 @@ written by the shadcn CLI, are ours to change within the limits below, and are i
 - Anything else (a wrapper, a layout, a component with project logic) goes in
   `app/components/customsComponents/`.
 - A component nothing imports is removed, with its Radix package.
+
+A generated file cannot read the catalogs. A dialog uses `AppDialogContent`
+(`app/components/customsComponents/common/`) instead of the `DialogContent` of `ui/dialog.tsx`:
+same markup, with the label of the close button taken from `common.dialog.close`.
