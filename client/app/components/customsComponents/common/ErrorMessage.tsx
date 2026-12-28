@@ -19,7 +19,7 @@ const ErrorMessage = ({ error, className }: ErrorMessageProps) => {
 		return null;
 	}
 	return (
-		<p className={cn("text-red-500", className)} role="alert">
+		<p className={cn("text-red-700", className)} role="alert">
 			{tErrors(error)}
 		</p>
 	);
