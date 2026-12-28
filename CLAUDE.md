@@ -30,7 +30,7 @@ for a file, and update it there when something moves. In short:
 - `client/`: pages and components in `app/`, API calls in `api/services/`, interface texts in
   `i18n/`, Jest tests in `__test__/`.
 - `e2e/`: end-to-end smoke test (Playwright), `make e2e`.
-- `docs/`: `docs/README.md` lists the pages (`api.md`, `architecture.md`, `i18n.md`,
+- `docs/`: `docs/README.md` lists the pages (`api.md`, `architecture.md`, `i18n.md`, `theme.md`,
   `deployment.md`, `design/browser-storage.md`…).
 - `.claude/`: rules (`rules/`), lessons (`rules/lessons/`), skills (`skills/`).
 
