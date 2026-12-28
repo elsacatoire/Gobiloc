@@ -1,5 +1,8 @@
-import { acceptFlatInvite } from "@/api/services/flatInviteService";
-import apiClient from "@/utils/api";
+import {
+	acceptFlatInvite,
+	createFlatInvite,
+} from "@/api/services/flatInviteService";
+import apiClient, { apiFlatClient } from "@/utils/api";
 import { AxiosError } from "axios";
 import { apiError } from "./helpers/apiError";
 
@@ -10,6 +13,39 @@ jest.mock("@/utils/api", () => ({
 }));
 
 const post = apiClient.post as jest.Mock;
+const flatPost = apiFlatClient.post as jest.Mock;
+
+beforeEach(() => jest.clearAllMocks());
+
+describe("createFlatInvite", () => {
+	it("asks for a code of the flat of the session", async () => {
+		flatPost.mockResolvedValue({ data: { code: "abc" } });
+
+		await expect(createFlatInvite()).resolves.toEqual({ code: "abc" });
+		expect(flatPost).toHaveBeenCalledWith("/create-invite/");
+		expect(post).not.toHaveBeenCalled();
+	});
+
+	it("asks for a code of a flat the session does not know yet", async () => {
+		post.mockResolvedValue({ data: { code: "abc" } });
+
+		await expect(createFlatInvite(7)).resolves.toEqual({ code: "abc" });
+		expect(post).toHaveBeenCalledWith("/flat/7/create-invite/");
+		expect(flatPost).not.toHaveBeenCalled();
+	});
+
+	it("shows the reason the API gives, else its own message", async () => {
+		post.mockRejectedValueOnce(apiError(403, "not_flat_member"));
+		await expect(createFlatInvite(7)).rejects.toMatchObject({
+			key: "forbidden",
+		});
+
+		post.mockRejectedValueOnce(new Error("Network Error"));
+		await expect(createFlatInvite(7)).rejects.toMatchObject({
+			key: "inviteFailed",
+		});
+	});
+});
 
 describe("acceptFlatInvite", () => {
 	const code = { invitation_code: "abc" };

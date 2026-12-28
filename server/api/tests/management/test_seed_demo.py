@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
-from api.models import Budget, Expense, FlatShare, Task, Todo, User
+from api.models import Budget, Document, Expense, FlatShare, Task, Todo, User
 
 # A value for these tests only: the command never ships a password.
 PASSWORD = "seed-demo-test-value-42"
@@ -31,6 +31,8 @@ class SeedDemoCommandTest(TestCase):
         self.assertEqual(Task.objects.filter(todo__flat_share=flat_a).count(), 3)
         self.assertEqual(Budget.objects.filter(flat_share=flat_a).count(), 1)
         self.assertEqual(Expense.objects.filter(budget__flat_share=flat_a).count(), 3)
+        self.assertEqual(Document.objects.filter(flat_share=flat_a).count(), 4)
+        self.assertFalse(Document.objects.filter(flat_share=flat_b).exists())
         user = User.objects.get(email="alice@demo.gobiloc.test")
         self.assertTrue(user.check_password(PASSWORD))
 
@@ -62,7 +64,7 @@ class SeedDemoCommandTest(TestCase):
     def test_running_twice_creates_nothing_more(self):
         # Given
         self.seed(password=PASSWORD)
-        models = (FlatShare, User, Todo, Task, Budget, Expense)
+        models = (FlatShare, User, Todo, Task, Budget, Expense, Document)
         before = [model.objects.count() for model in models]
 
         # When
