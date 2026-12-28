@@ -105,7 +105,7 @@ This is where a better solution for privacy and security exists.
 | Refresh token in an `HttpOnly`, `Secure`, `SameSite` cookie set by the API, limited to the refresh route; access token kept in memory only | The cookie goes to the refresh and logout routes only | The script cannot read the refresh token. It can still call the API while the page is open, but it cannot take the session away | The refresh and logout routes need a protection (`SameSite`, an origin check) | A change on both sides; the API and the client must be on the same site (`gobiloc.example.org` and `api.gobiloc.example.org`) |
 | `sessionStorage` | The same as today | The same as today | None | The user logs in again in each tab and after each restart of the browser |
 
-The audit already lists this (C9, `docs/audit/AUDIT.md`), and the lifetimes were shortened
+The audit already lists this (C9, `docs/audit/2026-12-security-and-upgrade.md`), and the lifetimes were shortened
 since. No injection hole is known: the code has no `dangerouslySetInnerHTML`, and React
 escapes what it shows. The move to an `HttpOnly` cookie is still the standard answer and the
 one real improvement this evaluation found. It is not in this pull request: it changes the
