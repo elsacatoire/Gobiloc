@@ -23,6 +23,40 @@ type TaskTableProps = {
 	selectedTasks: number[];
 };
 
+// A component of its own: when a task changes, only its row is rendered again.
+const TaskRow = ({
+	task,
+	onCheckBoxChange,
+	onDeleteTask,
+}: { task: TaskType } & Pick<
+	TaskTableProps,
+	"onCheckBoxChange" | "onDeleteTask"
+>) => {
+	const t = useTranslations("lists");
+	return (
+		<TableRow>
+			<TableCell className="font-medium">
+				<Checkbox
+					aria-label={task.content}
+					checked={task.done}
+					onCheckedChange={() => onCheckBoxChange(task.id, task.done)}
+				/>
+			</TableCell>
+			<TableCell className="text-left">{task.content}</TableCell>
+			<TableCell className="text-right">
+				<Button
+					variant="ghost"
+					size="icon"
+					aria-label={t("tasks.deleteLabel", { content: task.content })}
+					onClick={() => onDeleteTask(task.id)}
+				>
+					<Trash2 color="darkred" className="h-5 w-5" />
+				</Button>
+			</TableCell>
+		</TableRow>
+	);
+};
+
 const TaskTable: React.FC<TaskTableProps> = ({
 	tasks,
 	onCheckBoxChange,
@@ -48,26 +82,12 @@ const TaskTable: React.FC<TaskTableProps> = ({
 				</TableHeader>
 				<TableBody className="overflow-auto">
 					{tasks.map((task) => (
-						<TableRow key={task.id}>
-							<TableCell className="font-medium">
-								<Checkbox
-									aria-label={task.content}
-									checked={task.done}
-									onCheckedChange={() => onCheckBoxChange(task.id, task.done)}
-								/>
-							</TableCell>
-							<TableCell className="text-left">{task.content}</TableCell>
-							<TableCell className="text-right">
-								<Button
-									variant="ghost"
-									size="icon"
-									aria-label={t("tasks.deleteLabel", { content: task.content })}
-									onClick={() => onDeleteTask(task.id)}
-								>
-									<Trash2 color="darkred" className="h-5 w-5" />
-								</Button>
-							</TableCell>
-						</TableRow>
+						<TaskRow
+							key={task.id}
+							task={task}
+							onCheckBoxChange={onCheckBoxChange}
+							onDeleteTask={onDeleteTask}
+						/>
 					))}
 				</TableBody>
 			</Table>

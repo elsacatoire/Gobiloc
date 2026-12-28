@@ -54,7 +54,8 @@ const ProfileItemsFields: React.FC<ProfileItemsFieldsProps> = ({
 
 	// The controls shared by the items: hide it, and what that means.
 	const itemControls = (item: ProfileItem) => {
-		const hidden = value[`${item}_hidden`];
+		const hiddenField = `${item}_hidden` as const;
+		const hidden = value[hiddenField];
 		return (
 			<>
 				<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -64,7 +65,7 @@ const ProfileItemsFields: React.FC<ProfileItemsFieldsProps> = ({
 							checked={hidden}
 							aria-describedby={`${id}-${item}-visibility`}
 							onCheckedChange={(checked) =>
-								onChange({ [`${item}_hidden`]: checked === true })
+								onChange({ [hiddenField]: checked === true })
 							}
 						/>
 						<Label htmlFor={`${id}-${item}-hidden`}>{t("hide")}</Label>

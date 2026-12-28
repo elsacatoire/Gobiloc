@@ -7,7 +7,7 @@ import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import type { ErrorKey } from "@/i18n/errors";
-import type { DocumentType } from "@/types/DocumentType";
+import type { DocumentDTO, DocumentType } from "@/types/DocumentType";
 import {
 	DOCUMENT_URL_MAX_LENGTH,
 	type DocumentCategory,
@@ -60,14 +60,12 @@ const DocumentForm: React.FC<DocumentFormProps> = ({
 			setError("urlNotHttps");
 			return;
 		}
+		const save = (body: DocumentDTO) =>
+			document ? updateDocument(document.id, body) : createDocument(body);
 		setError(null);
 		setSaving(true);
 		try {
-			onSaved(
-				document
-					? await updateDocument(document.id, values)
-					: await createDocument(values),
-			);
+			onSaved(await save(values));
 		} catch (error) {
 			// The fields are kept, so the user can try again.
 			setError(handleError(error));
