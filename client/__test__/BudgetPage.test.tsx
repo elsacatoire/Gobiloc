@@ -4,6 +4,7 @@ import {
 	deleteBudget,
 	deleteExpense,
 	fetchFlatBudgets,
+	renameBudget,
 } from "@/api/services/budgetService";
 import { fetchFlatshare } from "@/api/services/flatService";
 import ExpensePage from "@/app/expense/page";
@@ -35,6 +36,7 @@ jest.mock("@/api/services/budgetService", () => ({
 	deleteBudget: jest.fn(),
 	createExpense: jest.fn(),
 	deleteExpense: jest.fn(),
+	renameBudget: jest.fn(),
 	updateBudgetCurrency: jest.fn(),
 }));
 
@@ -228,6 +230,25 @@ describe("the budget page", () => {
 		expect(
 			screen.getByRole("button", { name: "Supprimer ce budget" }),
 		).toBeVisible();
+	});
+
+	it("renames the budget that is shown", async () => {
+		(renameBudget as jest.Mock).mockResolvedValue({ ...trip, name: "Suède" });
+		renderWithIntl(<ExpensePage />);
+		fireEvent.change(await picker(), { target: { value: "2" } });
+
+		fireEvent.click(screen.getByRole("button", { name: "Renommer ce budget" }));
+		fireEvent.change(screen.getByLabelText("Nom du budget"), {
+			target: { value: "Suède" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+		expect(
+			await screen.findByRole("option", { name: "Suède (SEK)" }),
+		).toBeInTheDocument();
+		expect(renameBudget).toHaveBeenCalledWith(2, "Suède");
+		// Its expenses are still there.
+		expect(screen.getAllByText("Expense 21").length).toBeGreaterThan(0);
 	});
 
 	it("deletes an empty additional budget and goes back to the main one", async () => {

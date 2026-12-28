@@ -20,6 +20,15 @@
 		"name": "Colocation\u00a0: {name}",
 		"description": "Quelques mots\u00a0: {description}"
 	},
+	"editFlat": {
+		"open": "Modifier la colocation",
+		"title": "Modifier la colocation",
+		"nameLabel": "Nom de la colocation",
+		"descriptionLabel": "Description (facultatif)",
+		"hint": "Le changement est visible par toute la colocation.",
+		"save": "Enregistrer",
+		"saving": "Enregistrement…"
+	},
 	"edit": {
 		"open": "Modifier le profil",
 		"title": "Modifier le profil",

@@ -4,6 +4,8 @@
 		"label": "Budget affiché",
 		"option": "{isMain, select, true {{name} ({currency}) – budget principal} other {{name} ({currency})}}",
 		"create": "Créer un budget",
+		"rename": "Renommer ce budget",
+		"nameLabel": "Nom du budget",
 		"delete": "Supprimer ce budget",
 		"deleteConfirm": "Supprimer le budget «\u00a0{name}\u00a0»\u00a0? Cette action est définitive.",
 		"mainHint": "Le budget principal ne peut pas être supprimé.",

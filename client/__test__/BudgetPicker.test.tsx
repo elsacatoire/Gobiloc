@@ -47,6 +47,7 @@ const renderPicker = (selected: BudgetType, locale: "fr" | "en" = "fr") =>
 			selected={selected}
 			onSelect={onSelect}
 			onCreated={onCreated}
+			onRenamed={jest.fn()}
 			onDeleted={onDeleted}
 		/>,
 		{ locale },

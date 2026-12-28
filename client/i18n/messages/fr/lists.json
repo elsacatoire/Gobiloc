@@ -29,14 +29,14 @@
 		"taskHeader": "Tâche",
 		"actionHeader": "Action",
 		"deleteLabel": "Supprimer la tâche {content}",
+		"editLabel": "Modifier la tâche {content}",
+		"editField": "Texte de la tâche",
 		"deleteSelected": "Sélection",
 		"deleteAll": "Tout",
 		"deleteAllConfirm": "Supprimer toutes les tâches de cette liste\u00a0?"
 	},
 	"header": {
 		"nameLabel": "Nom de la liste",
-		"saveLabel": "Enregistrer le nom",
-		"cancelLabel": "Annuler",
 		"renameLabel": "Renommer la liste",
 		"category": "Catégorie\u00a0: {category}"
 	},

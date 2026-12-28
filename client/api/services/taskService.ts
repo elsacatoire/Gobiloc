@@ -2,7 +2,7 @@ import { request } from "@/api/request";
 import type { TaskChanges, TaskType } from "@/types/TaskType";
 import { apiFlatClient } from "@/utils/api";
 
-export const checkTask = (
+export const updateTask = (
 	idChecklist: number,
 	idTask: number,
 	updatedData: TaskChanges,

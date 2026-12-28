@@ -1,8 +1,9 @@
 "use client";
 
 import { handleError } from "@/api/handleError";
-import { deleteBudget } from "@/api/services/budgetService";
+import { deleteBudget, renameBudget } from "@/api/services/budgetService";
 import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import InlineEdit from "@/app/components/customsComponents/common/InlineEdit";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ErrorKey } from "@/i18n/errors";
@@ -19,22 +20,25 @@ type BudgetPickerProps = {
 	selected: BudgetType;
 	onSelect: (budgetId: number) => void;
 	onCreated: (budget: BudgetType) => void;
+	onRenamed: (budget: BudgetType) => void;
 	onDeleted: (budgetId: number) => void;
 };
 
-// Which budget of the flat the page shows, with the ways to open an
-// additional budget and to delete one. The main budget is never deleted, and
+// Which budget of the flat the page shows, with the ways to rename it, to open
+// an additional budget and to delete one. The main budget is never deleted, and
 // a budget that has expenses neither (the API refuses both).
 const BudgetPicker: React.FC<BudgetPickerProps> = ({
 	budgets,
 	selected,
 	onSelect,
 	onCreated,
+	onRenamed,
 	onDeleted,
 }) => {
 	const t = useTranslations("budget.picker");
 	const id = useId();
 	const [isCreating, setCreating] = useState(false);
+	const [isRenaming, setRenaming] = useState(false);
 	const [isDeleting, setDeleting] = useState(false);
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const expenseCount = selected.expenses.length;
@@ -48,6 +52,7 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 
 	const select = (budgetId: number) => {
 		setError(null);
+		setRenaming(false);
 		onSelect(budgetId);
 	};
 
@@ -102,7 +107,28 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 						{hint}
 					</p>
 				)}
+				{isRenaming && (
+					<InlineEdit
+						key={selected.id}
+						label={t("nameLabel")}
+						value={selected.name}
+						maxLength={100}
+						onSave={async (name) =>
+							onRenamed(await renameBudget(selected.id, name))
+						}
+						onClose={() => setRenaming(false)}
+					/>
+				)}
 				<div className="flex flex-wrap gap-2">
+					{!isRenaming && (
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() => setRenaming(true)}
+						>
+							{t("rename")}
+						</Button>
+					)}
 					{!isCreating && (
 						<Button
 							type="button"

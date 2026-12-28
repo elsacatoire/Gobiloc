@@ -4,6 +4,8 @@
 		"label": "Budget shown",
 		"option": "{isMain, select, true {{name} ({currency}) – main budget} other {{name} ({currency})}}",
 		"create": "Create a budget",
+		"rename": "Rename this budget",
+		"nameLabel": "Budget name",
 		"delete": "Delete this budget",
 		"deleteConfirm": "Delete the budget “{name}”? This cannot be undone.",
 		"mainHint": "The main budget cannot be deleted.",

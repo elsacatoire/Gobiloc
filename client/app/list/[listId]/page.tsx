@@ -6,7 +6,7 @@ import { useState } from "react";
 import { handleError } from "@/api/handleError";
 import { changeData, checklistsQuery } from "@/api/queries";
 import { updateChecklistName } from "@/api/services/checklistService";
-import { checkTask, createTask, deleteTask } from "@/api/services/taskService";
+import { createTask, deleteTask, updateTask } from "@/api/services/taskService";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import { Card, CardHeader } from "@/app/components/ui/card";
 import { getCategoryName } from "@/app/enums/ChecklistCategoryEnum";
@@ -25,8 +25,6 @@ function ChecklistPage() {
 	const t = useTranslations("lists");
 	// A failed action takes the place of the page, like a failed load.
 	const [actionError, setActionError] = useState<ErrorKey | null>(null);
-	// The name being typed; null when the checklist is not being renamed.
-	const [draftName, setDraftName] = useState<string | null>(null);
 	const [newTask, setNewTask] = useState("");
 
 	const params = useParams<{ listId: string }>();
@@ -73,7 +71,7 @@ function ChecklistPage() {
 
 	const handleCheckBox = async (idToUpdate: number, state: boolean) => {
 		try {
-			await checkTask(checklistId, idToUpdate, { done: !state });
+			await updateTask(checklistId, idToUpdate, { done: !state });
 			updateTasks((current) =>
 				current.map((task) =>
 					task.id === idToUpdate ? { ...task, done: !state } : task,
@@ -109,17 +107,29 @@ function ChecklistPage() {
 		await deleteTasks(tasks.map((task) => task.id));
 	};
 
-	const handleNameSave = async () => {
-		if (!draftName?.trim()) return;
-
+	// The two editions say themselves that they failed, where the text is.
+	const saveInPlace = async (save: () => Promise<void>) => {
 		try {
-			const saved = await updateChecklistName(checklistId, draftName);
-			updateChecklist(() => saved);
-			setDraftName(null);
-		} catch (error) {
-			fail(error);
+			await save();
+		} catch (failure) {
+			queryClient.invalidateQueries({ queryKey: query.queryKey });
+			throw failure;
 		}
 	};
+
+	const handleRename = (name: string) =>
+		saveInPlace(async () => {
+			const saved = await updateChecklistName(checklistId, name);
+			updateChecklist(() => saved);
+		});
+
+	const handleEditTask = (taskId: number, content: string) =>
+		saveInPlace(async () => {
+			const saved = await updateTask(checklistId, taskId, { content });
+			updateTasks((current) =>
+				current.map((task) => (task.id === taskId ? saved : task)),
+			);
+		});
 
 	if (!data || actionError) {
 		return <PageStatus isLoading={isLoading} error={error ?? actionError} />;
@@ -136,13 +146,9 @@ function ChecklistPage() {
 			<Card className="md:max-w-4xl w-full mx-auto">
 				<CardHeader>
 					<ChecklistHeader
-						isEditing={draftName !== null}
-						newChecklistName={draftName ?? checklist.name}
+						name={checklist.name}
 						category={t(`categories.${getCategoryName(checklist.category)}`)}
-						onNameChange={(e) => setDraftName(e.target.value)}
-						onSave={handleNameSave}
-						onCancel={() => setDraftName(null)}
-						onEdit={() => setDraftName(checklist.name)}
+						onRename={handleRename}
 					/>
 					<TaskForm
 						newTask={newTask}
@@ -154,6 +160,7 @@ function ChecklistPage() {
 					<TaskTable
 						tasks={tasks}
 						onCheckBoxChange={handleCheckBox}
+						onEditTask={handleEditTask}
 						onDeleteTask={(taskId) => deleteTasks([taskId])}
 						onDeleteSelectedTasks={() => deleteTasks(selectedTasks)}
 						onDeleteAllTasks={handleDeleteAllTasks}
