@@ -82,6 +82,8 @@ class ErrorCode(StrEnum):
     # Budget.
     PAYER_NOT_IN_FLAT = "payer_not_in_flat"
     CURRENCY_NOT_CHANGEABLE = "currency_not_changeable"
+    MAIN_BUDGET_NOT_DELETABLE = "main_budget_not_deletable"
+    BUDGET_HAS_EXPENSES = "budget_has_expenses"
     # Documents.
     URL_NOT_HTTPS = "url_not_https"
 

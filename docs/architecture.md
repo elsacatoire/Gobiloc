@@ -158,14 +158,15 @@ Facts worth knowing:
   (`CASCADE`), and its document links. Its users are kept, with an empty flat (`SET_NULL`).
 - **Deleting a user** deletes the expenses and invitations of that user (`CASCADE`).
 - **Deleting a category** keeps its checklists, with an empty category (`SET_NULL`).
-- **A flat can have several budgets** in the database. The client uses the first one only.
+- **A flat can have several budgets**: its main budget, created with it (the oldest one, no
+  column says so) and never deleted, and additional budgets that the members open and delete
+  while they are empty (`docs/design/additional-budgets.md`). There is no exchange rate, so
+  totals and balances are given per budget, never across budgets.
 - **A budget has one currency**, an ISO 4217 code of the list in `server/api/currencies.py`
   (`EUR` by default, and for the budgets that existed before the field). It is chosen when the
   budget is created (with the flat, for its first budget) and can be changed while the budget
   has no expense (the budget page of the client has the control). From the first expense on
-  the API refuses to change it: expenses are numbers without a rate. The balance of the flat
-  (`flat/{id}/users_with_expenses/`) adds the expenses of all the budgets of the flat, whatever
-  their currency.
+  the API refuses to change it: expenses are numbers without a rate.
 - **`amount`** is a decimal with 10 digits, 2 of them after the point. The model has no lower
   bound; the serializer refuses anything under 0.01.
 - **Invitations** have no expiry column. The view compares `created_at` to the current time,

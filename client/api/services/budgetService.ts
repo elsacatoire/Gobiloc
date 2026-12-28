@@ -5,14 +5,38 @@ import type { ExpenseDTO, ExpenseType } from "@/types/ExpenseType";
 import { apiFlatClient } from "@/utils/api";
 import type { Currency } from "@/utils/currency";
 
-// The budget of the flat, or null when it has none. The API answers a list,
-// and a flat has one budget, created with it.
-export const fetchFlatBudget = async (): Promise<BudgetType | null> => {
+// The budgets of the flat, each with its expenses. The main budget, created
+// with the flat, comes first; the others are additional budgets.
+export const fetchFlatBudgets = async (): Promise<BudgetType[]> => {
 	try {
 		const response = await apiFlatClient.get("/budget/");
-		return response.data[0] ?? null;
+		return response.data;
 	} catch (error) {
 		throw new AppError("budgetFetchFailed");
+	}
+};
+
+// Opens an additional budget for the flat, in its own currency.
+export const createBudget = async (
+	name: string,
+	currency: Currency,
+): Promise<BudgetType> => {
+	try {
+		const response = await apiFlatClient.post("/budget/", { name, currency });
+		return response.data;
+	} catch (error) {
+		throw new AppError(apiErrorKey(error) ?? "budgetCreateFailed");
+	}
+};
+
+// Deletes an additional budget. The API refuses the main budget
+// (`main_budget_not_deletable`) and a budget that has expenses
+// (`budget_has_expenses`).
+export const deleteBudget = async (budgetId: number): Promise<void> => {
+	try {
+		await apiFlatClient.delete(`/budget/${budgetId}/`);
+	} catch (error) {
+		throw new AppError(apiErrorKey(error) ?? "budgetDeleteFailed");
 	}
 };
 
@@ -47,9 +71,15 @@ export const createExpense = async (
 	}
 };
 
-export const getFlatmatesBalance = async (): Promise<FlatmateBalanceType[]> => {
+// What each flatmate paid in one budget, in the currency of that budget.
+// Amounts of two budgets are never added: they may be in different currencies.
+export const getFlatmatesBalance = async (
+	budgetId: number,
+): Promise<FlatmateBalanceType[]> => {
 	try {
-		const response = await apiFlatClient.get("/users_with_expenses/");
+		const response = await apiFlatClient.get(
+			`/budget/${budgetId}/users_with_expenses/`,
+		);
 		return response.data;
 	} catch (error) {
 		throw new AppError("balanceFetchFailed");

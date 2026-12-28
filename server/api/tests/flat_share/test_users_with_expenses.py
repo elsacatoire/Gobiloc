@@ -59,3 +59,15 @@ class UsersWithExpensesTest(APITestCase):
         # One query for the flat, one for the users with their totals.
         with self.assertNumQueries(2):
             self.client.get(self.url)
+
+    def test_only_the_main_budget_is_counted(self):
+        """Budgets can be in different currencies: their amounts are not added."""
+        trip = make_budget(self.flat, "Trip", currency="SEK")
+        self._expense(self.budget, self.alice, "20.00")
+        self._expense(trip, self.alice, "900.00")
+        self._expense(trip, self.bob, "300.00")
+
+        response = self.client.get(self.url)
+
+        totals = {row["username"]: row["total_expenses"] for row in response.data}
+        self.assertEqual(totals, {"alice": Decimal("20.00"), "bob": Decimal("0.00")})
