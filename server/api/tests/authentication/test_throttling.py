@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.cache import cache
 from django.test import override_settings
 from django.urls import reverse
@@ -104,6 +105,35 @@ class ThrottlingTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
         self.user.refresh_from_db()
         self.assertIsNone(self.user.flat_share)
+
+    def _login_codes(self, forwarded_for):
+        """Five logins from one connection, each with its own X-Forwarded-For."""
+        return [
+            self._login(
+                f"someone{attempt}@test.com",
+                HTTP_X_FORWARDED_FOR=forwarded_for(attempt),
+            ).status_code
+            for attempt in range(5)
+        ]
+
+    @override_settings(THROTTLE_RATES={**OFF, "login_ip": "3/min"})
+    def test_a_forged_address_does_not_escape_the_limit(self):
+        codes = self._login_codes(lambda attempt: f"10.9.8.{attempt}")
+
+        self.assertEqual(codes, [401, 401, 401, 429, 429])
+
+    @override_settings(
+        THROTTLE_RATES={**OFF, "login_ip": "3/min"},
+        REST_FRAMEWORK={**settings.REST_FRAMEWORK, "NUM_PROXIES": 1},
+    )
+    def test_behind_a_proxy_the_address_it_adds_is_the_one_that_counts(self):
+        # The same client, whatever it writes before the address the proxy adds.
+        codes = self._login_codes(lambda attempt: f"10.9.8.{attempt}, 203.0.113.7")
+        self.assertEqual(codes, [401, 401, 401, 429, 429])
+
+        # Another client behind the same proxy is not affected.
+        other = self._login("carol@test.com", HTTP_X_FORWARDED_FOR="203.0.113.8")
+        self.assertEqual(other.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_rates_are_off_during_the_test_run(self):
         for _ in range(25):

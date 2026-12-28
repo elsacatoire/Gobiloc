@@ -63,6 +63,7 @@ Optional, with a default made for local development:
 | `DEBUG` | `False` | Debug mode, parsed as a boolean (`True`, `False`, `1`, `0`…). Off, it also turns on the HTTPS redirect, secure cookies and HSTS |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Host names the API answers to, separated by commas |
 | `TRUST_PROXY_HEADERS` | `False` | `True` behind a reverse proxy that ends HTTPS: Django then reads `X-Forwarded-Proto` to know the request was secure. Only when the proxy sets that header itself |
+| `NUM_PROXIES` | `0` | How many reverse proxies add an address to `X-Forwarded-For`. The rate limits per address read the client's address from it. `0`: the header is ignored and the address of the connection counts, which behind a proxy is the proxy's, the same for everyone. Too high, a client can forge its address and escape the limits |
 | `DB_SSLMODE` | Empty | `require` for a hosted database: a connection that is not encrypted is refused. Empty, the driver decides |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Origins of the clients allowed to call the API (`scheme://host:port`), separated by commas |
 | `THROTTLE_LOGIN_IP` | `20/min` | Logins per client address |
@@ -280,6 +281,12 @@ Create the database there first and keep its host, name, user and password at ha
 4. Create an administrator. The free plan has no shell: run `createsuperuser` from a
    developer's machine, with a `server/.env` that points to the hosted database
    (`DB_SSLMODE=require`), and remove that `.env` afterwards.
+
+5. Set `NUM_PROXIES` on `gobiloc-api`. Without it, all visitors share one counter (20 logins a
+   minute and 10 registrations an hour for the whole app): safe, but too strict once people
+   use it. The number of proxies in front of a Render service was not checked. To find it,
+   log the `X-Forwarded-For` of one request sent with a made-up value in that header: the
+   number is how many addresses come after the made-up one.
 
 After that, each merge on `main` is deployed once the checks pass
 (`autoDeployTrigger: checksPass`).
