@@ -17,13 +17,13 @@ class SeedDemoCommandTest(TestCase):
     def seed(self, **options):
         call_command("seed_demo", stdout=StringIO(), **options)
 
-    def test_creates_two_flats_and_three_accounts(self):
+    def test_creates_two_flats_and_four_accounts(self):
         # When
         self.seed(password=PASSWORD)
 
         # Then
         self.assertEqual(FlatShare.objects.count(), 2)
-        self.assertEqual(User.objects.count(), 3)
+        self.assertEqual(User.objects.count(), 4)
         flat_a, flat_b = FlatShare.objects.order_by("pk")
         self.assertEqual(flat_a.users.count(), 2)
         self.assertEqual(flat_b.users.count(), 1)
@@ -35,6 +35,19 @@ class SeedDemoCommandTest(TestCase):
         self.assertFalse(Document.objects.filter(flat_share=flat_b).exists())
         user = User.objects.get(email="alice@demo.gobiloc.test")
         self.assertTrue(user.check_password(PASSWORD))
+
+    def test_one_account_has_no_flat(self):
+        self.seed(password=PASSWORD)
+        dave = User.objects.get(email="dave@demo.gobiloc.test")
+        dave.flat_share = FlatShare.objects.order_by("pk").first()
+        dave.save()
+
+        # A later run takes the account out of the flat it joined by hand.
+        self.seed(password=PASSWORD)
+
+        dave.refresh_from_db()
+        self.assertIsNone(dave.flat_share)
+        self.assertTrue(dave.check_password(PASSWORD))
 
     def test_gives_the_accounts_some_profile_data(self):
         self.seed(password=PASSWORD)

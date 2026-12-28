@@ -1,6 +1,6 @@
 ---
 name: dev-up
-description: "Start Gobiloc locally: the database, the migrations, demo data (2 flats, 3 accounts), then the API on :8000 and the client on :3000. Use when someone wants to run, start, open or try the app, needs demo accounts, or runs /dev-up."
+description: "Start Gobiloc locally: the database, the migrations, demo data (2 flats, 4 accounts), then the API on :8000 and the client on :3000. Use when someone wants to run, start, open or try the app, needs demo accounts, or runs /dev-up."
 allowed-tools: Read, Bash(make:*), Bash(npm --prefix client run:*), Bash(test:*), Bash(docker compose ps:*)
 ---
 
@@ -18,7 +18,7 @@ allowed-tools: Read, Bash(make:*), Bash(npm --prefix client run:*), Bash(test:*)
 
 4. **Migrations.** `make -C server migrate`.
 
-5. **Demo data.** The command needs one password for the 3 accounts, from the `DEMO_PASSWORD`
+5. **Demo data.** The command needs one password for the 4 accounts, from the `DEMO_PASSWORD`
    environment variable. When it is not set, ask the user to choose one (8 characters or more,
    not a common word, not only digits). Do not invent one and do not write it in a file.
 
@@ -34,6 +34,7 @@ allowed-tools: Read, Bash(make:*), Bash(npm --prefix client run:*), Bash(test:*)
    | `alice@demo.gobiloc.test` | Demo flat A (a checklist with 3 tasks, a budget with 3 expenses) |
    | `bob@demo.gobiloc.test` | Demo flat A |
    | `carol@demo.gobiloc.test` | Demo flat B (empty) |
+   | `dave@demo.gobiloc.test` | None: the home page of a new account |
 
 6. **Start.** Start the two servers of `.claude/launch.json`: `server` (port 8000) and `client`
    (port 3000). In a plain terminal, `make dev` does steps 3, 4 and 6 at once and stays in the
