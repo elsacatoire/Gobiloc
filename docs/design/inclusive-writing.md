@@ -1,7 +1,16 @@
 # Design: inclusive writing as an option
 
-Status: proposal, for issue [#169](https://github.com/elsacatoire/Gobiloc/issues/169). Nothing
-described here is built yet, except what the section "What exists" lists.
+Status: **built**. Designed for issue
+[#169](https://github.com/elsacatoire/Gobiloc/issues/169); built by the issues of the
+[plan](#plan) below, all closed: #176 (variants in the loader), #177 (the switch), #178 (the
+choice saved in the account), #179 (neutral rewording), #180 (the French inclusive overlay),
+#181 (a code with every API error), #182 (the codes translated in the client), #183 and #184
+(the checks), with #174 (writing guide) and #175 (amounts and currency).
+
+This page is kept as the record of the decisions. Its text is the proposal as it was written
+before the work: "What exists" and the future tense describe that moment. What the code does
+today is in [i18n.md](../i18n.md) (writing styles, the account, errors, checks) and in
+[api.md](../api.md#errors) (the error codes).
 
 ## The need
 

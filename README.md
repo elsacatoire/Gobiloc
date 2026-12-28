@@ -26,15 +26,19 @@ Gobiloc started as a learning project by the Gobisoft team (see [Team](#team)).
 | Flat: create, invite, join with a code, leave, list of flatmates | Works |
 | Checklists and tasks | Works |
 | Budget: expenses and balance between flatmates | Works |
-| Profile: username, avatar, delete the account | Works |
+| Budget in the currency the flat chooses | Works |
+| Documents: links to the files of the flat, kept in the storage of the flatmates (no upload, no preview) | Works |
+| Profile: username, avatar, gender, pronouns, diet, allergens, status; change them, delete the account | Works |
+| A flatmate's profile, in a popover and on a page | Works |
+| Interface in French or English, inclusive writing as an option in French | Works |
 | Agenda | Planned: placeholder page |
 | Messages between flatmates | Planned: placeholder page |
 | Shared documents | Planned |
 | Version for owners (rent, contracts, reminders) | Planned |
 
-The app is not ready for real users: the open issues list known security and reliability
-problems, tracked in the
-[roadmap issue](https://github.com/elsacatoire/Gobiloc/issues/114).
+This is the one feature table; the [roadmap](docs/roadmap.md) details what is planned. The app
+is not deployed: [what is left before going live](docs/deployment.md#before-going-live). Work
+is tracked in the [tracking issue #114](https://github.com/elsacatoire/Gobiloc/issues/114).
 
 ## Quick start
 
@@ -56,40 +60,31 @@ port, it starts the `db` service of `compose.yaml` with the same user and passwo
 
 | Command | What it does |
 |---|---|
-| `make check` | Every check CI runs: Ruff, migrations check, backend tests, type check, ESLint, Biome, i18n check, Jest, client build |
 | `make dev` | Database, migrations, then API and client together |
-| `make -C server test` | Backend tests only (`make -C server help` lists the backend targets) |
-| `npm --prefix client run check` | Client checks only (`typecheck`, `lint`, `format:check`, `test`, `build`) |
-| `make -C server format` / `npm --prefix client run format` | Apply the formatters |
-| `DEMO_PASSWORD=… make -C server seed` | Demo data for local development: 2 flats, 3 accounts (`alice@`, `bob@`, `carol@demo.gobiloc.test`) |
-| `make -C server audit` | `pip-audit` on the backend requirements |
-| `make -C server probe` | Access check: lists the `/flat/<id>/` routes a non-member can use. Writes nothing (rolled back); not part of `make check` |
+| `make check` | Every check CI runs, backend then client. Run it before opening a pull request |
+| `make help` | Lists the other targets |
 
-Ruff also runs as a pre-commit hook:
-`server/.venv/bin/pre-commit install --config server/.pre-commit-config.yaml`.
+The lists live in the Makefiles and are not copied here: `make help` for the root,
+`make -C server help` for the backend, the `scripts` of `client/package.json` for the client.
+[Getting started](docs/getting-started.md#commands) says how to call them.
 
 ## Documentation
 
 The details are in [`docs/`](docs/README.md):
 
-- [Getting started](docs/getting-started.md): step-by-step setup, every command, where things are.
+- [Getting started](docs/getting-started.md): step-by-step setup, how to call the commands, the map of the folders.
 - [Architecture](docs/architecture.md): data model, JWT authentication, per-flat isolation rule.
 - [API reference](docs/api.md): every route, with its fields and errors.
 - [Deployment](docs/deployment.md): CI, environment variables, Docker, what is missing before going live.
 - [Roadmap](docs/roadmap.md): planned features.
-- [Audit](docs/audit/AUDIT.md) of December 2026 and its [plan](docs/audit/PLAN.md).
+- [First audit](docs/audit/2026-12-security-and-upgrade.md) (December 2026, security and upgrade) and its
+  [plan](docs/audit/2026-12-security-and-upgrade-plan.md): a closed record of an older commit.
 
 ## Layout
 
-| Path | Content |
-|---|---|
-| `client/` | Next.js 16 app (App Router, TypeScript, Tailwind, shadcn/ui). Pages in `client/app/`, API calls in `client/api/` |
-| `server/` | Django 5 project `gobiloc` and its `api` app (models, serializers, views, tests) |
-| `docs/` | The documentation: setup, architecture, API routes, deployment, roadmap, audit |
-| `compose.yaml`, `docker/` | Docker services (database, pgAdmin, API, client) |
-| `api-test/` | Postman collection |
-| `DiagrammeBDD.drawio` | An old draw.io file, not the Gobiloc model: the data model is in `docs/architecture.md` |
-| `.github/workflows/ci.yml` | The checks run on each pull request |
+`client/` is the Next.js 16 app, `server/` the Django 5 project `gobiloc` with its `api` app,
+`e2e/` the end-to-end smoke test, `docs/` the documentation. The map of the folders, file by
+file, is in [Getting started](docs/getting-started.md#where-things-are).
 
 ## Team
 
