@@ -183,6 +183,9 @@ THROTTLE_RATES = {
     "register_ip": config("THROTTLE_REGISTER_IP", default="10/hour"),
     "accept_invite_ip": config("THROTTLE_ACCEPT_INVITE_IP", default="20/hour"),
     "accept_invite_user": config("THROTTLE_ACCEPT_INVITE_USER", default="10/hour"),
+    "profile_suggestion_user": config(
+        "THROTTLE_PROFILE_SUGGESTION_USER", default="5/day"
+    ),
 }
 
 TEST_RUNNER = "gobiloc.test_runner.GobilocTestRunner"

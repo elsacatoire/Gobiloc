@@ -10,6 +10,13 @@
 - No hard-coded URL. The address of the API comes from one place (an environment variable read
   by the client). It is `NEXT_PUBLIC_API_URL`, read in `utils/api.ts` only.
 
+## Session
+
+- `client/utils/auth/session.ts` is the only file that reads or writes `localStorage` and that
+  names its keys. A new stored value, or a new way to end the session, goes there.
+- A component reaches the session with `useAuth()` (`client/utils/auth/useAuth.ts`), never with
+  `useContext(AuthContext)`.
+
 ## Errors
 
 - An error reaches the user: a failed call shows a message on the screen. `console.log` alone
@@ -63,12 +70,13 @@ written by the shadcn CLI, are ours to change within the limits below, and are i
 - Colours and radius come from the theme (the variables of `client/app/globals.css`, mapped in
   `client/tailwind.config.ts`), not from classes written in `ui/`. The variables are written as
   space-separated HSL channels (`172 70% 77%`, no commas), or the opacity classes
-  (`bg-secondary/80`) compile to invalid CSS.
+  (`bg-secondary/80`) compile to invalid CSS. `docs/theme.md` lists the tokens and when to use
+  each; `button.tsx` holds no palette class (`bg-teal-700`), a Jest test checks it.
 - A file of `ui/` may be changed by hand for two things only: a variant added to its `cva`
   list, and a text moved to the catalogs. Every such change is listed here, so an update from
   the registry does not lose it:
-  - `button.tsx`: the variant `defaultSecondary`, and the classes of `default`, `destructive`,
-    `outline` and `secondary`.
+  - `button.tsx`: the variant `cta`, and the classes of `default`, `destructive`, `outline`
+    and `secondary`.
   - `card.tsx`: the padding of `CardHeader` and the size of `CardTitle`.
 - Anything else (a wrapper, a layout, a component with project logic) goes in
   `app/components/customsComponents/`.

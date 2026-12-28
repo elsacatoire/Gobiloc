@@ -1,17 +1,14 @@
-from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from api.models import FlatShare, Invitation
+from api.models import Invitation
 from api.serializers.invitation_serializer import InvitationSerializer
+from api.tests.helpers import make_flat, make_user
 
 
 class InvitationSerializerTest(TestCase):
     def setUp(self):
-        User = get_user_model()
-        self.user = User.objects.create_user(
-            username="testuser", email="testuser@test.com", password="testpassword"
-        )
-        self.flat = FlatShare.objects.create(name="Test Flat")
+        self.user = make_user("testuser")
+        self.flat = make_flat("Test Flat")
 
     def test_serializer_fields(self):
         """Vérifie que le serializer retourne les champs attendus."""

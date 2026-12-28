@@ -9,6 +9,7 @@ The routes of the Django REST API, checked against `server/gobiloc/urls.py`, the
 - [Authentication](#authentication)
 - [Rate limits](#rate-limits)
 - [Users](#users)
+- [Profile suggestions](#profile-suggestions)
 - [Flats](#flats)
 - [Invitations](#invitations)
 - [Checklists (todo)](#checklists-todo)
@@ -85,6 +86,7 @@ Kinds of error (`code`):
 | `not_acceptable` | 406 | The `Accept` header asks for a format the API does not have |
 | `unsupported_media_type` | 415 | The body is not JSON (nor a form) |
 | `throttled` | 429 | Rate limit reached, on the [limited routes](#rate-limits). Comes with a `Retry-After` header |
+| `suggestion_limit_reached` | 429 | The user has sent too many [profile suggestions](#profile-suggestions). Comes with a `Retry-After` header |
 | `server_error` | 500 | A bug of the server |
 
 `not_found` for a path that matches no route and `server_error` are answered by Django, not by
@@ -117,6 +119,8 @@ Reasons of a validation error (`errors[].code`):
 | `invitation_expired` | `invitation_code` | The invitation is older than 7 days |
 | `payer_not_in_flat` | `user` | The payer of an expense is not a member of the flat |
 | `currency_not_changeable` | `currency` | Another currency sent for a budget that has at least one expense, or a currency sent in an update of a flat (it is a field of the budget) |
+| `main_budget_not_deletable` | `null` | `DELETE` of the main budget of a flat |
+| `budget_has_expenses` | `null` | `DELETE` of an additional budget that has at least one expense |
 | `url_not_https` | `url` | The link of a document does not start with `https://` (`http:`, `javascript:`, `data:`, no scheme…) |
 
 In the rest of this page, an error is written as its status and its code; a validation error
@@ -151,16 +155,18 @@ All paths are relative to `/api/v1/`.
 | POST | `user/{id}/change-password/` | Change the password of the current user | Yes |
 | POST | `flat/` | Create a flat | Yes |
 | GET, PUT, PATCH | `flat/{id}/` | Read, update a flat | Yes |
-| GET | `flat/{id}/users_with_expenses/` | Total expenses per flatmate | Yes |
+| GET | `flat/{id}/users_with_expenses/` | Total expenses per flatmate, in the main budget | Yes |
 | POST | `flat/{id}/leave/` | Leave the flat | Yes |
 | POST | `flat/{flat_id}/create-invite/` | Create an invitation code | Yes |
 | POST | `accept-invite/` | Join a flat with a code | Yes |
+| POST | `profile-suggestion/` | Suggest a value for a list of the profile | Yes |
 | GET, POST | `flat/{flat_id}/todo/` | List, create checklists | Yes |
 | GET, PUT, PATCH, DELETE | `flat/{flat_id}/todo/{id}/` | One checklist | Yes |
 | GET, POST | `flat/{flat_id}/todo/{todo_id}/task/` | List, create tasks | Yes |
 | GET, PUT, PATCH, DELETE | `flat/{flat_id}/todo/{todo_id}/task/{id}/` | One task | Yes |
 | GET, POST | `flat/{flat_id}/budget/` | List, create budgets | Yes |
 | GET, PUT, PATCH, DELETE | `flat/{flat_id}/budget/{id}/` | One budget | Yes |
+| GET | `flat/{flat_id}/budget/{id}/users_with_expenses/` | Total expenses per flatmate, in one budget | Yes |
 | POST | `flat/{flat_id}/budget/{budget_id}/expense/` | Create an expense | Yes |
 | DELETE | `flat/{flat_id}/budget/{budget_id}/expense/{id}/` | Delete an expense | Yes |
 | GET, POST | `flat/{flat_id}/document/` | List, add links to the documents of the flat | Yes |
@@ -258,7 +264,8 @@ client calls this route when the user logs out, then deletes its stored tokens.
 
 ## Rate limits
 
-Five limits protect the routes that accept guesses. They are declared in
+Five limits protect the routes that accept guesses, and one the suggestion box of the
+profile. They are declared in
 `server/api/throttles.py`; the rates are `THROTTLE_RATES` in `server/gobiloc/settings.py`.
 
 | Route | Counted per | Default | Environment variable |
@@ -268,11 +275,12 @@ Five limits protect the routes that accept guesses. They are declared in
 | `POST user/` | Client address | 10 per hour | `THROTTLE_REGISTER_IP` |
 | `POST accept-invite/` | Client address | 20 per hour | `THROTTLE_ACCEPT_INVITE_IP` |
 | `POST accept-invite/` | Logged-in user | 10 per hour | `THROTTLE_ACCEPT_INVITE_USER` |
+| `POST profile-suggestion/` | Logged-in user | 5 per day | `THROTTLE_PROFILE_SUGGESTION_USER` |
 
 Every request to the route counts, successful or not.
 
 Over a limit, the response is 429 with a `Retry-After` header (seconds to wait) and the code
-`throttled`.
+`throttled` (`suggestion_limit_reached` on `POST profile-suggestion/`).
 
 A rate is written `<number>/<sec|min|hour|day>`, for example `20/min`. The other routes,
 refresh and logout included, have no limit.
@@ -458,6 +466,40 @@ Errors, all 400:
 
 Tokens issued before the change stay valid.
 
+## Profile suggestions
+
+Viewset: `ProfileSuggestionViewSet` (`server/api/views/profile_suggestion_view.py`).
+Serializer: `ProfileSuggestionSerializer`. Design:
+[design/profile-suggestions.md](design/profile-suggestions.md).
+
+### POST /api/v1/profile-suggestion/
+
+Send a suggestion for one of the lists of the profile: a diet or a food allergen to add, a
+gender or pronouns to suggest. Any logged-in user, with or without a flat.
+
+The suggestion is a note for the maintainers, who read it in the Django admin
+(`/admin/api/profilesuggestion/`). It changes no list and no profile, it is saved without its
+author, and no route gives it back: there is no `GET`, `PUT`, `PATCH` or `DELETE`.
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `kind` | `"diet"`, `"allergen"`, `"gender"` or `"pronouns"` | Yes |
+| `text` | string | Yes. One line, 100 characters at most; spaces around it are removed |
+| `language` | `"fr"` or `"en"` | No. The language of the interface the suggestion was written in |
+
+Response, 201: `kind`, `text` and `language` as saved.
+
+Errors:
+
+| Case | Status | Code |
+|---|---|---|
+| A field is missing, empty or not in its list | 400 | `validation_error`, with `kind: required`, `text: blank`, `kind: invalid_choice`, `language: invalid_choice` |
+| `text` is longer than 100 characters | 400 | `validation_error`, with `text: max_length` |
+| `text` holds a line break or another control character | 400 | `validation_error`, with `text: invalid` |
+| More than 5 requests in a day by one user | 429 | `suggestion_limit_reached`. See [Rate limits](#rate-limits) |
+
 ## Flats
 
 Viewset: `FlatShareViewSet` (`server/api/views/flat_share_view.py`). Serializer:
@@ -558,7 +600,11 @@ The current user leaves the flat. No body. Answers 204; 404 when the user is not
 
 ### GET /api/v1/flat/{id}/users_with_expenses/
 
-Total amount of expenses per member of the flat, ordered by user id.
+Total amount of expenses per member of the flat **in its main budget**, ordered by user id.
+The budgets of a flat can be in different currencies, so their amounts are never added: the
+totals of any budget, the main one included, are at
+[`flat/{flat_id}/budget/{id}/users_with_expenses/`](#get-apiv1flatflat_idbudgetidusers_with_expenses),
+which the client uses.
 
 Response, 200: an array.
 
@@ -566,7 +612,7 @@ Response, 200: an array.
 |---|---|---|
 | `id` | integer | User id |
 | `username` | string | |
-| `total_expenses` | number | Sum of the amounts this user paid in the budgets of this flat. `0.0` when there is none |
+| `total_expenses` | number | Sum of the amounts this user paid in the main budget of this flat, in its currency. `0.0` when there is none |
 
 ```json
 [
@@ -576,7 +622,7 @@ Response, 200: an array.
 ```
 
 `total_expenses` is always a JSON number, never a string. Expenses the user paid in another
-flat are not counted.
+flat or in an additional budget are not counted.
 
 Error: 404 when the flat does not exist, or exists but the user is not a member.
 
@@ -755,9 +801,13 @@ Errors for all the task routes, on top of the shared errors of the flat routes:
 ## Budgets
 
 Viewset: `BudgetViewSet` (`server/api/views/budget_view.py`). Serializer: `BudgetSerializer`.
-The client only calls `GET /flat/{flat_id}/budget/` and uses the first budget of the array.
 A budget named "Budget commun" is created with each flat (`POST /api/v1/flat/`), in the
-currency sent with the flat. The client uses the first budget of the flat.
+currency sent with the flat: it is the **main budget** of the flat. The members can open
+**additional budgets**, each with its own currency, and delete them while they are empty.
+
+**Main budget.** The main budget of a flat is its oldest budget (the lowest `id`); there is
+no column for it. It can never be deleted, so it stays the same one for the life of the flat.
+The design note is `docs/design/additional-budgets.md`.
 
 Budget fields:
 
@@ -767,6 +817,7 @@ Budget fields:
 | `name` | string | 100 characters at most |
 | `flat_share` | integer | Read only. Flat id, taken from `{flat_id}` in the path |
 | `currency` | string | The currency of every amount of the budget. Can be changed while the budget has no expense. Default `"EUR"` |
+| `is_main` | boolean | Read only. `true` for the main budget of the flat, which cannot be deleted |
 | `expenses` | array of expenses | Read only. See [Expenses](#expenses) |
 
 **Currencies.** `currency` is an ISO 4217 code. The supported currencies are the
@@ -782,7 +833,8 @@ conventions of the language of the reader.
 
 ### GET /api/v1/flat/{flat_id}/budget/
 
-Response, 200: an array of the budgets of the flat, each with its expenses.
+Response, 200: an array of the budgets of the flat, each with its expenses, oldest first: the
+main budget is the first item.
 
 Errors: the shared errors of the flat routes.
 
@@ -795,7 +847,9 @@ Request:
 | `name` | string | Yes |
 | `currency` | string | No. One of the supported currencies. Default `"EUR"` |
 
-A `flat_share` sent in the body is ignored.
+A `flat_share` or an `is_main` sent in the body is ignored. The new budget is an additional
+budget, without expense. Nothing limits the number of budgets of a flat, and two budgets can
+have the same name.
 
 Response, 201: the budget fields.
 
@@ -810,7 +864,23 @@ currency (`currency: invalid_choice`), plus the shared errors of the flat routes
   one of the budget returns 400 with `currency: currency_not_changeable` (the same value is
   always accepted, so a `PUT` can send back what it read). A currency that is not supported
   returns `currency: invalid_choice`.
-- `DELETE` returns 204. The expenses of the budget are deleted with it.
+- `DELETE` deletes an additional budget that has no expense, and returns 204. It is refused
+  with 400 for the main budget (`null: main_budget_not_deletable`, whatever it holds) and for
+  a budget that has at least one expense (`null: budget_has_expenses`): delete its expenses
+  first. Nothing is deleted when it is refused.
+
+Errors: 404 when the budget does not exist or belongs to another flat, plus the shared errors
+of the flat routes.
+
+### GET /api/v1/flat/{flat_id}/budget/{id}/users_with_expenses/
+
+Total amount of expenses per member of the flat in this budget, ordered by user id: what the
+balance of the budget is computed from. The amounts are in the currency of the budget.
+
+Response, 200: an array, with the fields of
+[`flat/{id}/users_with_expenses/`](#get-apiv1flatidusers_with_expenses). Every member of the
+flat is listed, with `0.0` when they paid nothing in this budget. Expenses of the other
+budgets of the flat are not counted.
 
 Errors: 404 when the budget does not exist or belongs to another flat, plus the shared errors
 of the flat routes.

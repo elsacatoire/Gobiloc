@@ -1,5 +1,10 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
+import {
+	login as requestTokens,
+	logout as revokeToken,
+} from "@/api/services/authService";
 import { fetchCurrentUser } from "@/api/services/userService";
 import type { ErrorKey } from "@/i18n/errors";
 import {
@@ -7,10 +12,14 @@ import {
 	applyAccountPreferences,
 	markAccountPreferencesRead,
 } from "@/i18n/preferences";
-import type { DecodedToken } from "@/types/TokenType";
-import apiClient, { API_URL } from "@/utils/api";
-import { getRefreshToken, removeStoredSession } from "@/utils/auth/authUtils";
-import { jwtDecode } from "jwt-decode";
+import type { AuthTokens, DecodedToken } from "@/types/TokenType";
+import {
+	getRefreshToken,
+	removeStoredSession,
+	restoreSession,
+	saveSession,
+	saveUser,
+} from "@/utils/auth/session";
 import { useRouter } from "next/navigation";
 import { createContext, useEffect, useState } from "react";
 
@@ -32,7 +41,6 @@ const AuthContext = createContext<{
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const router = useRouter();
 	const [user, setUser] = useState<DecodedToken | null>(null);
-	const [authTokens, setAuthTokens] = useState<string | null>(null);
 	// False until the stored session has been read: guards wait for it.
 	const [isReady, setReady] = useState(false);
 
@@ -43,10 +51,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	// next load.
 	const applyAccountChoices = async (): Promise<boolean> => {
 		try {
-			const [account] = (await fetchCurrentUser()) ?? [];
-			if (!account) {
-				return false;
-			}
+			const account = await fetchCurrentUser();
 			markAccountPreferencesRead();
 			return applyAccountPreferences(account);
 		} catch {
@@ -54,40 +59,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		}
 	};
 
-	// Restore the session after a reload: the tokens and the user are kept in
-	// localStorage. A session whose refresh token is expired is not restored.
-	// The state is set from an effect on purpose: localStorage does not exist
-	// while the server renders the page.
+	// Restore the session after a reload, as long as its refresh token is not
+	// expired. The state is set from an effect on purpose: the storage does
+	// not exist while the server renders the page.
 	/* eslint-disable react-hooks/set-state-in-effect */
 	// biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the page loads
 	useEffect(() => {
-		try {
-			const storedTokens = localStorage.getItem("authTokens");
-			const storedUser = localStorage.getItem("user");
-			if (storedTokens && storedUser) {
-				const refresh = jwtDecode<{ exp: number }>(
-					JSON.parse(storedTokens).refresh,
-				);
-				if (refresh.exp > Date.now() / 1000) {
-					const restoredUser: DecodedToken = JSON.parse(storedUser);
-					setAuthTokens(storedTokens);
-					setUser(restoredUser);
-					// The choices may have changed on another device: the account
-					// is read once per browser session, not at every page load.
-					if (!accountPreferencesWereRead()) {
-						applyAccountChoices().then((changed) => {
-							if (changed) {
-								router.refresh();
-							}
-						});
+		const restoredUser = restoreSession();
+		if (restoredUser) {
+			setUser(restoredUser);
+			// The choices may have changed on another device: the account
+			// is read once per browser session, not at every page load.
+			if (!accountPreferencesWereRead()) {
+				applyAccountChoices().then((changed) => {
+					if (changed) {
+						router.refresh();
 					}
-				} else {
-					removeStoredSession();
-				}
+				});
 			}
-		} catch {
-			// Unreadable stored data: start logged out.
-			removeStoredSession();
 		}
 		setReady(true);
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, when the page loads
@@ -99,32 +88,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		email: string,
 		password: string,
 	): Promise<ErrorKey | null> => {
-		let response: Response;
-		let data: { access: string; refresh: string };
+		let tokens: AuthTokens;
 		try {
-			response = await fetch(`${API_URL}/token/`, {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ email, password }),
-			});
-			data = await response.json();
-		} catch {
-			// The server did not answer, or not with JSON.
-			return "loginServerUnreachable";
+			tokens = await requestTokens(email, password);
+		} catch (error) {
+			return handleError(error);
 		}
-
-		if (response.status === 429) {
-			return "tooManyAttempts";
-		}
-		if (response.status !== 200) {
-			return "loginInvalid";
-		}
-
-		const decodedUser = jwtDecode<DecodedToken>(data.access);
-		setAuthTokens(JSON.stringify(data));
-		setUser(decodedUser);
-		localStorage.setItem("authTokens", JSON.stringify(data));
-		localStorage.setItem("user", JSON.stringify(decodedUser));
+		setUser(saveSession(tokens));
 
 		const choicesChanged = await applyAccountChoices();
 		router.push("/");
@@ -138,20 +108,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	// Method to update the user data
 	const updateUser = async () => {
 		try {
-			const response = await fetchCurrentUser();
+			const account = await fetchCurrentUser();
 			// The user route does not send the id: keep the one of the token.
 			const userData = {
 				user_id: user?.user_id ?? 0,
-				username: response[0].username,
-				flat_id: response[0].flat_share_id,
-				avatar: response[0].avatar,
+				username: account.username,
+				flat_id: account.flat_share_id,
+				avatar: account.avatar,
 				token_type: user?.token_type || "",
 				exp: user?.exp || 0,
 				iat: user?.iat || 0,
 				jti: user?.jti || "",
 			};
 			setUser(userData);
-			localStorage.setItem("user", JSON.stringify(userData));
+			saveUser(userData);
 			return userData.flat_id;
 		} catch (error) {
 			console.error("error", error);
@@ -170,9 +140,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		// for the answer and happens even when the request fails.
 		const refreshToken = getRefreshToken();
 		if (refreshToken) {
-			apiClient
-				.post("/token/logout/", { refresh: refreshToken })
-				.catch(() => undefined);
+			revokeToken(refreshToken).catch(() => undefined);
 		}
 		router.push("/login");
 		removeStoredSession();

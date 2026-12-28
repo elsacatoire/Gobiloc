@@ -20,6 +20,8 @@ Words are given in sentence case, as in a title or a button.
 | The name of a list, of a flat share | nom | name | fr: titre · en: title | one word for what "Renommer" changes |
 | A line of a list | tâche | task | fr: todo, élément, item · en: item, todo | |
 | The shared money of the flat share | budget | budget | fr: cagnotte, compte, caisse · en: kitty, account | |
+| The budget every flat share has, created with it, never deleted | budget principal | main budget | fr: budget commun (as the kind), budget par défaut · en: default budget, primary budget | "Budget commun" is the name it gets, not what it is |
+| A budget the flatmates add, with its own currency | budget supplémentaire | additional budget | fr: budget secondaire, sous-budget · en: secondary budget, extra budget, sub-budget | |
 | An amount someone paid for the flat share | dépense | expense | fr: frais, achat, paiement · en: cost, payment, spending | |
 | Expenses of the flat share, as opposed to personal ones | dépenses partagées | shared expenses | fr: dépenses communes · en: common expenses | |
 | What a flatmate is owed or owes | solde | balance | fr: balance, équilibre | "balance" is a calque of the English word in this sense |
@@ -34,6 +36,7 @@ Words are given in sentence case, as in a title or a button.
 | Keeping an item of the profile from the flatmates | Masquer (à mes colocataires) | Hide (from my flatmates) | fr: cacher, rendre privé · en: conceal, make private | |
 | What a person says about being reachable | statut (Ne pas déranger, Absence) | status (Do not disturb, Away) | fr: état, disponibilité · en: state, availability | |
 | What a person cannot eat, in the profile | allergie alimentaire | food allergy | fr: allergène (as the name of the item), intolérance · en: allergen (as the name of the item), intolerance | the word people use for themselves; the list is the 14 allergens of EU regulation 1169/2011 |
+| A choice a person asks the team to add to the lists of the profile (diet, food allergy, gender, pronouns) | suggestion | suggestion | fr: proposition, demande, idée · en: request, proposal, feedback | also the word for the choices offered under gender and pronouns: a suggestion sent may become one |
 | The picture of a person | avatar | avatar | fr: photo, image de profil · en: picture, photo | |
 | What one flatmate sends to let another join | invitation | invitation | fr: invite · en: invite (as a noun) | |
 | The code of an invitation | code d’invitation | invitation code | fr: code (alone) · en: invite code | |
@@ -72,6 +75,7 @@ Words are given in sentence case, as in a title or a button.
 | Enter a flat share | Rejoindre | Join | fr: intégrer, entrer dans · en: enter | |
 | Go out of a flat share | Quitter | Leave | fr: partir de, sortir de · en: quit, exit | |
 | Ask someone in | Inviter | Invite | | |
+| Pass a suggestion on to the team | Envoyer (Envoyer ma suggestion), Envoi… | Send (Send my suggestion), Sending… | fr: soumettre, proposer, valider · en: submit, post | |
 | Copy to the clipboard | Copier, Copié ! | Copy, Copied! | | |
 | Do it again after an error | Réessaie (tu), Réessayez (vous) | Try again | fr: recommencer, retenter, veuillez réessayer · en: retry | |
 | Wait for the app | Chargement… | Loading… | fr: chargement en cours, patientez · en: please wait | |

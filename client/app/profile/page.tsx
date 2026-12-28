@@ -5,7 +5,6 @@ import { leaveFlat } from "@/api/services/flatService";
 import { deleteAccount, fetchCurrentUser } from "@/api/services/userService";
 import { LanguageSwitch } from "@/app/components/customsComponents/settings/LanguageSwitch";
 import { WritingStyleSwitch } from "@/app/components/customsComponents/settings/WritingStyleSwitch";
-import AuthContext from "@/context/AuthContext";
 import type { ErrorKey } from "@/i18n/errors";
 import isAuth from "@/utils/auth/isAuth";
 import { CircleAlertIcon, LogOut } from "lucide-react";
@@ -13,7 +12,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type React from "react";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { UserType } from "../../types/UserType";
 import { useAuth } from "../../utils/auth/useAuth";
 import InviteCode from "../components/customsComponents/home/InviteCode";
@@ -23,6 +22,7 @@ import UsefulLinks from "../components/customsComponents/links/UsefulLinks";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader } from "../components/ui/card";
 import ProfileDetailsCard from "./components/ProfileDetailsCard";
+import ProfileSuggestionCard from "./components/ProfileSuggestionCard";
 import UserProfileCard from "./components/UserProfileCard";
 
 const ProfilePage: React.FC = () => {
@@ -34,8 +34,7 @@ const ProfilePage: React.FC = () => {
 	const [inviteCode, setInviteCode] = useState<string | null>(null);
 	const [currentUser, setCurrentUser] = useState<UserType | null>(null);
 	const [actionError, setActionError] = useState<ErrorKey | null>(null);
-	const { user, refreshUserData } = useAuth();
-	const { logoutUser } = useContext(AuthContext);
+	const { user, logoutUser, refreshUserData } = useAuth();
 	const router = useRouter();
 	const didMountRef = useRef(false);
 
@@ -47,12 +46,7 @@ const ProfilePage: React.FC = () => {
 		didMountRef.current = true;
 		const getCurrentUser = async () => {
 			try {
-				const data = await fetchCurrentUser();
-				if (Array.isArray(data)) {
-					setCurrentUser(data[0]);
-				} else {
-					setError("invalidData");
-				}
+				setCurrentUser(await fetchCurrentUser());
 			} catch (error) {
 				setError(handleError(error));
 			} finally {
@@ -64,8 +58,7 @@ const ProfilePage: React.FC = () => {
 
 	// After an edit: read the profile again, here and in the session.
 	const reloadProfile = async () => {
-		const data = await fetchCurrentUser();
-		setCurrentUser(data[0]);
+		setCurrentUser(await fetchCurrentUser());
 		await refreshUserData();
 	};
 
@@ -123,6 +116,7 @@ const ProfilePage: React.FC = () => {
 					{user && currentUser && (
 						<ProfileDetailsCard userId={user.user_id} profile={currentUser} />
 					)}
+					<ProfileSuggestionCard />
 					{actionError && (
 						<p className="text-red-500" role="alert">
 							{tErrors(actionError)}

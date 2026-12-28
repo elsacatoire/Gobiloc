@@ -3,14 +3,48 @@ import type { Locale, WritingStyle } from "@/i18n/config";
 import { AppError } from "@/i18n/errors";
 import type { ProfileDetails, UserType } from "@/types/UserType";
 import apiClient from "@/utils/api";
+import {
+	type RegistrationOptions,
+	onlyOptionsRefused,
+	registrationError,
+} from "@/utils/registration";
 
-export const fetchCurrentUser = async () => {
+// The logged-in user. The API answers a list that holds them alone.
+export const fetchCurrentUser = async (): Promise<UserType> => {
+	let users: UserType[];
 	try {
 		const response = await apiClient.get("/user/");
-		const user: UserType[] = response.data;
-		return user;
+		users = response.data;
 	} catch (error) {
 		throw new AppError("userFetchFailed");
+	}
+	if (!Array.isArray(users) || !users[0]) {
+		throw new AppError("invalidData");
+	}
+	return users[0];
+};
+
+// Creates an account, with the optional fields of the registration form.
+// Optional fields never block the account: when the API refuses them and
+// nothing else, the account is created without them, and `optionsSaved` is
+// false.
+export const createAccount = async (
+	account: { username: string; email: string; password: string },
+	options: RegistrationOptions,
+): Promise<{ optionsSaved: boolean }> => {
+	try {
+		await apiClient.post("/user/", { ...account, ...options });
+		return { optionsSaved: true };
+	} catch (error) {
+		if (!onlyOptionsRefused(error, options)) {
+			throw new AppError(registrationError(error));
+		}
+	}
+	try {
+		await apiClient.post("/user/", account);
+		return { optionsSaved: false };
+	} catch (error) {
+		throw new AppError(registrationError(error));
 	}
 };
 

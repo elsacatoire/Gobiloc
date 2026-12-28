@@ -70,6 +70,7 @@ Optional, with a default made for local development:
 | `THROTTLE_REGISTER_IP` | `10/hour` | Registrations per client address |
 | `THROTTLE_ACCEPT_INVITE_IP` | `20/hour` | Invitation acceptances per client address |
 | `THROTTLE_ACCEPT_INVITE_USER` | `10/hour` | Invitation acceptances per user |
+| `THROTTLE_PROFILE_SUGGESTION_USER` | `5/day` | Suggestions sent from the profile, per user |
 
 A rate is written `<number>/<sec|min|hour|day>`. The routes they protect are in
 [api.md](api.md#rate-limits).

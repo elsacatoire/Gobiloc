@@ -7,15 +7,16 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import FlatShare, User
+from api.models import User
+from api.tests.helpers import make_flat, make_user
 
 
 class FlatmateProfileTest(APITestCase):
     def setUp(self):
-        self.flat = FlatShare.objects.create(name="Flat A")
-        self.other_flat = FlatShare.objects.create(name="Flat B")
-        self.reader = self._user("reader", self.flat)
-        self.flatmate = self._user(
+        self.flat = make_flat("Flat A")
+        self.other_flat = make_flat("Flat B")
+        self.reader = make_user("reader", self.flat)
+        self.flatmate = make_user(
             "flatmate",
             self.flat,
             gender="woman",
@@ -28,18 +29,9 @@ class FlatmateProfileTest(APITestCase):
             language="fr",
             writing_style="inclusive",
         )
-        self.outsider = self._user("outsider", self.other_flat)
-        self.homeless = self._user("homeless", None)
+        self.outsider = make_user("outsider", self.other_flat)
+        self.homeless = make_user("homeless", None)
         self.url = reverse("flat-detail", kwargs={"pk": self.flat.pk})
-
-    def _user(self, name, flat, **fields):
-        return User.objects.create_user(
-            username=name,
-            email=f"{name}@test.com",
-            password="password",
-            flat_share=flat,
-            **fields,
-        )
 
     def _read(self, user, name="flatmate"):
         self.client.force_authenticate(user=user)
@@ -94,7 +86,7 @@ class FlatmateProfileTest(APITestCase):
 
     def test_gender_is_hidden_unless_the_user_shows_it(self):
         """The default of a new account: gender hidden, the rest shown."""
-        new = self._user(
+        new = make_user(
             "new",
             self.flat,
             gender="man",

@@ -6,7 +6,7 @@ from api.throttles import LoginAccountThrottle, LoginIPThrottle
 
 # To custom the JWT user data encrypted.
 # To see it copy/paste the token in https://jwt.io/
-class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
+class LoginTokenSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
         # Emails are stored in lower case: compare the login the same way.
         attrs[self.username_field] = attrs[self.username_field].strip().lower()
@@ -26,6 +26,6 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
         return token
 
 
-class MyTokenObtainPairView(TokenObtainPairView):
-    serializer_class = MyTokenObtainPairSerializer
+class LoginView(TokenObtainPairView):
+    serializer_class = LoginTokenSerializer
     throttle_classes = [LoginIPThrottle, LoginAccountThrottle]
