@@ -2,13 +2,9 @@
 
 import { handleError } from "@/api/handleError";
 import { deleteDocument, fetchDocuments } from "@/api/services/documentService";
+import { AppDialogContent } from "@/app/components/customsComponents/common/AppDialogContent";
 import { Button } from "@/app/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from "@/app/components/ui/dialog";
+import { Dialog, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
 import type { ErrorKey } from "@/i18n/errors";
 import type { DocumentType } from "@/types/DocumentType";
 import isAuth from "@/utils/auth/isAuth";
@@ -134,7 +130,7 @@ const DocumentsPage: React.FC = () => {
 				open={editing !== null}
 				onOpenChange={(isOpen) => !isOpen && setEditing(null)}
 			>
-				<DialogContent className="sm:max-w-[425px]">
+				<AppDialogContent className="sm:max-w-[425px]">
 					<DialogHeader>
 						<DialogTitle>
 							{editing?.document ? t("dialog.editTitle") : t("dialog.addTitle")}
@@ -148,7 +144,7 @@ const DocumentsPage: React.FC = () => {
 							onCancel={() => setEditing(null)}
 						/>
 					)}
-				</DialogContent>
+				</AppDialogContent>
 			</Dialog>
 		</div>
 	);
