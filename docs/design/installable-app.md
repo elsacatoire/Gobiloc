@@ -62,8 +62,9 @@ the site:
    flatmates would stay old. Data must be read again when the app comes back to the front.
 2. **The edges of the screen.** Nothing in the client handles the rounded corners and the home
    bar of recent phones (`safe-area-inset`): the bottom menu may sit under the bar.
-3. **The icon.** The largest "G" in the repository is 277 × 327 pixels, and an icon needs
-   512 × 512. Android also cuts icons in a circle, so it needs a margin around the drawing.
+3. **The icon.** An icon is a square of 512 × 512 pixels, and Android cuts it in a circle, so the
+   drawing needs a margin. The "G" of the repository, 277 × 327 pixels, fits in it at its own
+   size, on a background of our colours.
 4. **Invitation links** (`/join#<code>`) may open in the browser rather than in the installed
    app, above all on iPhone, where the two do not share the session. Joining still works after
    a login, but it has to be tried on real phones.
@@ -118,10 +119,8 @@ offline use, notifications, stores.
 
 ## Questions for the product owner
 
-1. Is there a larger version of the "G" (1024 × 1024 or more, or the original)? Otherwise a
-   simpler icon has to be drawn.
-2. Which address will the app keep? People should install it from there.
-3. Would notifications be used, and for what? They would get their own issue.
+1. Which address will the app keep? People should install it from there.
+2. Would notifications be used, and for what? They would get their own issue.
 
 ## Not checked
 
