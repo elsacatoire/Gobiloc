@@ -94,6 +94,22 @@
 		"saving": "Saving…",
 		"saved": "Profile saved."
 	},
+	"suggestion": {
+		"title": "Is a choice missing?",
+		"intro": "If you can’t find your diet, your food allergy, your gender or your pronouns among the choices, suggest them to the Gobiloc team. Your suggestion is sent without your name and doesn’t change your profile.",
+		"kindLabel": "Subject",
+		"kindPlaceholder": "Choose a subject",
+		"kind": {
+			"diet": "A diet",
+			"allergen": "A food allergy",
+			"gender": "A gender",
+			"pronouns": "Pronouns"
+		},
+		"textLabel": "Suggestion",
+		"submit": "Send my suggestion",
+		"sending": "Sending…",
+		"sent": "Thank you! Your suggestion has been sent to the team."
+	},
 	"flatmate": {
 		"status": {
 			"do_not_disturb": "Do not disturb",

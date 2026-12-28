@@ -14,12 +14,13 @@ export const anExpense = (
 	...overrides,
 });
 
-// A budget in euros, without expense.
+// The main budget of a flat, in euros, without expense.
 export const aBudget = (overrides: Partial<BudgetType> = {}): BudgetType => ({
 	id: 1,
 	name: "Budget",
 	flat_share: 2,
 	currency: "EUR",
+	is_main: true,
 	expenses: [],
 	...overrides,
 });

@@ -5,16 +5,14 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import User
+from api.tests.helpers import make_user
 
 PASSWORD = "a-Long-enough-passphrase-42"
 
 
 class LogoutTest(APITestCase):
     def setUp(self):
-        User.objects.create_user(
-            username="carol", email="carol@test.com", password=PASSWORD
-        )
+        make_user("carol", password=PASSWORD)
         response = self.client.post(
             reverse("token_obtain_pair"),
             {"email": "carol@test.com", "password": PASSWORD},

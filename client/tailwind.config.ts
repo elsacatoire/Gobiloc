@@ -21,16 +21,34 @@ const config = {
 				foreground: "hsl(var(--foreground))",
 				primary: {
 					DEFAULT: "hsl(var(--primary))",
+					hover: "hsl(var(--primary-hover))",
 					foreground: "hsl(var(--primary-foreground))",
 				},
 				secondary: {
 					DEFAULT: "hsl(var(--secondary))",
 					foreground: "hsl(var(--secondary-foreground))",
 				},
+				brand: {
+					DEFAULT: "hsl(var(--brand))",
+					foreground: "hsl(var(--brand-foreground))",
+				},
+				cta: {
+					DEFAULT: "hsl(var(--cta))",
+					hover: "hsl(var(--cta-hover))",
+					foreground: "hsl(var(--cta-foreground))",
+				},
+				inverse: {
+					DEFAULT: "hsl(var(--inverse))",
+					foreground: "hsl(var(--inverse-foreground))",
+				},
 				destructive: {
 					DEFAULT: "hsl(var(--destructive))",
 					foreground: "hsl(var(--destructive-foreground))",
+					"gradient-from": "hsl(var(--destructive-gradient-from))",
+					"gradient-to": "hsl(var(--destructive-gradient-to))",
 				},
+				success: "hsl(var(--success))",
+				info: "hsl(var(--info))",
 				muted: {
 					DEFAULT: "hsl(var(--muted))",
 					foreground: "hsl(var(--muted-foreground))",
