@@ -35,13 +35,15 @@ Read `.claude/rules/backend.md` and `.claude/rules/frontend.md` first. Work on a
    - `get_queryset` is not called on `create`: never rely on it for the check. In
      `perform_create`, save the flat or the parent from the URL.
 
-6. **URL.** Register the viewset in `server/gobiloc/urls.py` on a `NestedSimpleRouter` under
-   `flat` (or under `todo` / `budget`), with a `basename`, and include the router in
-   `urlpatterns`.
+6. **URL.** Register the viewset in `server/gobiloc/urls.py` on `flat_router`, the nested router
+   of `flat` (or on `task_router` / `expense_router`, or a new one nested under `flat_router`,
+   to be included in `urlpatterns`), with a `basename`.
 
 7. **Tests.** `server/api/tests/<subject>/test_<name>_view.py` (each folder has an
-   `__init__.py`), with `APITestCase`, `reverse("<basename>-list" | "<basename>-detail")` and
-   two flats with one user each. For each method the route has:
+   `__init__.py`; the subject is the resource, not the layer), with `APITestCase`,
+   `reverse("<basename>-list" | "<basename>-detail")` and two flats with one user each, built
+   with the factories of `server/api/tests/helpers.py` and logged in with
+   `force_authenticate`. For each method the route has:
    - the member succeeds;
    - the member of another flat gets 403 or 404, and nothing is written (count the rows);
    - an anonymous request gets 401.

@@ -94,6 +94,22 @@
 		"saving": "Enregistrement…",
 		"saved": "Profil enregistré."
 	},
+	"suggestion": {
+		"title": "Il manque un choix\u00a0?",
+		"intro": "Si tu ne trouves pas ton régime alimentaire, ton allergie alimentaire, ton genre ou tes pronoms dans les choix proposés, suggère-les à l’équipe de Gobiloc. Ta suggestion est envoyée sans ton nom et ne change pas ton profil.",
+		"kindLabel": "Sujet",
+		"kindPlaceholder": "Choisir un sujet",
+		"kind": {
+			"diet": "Un régime alimentaire",
+			"allergen": "Une allergie alimentaire",
+			"gender": "Un genre",
+			"pronouns": "Des pronoms"
+		},
+		"textLabel": "Suggestion",
+		"submit": "Envoyer ma suggestion",
+		"sending": "Envoi…",
+		"sent": "Merci\u00a0! Ta suggestion est envoyée à l’équipe."
+	},
 	"flatmate": {
 		"status": {
 			"do_not_disturb": "Ne pas déranger",

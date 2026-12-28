@@ -1,5 +1,23 @@
 {
 	"noBudget": "This flat share doesn’t have a budget yet.",
+	"picker": {
+		"label": "Budget shown",
+		"option": "{isMain, select, true {{name} ({currency}) – main budget} other {{name} ({currency})}}",
+		"create": "Create a budget",
+		"delete": "Delete this budget",
+		"deleteConfirm": "Delete the budget “{name}”? This cannot be undone.",
+		"mainHint": "The main budget cannot be deleted.",
+		"hasExpensesHint": "{count, plural, one {# expense in this budget: it cannot be deleted.} other {# expenses in this budget: it cannot be deleted.}}"
+	},
+	"create": {
+		"title": "Create a budget",
+		"nameLabel": "Budget name",
+		"currencyLabel": "Currency",
+		"currencyOption": "{code} – {name}",
+		"hint": "Each budget has its own currency and balance. You can change the currency as long as the budget has no expenses.",
+		"submit": "Create the budget",
+		"cancel": "Cancel"
+	},
 	"form": {
 		"title": "Add an expense",
 		"descriptionPlaceholder": "Expense",

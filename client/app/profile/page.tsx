@@ -24,6 +24,7 @@ import UsefulLinks from "../components/customsComponents/links/UsefulLinks";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader } from "../components/ui/card";
 import ProfileDetailsCard from "./components/ProfileDetailsCard";
+import ProfileSuggestionCard from "./components/ProfileSuggestionCard";
 import UserProfileCard from "./components/UserProfileCard";
 
 const ProfilePage: React.FC = () => {
@@ -96,6 +97,7 @@ const ProfilePage: React.FC = () => {
 					{user && currentUser && (
 						<ProfileDetailsCard userId={user.user_id} profile={currentUser} />
 					)}
+					<ProfileSuggestionCard />
 					<ErrorMessage error={actionError} />
 					{!user?.flat_id ? (
 						<JoinFlatCard

@@ -98,7 +98,7 @@ const FlatmatePopover = ({
 			<PopoverContent
 				ref={contentRef}
 				aria-label={t("popoverLabel", { name: flatmate.username })}
-				className="flex w-64 flex-col gap-2 text-sm text-gray-800"
+				className="flex w-64 flex-col gap-2 text-sm"
 				onMouseEnter={preview}
 				onMouseLeave={closeSoon}
 				onOpenAutoFocus={(event) => {

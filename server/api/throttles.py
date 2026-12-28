@@ -1,4 +1,5 @@
-"""Rate limits for the routes that accept guesses: login, registration, invitations.
+"""Rate limits for the routes that accept guesses (login, registration, invitations)
+and for the suggestion box of the profile.
 
 The rates are the `THROTTLE_RATES` setting, read on each request. Counters live
 in Django's cache: with the default in-memory cache they are per process, so a
@@ -46,10 +47,16 @@ class AcceptInviteIPThrottle(IPThrottle):
     scope = "accept_invite_ip"
 
 
-class AcceptInviteUserThrottle(SettingsRateThrottle):
-    scope = "accept_invite_user"
-
+class UserThrottle(SettingsRateThrottle):
     def get_cache_key(self, request, view):
         if not request.user or not request.user.is_authenticated:
             return None
         return self.key(request.user.pk)
+
+
+class AcceptInviteUserThrottle(UserThrottle):
+    scope = "accept_invite_user"
+
+
+class ProfileSuggestionUserThrottle(UserThrottle):
+    scope = "profile_suggestion_user"
