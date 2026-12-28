@@ -55,8 +55,9 @@ its image is recorded again: the reviewer sees what moved.
 
 The pages show the demo data (`seed_demo`): `alice@demo.gobiloc.test` for the flat,
 `dave@demo.gobiloc.test` for the account without one. To give the same picture on each run,
-the spec fixes the clock of the browser, replaces the two dates the seed takes from the day
-it runs (`updateDate` of a list, `away_until` of a flatmate) in the answers of the API, and
+the spec fixes the clock of the browser, replaces the dates that come from the day the seed
+runs (`updateDate` of a list, `away_until` of a flatmate, `date_joined` of an account) in the
+answers of the API, and
 Playwright stops the animations. The invitation code is not on a page until it is asked for.
 
 ### One system: Linux, in the Playwright image
