@@ -1,5 +1,6 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import { fetchFlatshare } from "@/api/services/flatService";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import { useLoad } from "@/utils/useLoad";
