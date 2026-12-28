@@ -1,16 +1,18 @@
 "use client";
 
 import { handleError } from "@/api/handleError";
-import { deleteDocument, fetchDocuments } from "@/api/services/documentService";
+import { changeData, documentsQuery } from "@/api/queries";
+import { deleteDocument } from "@/api/services/documentService";
 import { AppDialogContent } from "@/app/components/customsComponents/common/AppDialogContent";
 import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
-import { AppError, type ErrorKey } from "@/i18n/errors";
+import type { ErrorKey } from "@/i18n/errors";
 import type { DocumentType } from "@/types/DocumentType";
 import isAuth from "@/utils/auth/isAuth";
-import { useLoad } from "@/utils/useLoad";
+import { useAuth } from "@/utils/auth/useAuth";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type React from "react";
@@ -27,18 +29,10 @@ type Editing = { document?: DocumentType };
 // storage. Gobiloc holds the links only (docs/design/flat-documents.md).
 const DocumentsPage: React.FC = () => {
 	const t = useTranslations("documents");
-	const {
-		data,
-		setData: setDocuments,
-		isLoading,
-		error: loadError,
-	} = useLoad(async () => {
-		const answer = await fetchDocuments();
-		if (!Array.isArray(answer)) {
-			throw new AppError("invalidData");
-		}
-		return answer;
-	});
+	const { user } = useAuth();
+	const queryClient = useQueryClient();
+	const query = documentsQuery(user?.flat_id);
+	const { data, isLoading, error: loadError } = useQuery(query);
 	const documents = data ?? [];
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const [notice, setNotice] = useState<Notice | null>(null);
@@ -52,10 +46,10 @@ const DocumentsPage: React.FC = () => {
 
 	const onSaved = (saved: DocumentType) => {
 		const isNew = !documents.some((document) => document.id === saved.id);
-		setDocuments((current) =>
+		changeData(queryClient, query, (current) =>
 			isNew
-				? [...(current ?? []), saved]
-				: (current ?? []).map((document) =>
+				? [...current, saved]
+				: current.map((document) =>
 						document.id === saved.id ? saved : document,
 					),
 		);
@@ -71,8 +65,8 @@ const DocumentsPage: React.FC = () => {
 		}
 		try {
 			await deleteDocument(document.id);
-			setDocuments((current) =>
-				(current ?? []).filter((item) => item.id !== document.id),
+			changeData(queryClient, query, (current) =>
+				current.filter((item) => item.id !== document.id),
 			);
 			setNotice("deleted");
 		} catch (error) {
@@ -80,12 +74,13 @@ const DocumentsPage: React.FC = () => {
 		}
 	};
 
-	if (isLoading || loadError) {
+	if (!data) {
 		return <PageStatus isLoading={isLoading} error={loadError} />;
 	}
 
 	return (
 		<div className="flex flex-col gap-3 md:max-w-3xl md:m-auto">
+			<PageStatus error={loadError} />
 			<h1 className="text-2xl font-bold">{t("title")}</h1>
 			<p className="text-sm text-slate-700">{t("intro")}</p>
 			<Button className="self-start" onClick={() => open({})}>

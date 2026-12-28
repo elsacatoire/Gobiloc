@@ -1,6 +1,7 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { QueryProvider } from "@/context/QueryProvider";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import {
 	LOCALE_COOKIE,
@@ -35,9 +36,11 @@ const RootLayout = async ({ children }: RootLayoutProps) => {
 		<html lang={locale}>
 			<body className={inter.className}>
 				<I18nProvider locale={locale} writingStyle={writingStyle}>
-					<AuthProvider>
-						<AppShell>{children}</AppShell>
-					</AuthProvider>
+					<QueryProvider>
+						<AuthProvider>
+							<AppShell>{children}</AppShell>
+						</AuthProvider>
+					</QueryProvider>
 				</I18nProvider>
 			</body>
 		</html>

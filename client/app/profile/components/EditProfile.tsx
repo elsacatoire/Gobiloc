@@ -8,6 +8,7 @@ import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 import type { ErrorKey } from "@/i18n/errors";
+import type { UserType } from "@/types/UserType";
 import { AVATARS, DEFAULT_AVATAR, avatarSrc } from "@/utils/avatar";
 import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -19,8 +20,8 @@ type EditUserProfileProps = {
 	userId: number;
 	initialName?: string;
 	initialAvatar?: string;
-	// Called once the server has saved the profile.
-	onSaved: () => Promise<void> | void;
+	// Called with the profile the API answers once it has saved it.
+	onSaved: (saved: UserType) => void;
 };
 
 const EditUserProfile: React.FC<EditUserProfileProps> = ({
@@ -56,8 +57,7 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 		setError(null);
 		setIsSaving(true);
 		try {
-			await updateProfile(userId, { username, avatar });
-			await onSaved();
+			onSaved(await updateProfile(userId, { username, avatar }));
 			setOpen(false);
 		} catch (error) {
 			setError(handleError(error));

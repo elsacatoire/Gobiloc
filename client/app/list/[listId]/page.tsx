@@ -4,10 +4,8 @@ import { notFound, useParams } from "next/navigation";
 import { useState } from "react";
 
 import { handleError } from "@/api/handleError";
-import {
-	fetchChecklist,
-	updateChecklistName,
-} from "@/api/services/checklistService";
+import { changeData, checklistsQuery } from "@/api/queries";
+import { updateChecklistName } from "@/api/services/checklistService";
 import { checkTask, createTask, deleteTask } from "@/api/services/taskService";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import { Card, CardHeader } from "@/app/components/ui/card";
@@ -16,7 +14,8 @@ import type { ErrorKey } from "@/i18n/errors";
 import type { ChecklistType } from "@/types/ChecklistType";
 import type { TaskType } from "@/types/TaskType";
 import isAuth from "@/utils/auth/isAuth";
-import { useLoad } from "@/utils/useLoad";
+import { useAuth } from "@/utils/auth/useAuth";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import TaskTable from "../components/TableTasks";
 import ChecklistHeader from "./components/ChecklistHeader";
@@ -24,139 +23,126 @@ import TaskForm from "./components/TaskForm";
 
 function ChecklistPage() {
 	const t = useTranslations("lists");
-	const [currentChecklist, setCurrentChecklist] =
-		useState<ChecklistType | null>(null);
-	const [allTasks, setAllTasks] = useState<TaskType[]>([]);
-	const [isMissing, setMissing] = useState(false);
 	// A failed action takes the place of the page, like a failed load.
-	const [error, setError] = useState<ErrorKey | null>(null);
-	const [isEditing, setEditing] = useState(false);
-	const [newChecklistName, setNewChecklistName] = useState("");
+	const [actionError, setActionError] = useState<ErrorKey | null>(null);
+	// The name being typed; null when the checklist is not being renamed.
+	const [draftName, setDraftName] = useState<string | null>(null);
 	const [newTask, setNewTask] = useState("");
 
 	const params = useParams<{ listId: string }>();
-	const currentChecklistId = Number(params.listId);
+	const checklistId = Number(params.listId);
+	const { user } = useAuth();
+	const queryClient = useQueryClient();
+	const query = checklistsQuery(user?.flat_id);
+	const { data, isLoading, isFetching, error } = useQuery(query);
+	const checklist = data?.find((item) => item.id === checklistId);
+	const tasks = checklist?.tasks ?? [];
 
-	const { isLoading, error: loadError } = useLoad(async () => {
-		const data = Number.isInteger(currentChecklistId)
-			? await fetchChecklist(currentChecklistId)
-			: null;
-		if (!data) {
-			setMissing(true);
-			return null;
-		}
-		setCurrentChecklist(data);
-		setAllTasks(data.tasks || []);
-		setNewChecklistName(data.name);
-		return data;
-	});
+	const updateChecklist = (
+		change: (current: ChecklistType) => ChecklistType,
+	) => {
+		changeData(queryClient, query, (current) =>
+			current.map((item) => (item.id === checklistId ? change(item) : item)),
+		);
+	};
+	const updateTasks = (change: (current: TaskType[]) => TaskType[]) =>
+		updateChecklist((current) => ({
+			...current,
+			tasks: change(current.tasks),
+		}));
+
+	// What the API did before it failed is not known (a flatmate may have
+	// deleted the task, or some tasks of a group are gone): read it again.
+	const fail = (failure: unknown) => {
+		setActionError(handleError(failure));
+		queryClient.invalidateQueries({ queryKey: query.queryKey });
+	};
 
 	const handleTaskAdd = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		if (!newTask.trim()) return;
 
 		try {
-			const response = await createTask(currentChecklistId, newTask);
-			setAllTasks((prevTasks) => [...prevTasks, response]);
+			const created = await createTask(checklistId, newTask);
+			updateTasks((current) => [...current, created]);
 			setNewTask("");
 		} catch (error) {
-			setError(handleError(error));
+			fail(error);
 		}
 	};
 
 	const handleCheckBox = async (idToUpdate: number, state: boolean) => {
 		try {
-			await checkTask(currentChecklistId, idToUpdate, { done: !state });
-			setAllTasks((prevTasks) =>
-				prevTasks.map((task) =>
-					task.id === idToUpdate ? { ...task, done: !task.done } : task,
+			await checkTask(checklistId, idToUpdate, { done: !state });
+			updateTasks((current) =>
+				current.map((task) =>
+					task.id === idToUpdate ? { ...task, done: !state } : task,
 				),
 			);
 		} catch (error) {
-			setError(handleError(error));
+			fail(error);
 		}
 	};
 
-	const handleDeleteTask = async (taskId: number) => {
+	const deleteTasks = async (taskIds: number[]) => {
 		try {
-			await deleteTask(currentChecklistId, taskId);
-			setAllTasks((prevTasks) =>
-				prevTasks.filter((task) => task.id !== taskId),
+			await Promise.all(
+				taskIds.map((taskId) => deleteTask(checklistId, taskId)),
+			);
+			updateTasks((current) =>
+				current.filter((task) => !taskIds.includes(task.id)),
 			);
 		} catch (error) {
-			setError(handleError(error));
+			fail(error);
 		}
 	};
 
 	// The checked tasks, whenever they were checked.
-	const selectedTasks = allTasks
+	const selectedTasks = tasks
 		.filter((task) => task.done)
 		.map((task) => task.id);
-
-	const handleDeleteSelectedTasks = async () => {
-		try {
-			await Promise.all(
-				selectedTasks.map((taskId) => deleteTask(currentChecklistId, taskId)),
-			);
-			setAllTasks((prevTasks) =>
-				prevTasks.filter((task) => !selectedTasks.includes(task.id)),
-			);
-		} catch (error) {
-			setError(handleError(error));
-		}
-	};
 
 	const handleDeleteAllTasks = async () => {
 		if (!window.confirm(t("tasks.deleteAllConfirm"))) {
 			return;
 		}
-		try {
-			await Promise.all(
-				allTasks.map((task) => deleteTask(currentChecklistId, task.id)),
-			);
-			setAllTasks([]);
-		} catch (error) {
-			setError(handleError(error));
-		}
-	};
-
-	const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		setNewChecklistName(e.target.value);
+		await deleteTasks(tasks.map((task) => task.id));
 	};
 
 	const handleNameSave = async () => {
-		if (!newChecklistName.trim()) return;
+		if (!draftName?.trim()) return;
 
 		try {
-			await updateChecklistName(currentChecklistId, newChecklistName);
-			setCurrentChecklist((prevList) =>
-				prevList ? { ...prevList, name: newChecklistName } : prevList,
-			);
-			setEditing(false);
+			const saved = await updateChecklistName(checklistId, draftName);
+			updateChecklist(() => saved);
+			setDraftName(null);
 		} catch (error) {
-			setError(handleError(error));
+			fail(error);
 		}
 	};
 
-	if (isMissing) notFound();
-	if (isLoading || loadError || error) {
-		return <PageStatus isLoading={isLoading} error={loadError ?? error} />;
+	if (!data || actionError) {
+		return <PageStatus isLoading={isLoading} error={error ?? actionError} />;
+	}
+	if (!checklist) {
+		// Not in what was read a while ago: it may have been created since.
+		if (isFetching) return <PageStatus isLoading />;
+		notFound();
 	}
 
 	return (
 		<div className="flex flex-col">
+			<PageStatus error={error} />
 			<Card className="md:max-w-4xl w-full mx-auto">
 				<CardHeader>
 					<ChecklistHeader
-						isEditing={isEditing}
-						newChecklistName={newChecklistName}
-						category={t(
-							`categories.${getCategoryName(currentChecklist?.category ?? null)}`,
-						)}
-						onNameChange={handleNameChange}
+						isEditing={draftName !== null}
+						newChecklistName={draftName ?? checklist.name}
+						category={t(`categories.${getCategoryName(checklist.category)}`)}
+						onNameChange={(e) => setDraftName(e.target.value)}
 						onSave={handleNameSave}
-						onCancel={() => setEditing(false)}
-						onEdit={() => setEditing(true)}
+						onCancel={() => setDraftName(null)}
+						onEdit={() => setDraftName(checklist.name)}
 					/>
 					<TaskForm
 						newTask={newTask}
@@ -166,10 +152,10 @@ function ChecklistPage() {
 				</CardHeader>
 				<div className="md:max-w-xl m-auto">
 					<TaskTable
-						tasks={allTasks}
+						tasks={tasks}
 						onCheckBoxChange={handleCheckBox}
-						onDeleteTask={handleDeleteTask}
-						onDeleteSelectedTasks={handleDeleteSelectedTasks}
+						onDeleteTask={(taskId) => deleteTasks([taskId])}
+						onDeleteSelectedTasks={() => deleteTasks(selectedTasks)}
 						onDeleteAllTasks={handleDeleteAllTasks}
 						selectedTasks={selectedTasks}
 					/>

@@ -1,12 +1,13 @@
 "use client";
 
-import { fetchFlatBudgets } from "@/api/services/budgetService";
+import { budgetsQuery, changeData } from "@/api/queries";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import type { BudgetType } from "@/types/BudgetType";
 import type { ExpenseType } from "@/types/ExpenseType";
 import isAuth from "@/utils/auth/isAuth";
+import { useAuth } from "@/utils/auth/useAuth";
 import type { Currency } from "@/utils/currency";
-import { useLoad } from "@/utils/useLoad";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import BudgetCurrency from "./components/BudgetCurrency";
@@ -18,13 +19,11 @@ import FlatmatesBalance from "./components/FlatmatesBalance";
 
 const ExpensePage: React.FC = () => {
 	const t = useTranslations("budget");
+	const { user } = useAuth();
+	const queryClient = useQueryClient();
+	const query = budgetsQuery(user?.flat_id);
 	// The budgets of the flat, the main one first, and the one that is shown.
-	const {
-		data,
-		setData: setBudgets,
-		isLoading,
-		error,
-	} = useLoad(fetchFlatBudgets);
+	const { data, isLoading, error } = useQuery(query);
 	const budgets = data ?? [];
 	const [selectedId, setSelectedId] = useState<number | null>(null);
 
@@ -38,10 +37,8 @@ const ExpensePage: React.FC = () => {
 		budgetId: number,
 		change: (current: BudgetType) => BudgetType,
 	) => {
-		setBudgets((current) =>
-			(current ?? []).map((item) =>
-				item.id === budgetId ? change(item) : item,
-			),
+		changeData(queryClient, query, (current) =>
+			current.map((item) => (item.id === budgetId ? change(item) : item)),
 		);
 	};
 
@@ -59,18 +56,18 @@ const ExpensePage: React.FC = () => {
 	};
 
 	const onBudgetCreated = (created: BudgetType) => {
-		setBudgets((current) => [...(current ?? []), created]);
+		changeData(queryClient, query, (current) => [...current, created]);
 		setSelectedId(created.id);
 	};
 
 	const onBudgetDeleted = (budgetId: number) => {
-		setBudgets((current) =>
-			(current ?? []).filter((item) => item.id !== budgetId),
+		changeData(queryClient, query, (current) =>
+			current.filter((item) => item.id !== budgetId),
 		);
 		setSelectedId(null);
 	};
 
-	if (isLoading || error) {
+	if (!data) {
 		return <PageStatus isLoading={isLoading} error={error} />;
 	}
 	if (!budget) {
@@ -79,6 +76,7 @@ const ExpensePage: React.FC = () => {
 
 	return (
 		<div className="max-w-5xl m-auto">
+			<PageStatus error={error} />
 			<div className="flex flex-col gap-3">
 				<BudgetPicker
 					budgets={budgets}
@@ -103,11 +101,7 @@ const ExpensePage: React.FC = () => {
 							<ExpenseList expenses={expenses} currency={budget.currency} />
 						</div>
 						<ExpenseSummary expenses={expenses} currency={budget.currency} />
-						<FlatmatesBalance
-							budgetId={budget.id}
-							expenses={expenses}
-							currency={budget.currency}
-						/>
+						<FlatmatesBalance expenses={expenses} currency={budget.currency} />
 						<BudgetCurrency
 							budgetId={budget.id}
 							currency={budget.currency}

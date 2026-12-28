@@ -7,6 +7,7 @@ import {
 	CardTitle,
 } from "@/app/components/ui/card";
 import type { Locale } from "@/i18n/config";
+import type { UserType } from "@/types/UserType";
 import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
 import { type Locale as DateFnsLocale, formatDistanceToNow } from "date-fns";
@@ -26,8 +27,8 @@ type UserProfileProps = {
 	email?: string;
 	avatar?: string;
 	joinedDate?: string;
-	// Called after the profile was saved, to read it again.
-	onProfileSaved: () => Promise<void> | void;
+	// Called with the profile the API answers after it was saved.
+	onProfileSaved: (saved: UserType) => void;
 };
 
 const UserProfileCard: React.FC<UserProfileProps> = ({

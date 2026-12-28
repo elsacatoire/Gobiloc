@@ -35,13 +35,13 @@ type CreateFlatCardProps = {
 // in one go. It creates the flat, then one invitation per person named, and
 // hands the result to the page, which shows the invitation links. An
 // invitation that fails does not undo the flat: the result says which one.
-// Then the user is refreshed, so that the rest of the app sees the new flat.
+// Then the session takes the new flat, so that the rest of the app sees it.
 // The budget of the flat is opened with it, so its currency is chosen here,
 // with a notice: it can be changed until the first expense, not after.
 const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 	const t = useTranslations("home.createFlat");
 	const locale = useLocale();
-	const { refreshUserData } = useAuth();
+	const { updateUser } = useAuth();
 	const [currency, setCurrency] = useState<Currency>(defaultCurrency);
 	const [name, setName] = useState("");
 	const [description, setDescription] = useState("");
@@ -102,7 +102,7 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 				}
 			}
 			onCreated?.({ flatName: flat.name, invitations });
-			await refreshUserData();
+			updateUser({ flat_id: flat.id });
 		} catch (error) {
 			setError(handleError(error));
 		} finally {

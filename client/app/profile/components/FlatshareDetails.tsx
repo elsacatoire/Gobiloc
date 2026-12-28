@@ -1,15 +1,20 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
-import { fetchFlatshare } from "@/api/services/flatService";
+import { flatshareQuery } from "@/api/queries";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
-import { useLoad } from "@/utils/useLoad";
+import { useAuth } from "@/utils/auth/useAuth";
+import { useQuery } from "@tanstack/react-query";
 import { FishSymbol, Home } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 const FlatshareDetails: React.FC = () => {
 	const t = useTranslations("profile");
-	const { data: flatshare, isLoading, error } = useLoad(fetchFlatshare);
+	const { user } = useAuth();
+	const {
+		data: flatshare,
+		isLoading,
+		error,
+	} = useQuery(flatshareQuery(user?.flat_id));
 
 	return (
 		<div>

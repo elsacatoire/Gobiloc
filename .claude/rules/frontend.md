@@ -24,12 +24,20 @@
 
 ## Loading data and showing status
 
-- A page or a component loads its data with `useLoad(fetcher)` (`client/utils/useLoad.ts`), which
-  returns `{ data, setData, isLoading, error }`. No `useEffect` with a `didMountRef` guard and a
-  `try / catch / finally` in a page. Options: `enabled` (wait for a user or a flat), `key` (load
-  again when it changes).
-- While it loads, or when the load failed, the page shows
-  `<PageStatus isLoading={isLoading} error={error} />`.
+- What the app reads from the API is in one cache shared by the pages (TanStack Query). A page
+  reads with `useQuery(checklistsQuery(user?.flat_id))`: the queries are all in
+  `client/api/queries.ts`, one per thing read, and a new one goes there. No `useQuery` with a key
+  written in a page, no `useEffect` that calls a service, no copy of the data in a `useState`.
+- After a change made by the user, put the answer of the API in the cache with `changeData`
+  (`client/api/queries.ts`); do not read everything again. When the result is not known (a group
+  of calls that half failed), use `invalidateQueries`.
+- How long data stays fresh is `FRESH_FOR_MS` (`client/api/queryClient.ts`), the same for all. No
+  timer (`refetchInterval`): it would keep the API awake for nobody.
+- Before adding a call, look for the data in what is already read: a checklist comes with its
+  tasks, a budget with its expenses, the flat with its flatmates
+  (`docs/audit/2026-12-api-calls.md`).
+- While there is no data yet, the page shows `<PageStatus isLoading={isLoading} error={error} />`.
+  When a later read fails, it keeps its data and shows `<PageStatus error={error} />` above it.
 - The error of a form or of an action is `<ErrorMessage error={error} />`. No hand-written
   `<p role="alert">{tErrors(error)}</p>`: the two components, in
   `app/components/customsComponents/common/`, are the only places that show an error key, and
@@ -52,7 +60,7 @@
 - A service call goes through `request(call, "<fallbackKey>")` (`client/api/request.ts`): the
   message comes from the code of the API, through the table `apiErrorKeys`
   (`client/api/apiError.ts`), else from the fallback key. No `try / catch` in a service, except
-  where the answer itself has a meaning (`fetchChecklist` and its 404, `login`, `createAccount`)
+  where the answer itself has a meaning (`login`, `createAccount`)
   or one message is wanted whatever the reason (`savePreferences`).
   Never choose a message from the status, from the name of a field or from `detail`.
   Every code of the API has an entry in the table: a Jest test compares it with
@@ -68,7 +76,8 @@
   text goes in every language.
 - A text nothing reads any more is removed from every locale: `npm --prefix client run i18n:check`
   fails on a missing or unused key.
-- A test renders a component with `renderWithIntl` (`client/__test__/helpers/render.tsx`).
+- A test renders a component with `renderWithIntl` (`client/__test__/helpers/render.tsx`), which
+  also gives it an empty cache; pass `queryClient` to go from one page to another with the same.
 - An amount of money is written by `formatAmount` (`client/utils/currency.ts`), with the
   currency of the budget and the conventions of the locale. No `toFixed`, no "€" in a
   component or in a message.

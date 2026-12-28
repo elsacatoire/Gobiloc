@@ -30,7 +30,9 @@ describe("ChecklistForm", () => {
 
 		submitNamed("Courses");
 
-		await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(12));
+		await waitFor(() =>
+			expect(onSuccess).toHaveBeenCalledWith(aChecklist({ id: 12 })),
+		);
 		expect(create).toHaveBeenCalledWith({ name: "Courses", category: null });
 	});
 

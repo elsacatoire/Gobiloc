@@ -11,9 +11,3 @@ export type BudgetType = {
 	// The main budget of the flat (its first one) cannot be deleted.
 	is_main: boolean;
 };
-
-export type FlatmateBalanceType = {
-	id: number;
-	username: string;
-	total_expenses: number;
-};

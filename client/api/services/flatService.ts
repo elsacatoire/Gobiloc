@@ -1,10 +1,20 @@
 import { request } from "@/api/request";
+import { AppError } from "@/i18n/errors";
 import type { FlatType } from "@/types/FlatType";
 import apiClient, { apiFlatClient } from "@/utils/api";
 import type { Currency } from "@/utils/currency";
 
-export const fetchFlatshare = (): Promise<FlatType> =>
-	request(apiFlatClient.get("/"), "flatFetchFailed");
+// The flat of the user, with its flatmates.
+export const fetchFlatshare = async (): Promise<FlatType> => {
+	const flat = await request<FlatType>(
+		apiFlatClient.get("/"),
+		"flatFetchFailed",
+	);
+	if (!Array.isArray(flat?.users)) {
+		throw new AppError("invalidData");
+	}
+	return flat;
+};
 
 export const createFlat = (flat: {
 	name: string;

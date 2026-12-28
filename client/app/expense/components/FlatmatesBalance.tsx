@@ -1,43 +1,46 @@
 "use client";
 
-import { getFlatmatesBalance } from "@/api/services/budgetService";
+import { handleError } from "@/api/handleError";
+import { flatshareQuery } from "@/api/queries";
 import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ExpenseType } from "@/types/ExpenseType";
+import { useAuth } from "@/utils/auth/useAuth";
 import { computeBalance } from "@/utils/balance";
 import { formatAmount } from "@/utils/currency";
-import { useLoad } from "@/utils/useLoad";
+import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
 
 type FlatmatesBalanceProps = {
-	budgetId: number;
-	// The expenses of this budget: the balance never counts another budget.
+	// The expenses of one budget: the balance never counts another one.
 	expenses: ExpenseType[];
 	// The currency of the budget (ISO 4217 code).
 	currency: string;
 };
 
 const FlatmatesBalance: React.FC<FlatmatesBalanceProps> = ({
-	budgetId,
 	expenses,
 	currency,
 }) => {
 	const t = useTranslations("budget.balance");
 	const locale = useLocale();
 	const amount = (value: number) => formatAmount(value, currency, locale);
-	// Read again each time the expenses change, to follow a new expense.
-	const { data: flatmates, error } = useLoad(
-		() => getFlatmatesBalance(budgetId),
-		{ enabled: expenses.length > 0, key: expenses },
+	const { user } = useAuth();
+	const { data: flat, error } = useQuery({
+		...flatshareQuery(user?.flat_id),
+		enabled: expenses.length > 0,
+	});
+	const { rows, total, average } = computeBalance(
+		expenses.length > 0 && flat ? flat.users : [],
+		expenses,
 	);
-	const { rows, total, average } = computeBalance(flatmates ?? []);
 
 	return (
 		<Card>
 			<CardContent className="p-3">
 				<h1 className="font-bold">{t("title")}</h1>
-				<ErrorMessage error={error} />
+				<ErrorMessage error={error && handleError(error)} />
 				<table className="w-full text-left table-auto text-xs md:text-base">
 					<thead>
 						<tr>

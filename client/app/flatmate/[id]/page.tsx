@@ -1,16 +1,15 @@
 "use client";
 
-import { fetchFlatshare } from "@/api/services/flatService";
+import { flatshareQuery } from "@/api/queries";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import FlatmateDetails from "@/app/components/customsComponents/flatmates/FlatmateDetails";
 import FlatmateStatusBadge from "@/app/components/customsComponents/flatmates/FlatmateStatusBadge";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import Avatar from "@/app/profile/components/Avatar";
-import type { FlatmateType } from "@/types/FlatType";
 import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
-import { useLoad } from "@/utils/useLoad";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -25,18 +24,13 @@ function FlatmatePage() {
 	const hasFlat = Boolean(user?.flat_id);
 	// No flat, no flatmate: nothing to read.
 	const {
-		data: flatmate,
+		data: flat,
 		isLoading,
 		error,
-	} = useLoad(
-		async (): Promise<FlatmateType | null> => {
-			const flat = await fetchFlatshare();
-			return flat.users.find((mate) => mate.id === flatmateId) ?? null;
-		},
-		{ enabled: hasFlat },
-	);
+	} = useQuery({ ...flatshareQuery(user?.flat_id), enabled: hasFlat });
+	const flatmate = flat?.users.find((mate) => mate.id === flatmateId);
 
-	if (hasFlat && isLoading) {
+	if (isLoading) {
 		return <PageStatus isLoading />;
 	}
 

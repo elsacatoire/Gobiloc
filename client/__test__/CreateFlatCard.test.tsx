@@ -20,7 +20,7 @@ jest.mock(
 
 const createFlatMock = createFlat as jest.Mock;
 const createFlatInviteMock = createFlatInvite as jest.Mock;
-const { refreshUserData } = authActions;
+const { updateUser } = authActions;
 const onCreated = jest.fn();
 
 beforeEach(() => jest.clearAllMocks());
@@ -35,7 +35,7 @@ const person = (number: number) =>
 	screen.getByLabelText(`Prénom ou pseudo de la personne ${number}`);
 
 describe("CreateFlatCard", () => {
-	it("creates the flat, then refreshes the user", async () => {
+	it("creates the flat, then opens it in the session", async () => {
 		createFlatMock.mockResolvedValue(aFlat({ id: 7, name: "Rue Malbec" }));
 		renderWithIntl(<CreateFlatCard />);
 
@@ -43,7 +43,9 @@ describe("CreateFlatCard", () => {
 		fill("Description (facultatif)", "Trois chambres");
 		submit();
 
-		await waitFor(() => expect(refreshUserData).toHaveBeenCalledTimes(1));
+		await waitFor(() =>
+			expect(updateUser).toHaveBeenCalledWith({ flat_id: 7 }),
+		);
 		expect(createFlatMock).toHaveBeenCalledWith({
 			name: "Rue Malbec",
 			description: "Trois chambres",
@@ -58,7 +60,7 @@ describe("CreateFlatCard", () => {
 		fill("Nom de la colocation", "Rue Malbec");
 		submit();
 
-		await waitFor(() => expect(refreshUserData).toHaveBeenCalledTimes(1));
+		await waitFor(() => expect(updateUser).toHaveBeenCalledTimes(1));
 		expect(createFlatMock).toHaveBeenCalledWith({
 			name: "Rue Malbec",
 			description: null,
@@ -125,7 +127,7 @@ describe("CreateFlatCard", () => {
 		expect(await screen.findByRole("alert")).toHaveTextContent(
 			"Impossible de créer la colocation. Réessaie.",
 		);
-		expect(refreshUserData).not.toHaveBeenCalled();
+		expect(updateUser).not.toHaveBeenCalled();
 	});
 
 	describe("flatmates to invite", () => {
@@ -185,7 +187,7 @@ describe("CreateFlatCard", () => {
 			fireEvent.change(person(3), { target: { value: "Sam" } });
 			submit();
 
-			await waitFor(() => expect(refreshUserData).toHaveBeenCalledTimes(1));
+			await waitFor(() => expect(updateUser).toHaveBeenCalledTimes(1));
 			// With the id of the new flat: the session does not know it yet.
 			expect(createFlatInviteMock.mock.calls).toEqual([[7], [7]]);
 			expect(onCreated).toHaveBeenCalledWith({
@@ -197,7 +199,7 @@ describe("CreateFlatCard", () => {
 			});
 			// The result is handed over before the form goes away.
 			expect(onCreated.mock.invocationCallOrder[0]).toBeLessThan(
-				refreshUserData.mock.invocationCallOrder[0],
+				updateUser.mock.invocationCallOrder[0],
 			);
 		});
 
@@ -207,7 +209,7 @@ describe("CreateFlatCard", () => {
 			fill("Nom de la colocation", "Rue Malbec");
 			submit();
 
-			await waitFor(() => expect(refreshUserData).toHaveBeenCalledTimes(1));
+			await waitFor(() => expect(updateUser).toHaveBeenCalledTimes(1));
 			expect(createFlatInviteMock).not.toHaveBeenCalled();
 			expect(onCreated).toHaveBeenCalledWith({
 				flatName: "Rue Malbec",
@@ -227,7 +229,7 @@ describe("CreateFlatCard", () => {
 			fireEvent.change(person(2), { target: { value: "Sam" } });
 			submit();
 
-			await waitFor(() => expect(refreshUserData).toHaveBeenCalledTimes(1));
+			await waitFor(() => expect(updateUser).toHaveBeenCalledTimes(1));
 			expect(onCreated).toHaveBeenCalledWith({
 				flatName: "Rue Malbec",
 				invitations: [
