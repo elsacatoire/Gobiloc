@@ -17,7 +17,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from api.management.debug_guard import require_debug
-from api.models import Budget, Expense, FlatShare, Task, Todo, User
+from api.models import Budget, Document, Expense, FlatShare, Task, Todo, User
 
 PASSWORD_ENV = "DEMO_PASSWORD"
 
@@ -87,6 +87,39 @@ EXPENSES = [
         Decimal("12.00"),
         "demo-alice",
         datetime(2026, 12, 9, 12, 0, tzinfo=UTC),
+    ),
+]
+
+# Links to documents kept elsewhere: (title, category, url, note, username).
+# `.test` never resolves: the links show the page, they open nothing.
+DOCUMENTS = [
+    (
+        "Lease",
+        "lease",
+        "https://drive.demo.gobiloc.test/flat-a/lease.pdf",
+        "Signed by both flatmates.",
+        "demo-alice",
+    ),
+    (
+        "Inventory at move-in",
+        "inventory",
+        "https://drive.demo.gobiloc.test/flat-a/inventory.pdf",
+        "",
+        "demo-alice",
+    ),
+    (
+        "Home insurance certificate",
+        "insurance",
+        "https://drive.demo.gobiloc.test/flat-a/insurance.pdf",
+        "To renew each September.",
+        "demo-bob",
+    ),
+    (
+        "Internet bills",
+        "bill",
+        "https://drive.demo.gobiloc.test/flat-a/bills/internet/",
+        "",
+        "demo-bob",
     ),
 ]
 
@@ -179,6 +212,20 @@ class Command(BaseCommand):
                         "amount": amount,
                         "user": users[username],
                         "date": date,
+                    },
+                )
+                created += new
+
+            for title, category, url, note, username in DOCUMENTS:
+                _, new = first_or_create(
+                    Document,
+                    flat_share=flats[0],
+                    title=title,
+                    defaults={
+                        "category": category,
+                        "url": url,
+                        "note": note,
+                        "added_by": users[username],
                     },
                 )
                 created += new

@@ -1,0 +1,44 @@
+{
+	"title": "Documents de la colocation",
+	"intro": "Gobiloc enregistre seulement le lien, jamais le fichier. L’accès au fichier dépend des réglages de partage de l’espace de stockage où il se trouve.",
+	"add": "Ajouter un document",
+	"empty": "Aucun document pour le moment.",
+	"deleteConfirm": "Supprimer le lien vers «\u00a0{name}\u00a0»\u00a0? Le fichier reste dans son espace de stockage.",
+	"categories": {
+		"lease": "Bail et contrats",
+		"inventory": "État des lieux",
+		"insurance": "Assurance",
+		"bill": "Factures",
+		"rules": "Règles de vie",
+		"other": "Autres documents"
+	},
+	"list": {
+		"newTab": "(site externe, nouvel onglet)",
+		"externalSite": "Site externe\u00a0: {host}",
+		"invalidLink": "Ce lien ne peut pas être ouvert. Modifie-le.",
+		"addedBy": "Ajouté par {name}",
+		"editLabel": "Modifier le document {name}",
+		"deleteLabel": "Supprimer le document {name}"
+	},
+	"dialog": {
+		"addTitle": "Ajouter un document",
+		"editTitle": "Modifier le document"
+	},
+	"form": {
+		"nameLabel": "Nom du document",
+		"categoryLabel": "Catégorie",
+		"urlLabel": "Lien",
+		"urlPlaceholder": "https://…",
+		"urlHint": "Le lien de partage du fichier, qui commence par https://. Tout le monde dans la colocation le verra.",
+		"noteLabel": "Note (facultatif)",
+		"cancel": "Annuler",
+		"submitAdd": "Ajouter le document",
+		"submitEdit": "Enregistrer",
+		"saving": "Enregistrement…"
+	},
+	"notice": {
+		"added": "Le document est ajouté.",
+		"updated": "Le document est modifié.",
+		"deleted": "Le lien est supprimé."
+	}
+}
