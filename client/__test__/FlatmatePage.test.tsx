@@ -3,7 +3,6 @@ import FlatmatePage from "@/app/flatmate/[id]/page";
 import { AppError } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
 import { screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 

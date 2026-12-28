@@ -3,7 +3,6 @@ import { fetchCurrentUser, savePreferences } from "@/api/services/userService";
 import AuthContext, { AuthProvider } from "@/context/AuthContext";
 import { AppError } from "@/i18n/errors";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { useContext } from "react";
 import { clearCookies } from "./helpers/cookies";
 import { inOneHour, makeToken, oneHourAgo } from "./helpers/token";

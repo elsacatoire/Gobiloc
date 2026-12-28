@@ -3,7 +3,6 @@ import ExpenseList from "@/app/expense/components/ExpenseList";
 import type { ExpenseType } from "@/types/ExpenseType";
 // __tests__/ExpenseList.test.tsx
 import { screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 
 describe("ExpenseList", () => {
 	it("affiche correctement les dépenses", () => {

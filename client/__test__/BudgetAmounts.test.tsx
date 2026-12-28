@@ -4,7 +4,6 @@ import FlatmatesBalance from "@/app/expense/components/FlatmatesBalance";
 import { AppError } from "@/i18n/errors";
 import type { ExpenseType } from "@/types/ExpenseType";
 import { screen, within } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 

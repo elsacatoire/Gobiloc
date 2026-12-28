@@ -2,12 +2,10 @@ import { RegisterCard } from "@/app/components/customsComponents/auth/RegisterCa
 import AuthContext from "@/context/AuthContext";
 import apiClient from "@/utils/api";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { AxiosError, type AxiosResponse } from "axios";
 import { apiError } from "./helpers/apiError";
 import { clearCookies } from "./helpers/cookies";
 import { renderWithIntl } from "./helpers/render";
-import "./helpers/resizeObserver";
 
 const push = jest.fn();
 const refresh = jest.fn();

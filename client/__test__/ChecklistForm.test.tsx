@@ -3,7 +3,6 @@ import { createChecklist } from "@/api/services/checklistService";
 import { ChecklistForm } from "@/app/list/components/ListForm";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 
 jest.mock("@/api/services/checklistService", () => ({
 	createChecklist: jest.fn(),

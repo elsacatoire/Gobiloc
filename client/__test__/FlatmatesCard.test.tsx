@@ -1,10 +1,8 @@
 import FlatmatesCard from "@/app/components/customsComponents/home/FlatmatesCard";
 import type { FlatmateType } from "@/types/FlatType";
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
-import "./helpers/resizeObserver";
 
 const sam: FlatmateType = { id: 7, username: "sam", avatar: "avatar3" };
 const lou: FlatmateType = {

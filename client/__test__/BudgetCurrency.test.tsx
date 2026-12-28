@@ -2,7 +2,6 @@ import { updateBudgetCurrency } from "@/api/services/budgetService";
 import BudgetCurrency from "@/app/expense/components/BudgetCurrency";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 

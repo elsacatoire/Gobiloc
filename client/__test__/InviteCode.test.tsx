@@ -2,7 +2,6 @@ import { renderWithIntl } from "@/__test__/helpers/render";
 import { createFlatInvite } from "@/api/services/flatInviteService";
 import InviteCode from "@/app/components/customsComponents/home/InviteCode";
 import { fireEvent, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { AppError } from "@/i18n/errors";
 
 jest.mock("@/api/services/flatInviteService", () => ({

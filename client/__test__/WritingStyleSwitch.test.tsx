@@ -4,7 +4,6 @@ import AuthContext from "@/context/AuthContext";
 import { AppError } from "@/i18n/errors";
 import type { DecodedToken } from "@/types/TokenType";
 import { fireEvent, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { type ContextType, useContext } from "react";
 import { clearCookies } from "./helpers/cookies";
 import { renderWithIntl } from "./helpers/render";

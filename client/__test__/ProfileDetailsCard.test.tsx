@@ -3,9 +3,7 @@ import ProfileDetailsCard from "@/app/profile/components/ProfileDetailsCard";
 import { AppError } from "@/i18n/errors";
 import type { UserType } from "@/types/UserType";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { renderWithIntl } from "./helpers/render";
-import "./helpers/resizeObserver";
 
 jest.mock("@/api/services/userService", () => ({
 	updateProfile: jest.fn(),

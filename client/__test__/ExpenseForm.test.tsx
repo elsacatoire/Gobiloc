@@ -4,7 +4,6 @@ import ExpenseForm from "@/app/expense/components/ExpenseForm";
 import { AppError } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 
 jest.mock("@/api/services/budgetService", () => ({
 	createExpense: jest.fn(),

@@ -1,6 +1,5 @@
 import { AppShell } from "@/app/components/customsComponents/layout/AppShell";
 import { screen, within } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { renderWithIntl } from "./helpers/render";
 
 let pathname = "/";

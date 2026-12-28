@@ -2,7 +2,6 @@ import { renderWithIntl } from "@/__test__/helpers/render";
 import { createFlat } from "@/api/services/flatService";
 import CreateFlatCard from "@/app/components/customsComponents/home/CreateFlatCard";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { AppError } from "@/i18n/errors";
 
 const refreshUserData = jest.fn();
