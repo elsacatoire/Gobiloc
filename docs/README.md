@@ -9,6 +9,7 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [architecture.md](architecture.md) | Understand the data model, the JWT authentication and the per-flat isolation rule |
 | [api.md](api.md) | Look up a route: method, path, fields, errors |
 | [i18n.md](i18n.md) | Add or change an interface text, add a language |
+| [theme.md](theme.md) | Pick the colour token for a text, a surface or a button, add or change a colour |
 | [design/inclusive-writing.md](design/inclusive-writing.md) | Read why inclusive writing is an option and why the API sends error codes: the decisions, built since (#176 to #184) |
 | [design/browser-storage.md](design/browser-storage.md) | Know what the app keeps in the browser (cookies, `localStorage`, `sessionStorage`), why, and what is proposed next |
 | [design/flat-documents.md](design/flat-documents.md) | Read the design of the documents page: links to files kept elsewhere, the rules on the link, what is left out |
