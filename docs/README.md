@@ -10,6 +10,7 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [api.md](api.md) | Look up a route: method, path, fields, errors |
 | [i18n.md](i18n.md) | Add or change an interface text, add a language |
 | [design/inclusive-writing.md](design/inclusive-writing.md) | Read the proposal for inclusive writing as an option, API error codes, and its plan in ten steps |
+| [design/browser-storage.md](design/browser-storage.md) | Know what the app keeps in the browser (cookies, `localStorage`, `sessionStorage`), why, and what is proposed next |
 | [deployment.md](deployment.md) | Know the state of CI, environment variables and Docker, and what is missing before going live |
 | [roadmap.md](roadmap.md) | See what is planned and what is only a placeholder today |
 | [audit/AUDIT.md](audit/AUDIT.md) | Read the audit of December 2026: security, client, dependencies, tests |
