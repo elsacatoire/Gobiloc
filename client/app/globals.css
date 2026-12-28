@@ -127,6 +127,24 @@ main {
 	overflow-y: auto;
 }
 
+/*
+ * An iPhone zooms the page on a field whose text is smaller than 16 pixels, and
+ * stays zoomed after it: the header and the menu are cut. `!important` because
+ * the fields have a size class (`text-sm`), kept for a mouse.
+ */
+@media (pointer: coarse) {
+	input,
+	select,
+	textarea {
+		font-size: 16px !important;
+	}
+
+	/* Drawn by iOS, a date field is higher than the others. */
+	input[type="date"] {
+		appearance: none;
+	}
+}
+
 /* Bubbles */
 
 .bubble {

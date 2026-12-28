@@ -43,6 +43,16 @@
   `app/components/customsComponents/common/`, are the only places that show an error key, and
   the only ones that decide how it looks.
 
+## Phones and the installed app
+
+- What is fixed to an edge of the screen (a header, a menu, a notice) adds the safe area of that
+  edge to its padding or its position (`pt-[calc(0.5rem+env(safe-area-inset-top))]`), or it goes
+  under the notch or the home bar.
+- There is no reload button in the installed app: a page shows fresh data by itself (the shared
+  cache does it) and offers a way back.
+- On a touch screen the text of a field is 16 pixels (`globals.css`): below, an iPhone zooms the
+  page and stays zoomed.
+
 ## Session
 
 - `client/utils/auth/session.ts` is the only file that reads or writes `localStorage` and that

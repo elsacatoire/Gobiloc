@@ -305,6 +305,15 @@ or when the user comes back to the app. The cache is in memory only: it is empti
 logout, and never written on the device.
 [audit/2026-12-api-calls.md](audit/2026-12-api-calls.md) has the reasons and the measures.
 
+**An app one can install.** `client/app/manifest.ts` gives the browser the name, the colours and
+the icons; there is no service worker, so nothing works without a network. The icons
+(`client/public/icons/`, and `client/app/apple-icon.png` for the iPhone) are the "G" of the logo at
+62% of the height, on the yellow gradient of the header (`#fef08a` to `#fbbf24`): the margin lets
+Android cut them in a circle. The frame of the page (`AppShell` and what it holds) keeps the
+content away from the notch and the home bar with `env(safe-area-inset-*)`. `InstallHelp`, on the
+profile page, says how to install; CSS hides it in the installed app. An installed app belongs to
+its address: changing the address means installing again.
+
 **Waiting for an API that starts.** A host may stop the API when nobody uses the app; it then
 needs about a minute to start, and a request sent meanwhile gets its answer late, not an
 error. The three clients are built by `createWaitingClient` (`client/utils/api.ts`), which

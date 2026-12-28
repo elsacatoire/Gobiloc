@@ -24,12 +24,14 @@ export function NavigationBar() {
 	}
 
 	if (!user?.flat_id) {
-		return <nav className=" bg-gray-800 h-4" />;
+		return (
+			<nav className="bg-gray-800 h-[calc(1rem+env(safe-area-inset-bottom))]" />
+		);
 	}
 
 	return (
 		<nav>
-			<ul className="flex justify-between bg-gray-800 text-white p-3 md:p-4 sm:justify-end sm:gap-x-4 sm:pr-7">
+			<ul className="flex justify-between bg-gray-800 text-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:justify-end sm:gap-x-4 sm:pr-7">
 				{menuItems.map((item) => (
 					<li key={item.href} className="flex px-2">
 						<Link

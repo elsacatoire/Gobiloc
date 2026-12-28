@@ -25,7 +25,7 @@ export function NavBarDesktop() {
 
 	return (
 		<header className="fixed top-0 left-0 w-full shadow-md z-50">
-			<div className="flex justify-between items-center bg-gradient-to-r from-amber-200 to-amber-500 p-2 md:p-4">
+			<div className="flex justify-between items-center bg-gradient-to-r from-amber-200 to-amber-500 p-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
 				<div className="px-4 flex gap-1 justify-start items-center">
 					<Link
 						href="/"
