@@ -83,6 +83,8 @@ class ErrorCode(StrEnum):
     CURRENCY_NOT_CHANGEABLE = "currency_not_changeable"
     MAIN_BUDGET_NOT_DELETABLE = "main_budget_not_deletable"
     BUDGET_HAS_EXPENSES = "budget_has_expenses"
+    # Documents.
+    URL_NOT_HTTPS = "url_not_https"
 
 
 CODES = frozenset(code.value for code in ErrorCode)

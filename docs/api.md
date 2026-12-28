@@ -119,6 +119,7 @@ Reasons of a validation error (`errors[].code`):
 | `currency_not_changeable` | `currency` | Another currency sent for a budget that has at least one expense, or a currency sent in an update of a flat (it is a field of the budget) |
 | `main_budget_not_deletable` | `null` | `DELETE` of the main budget of a flat |
 | `budget_has_expenses` | `null` | `DELETE` of an additional budget that has at least one expense |
+| `url_not_https` | `url` | The link of a document does not start with `https://` (`http:`, `javascript:`, `data:`, no scheme…) |
 
 In the rest of this page, an error is written as its status and its code; a validation error
 as `field: code`.
@@ -165,6 +166,8 @@ All paths are relative to `/api/v1/`.
 | GET | `flat/{flat_id}/budget/{id}/users_with_expenses/` | Total expenses per flatmate, in one budget | Yes |
 | POST | `flat/{flat_id}/budget/{budget_id}/expense/` | Create an expense | Yes |
 | DELETE | `flat/{flat_id}/budget/{budget_id}/expense/{id}/` | Delete an expense | Yes |
+| GET, POST | `flat/{flat_id}/document/` | List, add links to the documents of the flat | Yes |
+| GET, PUT, PATCH, DELETE | `flat/{flat_id}/document/{id}/` | One document link | Yes |
 
 Outside `/api/v1/`, the Django admin site is served at `/admin/`.
 
@@ -901,3 +904,89 @@ Errors, on top of the shared errors of the flat routes:
 - **No password reset** (a forgotten password cannot be recovered).
 - **No route for categories.** `Category` rows are managed in the admin site.
 - A Postman collection is in `api-test/`. It was not checked against this page.
+
+## Documents
+
+Viewset: `DocumentViewSet` (`server/api/views/document_view.py`). Serializer:
+`DocumentSerializer`. Design: [design/flat-documents.md](design/flat-documents.md).
+
+A document is a **link** to a file the flatmates keep in their own storage (a drive, a cloud
+folder). Gobiloc stores the link, never the file, and the server never requests the link: it
+does not know whether the address answers, nor who may open it.
+
+Document fields in responses:
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | integer | Read only |
+| `title` | string | 100 characters at most |
+| `category` | `"lease"`, `"inventory"`, `"insurance"`, `"bill"`, `"rules"` or `"other"` | Default `"other"` |
+| `url` | string | An `https://` address, 2000 characters at most. See the rules below |
+| `note` | string | 255 characters at most. `""` when there is none |
+| `added_by` | `{id, username}` or `null` | Read only: the flatmate who added the link. `null` once that person has left the flat or deleted their account |
+| `created_at`, `updated_at` | datetime | Read only |
+
+```json
+{
+  "id": 3,
+  "title": "Lease",
+  "category": "lease",
+  "url": "https://drive.example.com/file/d/abc123/view",
+  "note": "Signed by everyone.",
+  "added_by": { "id": 7, "username": "Patrick" },
+  "created_at": "2026-12-20T17:45:00.786275Z",
+  "updated_at": "2026-12-20T17:45:00.786275Z"
+}
+```
+
+The flat is not a field: it comes from `{flat_id}` in the path. The author is the logged-in
+user: a `flat_share` or an `added_by` sent in the body is ignored.
+
+Any member of the flat can read, add, change and delete every document of the flat.
+
+Rules for `url`:
+
+- it starts with `https://` and names a host. Anything else (`http:`, `javascript:`, `data:`,
+  `file:`, an address without a scheme) is refused with `url_not_https`;
+- no space or control character, no backslash, no username or password before the host
+  (`https://user@host/`), a port that is a number: refused with `invalid`;
+- 2000 characters at most: `max_length`.
+
+### GET /api/v1/flat/{flat_id}/document/
+
+Response, 200: an array of the documents of the flat, ordered by category, then title. An
+empty array when there is none.
+
+Errors: the [shared errors](#errors) of the flat routes.
+
+### POST /api/v1/flat/{flat_id}/document/
+
+Request:
+
+| Field | Type | Required |
+|---|---|---|
+| `title` | string | Yes |
+| `url` | string | Yes |
+| `category` | string | No. `"other"` when left out |
+| `note` | string | No |
+
+Response, 201: the document fields.
+
+Errors, plus the shared errors of the flat routes:
+
+| Case | Status | `errors` (`field: code`) |
+|---|---|---|
+| `title` or `url` missing, or empty | 400 | `title: required`, `url: blank` |
+| The link does not start with `https://` | 400 | `url: url_not_https` |
+| The link is malformed | 400 | `url: invalid` |
+| A text is too long | 400 | `url: max_length` (also `title`, `note`) |
+| Unknown category | 400 | `category: invalid_choice` |
+
+### GET, PUT, PATCH, DELETE /api/v1/flat/{flat_id}/document/{id}/
+
+- `GET` returns the document, 200.
+- `PUT` needs `title` and `url`. `PATCH` takes any of `title`, `category`, `url`, `note`. Both
+  return the document, 200, and keep `added_by`.
+- `DELETE` returns 204.
+
+A document of another flat answers 404 `not_found`.

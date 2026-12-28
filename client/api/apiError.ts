@@ -57,6 +57,7 @@ export const apiErrorKeys = {
 	currency_not_changeable: "currencyNotChangeable",
 	main_budget_not_deletable: "mainBudgetNotDeletable",
 	budget_has_expenses: "budgetHasExpenses",
+	url_not_https: "urlNotHttps",
 } as const satisfies Record<string, ErrorKey>;
 
 const isApiErrorBody = (data: unknown): data is ApiErrorBody =>

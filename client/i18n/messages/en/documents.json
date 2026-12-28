@@ -1,0 +1,44 @@
+{
+	"title": "Documents of the flat share",
+	"intro": "Gobiloc only stores the link, never the file. Access to the file depends on the sharing settings of the storage space it is in.",
+	"add": "Add a document",
+	"empty": "No documents yet.",
+	"deleteConfirm": "Delete the link to “{name}”? The file stays in its storage space.",
+	"categories": {
+		"lease": "Lease and contracts",
+		"inventory": "Inventory",
+		"insurance": "Insurance",
+		"bill": "Bills and invoices",
+		"rules": "House rules",
+		"other": "Other documents"
+	},
+	"list": {
+		"newTab": "(external site, new tab)",
+		"externalSite": "External site: {host}",
+		"invalidLink": "This link cannot be opened. Please edit it.",
+		"addedBy": "Added by {name}",
+		"editLabel": "Edit the document {name}",
+		"deleteLabel": "Delete the document {name}"
+	},
+	"dialog": {
+		"addTitle": "Add a document",
+		"editTitle": "Edit the document"
+	},
+	"form": {
+		"nameLabel": "Document name",
+		"categoryLabel": "Category",
+		"urlLabel": "Link",
+		"urlPlaceholder": "https://…",
+		"urlHint": "The sharing link of the file, starting with https://. Everyone in the flat share will see it.",
+		"noteLabel": "Note (optional)",
+		"cancel": "Cancel",
+		"submitAdd": "Add the document",
+		"submitEdit": "Save",
+		"saving": "Saving…"
+	},
+	"notice": {
+		"added": "The document has been added.",
+		"updated": "The document has been updated.",
+		"deleted": "The link has been deleted."
+	}
+}

@@ -11,12 +11,17 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [i18n.md](i18n.md) | Add or change an interface text, add a language |
 | [design/additional-budgets.md](design/additional-budgets.md) | Read what was decided for additional budgets (main budget, deletion, balance per budget) and what is left to the product owner |
 | [design/inclusive-writing.md](design/inclusive-writing.md) | Read the proposal for inclusive writing as an option, API error codes, and its plan in ten steps |
+| [design/browser-storage.md](design/browser-storage.md) | Know what the app keeps in the browser (cookies, `localStorage`, `sessionStorage`), why, and what is proposed next |
+| [design/flat-documents.md](design/flat-documents.md) | Read the design of the documents page: links to files kept elsewhere, the rules on the link, what is left out |
 | [deployment.md](deployment.md) | Know the state of CI, environment variables and Docker, and what is missing before going live |
 | [roadmap.md](roadmap.md) | See what is planned and what is only a placeholder today |
 | [audit/AUDIT.md](audit/AUDIT.md) | Read the audit of December 2026: security, client, dependencies, tests |
 | [audit/PLAN.md](audit/PLAN.md) | Follow the 33 tickets that came out of the audit |
+| [audit/2026-12-styling.md](audit/2026-12-styling.md) | Read the audit of styling, theming and UI structure (issue #203), with the issues it proposes |
+| [audit/2026-12-clean-code.md](audit/2026-12-clean-code.md) | Read the clean-code and architecture audit of `main` at `ee5ff15`: duplicated logic, naming, stale docs, the AI setup, and twelve proposed issues |
 
-The audit describes `main` at commit `0b7b61a`. The other pages describe the current code.
+The first audit and its plan describe `main` at commit `0b7b61a`; the styling audit and the
+clean-code audit describe `ee5ff15`. The other pages describe the current code.
 
 Work is tracked in GitHub issues. The entry point is the
 [tracking issue #114](https://github.com/elsacatoire/Gobiloc/issues/114).

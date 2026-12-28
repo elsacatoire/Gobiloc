@@ -39,6 +39,7 @@
   "token_not_valid",
   "unique",
   "unsupported_media_type",
+  "url_not_https",
   "username_taken",
   "validation_error"
 ]

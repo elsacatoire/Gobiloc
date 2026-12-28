@@ -4,9 +4,10 @@ One Playwright scenario over the main journey, in a real browser against the rea
 
 1. a first account registers and creates a flat;
 2. it creates a list with a task, and records an expense of 30 €;
-3. it creates an invitation code;
-4. a second account registers and joins the flat with the code;
-5. both see the list, the expense and the same balances (+15 € and -15 €).
+3. it adds a document (a link to a file kept elsewhere), after a link in `http` is refused;
+4. it creates an invitation code;
+5. a second account registers and joins the flat with the code;
+6. both see the list, the expense, the document and the same balances (+15 € and -15 €).
 
 ## Run it
 
