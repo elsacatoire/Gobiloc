@@ -80,6 +80,16 @@ Use the npm scripts of `client/package.json`:
   prints counts every source file of the client, tested or not, except `components/ui/`.
   A test mocks the API at the service or at the client (`jest.mock("@/api/services/…")`,
   an axios adapter), never the network.
+- The objects of a test come from the builders of `client/__test__/fixtures/` (`aUser()`,
+  `aSessionUser()`, `aFlat()`, `aFlatmate()`, `aBudget()`, `anExpense()`, `aChecklist()`), typed
+  with the types of `client/types/`: a test gives only what it checks
+  (`anExpense({ amount: "12.50" })`). No user, flat, expense or checklist written whole in a
+  test file; a new type gets its builder there.
+- `next/navigation` and `useAuth` are mocked with the helpers of `client/__test__/helpers/`
+  (`navigation.ts`: `router`, `route`; `auth.tsx`: `logIn()`, `logOut()`, `authActions`,
+  `<LoggedIn>`); the line to write in the test file is at the top of each helper.
+- `client/jest.setup.ts` loads jest-dom and the `ResizeObserver` stub for every test file: a
+  test imports neither.
 - `npm --prefix client run build`: the Next.js build.
 - `npm --prefix client run check` runs them all, like CI.
 
