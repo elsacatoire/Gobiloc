@@ -57,8 +57,14 @@
 				"p2": "You can delete your account from the Profile page (“Delete my account”). Your account and your personal data are then erased. The expenses you recorded stay in the flat share’s budget, without your name."
 			},
 			"cookies": {
-				"title": "6. Cookies",
-				"p1": "We use cookies to improve your user experience in the app. You can set your browser to refuse cookies if you wish."
+				"title": "6. Cookies and browser storage",
+				"p1": "Gobiloc only stores in your browser what is used to log you in and to remember your settings:",
+				"item1": "The “locale” cookie remembers the language you chose. It is kept for one year at most.",
+				"item2": "The “writing” cookie remembers the writing style you chose (standard or inclusive). It is kept for one year at most.",
+				"item3": "The local storage of your browser keeps, for the time of your session, your login tokens, your username, your avatar and the identifiers of your account and of your flat share. This data is erased when you log out.",
+				"item4": "The session storage of your browser keeps a marker saying that the settings of your account have already been read. It is erased when you close the tab or when you log out.",
+				"p2": "The two cookies are only written when you choose a language or a writing style, or when you log in to an account that has these settings. They contain no identifier. Gobiloc uses no advertising cookie, no audience measurement cookie and no third-party cookie.",
+				"p3": "You can delete or refuse these cookies in the settings of your browser: the app is then shown in the language of your browser when it is available, in the standard writing style. Local storage is needed to log in."
 			},
 			"changes": {
 				"title": "7. Changes to the privacy policy",

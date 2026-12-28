@@ -54,7 +54,7 @@ export const getFlatId = (): number | null => {
 // Everything the browser keeps for a session, removed together when it ends
 // (logout, expired or unreadable session): the tokens, the user, and the flag
 // of the account settings. The language and writing style cookies stay: they
-// are the choices of the visitor.
+// are the choices of the visitor (docs/design/browser-storage.md).
 export const removeStoredSession = () => {
 	if (!hasStorage()) return;
 	localStorage.removeItem(TOKENS_KEY);
