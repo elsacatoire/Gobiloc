@@ -1,42 +1,19 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import { fetchFlatshare } from "@/api/services/flatService";
-import type { ErrorKey } from "@/i18n/errors";
-import type { FlatType } from "@/types/FlatType";
+import PageStatus from "@/app/components/customsComponents/common/PageStatus";
+import { useLoad } from "@/utils/useLoad";
 import { FishSymbol, Home } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
 
 const FlatshareDetails: React.FC = () => {
 	const t = useTranslations("profile");
-	const tCommon = useTranslations("common");
-	const tErrors = useTranslations("errors");
-	const [flatshare, setFlatshare] = useState<FlatType | null>(null);
-	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState<ErrorKey | null>(null);
-	const didMountRef = useRef(false);
-
-	useEffect(() => {
-		if (didMountRef.current) return;
-		didMountRef.current = true;
-		const getFlatshareData = async () => {
-			try {
-				const data = await fetchFlatshare();
-				setFlatshare(data);
-			} catch (err) {
-				console.error(err);
-				setError("flatDetailsFailed");
-			} finally {
-				setLoading(false);
-			}
-		};
-		getFlatshareData();
-	}, []);
+	const { data: flatshare, isLoading, error } = useLoad(fetchFlatshare);
 
 	return (
 		<div>
-			{loading && <p>{tCommon("loading")}</p>}
-			{error && <p>{tCommon("errorMessage", { message: tErrors(error) })}</p>}
+			<PageStatus isLoading={isLoading} error={error} />
 			{flatshare && (
 				<div className="flex flex-col gap-3">
 					<div className="flex  items-center">

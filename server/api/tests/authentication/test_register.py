@@ -1,5 +1,3 @@
-# api/tests/authentication/test_login.py
-
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase

@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { createFlatInvite } from "@/api/services/flatInviteService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import type { ErrorKey } from "@/i18n/errors";
 import { Copy, Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -19,7 +20,6 @@ const InviteCode: React.FC<InviteCodeProps> = ({ className = "w-full" }) => {
 	const [copied, setCopied] = useState(false);
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const t = useTranslations("home.invite");
-	const tErrors = useTranslations("errors");
 
 	const handleInvite = async () => {
 		setError(null);
@@ -49,11 +49,7 @@ const InviteCode: React.FC<InviteCodeProps> = ({ className = "w-full" }) => {
 					<Mail className="min-w-10" />
 					{t("submit")}
 				</Button>
-				{error && (
-					<p className="text-red-500 text-sm" role="alert">
-						{tErrors(error)}
-					</p>
-				)}
+				<ErrorMessage error={error} />
 			</div>
 		);
 	}
@@ -73,11 +69,7 @@ const InviteCode: React.FC<InviteCodeProps> = ({ className = "w-full" }) => {
 				<Copy className="mr-2" />
 				{copied ? t("copied") : t("copy")}
 			</Button>
-			{error && (
-				<p className="text-red-500" role="alert">
-					{tErrors(error)}
-				</p>
-			)}
+			<ErrorMessage error={error} />
 		</div>
 	);
 };

@@ -21,8 +21,8 @@ from api.management.commands.export_error_codes import (
     ERROR_CODES_FILE,
     exported_codes,
 )
-from api.models import Budget, FlatShare, Task, Todo, User
-from api.tests.helpers import field_codes
+from api.models import FlatShare, Task
+from api.tests.helpers import field_codes, make_budget, make_flat, make_todo, make_user
 
 PASSWORD = "a-Long-enough-passphrase-42"
 API_DOC = Path(settings.BASE_DIR).parent / "docs" / "api.md"
@@ -30,17 +30,10 @@ API_DOC = Path(settings.BASE_DIR).parent / "docs" / "api.md"
 
 class ErrorShapeTest(APITestCase):
     def setUp(self):
-        self.flat = FlatShare.objects.create(name="Flat")
-        self.other_flat = FlatShare.objects.create(name="Other flat")
-        self.user = User.objects.create_user(
-            username="carol",
-            email="carol@test.com",
-            password=PASSWORD,
-            flat_share=self.flat,
-        )
-        self.loner = User.objects.create_user(
-            username="dave", email="dave@test.com", password=PASSWORD
-        )
+        self.flat = make_flat("Flat")
+        self.other_flat = make_flat("Other flat")
+        self.user = make_user("carol", self.flat, password=PASSWORD)
+        self.loner = make_user("dave", password=PASSWORD)
         self.todo_list = reverse("flat-todo-list", kwargs={"flat_pk": self.flat.pk})
 
     def assert_error(self, response, status_code, code, errors=()):
@@ -134,7 +127,7 @@ class ErrorShapeTest(APITestCase):
 
     def test_empty_patch(self):
         self.client.force_authenticate(self.user)
-        todo = Todo.objects.create(name="Chores", flat_share=self.flat)
+        todo = make_todo(self.flat, "Chores")
         task = Task.objects.create(todo=todo, content="Dishes")
         url = reverse(
             "todo-task-detail",
@@ -244,7 +237,7 @@ class ErrorShapeTest(APITestCase):
 
     def test_unknown_object_and_unknown_parent(self):
         self.client.force_authenticate(self.user)
-        other_budget = Budget.objects.create(name="B", flat_share=self.other_flat)
+        other_budget = make_budget(self.other_flat, "B")
         urls = [
             reverse("flat-todo-detail", kwargs={"flat_pk": self.flat.pk, "pk": 999}),
             reverse(

@@ -34,9 +34,13 @@ describe("createFlatInvite", () => {
 		expect(flatPost).not.toHaveBeenCalled();
 	});
 
-	it("has one message for any failure", async () => {
-		post.mockRejectedValue(apiError(403, "not_flat_member"));
+	it("shows the reason the API gives, else its own message", async () => {
+		post.mockRejectedValueOnce(apiError(403, "not_flat_member"));
+		await expect(createFlatInvite(7)).rejects.toMatchObject({
+			key: "forbidden",
+		});
 
+		post.mockRejectedValueOnce(new Error("Network Error"));
 		await expect(createFlatInvite(7)).rejects.toMatchObject({
 			key: "inviteFailed",
 		});

@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { createExpense } from "@/api/services/budgetService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
@@ -26,11 +27,10 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 	onExpenseAdded,
 }) => {
 	const t = useTranslations("budget.form");
-	const tErrors = useTranslations("errors");
 	const [title, setTitle] = useState("");
 	const [amount, setAmount] = useState("");
 	const [date, setDate] = useState("");
-	const { curentUserId } = useAuth();
+	const { user } = useAuth();
 
 	const [error, setError] = useState<ErrorKey | null>(null);
 
@@ -39,7 +39,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 		setError(null);
 
 		const value = Number.parseFloat(amount);
-		if (!curentUserId || !title.trim() || !date || !(value > 0)) {
+		if (!user?.user_id || !title.trim() || !date || !(value > 0)) {
 			setError("expenseInvalid");
 			return;
 		}
@@ -48,7 +48,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 			description: title.trim(),
 			amount: value,
 			date: new Date(date),
-			user: curentUserId,
+			user: user.user_id,
 			budget: budgetId,
 		};
 		try {
@@ -109,11 +109,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 						</Button>
 					</div>
 				</form>
-				{error && (
-					<p className="text-red-700 text-sm" role="alert">
-						{tErrors(error)}
-					</p>
-				)}
+				<ErrorMessage error={error} />
 			</CardContent>
 		</Card>
 	);

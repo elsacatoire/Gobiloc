@@ -10,14 +10,38 @@
 - No hard-coded URL. The address of the API comes from one place (an environment variable read
   by the client). It is `NEXT_PUBLIC_API_URL`, read in `utils/api.ts` only.
 
+## Loading data and showing status
+
+- A page or a component loads its data with `useLoad(fetcher)` (`client/utils/useLoad.ts`), which
+  returns `{ data, setData, isLoading, error }`. No `useEffect` with a `didMountRef` guard and a
+  `try / catch / finally` in a page. Options: `enabled` (wait for a user or a flat), `key` (load
+  again when it changes).
+- While it loads, or when the load failed, the page shows
+  `<PageStatus isLoading={isLoading} error={error} />`.
+- The error of a form or of an action is `<ErrorMessage error={error} />`. No hand-written
+  `<p role="alert">{tErrors(error)}</p>`: the two components, in
+  `app/components/customsComponents/common/`, are the only places that show an error key, and
+  the only ones that decide how it looks.
+
+## Session
+
+- `client/utils/auth/session.ts` is the only file that reads or writes `localStorage` and that
+  names its keys. A new stored value, or a new way to end the session, goes there.
+- A component reaches the session with `useAuth()` (`client/utils/auth/useAuth.ts`), never with
+  `useContext(AuthContext)`.
+
 ## Errors
 
 - An error reaches the user: a failed call shows a message on the screen. `console.log` alone
   is not error handling.
 - Services throw an `AppError` that carries the key of a message (`errors` namespace); the
-  component catches it, gets the key with `handleError` and shows `tErrors(key)`.
-- The message of an API error comes from its code, through the table `apiErrorKeys`
-  (`client/api/apiError.ts`): `throw new AppError(apiErrorKey(error) ?? "<fallbackKey>")`.
+  component catches it, gets the key with `handleError` and shows `tErrors(key)`. A component
+  never sets a key of its own in a `catch` that received an `AppError`.
+- A service call goes through `request(call, "<fallbackKey>")` (`client/api/request.ts`): the
+  message comes from the code of the API, through the table `apiErrorKeys`
+  (`client/api/apiError.ts`), else from the fallback key. No `try / catch` in a service, except
+  where the answer itself has a meaning (`fetchChecklist` and its 404, `login`, `createAccount`)
+  or one message is wanted whatever the reason (`savePreferences`).
   Never choose a message from the status, from the name of a field or from `detail`.
   Every code of the API has an entry in the table: a Jest test compares it with
   `server/api/error_codes.json`.
@@ -63,13 +87,18 @@ written by the shadcn CLI, are ours to change within the limits below, and are i
 - Colours and radius come from the theme (the variables of `client/app/globals.css`, mapped in
   `client/tailwind.config.ts`), not from classes written in `ui/`. The variables are written as
   space-separated HSL channels (`172 70% 77%`, no commas), or the opacity classes
-  (`bg-secondary/80`) compile to invalid CSS.
+  (`bg-secondary/80`) compile to invalid CSS. `docs/theme.md` lists the tokens and when to use
+  each; `button.tsx` holds no palette class (`bg-teal-700`), a Jest test checks it.
 - A file of `ui/` may be changed by hand for two things only: a variant added to its `cva`
   list, and a text moved to the catalogs. Every such change is listed here, so an update from
   the registry does not lose it:
-  - `button.tsx`: the variant `defaultSecondary`, and the classes of `default`, `destructive`,
-    `outline` and `secondary`.
+  - `button.tsx`: the variant `cta`, and the classes of `default`, `destructive`, `outline`
+    and `secondary`.
   - `card.tsx`: the padding of `CardHeader` and the size of `CardTitle`.
 - Anything else (a wrapper, a layout, a component with project logic) goes in
   `app/components/customsComponents/`.
 - A component nothing imports is removed, with its Radix package.
+
+A generated file cannot read the catalogs. A dialog uses `AppDialogContent`
+(`app/components/customsComponents/common/`) instead of the `DialogContent` of `ui/dialog.tsx`:
+same markup, with the label of the close button taken from `common.dialog.close`.

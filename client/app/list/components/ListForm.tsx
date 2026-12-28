@@ -1,6 +1,8 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import { createChecklist } from "@/api/services/checklistService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -32,7 +34,6 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 	onSuccess,
 }) => {
 	const t = useTranslations("lists");
-	const tErrors = useTranslations("errors");
 	const [category, setCategory] = useState<string | null>(null);
 	const [name, setName] = useState("");
 	const [error, setError] = useState<ErrorKey | null>(null);
@@ -54,7 +55,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 			const response = await createChecklist(newChecklist);
 			onSuccess(response.id);
 		} catch (error) {
-			setError("listCreateFailed");
+			setError(handleError(error));
 		}
 	};
 
@@ -80,11 +81,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 								{Object.values(ChecklistCategory).map((category) => {
 									const label = t(`categories.${category}`);
 									return (
-										<SelectItem
-											key={category}
-											value={category}
-											className="text-slate-900"
-										>
+										<SelectItem key={category} value={category}>
 											{label.charAt(0).toUpperCase() + label.slice(1)}
 										</SelectItem>
 									);
@@ -100,17 +97,12 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({
 					</Label>
 					<Input
 						id="checklist-title"
-						className="col-span-3"
 						value={name}
 						onChange={handleNameChange}
 					/>
 				</div>
 
-				{error && (
-					<p className="text-red-500" role="alert">
-						{tErrors(error)}
-					</p>
-				)}
+				<ErrorMessage error={error} />
 			</div>
 			<div className="flex justify-end">
 				<Button type="submit">{t("form.submit")}</Button>

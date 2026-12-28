@@ -1,50 +1,43 @@
 "use client";
 
 import { getFlatmatesBalance } from "@/api/services/budgetService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Card, CardContent } from "@/app/components/ui/card";
-import type { FlatmateBalanceType } from "@/types/BudgetType";
 import type { ExpenseType } from "@/types/ExpenseType";
 import { computeBalance } from "@/utils/balance";
 import { formatAmount } from "@/utils/currency";
+import { useLoad } from "@/utils/useLoad";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
-import { useEffect, useState } from "react";
 
-type ExpenseSummaryProps = {
+type FlatmatesBalanceProps = {
+	budgetId: number;
+	// The expenses of this budget: the balance never counts another budget.
 	expenses: ExpenseType[];
 	// The currency of the budget (ISO 4217 code).
 	currency: string;
 };
 
-const FlatmatesBalance: React.FC<ExpenseSummaryProps> = ({
+const FlatmatesBalance: React.FC<FlatmatesBalanceProps> = ({
+	budgetId,
 	expenses,
 	currency,
 }) => {
 	const t = useTranslations("budget.balance");
 	const locale = useLocale();
 	const amount = (value: number) => formatAmount(value, currency, locale);
-	const [flatmates, setFlatmates] = useState<FlatmateBalanceType[]>([]);
-	const { rows, total, average } = computeBalance(flatmates);
-
-	useEffect(() => {
-		if (!expenses || !expenses.length) {
-			return;
-		}
-		const fetchFlatmatesBalance = async () => {
-			try {
-				const response = await getFlatmatesBalance();
-				setFlatmates(response);
-			} catch (error) {
-				console.error(error);
-			}
-		};
-		fetchFlatmatesBalance();
-	}, [expenses]); // Used to update the balance when a new expense is added
+	// Read again each time the expenses change, to follow a new expense.
+	const { data: flatmates, error } = useLoad(
+		() => getFlatmatesBalance(budgetId),
+		{ enabled: expenses.length > 0, key: expenses },
+	);
+	const { rows, total, average } = computeBalance(flatmates ?? []);
 
 	return (
 		<Card>
 			<CardContent className="p-3">
 				<h1 className="font-bold">{t("title")}</h1>
+				<ErrorMessage error={error} />
 				<table className="w-full text-left table-auto text-xs md:text-base">
 					<thead>
 						<tr>

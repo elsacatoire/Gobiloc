@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { createDocument, updateDocument } from "@/api/services/documentService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -33,7 +34,6 @@ const DocumentForm: React.FC<DocumentFormProps> = ({
 	onCancel,
 }) => {
 	const t = useTranslations("documents");
-	const tErrors = useTranslations("errors");
 	const id = useId();
 	const [title, setTitle] = useState(document?.title ?? "");
 	const [category, setCategory] = useState<DocumentCategory>(
@@ -124,11 +124,7 @@ const DocumentForm: React.FC<DocumentFormProps> = ({
 				className="border border-slate-500"
 				onChange={(e) => setNote(e.target.value)}
 			/>
-			{error && (
-				<p className="text-red-700 text-sm" role="alert">
-					{tErrors(error)}
-				</p>
-			)}
+			<ErrorMessage error={error} />
 			<div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 				<Button
 					type="button"

@@ -3,6 +3,7 @@
 import { handleError } from "@/api/handleError";
 import { createFlatInvite } from "@/api/services/flatInviteService";
 import { createFlat } from "@/api/services/flatService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import type { ErrorKey } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
 import {
@@ -39,7 +40,6 @@ type CreateFlatCardProps = {
 // with a notice: it can be changed until the first expense, not after.
 const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 	const t = useTranslations("home.createFlat");
-	const tErrors = useTranslations("errors");
 	const locale = useLocale();
 	const { refreshUserData } = useAuth();
 	const [currency, setCurrency] = useState<Currency>(defaultCurrency);
@@ -121,7 +121,6 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 						type="text"
 						value={name}
 						maxLength={50}
-						className="border border-slate-500"
 						onChange={(e) => setName(e.target.value)}
 					/>
 					<Label htmlFor="flat-description">{t("descriptionLabel")}</Label>
@@ -130,7 +129,6 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 						type="text"
 						value={description}
 						maxLength={255}
-						className="border border-slate-500"
 						onChange={(e) => setDescription(e.target.value)}
 					/>
 					<Label htmlFor="flat-currency">{t("currencyLabel")}</Label>
@@ -211,11 +209,7 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 							</Button>
 						)}
 					</fieldset>
-					{error && (
-						<p className="text-red-500" role="alert">
-							{tErrors(error)}
-						</p>
-					)}
+					<ErrorMessage error={error} />
 					<Button className="w-full" type="submit" disabled={isLoading}>
 						{isLoading ? t("submitting") : t("submit")}
 					</Button>

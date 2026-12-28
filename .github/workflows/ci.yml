@@ -151,6 +151,68 @@ jobs:
         if: failure()
         run: docker logs api-production; docker logs client-production
 
+      # The look of the main pages, against the screenshots of
+      # e2e/tests/__screenshots__/linux. Skipped as long as there are none.
+      - name: Visual check
+        id: visual
+        if: hashFiles('e2e/tests/__screenshots__/linux/*.png') != ''
+        run: make e2e-visual
+
+      # Before the next step: Playwright empties test-results/ on each run.
+      - name: Upload the expected, actual and diff images
+        if: failure() && steps.visual.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-diff
+          path: e2e/test-results/
+          if-no-files-found: ignore
+
+      # No screenshots yet, or the look changed: record them here, where they are
+      # compared, and offer them as an artifact to commit (e2e/README.md). This
+      # step never fails the job: a failed visual check already did.
+      - name: Record the screenshots
+        id: record
+        if: >-
+          !cancelled() && (steps.visual.outcome == 'failure'
+          || (success() && steps.visual.outcome == 'skipped'))
+        continue-on-error: true
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          make e2e-update
+          # Three more runs must give no diff, or the screenshots are not steady.
+          if make e2e-visual PLAYWRIGHT_ARGS=--repeat-each=3; then
+            steady="Three more runs gave no diff."
+          else
+            steady="**Three more runs gave a diff: these screenshots are not steady, do not commit them.**"
+            echo "unsteady=true" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "### Screenshots recorded"
+            echo "$steady"
+            echo "To keep them, from the branch:"
+            echo '```bash'
+            echo "gh run download $RUN_ID --name visual-baselines --dir e2e/tests/__screenshots__/linux"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # What moved between two runs of the same code, to find the cause.
+      - name: Upload the diffs of unsteady screenshots
+        if: ${{ !cancelled() && steps.record.outputs.unsteady == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-unsteady
+          path: e2e/test-results/
+          if-no-files-found: ignore
+
+      - name: Upload the recorded screenshots
+        if: ${{ !cancelled() && steps.record.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-baselines
+          path: e2e/tests/__screenshots__/linux/
+          if-no-files-found: ignore
+
       - name: Show the logs
         if: failure()
         run: docker compose logs

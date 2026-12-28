@@ -1,20 +1,12 @@
 "use client";
 
-import AuthContext from "@/context/AuthContext";
 import isAuth from "@/utils/auth/isAuth";
+import { useAuth } from "@/utils/auth/useAuth";
 import { useTranslations } from "next-intl";
-import React, { useContext } from "react";
 
 const Messages = () => {
 	const t = useTranslations("about.messages");
-	const tErrors = useTranslations("errors");
-	const context = useContext(AuthContext);
-
-	if (!context) {
-		return <div>{tErrors("contextMissing")}</div>;
-	}
-
-	const { user } = context;
+	const { user } = useAuth();
 
 	return (
 		<div>

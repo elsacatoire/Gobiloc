@@ -3,18 +3,19 @@
 import { handleError } from "@/api/handleError";
 import { leaveFlat } from "@/api/services/flatService";
 import { deleteAccount, fetchCurrentUser } from "@/api/services/userService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import { LanguageSwitch } from "@/app/components/customsComponents/settings/LanguageSwitch";
 import { WritingStyleSwitch } from "@/app/components/customsComponents/settings/WritingStyleSwitch";
-import AuthContext from "@/context/AuthContext";
 import type { ErrorKey } from "@/i18n/errors";
 import isAuth from "@/utils/auth/isAuth";
+import { useLoad } from "@/utils/useLoad";
 import { CircleAlertIcon, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type React from "react";
-import { useContext, useEffect, useRef, useState } from "react";
-import type { UserType } from "../../types/UserType";
+import { useState } from "react";
 import { useAuth } from "../../utils/auth/useAuth";
 import InviteCode from "../components/customsComponents/home/InviteCode";
 import JoinFlatCard from "../components/customsComponents/home/JoinFlatCard";
@@ -23,49 +24,26 @@ import UsefulLinks from "../components/customsComponents/links/UsefulLinks";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader } from "../components/ui/card";
 import ProfileDetailsCard from "./components/ProfileDetailsCard";
+import ProfileSuggestionCard from "./components/ProfileSuggestionCard";
 import UserProfileCard from "./components/UserProfileCard";
 
 const ProfilePage: React.FC = () => {
 	const t = useTranslations("profile");
-	const tCommon = useTranslations("common");
-	const tErrors = useTranslations("errors");
-	const [error, setError] = useState<ErrorKey | null>(null);
-	const [isLoading, setLoading] = useState(true);
 	const [inviteCode, setInviteCode] = useState<string | null>(null);
-	const [currentUser, setCurrentUser] = useState<UserType | null>(null);
 	const [actionError, setActionError] = useState<ErrorKey | null>(null);
-	const { user, refreshUserData } = useAuth();
-	const { logoutUser } = useContext(AuthContext);
+	const { user, logoutUser, refreshUserData } = useAuth();
 	const router = useRouter();
-	const didMountRef = useRef(false);
-
-	/* ----- GET user data ----- */
-	useEffect(() => {
-		// The page is behind isAuth: there is always a user here.
-		if (!user) return;
-		if (didMountRef.current) return;
-		didMountRef.current = true;
-		const getCurrentUser = async () => {
-			try {
-				const data = await fetchCurrentUser();
-				if (Array.isArray(data)) {
-					setCurrentUser(data[0]);
-				} else {
-					setError("invalidData");
-				}
-			} catch (error) {
-				setError(handleError(error));
-			} finally {
-				setLoading(false);
-			}
-		};
-		getCurrentUser();
-	}, [user]);
+	// The page is behind isAuth: there is always a user here.
+	const {
+		data: currentUser,
+		setData: setCurrentUser,
+		isLoading,
+		error,
+	} = useLoad(fetchCurrentUser, { enabled: Boolean(user) });
 
 	// After an edit: read the profile again, here and in the session.
 	const reloadProfile = async () => {
-		const data = await fetchCurrentUser();
-		setCurrentUser(data[0]);
+		setCurrentUser(await fetchCurrentUser());
 		await refreshUserData();
 	};
 
@@ -101,12 +79,8 @@ const ProfilePage: React.FC = () => {
 		}
 	};
 
-	if (isLoading) {
-		return <p>{tCommon("loading")}</p>;
-	}
-
-	if (error) {
-		return <p>{tCommon("errorMessage", { message: tErrors(error) })}</p>;
+	if (isLoading || error) {
+		return <PageStatus isLoading={isLoading} error={error} />;
 	}
 
 	return (
@@ -123,11 +97,8 @@ const ProfilePage: React.FC = () => {
 					{user && currentUser && (
 						<ProfileDetailsCard userId={user.user_id} profile={currentUser} />
 					)}
-					{actionError && (
-						<p className="text-red-500" role="alert">
-							{tErrors(actionError)}
-						</p>
-					)}
+					<ProfileSuggestionCard />
+					<ErrorMessage error={actionError} />
 					{!user?.flat_id ? (
 						<JoinFlatCard
 							inviteCode={inviteCode}

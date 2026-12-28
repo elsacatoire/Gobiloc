@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+	/*
+	 * The light theme. Each value is the three HSL channels of a colour, separated by spaces;
+	 * the comment gives the Tailwind palette colour it comes from. docs/theme.md says when to
+	 * use each token.
+	 */
 	:root {
 		--background: 0 0% 100%;
 		--foreground: 222.2 84% 4.9%;
@@ -11,13 +16,28 @@
 		--card-foreground: 222.2 84% 4.9%;
 
 		--popover: 0 0% 100%;
-		--popover-foreground: 50.2 100% 50%;
+		--popover-foreground: 222.2 84% 4.9%;
 
-		--primary: 222.2 47.4% 11.2%;
+		/* teal-700, teal-800 */
+		--primary: 175.3 77.4% 26.1%;
+		--primary-hover: 176.1 69.4% 21.8%;
 		--primary-foreground: 210 40% 98%;
 
 		--secondary: 172 70% 77%;
 		--secondary-foreground: 222.2 47.4% 11.2%;
+
+		/* amber-400 with gray-800 */
+		--brand: 43.3 96.4% 56.3%;
+		--brand-foreground: 215 28% 17%;
+
+		/* orange-700, orange-800 */
+		--cta: 17.5 88.3% 40.4%;
+		--cta-hover: 15 79.1% 33.7%;
+		--cta-foreground: 210 40% 98%;
+
+		/* gray-800 with white */
+		--inverse: 215 28% 17%;
+		--inverse-foreground: 0 0% 100%;
 
 		--muted: 210 40% 96.1%;
 		--muted-foreground: 215.4 16.3% 46.9%;
@@ -25,16 +45,29 @@
 		--accent: 180 100% 90%;
 		--accent-foreground: 222.2 47.4% 11.2%;
 
-		--destructive: 0 84.2% 60.2%;
+		/* red-700; the gradient of the destructive button is slate-900 to slate-950 */
+		--destructive: 0 73.7% 41.8%;
 		--destructive-foreground: 210 40% 98%;
+		--destructive-gradient-from: 222.2 47.4% 11.2%;
+		--destructive-gradient-to: 229 84% 5%;
+
+		/* teal-700 */
+		--success: 175.3 77.4% 26.1%;
+		/* blue-700 */
+		--info: 224.3 76.3% 48%;
 
 		--border: 214.3 31.8% 91.4%;
-		--input: 214.3 31.8% 91.4%;
+		/* slate-500: 4.76:1 on white, the edge of a field needs 3:1 */
+		--input: 215.4 16.3% 46.9%;
 		--ring: 180 100% 25%;
 
 		--radius: 0.5rem;
 	}
 
+	/*
+	 * Not in use: nothing sets the `dark` class. These are the default values of shadcn, and the
+	 * tokens added to :root have no dark value yet (issue #230).
+	 */
 	.dark {
 		--background: 222.2 84% 4.9%;
 		--foreground: 210 40% 98%;
@@ -94,7 +127,7 @@ main {
 	overflow-y: auto;
 }
 
-/* Bulles*/
+/* Bubbles */
 
 .bubble {
 	width: 20px;
@@ -119,7 +152,7 @@ main {
 	}
 }
 
-/* Différentes tailles et positions aléatoires */
+/* Different sizes and random positions */
 .bubble:nth-child(1) {
 	left: 95%;
 	animation-duration: 8s;

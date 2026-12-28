@@ -1,20 +1,17 @@
 "use client";
 
-import AuthContext from "@/context/AuthContext";
+import { handleError } from "@/api/handleError";
+import { createAccount } from "@/api/services/userService";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import type { ErrorKey } from "@/i18n/errors";
 import { type ProfileItems, emptyProfileItems } from "@/types/UserType";
-import apiClient from "@/utils/api";
-import {
-	checkRegistration,
-	onlyOptionsRefused,
-	registrationError,
-	registrationOptions,
-} from "@/utils/registration";
+import { useAuth } from "@/utils/auth/useAuth";
+import { checkRegistration, registrationOptions } from "@/utils/registration";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type React from "react";
-import { type FormEvent, useContext, useState } from "react";
+import { type FormEvent, useState } from "react";
 
 import { Button } from "@/app/components/ui/button";
 import {
@@ -35,7 +32,6 @@ import { RegistrationOptions } from "./RegistrationOptions";
 export const RegisterCard: React.FC = () => {
 	const router = useRouter();
 	const t = useTranslations("auth");
-	const tErrors = useTranslations("errors");
 
 	// Local inputs's states
 	const [username, setUsername] = useState("");
@@ -44,7 +40,7 @@ export const RegisterCard: React.FC = () => {
 	const [consent, setConsent] = useState(false);
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
-	const { login } = useContext(AuthContext);
+	const { login } = useAuth();
 	// The optional part of the form, closed at first. A language or a writing
 	// style is kept for the account only once the user chose it here.
 	const [optionsOpen, setOptionsOpen] = useState(false);
@@ -89,23 +85,15 @@ export const RegisterCard: React.FC = () => {
 
 		setIsLoading(true);
 		try {
-			await apiClient.post("/user/", { ...account, ...options });
+			const { optionsSaved } = await createAccount(account, options);
+			if (!optionsSaved) {
+				// The account exists without its optional fields: the user is told.
+				setOptionsNotSaved(true);
+				setIsLoading(false);
+				return;
+			}
 		} catch (error) {
-			if (!onlyOptionsRefused(error, options)) {
-				setError(registrationError(error));
-				setIsLoading(false);
-				return;
-			}
-			// Only optional fields are refused: they never block the account.
-			// It is created without them, and the user is told.
-			try {
-				await apiClient.post("/user/", account);
-			} catch (retryError) {
-				setError(registrationError(retryError));
-				setIsLoading(false);
-				return;
-			}
-			setOptionsNotSaved(true);
+			setError(handleError(error));
 			setIsLoading(false);
 			return;
 		}
@@ -254,11 +242,7 @@ export const RegisterCard: React.FC = () => {
 								onLanguageChosen={setLanguage}
 								onWritingStyleChosen={setWritingStyle}
 							/>
-							{error && (
-								<p className="text-red-700 text-sm" role="alert">
-									{tErrors(error)}
-								</p>
-							)}
+							<ErrorMessage error={error} />
 						</div>
 					</CardContent>
 					<CardFooter className="flex justify-between">

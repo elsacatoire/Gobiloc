@@ -1,45 +1,22 @@
-import { apiErrorKey } from "@/api/apiError";
-import { AppError } from "@/i18n/errors";
+import { request } from "@/api/request";
 import type { DocumentDTO, DocumentType } from "@/types/DocumentType";
 import { apiFlatClient } from "@/utils/api";
 
 // The links to the documents of the user's flat.
-export const fetchDocuments = async (): Promise<DocumentType[]> => {
-	try {
-		const response = await apiFlatClient.get("/document/");
-		return response.data;
-	} catch (error) {
-		throw new AppError("documentsFetchFailed");
-	}
-};
+export const fetchDocuments = (): Promise<DocumentType[]> =>
+	request(apiFlatClient.get("/document/"), "documentsFetchFailed");
 
-export const createDocument = async (
-	document: DocumentDTO,
-): Promise<DocumentType> => {
-	try {
-		const response = await apiFlatClient.post("/document/", document);
-		return response.data;
-	} catch (error) {
-		throw new AppError(apiErrorKey(error) ?? "documentAddFailed");
-	}
-};
+export const createDocument = (document: DocumentDTO): Promise<DocumentType> =>
+	request(apiFlatClient.post("/document/", document), "documentAddFailed");
 
-export const updateDocument = async (
+export const updateDocument = (
 	id: number,
 	document: DocumentDTO,
-): Promise<DocumentType> => {
-	try {
-		const response = await apiFlatClient.patch(`/document/${id}/`, document);
-		return response.data;
-	} catch (error) {
-		throw new AppError(apiErrorKey(error) ?? "documentUpdateFailed");
-	}
-};
+): Promise<DocumentType> =>
+	request(
+		apiFlatClient.patch(`/document/${id}/`, document),
+		"documentUpdateFailed",
+	);
 
-export const deleteDocument = async (id: number): Promise<void> => {
-	try {
-		await apiFlatClient.delete(`/document/${id}/`);
-	} catch (error) {
-		throw new AppError("documentDeleteFailed");
-	}
-};
+export const deleteDocument = (id: number): Promise<void> =>
+	request(apiFlatClient.delete(`/document/${id}/`), "documentDeleteFailed");

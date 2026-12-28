@@ -29,7 +29,7 @@ list of checks lives in `server/Makefile` and `client/package.json` only:
 |---|---|---|
 | `server` | Ubuntu, Python 3.11, with a `postgres:16` service container | `make install`, then each target of `make check`, in `server/` |
 | `client` | Ubuntu, Node 24 | `npm ci`, then each script of `npm run check`, in `client/` |
-| `docker` | Ubuntu, Docker | `docker compose up --build`, waits for the API and the client, then the end-to-end smoke test of [`e2e/`](../e2e/README.md). Then builds and starts the two production images |
+| `docker` | Ubuntu, Docker | `docker compose up --build`, waits for the API and the client, then the end-to-end scenarios and the screenshot check of [`e2e/`](../e2e/README.md). Builds and starts the two production images too |
 
 The workflow checks the code and that the Docker development stack starts. It deploys nothing.
 
@@ -72,6 +72,7 @@ Optional, with a default made for local development:
 | `THROTTLE_REGISTER_IP` | `10/hour` | Registrations per client address |
 | `THROTTLE_ACCEPT_INVITE_IP` | `20/hour` | Invitation acceptances per client address |
 | `THROTTLE_ACCEPT_INVITE_USER` | `10/hour` | Invitation acceptances per user |
+| `THROTTLE_PROFILE_SUGGESTION_USER` | `5/day` | Suggestions sent from the profile, per user |
 
 A rate is written `<number>/<sec|min|hour|day>`. The routes they protect are in
 [api.md](api.md#rate-limits).

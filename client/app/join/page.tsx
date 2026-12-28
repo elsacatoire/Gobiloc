@@ -71,7 +71,7 @@ const JoinPage: React.FC = () => {
 						<p>{t("anonymous")}</p>
 						<div className="flex flex-col gap-2 sm:flex-row">
 							<Link href="/register">
-								<Button className="w-full" variant="defaultSecondary">
+								<Button className="w-full" variant="cta">
 									{t("register")}
 								</Button>
 							</Link>

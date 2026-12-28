@@ -2,13 +2,10 @@
 
 import { handleError } from "@/api/handleError";
 import { updateProfile } from "@/api/services/userService";
+import { AppDialogContent } from "@/app/components/customsComponents/common/AppDialogContent";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogTitle,
-	DialogTrigger,
-} from "@/app/components/ui/dialog";
+import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 import type { ErrorKey } from "@/i18n/errors";
 import { AVATARS, DEFAULT_AVATAR, avatarSrc } from "@/utils/avatar";
@@ -33,7 +30,6 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 	onSaved,
 }) => {
 	const t = useTranslations("profile.edit");
-	const tErrors = useTranslations("errors");
 	const [open, setOpen] = useState(false);
 	const [name, setName] = useState(initialName ?? "");
 	const [avatar, setAvatar] = useState(initialAvatar ?? DEFAULT_AVATAR);
@@ -82,7 +78,7 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 					<Pencil color="teal" className="h-7 w-7" />
 				</button>
 			</DialogTrigger>
-			<DialogContent>
+			<AppDialogContent>
 				<DialogTitle>{t("title")}</DialogTitle>
 				<form onSubmit={handleSubmit}>
 					<div className="flex flex-col gap-5">
@@ -129,11 +125,7 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 								onChange={(e) => setName(e.target.value)}
 							/>
 						</div>
-						{error && (
-							<p className="text-red-500" role="alert">
-								{tErrors(error)}
-							</p>
-						)}
+						<ErrorMessage error={error} />
 						<div className="flex justify-end py-3">
 							<Button type="submit" variant="secondary" disabled={isSaving}>
 								{isSaving ? t("saving") : t("save")}
@@ -141,7 +133,7 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 						</div>
 					</div>
 				</form>
-			</DialogContent>
+			</AppDialogContent>
 		</Dialog>
 	);
 };

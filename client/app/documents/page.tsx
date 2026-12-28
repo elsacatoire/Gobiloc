@@ -2,20 +2,19 @@
 
 import { handleError } from "@/api/handleError";
 import { deleteDocument, fetchDocuments } from "@/api/services/documentService";
+import { AppDialogContent } from "@/app/components/customsComponents/common/AppDialogContent";
+import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import { Button } from "@/app/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from "@/app/components/ui/dialog";
-import type { ErrorKey } from "@/i18n/errors";
+import { Dialog, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
+import { AppError, type ErrorKey } from "@/i18n/errors";
 import type { DocumentType } from "@/types/DocumentType";
 import isAuth from "@/utils/auth/isAuth";
+import { useLoad } from "@/utils/useLoad";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import DocumentForm from "./components/DocumentForm";
 import DocumentList from "./components/DocumentList";
 
@@ -28,35 +27,22 @@ type Editing = { document?: DocumentType };
 // storage. Gobiloc holds the links only (docs/design/flat-documents.md).
 const DocumentsPage: React.FC = () => {
 	const t = useTranslations("documents");
-	const tCommon = useTranslations("common");
-	const tErrors = useTranslations("errors");
-	const [documents, setDocuments] = useState<DocumentType[]>([]);
-	const [isLoading, setLoading] = useState(true);
-	const [loadError, setLoadError] = useState<ErrorKey | null>(null);
+	const {
+		data,
+		setData: setDocuments,
+		isLoading,
+		error: loadError,
+	} = useLoad(async () => {
+		const answer = await fetchDocuments();
+		if (!Array.isArray(answer)) {
+			throw new AppError("invalidData");
+		}
+		return answer;
+	});
+	const documents = data ?? [];
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const [notice, setNotice] = useState<Notice | null>(null);
 	const [editing, setEditing] = useState<Editing | null>(null);
-	const didMountRef = useRef(false);
-
-	useEffect(() => {
-		if (didMountRef.current) return;
-		didMountRef.current = true;
-		const load = async () => {
-			try {
-				const data = await fetchDocuments();
-				if (Array.isArray(data)) {
-					setDocuments(data);
-				} else {
-					setLoadError("invalidData");
-				}
-			} catch (error) {
-				setLoadError(handleError(error));
-			} finally {
-				setLoading(false);
-			}
-		};
-		load();
-	}, []);
 
 	const open = (next: Editing) => {
 		setError(null);
@@ -68,8 +54,8 @@ const DocumentsPage: React.FC = () => {
 		const isNew = !documents.some((document) => document.id === saved.id);
 		setDocuments((current) =>
 			isNew
-				? [...current, saved]
-				: current.map((document) =>
+				? [...(current ?? []), saved]
+				: (current ?? []).map((document) =>
 						document.id === saved.id ? saved : document,
 					),
 		);
@@ -86,7 +72,7 @@ const DocumentsPage: React.FC = () => {
 		try {
 			await deleteDocument(document.id);
 			setDocuments((current) =>
-				current.filter((item) => item.id !== document.id),
+				(current ?? []).filter((item) => item.id !== document.id),
 			);
 			setNotice("deleted");
 		} catch (error) {
@@ -94,13 +80,9 @@ const DocumentsPage: React.FC = () => {
 		}
 	};
 
-	if (isLoading) return <p>{tCommon("loading")}</p>;
-	if (loadError)
-		return (
-			<p role="alert">
-				{tCommon("errorMessage", { message: tErrors(loadError) })}
-			</p>
-		);
+	if (isLoading || loadError) {
+		return <PageStatus isLoading={isLoading} error={loadError} />;
+	}
 
 	return (
 		<div className="flex flex-col gap-3 md:max-w-3xl md:m-auto">
@@ -114,11 +96,7 @@ const DocumentsPage: React.FC = () => {
 			<output className="block text-sm text-teal-800 empty:hidden">
 				{notice && t(`notice.${notice}`)}
 			</output>
-			{error && (
-				<p className="text-red-700 text-sm" role="alert">
-					{tErrors(error)}
-				</p>
-			)}
+			<ErrorMessage error={error} />
 			{documents.length > 0 ? (
 				<DocumentList
 					documents={documents}
@@ -134,7 +112,7 @@ const DocumentsPage: React.FC = () => {
 				open={editing !== null}
 				onOpenChange={(isOpen) => !isOpen && setEditing(null)}
 			>
-				<DialogContent className="sm:max-w-[425px]">
+				<AppDialogContent className="sm:max-w-[425px]">
 					<DialogHeader>
 						<DialogTitle>
 							{editing?.document ? t("dialog.editTitle") : t("dialog.addTitle")}
@@ -148,7 +126,7 @@ const DocumentsPage: React.FC = () => {
 							onCancel={() => setEditing(null)}
 						/>
 					)}
-				</DialogContent>
+				</AppDialogContent>
 			</Dialog>
 		</div>
 	);

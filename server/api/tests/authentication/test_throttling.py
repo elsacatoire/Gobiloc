@@ -5,7 +5,8 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import FlatShare, Invitation, User
+from api.models import Invitation
+from api.tests.helpers import make_flat, make_user
 
 PASSWORD = "a-Long-enough-passphrase-42"
 OFF = {
@@ -21,9 +22,7 @@ class ThrottlingTest(APITestCase):
     def setUp(self):
         cache.clear()
         self.addCleanup(cache.clear)
-        self.user = User.objects.create_user(
-            username="carol", email="carol@test.com", password=PASSWORD
-        )
+        self.user = make_user("carol", password=PASSWORD)
 
     def _login(self, email, password="wrong", **extra):
         return self.client.post(
@@ -86,10 +85,8 @@ class ThrottlingTest(APITestCase):
 
     @override_settings(THROTTLE_RATES={**OFF, "accept_invite_user": "2/hour"})
     def test_invitation_guesses_are_limited_per_user(self):
-        flat = FlatShare.objects.create(name="Flat A")
-        owner = User.objects.create_user(
-            username="owner", email="owner@test.com", password=PASSWORD
-        )
+        flat = make_flat("Flat A")
+        owner = make_user("owner", password=PASSWORD)
         Invitation.objects.create(invited_by=owner, flat_share=flat, code="real-code")
         self.client.force_authenticate(user=self.user)
         url = reverse("accept-invite-list")
