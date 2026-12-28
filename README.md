@@ -14,7 +14,7 @@ REST API (`server/`) backed by PostgreSQL.
 `cp server/.env.example server/.env`, `make install`, `make dev`. Or, with Docker only:
 `docker compose up --build` ([details](docs/deployment.md#docker)).
 
-**Deployment.** Not deployed. There is no hosted instance and no deployment pipeline yet.
+**Deployment.** Not deployed: there is no hosted instance. A setup for Render is ready in `render.yaml` ([details](docs/deployment.md#on-render)).
 
 Gobiloc started as a learning project by the Gobisoft team (see [Team](#team)).
 
