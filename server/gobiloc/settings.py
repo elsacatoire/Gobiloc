@@ -111,6 +111,11 @@ DATABASES = {
     }
 }
 
+# A hosted database is reached over the internet: DB_SSLMODE=require refuses a
+# connection that is not encrypted. Empty, the driver decides (local development).
+if config("DB_SSLMODE", default=""):
+    DATABASES["default"]["OPTIONS"] = {"sslmode": config("DB_SSLMODE")}
+
 # Password validation
 # https://docs.djangoproject.com/en/5.0/ref/settings/#auth-password-validators
 

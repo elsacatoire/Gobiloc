@@ -1,0 +1,55 @@
+# Render Blueprint: the API and the client as two free web services, built from
+# the `production` stage (the last one) of each Dockerfile. The database is not
+# here: a free Render database expires after 30 days, so it lives elsewhere.
+# How to use this file, and what the free plan means: docs/deployment.md.
+
+services:
+  - type: web
+    name: gobiloc-api
+    runtime: docker
+    rootDir: server
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: checksPass
+    # The free plan has no pre-deploy command: the migrations run when the one
+    # instance starts.
+    dockerCommand: sh -c "python manage.py migrate --noinput && exec gunicorn gobiloc.wsgi:application --bind 0.0.0.0:$PORT --workers $WEB_CONCURRENCY --access-logfile -"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      # 0.1 CPU and 512 MB: one worker.
+      - key: WEB_CONCURRENCY
+        value: "1"
+      # Render's proxy ends HTTPS and sets X-Forwarded-Proto.
+      - key: TRUST_PROXY_HEADERS
+        value: "True"
+      - key: DB_SSLMODE
+        value: require
+      # Asked in the dashboard when the Blueprint is created.
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+
+  - type: web
+    name: gobiloc-client
+    runtime: docker
+    rootDir: client
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: checksPass
+    envVars:
+      # Written into the JavaScript when the image is built (Render passes it to
+      # `docker build`): the address of gobiloc-api, without /api/v1.
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
