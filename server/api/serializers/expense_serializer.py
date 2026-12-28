@@ -1,4 +1,3 @@
-# api/serializers/expense_serializer.py
 from decimal import Decimal
 
 from rest_framework import serializers

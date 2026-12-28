@@ -18,9 +18,6 @@ jest.mock("@/utils/api", () => ({
 	API_URL: "http://api.test/api/v1",
 	default: { post: jest.fn(() => Promise.resolve({})) },
 }));
-jest.mock("@/api/services/flatService", () => ({
-	fetchFlatshare: jest.fn(() => Promise.resolve({ id: 2, name: "Rue Malbec" })),
-}));
 jest.mock("@/api/services/userService", () => ({
 	fetchCurrentUser: jest.fn(),
 	savePreferences: jest.fn(),
@@ -257,11 +254,15 @@ describe("stored session", () => {
 
 	it("is dropped when its refresh token is expired", async () => {
 		store(oneHourAgo());
+		sessionStorage.setItem("accountPreferencesRead", "1");
 
 		await renderProvider();
 
 		expect(screen.getByText("ready:nobody")).toBeInTheDocument();
 		expect(localStorage.getItem("authTokens")).toBeNull();
+		expect(localStorage.getItem("user")).toBeNull();
+		// The next session reads the account again.
+		expect(sessionStorage.getItem("accountPreferencesRead")).toBeNull();
 	});
 
 	it("is dropped when it cannot be read", async () => {

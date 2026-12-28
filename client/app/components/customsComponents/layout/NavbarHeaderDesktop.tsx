@@ -3,7 +3,7 @@
 import Avatar from "@/app/profile/components/Avatar";
 import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
-import { Pentagon, PiggyBank, SquareCheck } from "lucide-react";
+import { FolderOpen, Pentagon, PiggyBank, SquareCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,6 +14,7 @@ const menuItems = [
 	{ href: "/", icon: Pentagon, label: "home" },
 	{ href: "/list", icon: SquareCheck, label: "lists" },
 	{ href: "/expense", icon: PiggyBank, label: "budget" },
+	{ href: "/documents", icon: FolderOpen, label: "documents" },
 ] as const;
 
 export function NavBarDesktop() {
@@ -28,7 +29,7 @@ export function NavBarDesktop() {
 				<div className="px-4 flex gap-1 justify-start items-center">
 					<Link
 						href="/"
-						className="`flex h-8 w-auto items-center justify-center rounded-full"
+						className="flex h-8 w-auto items-center justify-center rounded-full"
 					>
 						<LogoLetter />
 					</Link>

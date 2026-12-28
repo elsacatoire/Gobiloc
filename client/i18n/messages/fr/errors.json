@@ -10,7 +10,6 @@
 	"fieldRequired": "Un champ obligatoire est vide.",
 	"noFlat": "Tu n’as pas encore de colocation.",
 	"invalidData": "Les données reçues sont incorrectes.",
-	"contextMissing": "Erreur : contexte non défini.",
 	"loginServerUnreachable": "Connexion au serveur impossible. Réessaie plus tard.",
 	"loginInvalid": "E-mail ou mot de passe incorrect.",
 	"usernameRequired": "Choisis un pseudo.",
@@ -57,5 +56,11 @@
 	"profileSaveFailed": "Impossible d’enregistrer le profil. Réessaie.",
 	"preferencesSaveFailed": "Ton choix s’applique ici, mais n’a pas pu être enregistré dans ton compte.",
 	"currencyNotChangeable": "La devise ne peut plus être modifiée\u00a0: le budget a déjà une dépense.",
-	"currencySaveFailed": "Impossible de modifier la devise. Réessaie."
+	"currencySaveFailed": "Impossible de modifier la devise. Réessaie.",
+	"documentsFetchFailed": "Impossible de charger les documents. Réessaie.",
+	"documentAddFailed": "Impossible d’ajouter le document. Réessaie.",
+	"documentUpdateFailed": "Impossible de modifier le document. Réessaie.",
+	"documentDeleteFailed": "Impossible de supprimer le lien. Réessaie.",
+	"documentNameRequired": "Donne un nom au document.",
+	"urlNotHttps": "Saisis un lien qui commence par https://."
 }

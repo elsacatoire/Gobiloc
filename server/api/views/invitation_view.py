@@ -1,5 +1,3 @@
-# api/views/invitation_views.py
-
 import secrets
 
 from rest_framework import status

@@ -1,4 +1,4 @@
-import { applyAccountPreferences } from "@/i18n/preferences";
+import { applyAccountPreferences, preferenceCookie } from "@/i18n/preferences";
 import { clearCookies } from "./helpers/cookies";
 
 beforeEach(clearCookies);
@@ -57,5 +57,19 @@ describe("applyAccountPreferences", () => {
 
 		expect(changed).toBe(false);
 		expect(document.cookie).toBe("");
+	});
+});
+
+describe("preferenceCookie", () => {
+	it("lasts one year, for the whole site, and stays on this site", () => {
+		expect(preferenceCookie("locale", "en", false)).toBe(
+			"locale=en; path=/; max-age=31536000; samesite=lax",
+		);
+	});
+
+	it("is marked Secure on an HTTPS page", () => {
+		expect(preferenceCookie("writing", "inclusive", true)).toBe(
+			"writing=inclusive; path=/; max-age=31536000; samesite=lax; secure",
+		);
 	});
 });

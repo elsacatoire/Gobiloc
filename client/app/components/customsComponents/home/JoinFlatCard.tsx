@@ -4,6 +4,7 @@ import { handleError } from "@/api/handleError";
 import { acceptFlatInvite } from "@/api/services/flatInviteService";
 import type { ErrorKey } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
+import { clearPendingInvite } from "@/utils/invitation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "../../ui/button";
@@ -13,11 +14,14 @@ import { Input } from "../../ui/input";
 type JoinFlatCardProps = {
 	inviteCode: string | null;
 	setInviteCode: (value: string) => void;
+	// True when the code comes from an invitation link the person opened.
+	fromLink?: boolean;
 };
 
 const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 	inviteCode,
 	setInviteCode,
+	fromLink = false,
 }) => {
 	const t = useTranslations("home.joinFlat");
 	const tCommon = useTranslations("common");
@@ -33,6 +37,7 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 			try {
 				const code = { invitation_code: inviteCode };
 				await acceptFlatInvite(code);
+				clearPendingInvite();
 				await refreshUserData();
 				setIsLoading(false);
 			} catch (error) {
@@ -46,7 +51,7 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 		<Card className="w-full">
 			<CardHeader className="font-bold">{t("title")}</CardHeader>
 			<CardContent className="flex flex-col gap-4">
-				<p className="italic">{t("hint")}</p>
+				<p className="italic">{fromLink ? t("fromLink") : t("hint")}</p>
 				<form className="flex flex-col gap-2">
 					<Input
 						type="text"
@@ -56,7 +61,11 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 						className="border border-slate-500"
 						onChange={(e) => setInviteCode(e.target.value)}
 					/>
-					{error && <p className="text-red-500">{tErrors(error)}</p>}
+					{error && (
+						<p className="text-red-500" role="alert">
+							{tErrors(error)}
+						</p>
+					)}
 					<Button
 						className="w-full"
 						type="submit"

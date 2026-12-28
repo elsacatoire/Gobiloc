@@ -1,6 +1,9 @@
 {
 	"loading": "Chargement…",
 	"errorMessage": "Erreur\u00a0: {message}",
+	"dialog": {
+		"close": "Fermer"
+	},
 	"language": {
 		"label": "Langue"
 	},
@@ -16,14 +19,17 @@
 		"profile": "Profil",
 		"agenda": "Agenda",
 		"budget": "Budget",
+		"documents": "Documents",
 		"messages": "Bulles",
 		"register": "Créer un compte",
-		"flatmate": "Colocataire"
+		"flatmate": "Colocataire",
+		"join": "Invitation"
 	},
 	"nav": {
 		"home": "Coloc",
 		"lists": "Listes",
-		"budget": "Budget"
+		"budget": "Budget",
+		"documents": "Documents"
 	},
 	"header": {
 		"profileAlt": "Mon profil"

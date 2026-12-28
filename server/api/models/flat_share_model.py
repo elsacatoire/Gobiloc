@@ -1,5 +1,3 @@
-# api/models/flat_share_model.py
-
 from django.db.models import CharField, Model
 
 

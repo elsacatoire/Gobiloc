@@ -1,5 +1,3 @@
-# api/models/invitation_model.py
-
 from datetime import timedelta
 
 from django.db import models

@@ -5,7 +5,10 @@ import {
 	saveTokens,
 } from "@/utils/auth/authUtils";
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+	localStorage.clear();
+	sessionStorage.clear();
+});
 
 describe("tokens in localStorage", () => {
 	it("returns null without a session", () => {
@@ -22,15 +25,16 @@ describe("tokens in localStorage", () => {
 });
 
 describe("clearSession", () => {
-	it("removes the tokens, the user and the flatmates", () => {
+	it("removes everything the browser kept for the session", () => {
 		// On the login page already: no navigation, which jsdom cannot do.
 		window.history.pushState({}, "", "/login");
 		saveTokens("access-1", "refresh-1");
 		localStorage.setItem("user", "{}");
-		localStorage.setItem("flatmates", "[]");
+		sessionStorage.setItem("accountPreferencesRead", "1");
 
 		clearSession();
 
 		expect(localStorage.length).toBe(0);
+		expect(sessionStorage.length).toBe(0);
 	});
 });
