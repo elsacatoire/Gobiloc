@@ -24,7 +24,7 @@ jest.mock("@/utils/auth/isAuth", () => ({
 	default: (Component: React.ComponentType) => Component,
 }));
 jest.mock("@/utils/auth/useAuth", () => ({
-	useAuth: () => ({ curentUserId: 7 }),
+	useAuth: () => ({ user: { user_id: 7 } }),
 }));
 jest.mock("@/api/services/budgetService", () => ({
 	fetchFlatBudgets: jest.fn(),

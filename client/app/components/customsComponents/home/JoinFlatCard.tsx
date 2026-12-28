@@ -61,7 +61,11 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 						className="border border-slate-500"
 						onChange={(e) => setInviteCode(e.target.value)}
 					/>
-					{error && <p className="text-red-500">{tErrors(error)}</p>}
+					{error && (
+						<p className="text-red-500" role="alert">
+							{tErrors(error)}
+						</p>
+					)}
 					<Button
 						className="w-full"
 						type="submit"

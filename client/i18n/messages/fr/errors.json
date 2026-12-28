@@ -10,7 +10,6 @@
 	"fieldRequired": "Un champ obligatoire est vide.",
 	"noFlat": "Tu n’as pas encore de colocation.",
 	"invalidData": "Les données reçues sont incorrectes.",
-	"contextMissing": "Erreur : contexte non défini.",
 	"loginServerUnreachable": "Connexion au serveur impossible. Réessaie plus tard.",
 	"loginInvalid": "E-mail ou mot de passe incorrect.",
 	"usernameRequired": "Choisis un pseudo.",

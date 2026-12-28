@@ -1,4 +1,3 @@
-# api/serializers/budget_serializer.py
 from rest_framework.serializers import BooleanField, ModelSerializer, ValidationError
 
 from api.errors import ErrorCode

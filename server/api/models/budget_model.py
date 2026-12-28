@@ -1,5 +1,3 @@
-# api/models/budget_model.py
-
 from django.db.models import CASCADE, CharField, ForeignKey, Model
 
 from api.currencies import CURRENCY_CHOICES, DEFAULT_CURRENCY
