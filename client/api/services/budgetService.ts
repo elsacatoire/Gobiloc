@@ -1,5 +1,5 @@
 import { request } from "@/api/request";
-import type { BudgetType, FlatmateBalanceType } from "@/types/BudgetType";
+import type { BudgetType } from "@/types/BudgetType";
 import type { ExpenseDTO, ExpenseType } from "@/types/ExpenseType";
 import { apiFlatClient } from "@/utils/api";
 import type { Currency } from "@/utils/currency";
@@ -43,14 +43,4 @@ export const createExpense = (
 	request(
 		apiFlatClient.post(`/budget/${flatBudgetId}/expense/`, expense),
 		"expenseCreateFailed",
-	);
-
-// What each flatmate paid in one budget, in the currency of that budget.
-// Amounts of two budgets are never added: they may be in different currencies.
-export const getFlatmatesBalance = (
-	budgetId: number,
-): Promise<FlatmateBalanceType[]> =>
-	request(
-		apiFlatClient.get(`/budget/${budgetId}/users_with_expenses/`),
-		"balanceFetchFailed",
 	);

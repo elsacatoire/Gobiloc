@@ -9,3 +9,7 @@ class Task(Model):
     content = CharField(max_length=127)
     done = BooleanField(default=False)
     update_date = DateTimeField(auto_now=True)
+
+    class Meta:
+        # Without an order, a task that is checked changes place at the next read.
+        ordering = ["id"]

@@ -1,11 +1,11 @@
 "use client";
 
 import { handleError } from "@/api/handleError";
+import { currentUserQuery } from "@/api/queries";
 import {
 	login as requestTokens,
 	logout as revokeToken,
 } from "@/api/services/authService";
-import { fetchCurrentUser } from "@/api/services/userService";
 import type { ErrorKey } from "@/i18n/errors";
 import {
 	accountPreferencesWereRead,
@@ -20,19 +20,27 @@ import {
 	saveSession,
 	saveUser,
 } from "@/utils/auth/session";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { createContext, useEffect, useState } from "react";
+
+// What the user can change of their session without a new token.
+type UserChanges = Partial<
+	Pick<DecodedToken, "username" | "avatar" | "flat_id">
+>;
 
 const AuthContext = createContext<{
 	user: DecodedToken | null;
 	login: (email: string, password: string) => Promise<ErrorKey | null>;
 	logoutUser: () => void;
+	updateUser: (changes: UserChanges) => void;
 	refreshUserData: () => Promise<void>;
 	isReady: boolean;
 }>({
 	user: null,
 	login: async () => null,
 	logoutUser: () => {},
+	updateUser: () => {},
 	refreshUserData: async () => {},
 	isReady: false,
 });
@@ -40,6 +48,7 @@ const AuthContext = createContext<{
 // /--- Component AuthProvider to wrap the app ---
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const router = useRouter();
+	const queryClient = useQueryClient();
 	const [user, setUser] = useState<DecodedToken | null>(null);
 	// False until the stored session has been read: guards wait for it.
 	const [isReady, setReady] = useState(false);
@@ -51,7 +60,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	// next load.
 	const applyAccountChoices = async (): Promise<boolean> => {
 		try {
-			const account = await fetchCurrentUser();
+			const account = await queryClient.fetchQuery(currentUserQuery());
 			markAccountPreferencesRead();
 			return applyAccountPreferences(account);
 		} catch {
@@ -94,6 +103,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		} catch (error) {
 			return handleError(error);
 		}
+		// Nothing read for another account is shown to this one.
+		queryClient.clear();
 		setUser(saveSession(tokens));
 
 		const choicesChanged = await applyAccountChoices();
@@ -105,33 +116,30 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		return null;
 	};
 
-	// Method to update the user data
-	const updateUser = async () => {
-		try {
-			const account = await fetchCurrentUser();
-			// The user route does not send the id: keep the one of the token.
-			const userData = {
-				user_id: user?.user_id ?? 0,
-				username: account.username,
-				flat_id: account.flat_share_id,
-				avatar: account.avatar,
-				token_type: user?.token_type || "",
-				exp: user?.exp || 0,
-				iat: user?.iat || 0,
-				jti: user?.jti || "",
-			};
-			setUser(userData);
-			saveUser(userData);
-			return userData.flat_id;
-		} catch (error) {
-			console.error("error", error);
-			return user?.flat_id ?? null;
-		}
+	// Change the user of the session with what the API has just answered.
+	const updateUser = (changes: UserChanges) => {
+		if (!user) return;
+		const changed = { ...user, ...changes };
+		setUser(changed);
+		saveUser(changed);
 	};
 
-	// Read the user again after they created, joined or left a flat.
+	// Read the user again after they joined a flat: the API does not answer
+	// which one.
 	const refreshUserData = async () => {
-		await updateUser();
+		try {
+			const account = await queryClient.fetchQuery({
+				...currentUserQuery(),
+				staleTime: 0,
+			});
+			updateUser({
+				username: account.username,
+				avatar: account.avatar,
+				flat_id: account.flat_share_id,
+			});
+		} catch (error) {
+			console.error("error", error);
+		}
 	};
 
 	// Method to logout the user
@@ -144,6 +152,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		}
 		router.push("/login");
 		removeStoredSession();
+		queryClient.clear();
 		setUser(null);
 	};
 
@@ -151,6 +160,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		user,
 		login,
 		logoutUser,
+		updateUser,
 		refreshUserData,
 		isReady,
 	};

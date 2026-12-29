@@ -1,15 +1,17 @@
 "use client";
 
 import { handleError } from "@/api/handleError";
+import { currentUserQuery, flatKey, flatshareQuery } from "@/api/queries";
 import { leaveFlat } from "@/api/services/flatService";
-import { deleteAccount, fetchCurrentUser } from "@/api/services/userService";
+import { deleteAccount } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import { LanguageSwitch } from "@/app/components/customsComponents/settings/LanguageSwitch";
 import { WritingStyleSwitch } from "@/app/components/customsComponents/settings/WritingStyleSwitch";
 import type { ErrorKey } from "@/i18n/errors";
+import type { UserType } from "@/types/UserType";
 import isAuth from "@/utils/auth/isAuth";
-import { useLoad } from "@/utils/useLoad";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleAlertIcon, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -31,20 +33,26 @@ const ProfilePage: React.FC = () => {
 	const t = useTranslations("profile");
 	const [inviteCode, setInviteCode] = useState<string | null>(null);
 	const [actionError, setActionError] = useState<ErrorKey | null>(null);
-	const { user, logoutUser, refreshUserData } = useAuth();
+	const { user, logoutUser, updateUser } = useAuth();
 	const router = useRouter();
+	const queryClient = useQueryClient();
 	// The page is behind isAuth: there is always a user here.
 	const {
 		data: currentUser,
-		setData: setCurrentUser,
 		isLoading,
 		error,
-	} = useLoad(fetchCurrentUser, { enabled: Boolean(user) });
+	} = useQuery({ ...currentUserQuery(), enabled: Boolean(user) });
 
-	// After an edit: read the profile again, here and in the session.
-	const reloadProfile = async () => {
-		setCurrentUser(await fetchCurrentUser());
-		await refreshUserData();
+	// After an edit: the account the API answered goes in the page and in the
+	// session. The flatmates read a part of it with the flat, which is asked
+	// again by the next page that shows it.
+	const onProfileSaved = (saved: UserType) => {
+		queryClient.setQueryData(currentUserQuery().queryKey, saved);
+		updateUser({ username: saved.username, avatar: saved.avatar });
+		queryClient.invalidateQueries({
+			queryKey: flatshareQuery(user?.flat_id).queryKey,
+			refetchType: "none",
+		});
 	};
 
 	const handleLogOut = () => {
@@ -59,7 +67,9 @@ const ProfilePage: React.FC = () => {
 		setActionError(null);
 		try {
 			await leaveFlat();
-			await refreshUserData();
+			updateUser({ flat_id: null });
+			// The data of the flat is no longer theirs to see.
+			queryClient.removeQueries({ queryKey: flatKey(user?.flat_id) });
 		} catch (error) {
 			setActionError(handleError(error));
 		}
@@ -79,23 +89,28 @@ const ProfilePage: React.FC = () => {
 		}
 	};
 
-	if (isLoading || error) {
+	if (!currentUser) {
 		return <PageStatus isLoading={isLoading} error={error} />;
 	}
 
 	return (
 		<div>
 			<div className="flex flex-col gap-4 md:gap-8 md:max-w-4xl md:m-auto">
+				<PageStatus error={error} />
 				<UserProfileCard
-					username={currentUser?.username}
-					email={currentUser?.email}
-					avatar={currentUser?.avatar}
-					onProfileSaved={reloadProfile}
-					joinedDate={currentUser?.date_joined}
+					username={currentUser.username}
+					email={currentUser.email}
+					avatar={currentUser.avatar}
+					onProfileSaved={onProfileSaved}
+					joinedDate={currentUser.date_joined}
 				/>
 				<section className="flex flex-col gap-4 md:gap-8">
-					{user && currentUser && (
-						<ProfileDetailsCard userId={user.user_id} profile={currentUser} />
+					{user && (
+						<ProfileDetailsCard
+							userId={user.user_id}
+							profile={currentUser}
+							onSaved={onProfileSaved}
+						/>
 					)}
 					<ProfileSuggestionCard />
 					<ErrorMessage error={actionError} />

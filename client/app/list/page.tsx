@@ -1,40 +1,27 @@
 "use client";
 
 import { handleError } from "@/api/handleError";
-import {
-	deleteChecklist,
-	fetchChecklists,
-} from "@/api/services/checklistService";
+import { changeData, checklistsQuery } from "@/api/queries";
+import { deleteChecklist } from "@/api/services/checklistService";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { CreateList } from "@/app/list/components/CreateChecklist";
-import { AppError, type ErrorKey } from "@/i18n/errors";
+import type { ErrorKey } from "@/i18n/errors";
 import isAuth from "@/utils/auth/isAuth";
-import { useLoad } from "@/utils/useLoad";
+import { useAuth } from "@/utils/auth/useAuth";
+import { latestFirst } from "@/utils/checklists";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import type { ChecklistType } from "../../types/ChecklistType";
 import ChecklistCard from "./components/ChecklistCard";
 
 function ChecklistPage() {
 	const t = useTranslations("lists");
-	/* ----- GET all Checklists ----- */
-	const {
-		data: checklists,
-		setData: setChecklists,
-		isLoading,
-		error,
-	} = useLoad(async () => {
-		const data = await fetchChecklists();
-		if (!Array.isArray(data)) {
-			throw new AppError("invalidData");
-		}
-		return [...data].sort(
-			(a, b) =>
-				new Date(b.updateDate).getTime() - new Date(a.updateDate).getTime(),
-		);
-	});
-	const checklist = checklists ?? [];
+	const { user } = useAuth();
+	const queryClient = useQueryClient();
+	const query = checklistsQuery(user?.flat_id);
+	const { data, isLoading, error } = useQuery(query);
+	const checklists = latestFirst(data ?? []);
 	// A failed action takes the place of the page, like a failed load.
 	const [actionError, setActionError] = useState<ErrorKey | null>(null);
 
@@ -45,8 +32,8 @@ function ChecklistPage() {
 		}
 		try {
 			await deleteChecklist(idToDelete);
-			setChecklists(
-				checklist.filter((checklist) => checklist.id !== idToDelete),
+			changeData(queryClient, query, (current) =>
+				current.filter((checklist) => checklist.id !== idToDelete),
 			);
 		} catch (error) {
 			setActionError(handleError(error));
@@ -54,13 +41,14 @@ function ChecklistPage() {
 	};
 
 	/* ----- Render Loading or Error State ----- */
-	if (isLoading || error || actionError) {
+	if (!data || actionError) {
 		return <PageStatus isLoading={isLoading} error={error ?? actionError} />;
 	}
 
 	/* ----- Render when everything is cooooool ----- */
 	return (
 		<div className="flex flex-col">
+			<PageStatus error={error} />
 			<div className="flex flex-grow flex-col content-between px-6 md:max-w-4xl md:m-auto">
 				<div className="flex flex-wrap justify-center gap-3 sm:gap-8">
 					<div className="md:w-full">
@@ -71,8 +59,8 @@ function ChecklistPage() {
 							</CardContent>
 						</Card>
 					</div>
-					{checklist && checklist.length > 0 ? (
-						checklist.map((checklist: ChecklistType) => (
+					{checklists.length > 0 ? (
+						checklists.map((checklist) => (
 							<ChecklistCard
 								key={checklist.id}
 								list={checklist}

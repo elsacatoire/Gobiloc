@@ -3,13 +3,11 @@ import {
 	createExpense,
 	deleteBudget,
 	fetchFlatBudgets,
-	getFlatmatesBalance,
 	updateBudgetCurrency,
 } from "@/api/services/budgetService";
 import {
 	createChecklist,
 	deleteChecklist,
-	fetchChecklist,
 	fetchChecklists,
 	updateChecklistName,
 } from "@/api/services/checklistService";
@@ -70,8 +68,6 @@ const calls: [string, () => Promise<unknown>, string][] = [
 		"currencySaveFailed",
 	],
 	["createExpense", () => createExpense(expense, 1), "expenseCreateFailed"],
-	["getFlatmatesBalance", () => getFlatmatesBalance(1), "balanceFetchFailed"],
-	["fetchChecklist", () => fetchChecklist(1), "listFetchFailed"],
 	["fetchChecklists", () => fetchChecklists(), "listsFetchFailed"],
 	[
 		"createChecklist",
@@ -125,11 +121,15 @@ describe.each(calls)("%s", (_name, call, fallbackKey) => {
 	});
 });
 
-describe("fetchChecklist", () => {
-	it("returns null for a checklist the flat does not have", async () => {
-		answerWith(() => Promise.reject(apiError(404, "not_found")));
+describe.each([
+	["fetchChecklists", fetchChecklists],
+	["fetchDocuments", fetchDocuments],
+	["fetchFlatshare", fetchFlatshare],
+])("%s", (_name, call: () => Promise<unknown>) => {
+	it("refuses an answer that is not the one of the API", async () => {
+		answerWith(() => Promise.resolve({ data: "<html>" }));
 
-		await expect(fetchChecklist(1)).resolves.toBeNull();
+		await expect(call()).rejects.toMatchObject({ key: "invalidData" });
 	});
 });
 

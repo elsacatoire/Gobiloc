@@ -4,7 +4,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import Todo
+from api.models import Task, Todo
 from api.tests.helpers import make_flat, make_todo, make_user
 
 
@@ -29,6 +29,42 @@ class TestTodoViewSet(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]["name"], todo1.name)
+
+    def test_get_todos_reads_every_task_in_one_query(self):
+        # Given
+        url = reverse("flat-todo-list", kwargs={"flat_pk": self.flat_share.id})
+        for index in range(3):
+            todo = make_todo(self.flat_share, f"Todo {index}")
+            Task.objects.create(todo=todo, content="a task")
+
+        # When / Then: the membership, the lists, all their tasks.
+        with self.assertNumQueries(3):
+            response = self.client.get(url)
+        self.assertEqual([len(todo["tasks"]) for todo in response.data], [1, 1, 1])
+
+    def test_a_checked_task_keeps_its_place(self):
+        # Given
+        todo = make_todo(self.flat_share, "Shopping")
+        tasks = [Task.objects.create(todo=todo, content=text) for text in "abc"]
+        task_url = reverse(
+            "todo-task-detail",
+            kwargs={
+                "flat_pk": self.flat_share.id,
+                "todo_pk": todo.id,
+                "pk": tasks[0].id,
+            },
+        )
+
+        # When
+        self.client.patch(task_url, {"done": True}, format="json")
+        response = self.client.get(
+            reverse("flat-todo-list", kwargs={"flat_pk": self.flat_share.id})
+        )
+
+        # Then
+        self.assertEqual(
+            [task["content"] for task in response.data[0]["tasks"]], ["a", "b", "c"]
+        )
 
     def test_get_todos_flat_has_no_todo(self):
         # Given

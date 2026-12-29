@@ -1,6 +1,5 @@
 "use client";
 
-import type { ErrorKey } from "@/i18n/errors";
 import type { ChecklistType } from "@/types/ChecklistType";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -12,7 +11,7 @@ import PageStatus from "../common/PageStatus";
 type NewsProps = {
 	checklists: ChecklistType[];
 	isLoading: boolean;
-	error: ErrorKey | null;
+	error: Error | null;
 };
 
 const FlatNewsCard: React.FC<NewsProps> = ({

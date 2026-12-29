@@ -20,6 +20,7 @@ type Auth = ReturnType<typeof useAuth>;
 export const authActions = {
 	login: jest.fn(),
 	logoutUser: jest.fn(),
+	updateUser: jest.fn(),
 	refreshUserData: jest.fn(),
 };
 

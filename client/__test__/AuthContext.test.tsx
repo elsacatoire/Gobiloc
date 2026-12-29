@@ -1,9 +1,13 @@
+import { checklistsQuery, currentUserQuery } from "@/api/queries";
+import { createQueryClient } from "@/api/queryClient";
 import { login, logout } from "@/api/services/authService";
 import { fetchCurrentUser, savePreferences } from "@/api/services/userService";
 import AuthContext, { AuthProvider } from "@/context/AuthContext";
 import { AppError } from "@/i18n/errors";
+import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { useContext } from "react";
+import { aChecklist } from "./fixtures/checklist";
 import { aSessionUser, aUser } from "./fixtures/user";
 import { clearCookies } from "./helpers/cookies";
 import { router } from "./helpers/navigation";
@@ -40,11 +44,16 @@ const Probe = () => {
 	);
 };
 
+let queryClient: QueryClient;
+
 const renderProvider = async () => {
+	queryClient = createQueryClient();
 	render(
-		<AuthProvider>
-			<Probe />
-		</AuthProvider>,
+		<QueryClientProvider client={queryClient}>
+			<AuthProvider>
+				<Probe />
+			</AuthProvider>
+		</QueryClientProvider>,
 	);
 	await screen.findByText(/^ready:/);
 };
@@ -61,6 +70,7 @@ beforeEach(() => {
 	(savePreferences as jest.Mock).mockClear();
 	requestTokens.mockReset();
 	currentUser.mockReset();
+	currentUser.mockResolvedValue(aUser());
 	push.mockClear();
 	refresh.mockClear();
 });
@@ -285,5 +295,78 @@ describe("logout", () => {
 		expect(sessionStorage.getItem("accountPreferencesRead")).toBeNull();
 		// The cookie stays: it is the only store of a visitor.
 		expect(document.cookie).toBe("locale=en");
+	});
+
+	it("forgets everything read for this account", async () => {
+		requestTokens.mockResolvedValue(tokens());
+		currentUser.mockResolvedValue(aUser());
+		await renderProvider();
+		await act(async () => {
+			await auth.login("jane@example.org", "Passw0rd!");
+		});
+		queryClient.setQueryData(checklistsQuery(2).queryKey, [aChecklist()]);
+
+		act(() => auth.logoutUser());
+
+		expect(queryClient.getQueryCache().getAll()).toEqual([]);
+	});
+});
+
+describe("the data shared with the pages", () => {
+	const logIn = async () => {
+		requestTokens.mockResolvedValue(tokens());
+		currentUser.mockResolvedValue(aUser());
+		await renderProvider();
+		await act(async () => {
+			await auth.login("jane@example.org", "Passw0rd!");
+		});
+	};
+
+	it("gives the account read at login to the profile page", async () => {
+		await logIn();
+
+		expect(queryClient.getQueryData(currentUserQuery().queryKey)).toEqual(
+			aUser(),
+		);
+		expect(currentUser).toHaveBeenCalledTimes(1);
+	});
+
+	it("does not show an account the data of the one before", async () => {
+		await renderProvider();
+		queryClient.setQueryData(checklistsQuery(2).queryKey, [aChecklist()]);
+		requestTokens.mockResolvedValue(tokens());
+		currentUser.mockResolvedValue(aUser());
+
+		await act(async () => {
+			await auth.login("jane@example.org", "Passw0rd!");
+		});
+
+		expect(
+			queryClient.getQueryData(checklistsQuery(2).queryKey),
+		).toBeUndefined();
+	});
+
+	it("changes the user of the session without calling the API", async () => {
+		await logIn();
+
+		act(() => auth.updateUser({ username: "janet", flat_id: 9 }));
+
+		expect(screen.getByText("ready:janet")).toBeInTheDocument();
+		expect(JSON.parse(localStorage.getItem("user") ?? "{}")).toMatchObject({
+			username: "janet",
+			flat_id: 9,
+			user_id: 4,
+		});
+		expect(currentUser).toHaveBeenCalledTimes(1);
+	});
+
+	it("reads the account again after joining a flat, however recent it is", async () => {
+		await logIn();
+		currentUser.mockResolvedValue(aUser({ flat_share_id: 12 }));
+
+		await act(() => auth.refreshUserData());
+
+		expect(currentUser).toHaveBeenCalledTimes(2);
+		expect(JSON.parse(localStorage.getItem("user") ?? "{}").flat_id).toBe(12);
 	});
 });

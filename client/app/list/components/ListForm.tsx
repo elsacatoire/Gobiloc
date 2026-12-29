@@ -20,12 +20,14 @@ import {
 	getCategoryName,
 } from "@/app/enums/ChecklistCategoryEnum";
 import type { ErrorKey } from "@/i18n/errors";
+import type { ChecklistType } from "@/types/ChecklistType";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
 type ChecklistFormProps = {
-	onSuccess: (checklistId: number) => void;
+	// Called with the checklist the API has created.
+	onSuccess: (checklist: ChecklistType) => void;
 };
 
 export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
@@ -43,8 +45,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
 		e.preventDefault();
 		setError(null);
 		try {
-			const response = await createChecklist({ name, category });
-			onSuccess(response.id);
+			onSuccess(await createChecklist({ name, category }));
 		} catch (error) {
 			setError(handleError(error));
 		}

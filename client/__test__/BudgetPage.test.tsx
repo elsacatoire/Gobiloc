@@ -3,8 +3,8 @@ import {
 	createExpense,
 	deleteBudget,
 	fetchFlatBudgets,
-	getFlatmatesBalance,
 } from "@/api/services/budgetService";
+import { fetchFlatshare } from "@/api/services/flatService";
 import ExpensePage from "@/app/expense/page";
 import { AppError } from "@/i18n/errors";
 import {
@@ -15,6 +15,7 @@ import {
 	within,
 } from "@testing-library/react";
 import { aBudget, anExpense } from "./fixtures/budget";
+import { aFlat, aFlatmate } from "./fixtures/flat";
 import { logIn } from "./helpers/auth";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
@@ -29,15 +30,18 @@ jest.mock(
 );
 jest.mock("@/api/services/budgetService", () => ({
 	fetchFlatBudgets: jest.fn(),
-	getFlatmatesBalance: jest.fn(),
 	createBudget: jest.fn(),
 	deleteBudget: jest.fn(),
 	createExpense: jest.fn(),
 	updateBudgetCurrency: jest.fn(),
 }));
 
+jest.mock("@/api/services/flatService", () => ({
+	fetchFlatshare: jest.fn(),
+}));
+
 const fetchBudgets = fetchFlatBudgets as jest.Mock;
-const balance = getFlatmatesBalance as jest.Mock;
+const fetchFlat = fetchFlatshare as jest.Mock;
 const create = createBudget as jest.Mock;
 const remove = deleteBudget as jest.Mock;
 const addExpense = createExpense as jest.Mock;
@@ -57,8 +61,11 @@ const trip = aBudget({
 	expenses: [expense(21, 2, "900.00"), expense(22, 2, "100.00")],
 });
 
-// What each budget answers for its balance, in its own currency.
-const totals: Record<number, number> = { 1: 30, 2: 1000 };
+// The amount paid by all, in the balance.
+const balanceTotal = () => {
+	const row = screen.getByText("Total").closest("tr") as HTMLElement;
+	return plainSpaces(within(row).getAllByRole("cell")[1].textContent ?? "");
+};
 
 const picker = () => screen.findByLabelText("Budget affiché");
 const text = () => plainSpaces(document.body.textContent ?? "");
@@ -70,9 +77,9 @@ beforeEach(() => {
 	logIn({ user_id: 7 });
 	confirm = jest.spyOn(window, "confirm").mockReturnValue(true);
 	fetchBudgets.mockResolvedValue([main, trip]);
-	balance.mockImplementation(async (budgetId: number) => [
-		{ id: 7, username: "sam", total_expenses: totals[budgetId] ?? 0 },
-	]);
+	fetchFlat.mockResolvedValue(
+		aFlat({ users: [aFlatmate({ id: 7 }), aFlatmate({ id: 8 })] }),
+	);
 });
 
 afterEach(async () => {
@@ -87,8 +94,7 @@ describe("the budget page", () => {
 
 		expect(await picker()).toHaveValue("1");
 		expect(text()).toContain("Total des dépenses : 30,00 €");
-		await waitFor(() => expect(balance).toHaveBeenCalledWith(1));
-		expect(balance).not.toHaveBeenCalledWith(2);
+		await waitFor(() => expect(balanceTotal()).toBe("30,00 €"));
 		expect(screen.queryByText("Expense 21")).not.toBeInTheDocument();
 	});
 
@@ -102,13 +108,7 @@ describe("the budget page", () => {
 		// 900 + 100 kronor: the 30 euros of the main budget are not added.
 		expect(text()).toContain("Total des dépenses : 1 000,00 SEK");
 		expect(text()).not.toContain("1 030");
-		await waitFor(() => expect(balance).toHaveBeenLastCalledWith(2));
-		const row = (await screen.findByText("Total")).closest("tr");
-		expect(
-			plainSpaces(
-				within(row as HTMLElement).getAllByRole("cell")[1].textContent ?? "",
-			),
-		).toBe("1 000,00 SEK");
+		await waitFor(() => expect(balanceTotal()).toBe("1 000,00 SEK"));
 		expect(screen.getByLabelText("Montant (SEK)")).toBeVisible();
 	});
 
@@ -138,6 +138,10 @@ describe("the budget page", () => {
 			expect(text()).toContain("Total des dépenses : 1 050,00 SEK"),
 		);
 		expect(addExpense.mock.calls[0][1]).toBe(2);
+		// The balance follows, without another call to the API.
+		expect(balanceTotal()).toBe("1 050,00 SEK");
+		expect(fetchBudgets).toHaveBeenCalledTimes(1);
+		expect(fetchFlat).toHaveBeenCalledTimes(1);
 
 		fireEvent.change(await picker(), { target: { value: "1" } });
 		await act(async () => {});

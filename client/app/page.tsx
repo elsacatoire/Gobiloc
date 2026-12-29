@@ -1,16 +1,15 @@
 "use client";
 
-import { fetchChecklists } from "@/api/services/checklistService";
-import { fetchFlatshare } from "@/api/services/flatService";
-import { AppError } from "@/i18n/errors";
+import { checklistsQuery, flatshareQuery } from "@/api/queries";
 import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
+import { latestFirst } from "@/utils/checklists";
 import {
 	type FlatSetupResult,
 	clearPendingInvite,
 	readPendingInvite,
 } from "@/utils/invitation";
-import { useLoad } from "@/utils/useLoad";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import type React from "react";
 import { useState } from "react";
@@ -47,27 +46,10 @@ const LandingPage: React.FC = () => {
 		/>
 	);
 
-	const { data, isLoading, error } = useLoad(
-		async () => {
-			const checklists = await fetchChecklists();
-			const flatshareData = await fetchFlatshare();
-			if (!Array.isArray(checklists)) {
-				throw new AppError("listsInvalidData");
-			}
-			if (!flatshareData?.users) {
-				throw new AppError("flatmatesInvalidData");
-			}
-			// The two lists changed last.
-			const latest = [...checklists]
-				.sort(
-					(a, b) =>
-						new Date(b.updateDate).getTime() - new Date(a.updateDate).getTime(),
-				)
-				.slice(0, 2);
-			return { checklists: latest, flatmates: flatshareData.users };
-		},
-		{ enabled: isAuthenticated && Boolean(user?.flat_id) },
-	);
+	const flatId = user?.flat_id;
+	const enabled = isAuthenticated && Boolean(flatId);
+	const checklists = useQuery({ ...checklistsQuery(flatId), enabled });
+	const flatshare = useQuery({ ...flatshareQuery(flatId), enabled });
 
 	// No flat yet: create one, or join one with an invitation code. Someone who
 	// comes from an invitation link is shown the invitation first.
@@ -101,11 +83,12 @@ const LandingPage: React.FC = () => {
 				<div className="flex flex-col gap-4 w-full">
 					<>
 						{setupResultCard}
-						<FlatmatesCard flatmates={data?.flatmates ?? []} />
+						<FlatmatesCard flatmates={flatshare.data?.users ?? []} />
 						<FlatNewsCard
-							checklists={data?.checklists ?? []}
-							isLoading={isLoading}
-							error={error}
+							// The two lists changed last.
+							checklists={latestFirst(checklists.data ?? []).slice(0, 2)}
+							isLoading={checklists.isLoading}
+							error={checklists.error ?? flatshare.error}
 						/>
 						<FlatInviteCard />
 					</>

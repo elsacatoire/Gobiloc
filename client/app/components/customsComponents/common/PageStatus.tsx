@@ -1,11 +1,13 @@
 "use client";
 
+import { handleError } from "@/api/handleError";
 import type { ErrorKey } from "@/i18n/errors";
 import { useTranslations } from "next-intl";
 
 type PageStatusProps = {
 	isLoading?: boolean;
-	error?: ErrorKey | null;
+	// What a query failed with, or the key of a message.
+	error?: Error | ErrorKey | null;
 };
 
 // What a page, or a part of one, shows instead of its content while its data
@@ -17,8 +19,9 @@ const PageStatus = ({ isLoading = false, error = null }: PageStatusProps) => {
 		return <p>{tCommon("loading")}</p>;
 	}
 	if (error) {
+		const key = error instanceof Error ? handleError(error) : error;
 		return (
-			<p role="alert">{tCommon("errorMessage", { message: tErrors(error) })}</p>
+			<p role="alert">{tCommon("errorMessage", { message: tErrors(key) })}</p>
 		);
 	}
 	return null;

@@ -1,14 +1,15 @@
-import { getFlatmatesBalance } from "@/api/services/budgetService";
+import { fetchFlatshare } from "@/api/services/flatService";
 import ExpenseSummary from "@/app/expense/components/ExpenseSummary";
 import FlatmatesBalance from "@/app/expense/components/FlatmatesBalance";
 import { AppError } from "@/i18n/errors";
 import { screen, within } from "@testing-library/react";
 import { anExpense } from "./fixtures/budget";
+import { aFlat, aFlatmate } from "./fixtures/flat";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 
-jest.mock("@/api/services/budgetService", () => ({
-	getFlatmatesBalance: jest.fn(),
+jest.mock("@/api/services/flatService", () => ({
+	fetchFlatshare: jest.fn(),
 }));
 
 const expense = (id: number, amount: string) =>
@@ -46,16 +47,18 @@ describe("ExpenseSummary", () => {
 
 describe("FlatmatesBalance", () => {
 	beforeEach(() => {
-		(getFlatmatesBalance as jest.Mock).mockResolvedValue([
-			{ id: 1, username: "Alice", total_expenses: 1234.5 },
-			{ id: 2, username: "Bob", total_expenses: 0 },
-		]);
+		(fetchFlatshare as jest.Mock).mockResolvedValue(
+			aFlat({
+				users: [
+					aFlatmate({ id: 1, username: "Alice" }),
+					aFlatmate({ id: 2, username: "Bob" }),
+				],
+			}),
+		);
 	});
 
 	it("writes what each flatmate paid and is owed the French way", async () => {
-		renderWithIntl(
-			<FlatmatesBalance budgetId={1} expenses={expenses} currency="EUR" />,
-		);
+		renderWithIntl(<FlatmatesBalance expenses={expenses} currency="EUR" />);
 
 		const alice = (await screen.findByText("Alice")).closest("tr");
 		const bob = screen.getByText("Bob").closest("tr");
@@ -75,12 +78,9 @@ describe("FlatmatesBalance", () => {
 	});
 
 	it("writes them the English way, in the currency of the budget", async () => {
-		renderWithIntl(
-			<FlatmatesBalance budgetId={1} expenses={expenses} currency="GBP" />,
-			{
-				locale: "en",
-			},
-		);
+		renderWithIntl(<FlatmatesBalance expenses={expenses} currency="GBP" />, {
+			locale: "en",
+		});
 
 		const alice = (await screen.findByText("Alice")).closest("tr");
 		const bob = screen.getByText("Bob").closest("tr");
@@ -94,25 +94,21 @@ describe("FlatmatesBalance", () => {
 	});
 
 	it("shows the error when the balances cannot be loaded", async () => {
-		(getFlatmatesBalance as jest.Mock).mockRejectedValue(
-			new AppError("balanceFetchFailed"),
+		(fetchFlatshare as jest.Mock).mockRejectedValue(
+			new AppError("flatFetchFailed"),
 		);
 
-		renderWithIntl(
-			<FlatmatesBalance budgetId={3} expenses={expenses} currency="EUR" />,
-		);
+		renderWithIntl(<FlatmatesBalance expenses={expenses} currency="EUR" />);
 
 		expect(await screen.findByRole("alert")).toHaveTextContent(
-			"Impossible de charger les soldes. Réessaie.",
+			"Impossible de charger la colocation. Réessaie.",
 		);
 	});
 
 	it("asks nothing while the budget has no expense", () => {
-		renderWithIntl(
-			<FlatmatesBalance budgetId={3} expenses={[]} currency="EUR" />,
-		);
+		renderWithIntl(<FlatmatesBalance expenses={[]} currency="EUR" />);
 
-		expect(getFlatmatesBalance).not.toHaveBeenCalled();
+		expect(fetchFlatshare).not.toHaveBeenCalled();
 		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 	});
 });

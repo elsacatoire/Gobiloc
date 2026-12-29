@@ -8,8 +8,8 @@ import { apiError, otherError } from "./helpers/apiError";
 
 describe("handleError", () => {
 	it("keeps the key of an error thrown by a service", () => {
-		expect(handleError(new AppError("listFetchFailed"))).toBe(
-			"listFetchFailed",
+		expect(handleError(new AppError("listsFetchFailed"))).toBe(
+			"listsFetchFailed",
 		);
 	});
 
