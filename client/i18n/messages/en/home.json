@@ -18,6 +18,13 @@
 		"submitting": "Creating…",
 		"submit": "Create the flat share"
 	},
+	"meals": {
+		"title": "For the meals",
+		"allergies": "Food allergies",
+		"diets": "Diets",
+		"line": "{label}: {names}",
+		"hint": "Only what your flatmates chose to share: if in doubt, ask."
+	},
 	"setupResult": {
 		"title": "The flat share “{name}” has been created",
 		"noInvitation": "To invite your flatmates, use “Invite someone to join” on this page.",

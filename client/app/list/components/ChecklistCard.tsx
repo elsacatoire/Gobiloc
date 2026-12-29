@@ -18,6 +18,13 @@ type ChecklistCardProps = {
 const ChecklistCard: React.FC<ChecklistCardProps> = ({ list, onDelete }) => {
 	const t = useTranslations("lists");
 	const locale = useLocale();
+	const tasksLeft = list.tasks.filter((task) => !task.done).length;
+	let tasksText = t("card.tasksLeft", { count: tasksLeft });
+	if (list.tasks.length === 0) {
+		tasksText = t("card.noTask");
+	} else if (tasksLeft === 0) {
+		tasksText = t("card.allDone");
+	}
 	return (
 		<Card>
 			<div className="flex p-3 bg-teal-50">
@@ -28,6 +35,7 @@ const ChecklistCard: React.FC<ChecklistCardProps> = ({ list, onDelete }) => {
 						</p>
 						<p className="font-semibold">{list.name}</p>
 						<p>{t(`categories.${getCategoryName(list.category)}`)}</p>
+						<p className="text-sm text-slate-700">{tasksText}</p>
 					</div>
 				</Link>
 				{onDelete && (

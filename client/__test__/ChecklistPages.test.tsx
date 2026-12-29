@@ -95,6 +95,21 @@ describe("the page of the checklists", () => {
 		expect(links()).toEqual(["/list/2", "/list/1"]);
 	});
 
+	it("says how many tasks are left in each one", async () => {
+		fetchLists.mockResolvedValue([
+			shopping,
+			chores,
+			aChecklist({ id: 3, tasks: [task(31, "Bail", true)] }),
+			aChecklist({ id: 4, tasks: [task(41, "Vis"), task(42, "Colle")] }),
+		]);
+		renderWithIntl(<ChecklistsPage />);
+
+		expect(await screen.findByText("1 tâche restante")).toBeVisible();
+		expect(screen.getByText("Aucune tâche")).toBeVisible();
+		expect(screen.getByText("Toutes les tâches sont faites")).toBeVisible();
+		expect(screen.getByText("2 tâches restantes")).toBeVisible();
+	});
+
 	it("removes a deleted checklist without reading the others again", async () => {
 		renderWithIntl(<ChecklistsPage />);
 		await screen.findByText("Courses");
