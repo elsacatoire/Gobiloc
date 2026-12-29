@@ -75,6 +75,10 @@ const ExpensePage: React.FC = () => {
 		setSelectedId(created.id);
 	};
 
+	const onBudgetRenamed = (renamed: BudgetType) => {
+		updateBudget(renamed.id, () => renamed);
+	};
+
 	const onBudgetDeleted = (budgetId: number) => {
 		changeData(queryClient, query, (current) =>
 			current.filter((item) => item.id !== budgetId),
@@ -98,6 +102,7 @@ const ExpensePage: React.FC = () => {
 					selected={budget}
 					onSelect={setSelectedId}
 					onCreated={onBudgetCreated}
+					onRenamed={onBudgetRenamed}
 					onDeleted={onBudgetDeleted}
 				/>
 				{/* Keyed by budget: nothing typed or loaded for one budget is

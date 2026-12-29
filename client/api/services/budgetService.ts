@@ -25,6 +25,15 @@ export const createBudget = (
 export const deleteBudget = (budgetId: number): Promise<void> =>
 	request(apiFlatClient.delete(`/budget/${budgetId}/`), "budgetDeleteFailed");
 
+export const renameBudget = (
+	budgetId: number,
+	name: string,
+): Promise<BudgetType> =>
+	request(
+		apiFlatClient.patch(`/budget/${budgetId}/`, { name }),
+		"budgetRenameFailed",
+	);
+
 // Changes the currency of a budget. The API accepts it while the budget has
 // no expense, and refuses with `currency_not_changeable` afterwards.
 export const updateBudgetCurrency = (

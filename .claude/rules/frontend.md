@@ -43,6 +43,10 @@
   `app/components/customsComponents/common/`, are the only places that show an error key, and
   the only ones that decide how it looks.
 
+- A short text changed where it is shown (the name of a list, a task) uses `InlineEdit`
+  (`app/components/customsComponents/common/`): it holds what is typed, saves on Enter, and shows
+  the error next to the field.
+
 ## Rendering
 
 - The React Compiler memoizes components and hooks at build time (`reactCompiler` in

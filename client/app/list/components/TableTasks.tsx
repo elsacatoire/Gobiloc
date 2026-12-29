@@ -1,5 +1,6 @@
 "use client";
 
+import InlineEdit from "@/app/components/customsComponents/common/InlineEdit";
 import { Button } from "@/app/components/ui/button";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import {
@@ -11,12 +12,18 @@ import {
 	TableRow,
 } from "@/app/components/ui/table";
 import type { TaskType } from "@/types/TaskType";
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+// The API refuses a longer text.
+const CONTENT_MAX_LENGTH = 127;
 
 type TaskTableProps = {
 	tasks: TaskType[];
 	onCheckBoxChange: (idToUpdate: number, state: boolean) => void;
+	// Changes the text of a task; fails when the API refuses it.
+	onEditTask: (taskId: number, content: string) => Promise<void>;
 	onDeleteTask: (taskId: number) => void;
 	onDeleteSelectedTasks: () => void;
 	onDeleteAllTasks: () => void;
@@ -27,12 +34,29 @@ type TaskTableProps = {
 const TaskRow = ({
 	task,
 	onCheckBoxChange,
+	onEditTask,
 	onDeleteTask,
 }: { task: TaskType } & Pick<
 	TaskTableProps,
-	"onCheckBoxChange" | "onDeleteTask"
+	"onCheckBoxChange" | "onEditTask" | "onDeleteTask"
 >) => {
 	const t = useTranslations("lists");
+	const [isEditing, setEditing] = useState(false);
+	if (isEditing) {
+		return (
+			<TableRow>
+				<TableCell colSpan={3}>
+					<InlineEdit
+						label={t("tasks.editField")}
+						value={task.content}
+						maxLength={CONTENT_MAX_LENGTH}
+						onSave={(content) => onEditTask(task.id, content)}
+						onClose={() => setEditing(false)}
+					/>
+				</TableCell>
+			</TableRow>
+		);
+	}
 	return (
 		<TableRow>
 			<TableCell className="font-medium">
@@ -43,7 +67,15 @@ const TaskRow = ({
 				/>
 			</TableCell>
 			<TableCell className="text-left">{task.content}</TableCell>
-			<TableCell className="text-right">
+			<TableCell className="whitespace-nowrap px-1 text-right">
+				<Button
+					variant="ghost"
+					size="icon"
+					aria-label={t("tasks.editLabel", { content: task.content })}
+					onClick={() => setEditing(true)}
+				>
+					<Pencil color="teal" className="h-5 w-5" />
+				</Button>
 				<Button
 					variant="ghost"
 					size="icon"
@@ -60,6 +92,7 @@ const TaskRow = ({
 const TaskTable: React.FC<TaskTableProps> = ({
 	tasks,
 	onCheckBoxChange,
+	onEditTask,
 	onDeleteTask,
 	onDeleteSelectedTasks,
 	onDeleteAllTasks,
@@ -86,6 +119,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
 							key={task.id}
 							task={task}
 							onCheckBoxChange={onCheckBoxChange}
+							onEditTask={onEditTask}
 							onDeleteTask={onDeleteTask}
 						/>
 					))}

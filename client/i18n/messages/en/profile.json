@@ -20,6 +20,15 @@
 		"name": "Flat share: {name}",
 		"description": "A few words: {description}"
 	},
+	"editFlat": {
+		"open": "Edit the flat share",
+		"title": "Edit the flat share",
+		"nameLabel": "Flat share name",
+		"descriptionLabel": "Description (optional)",
+		"hint": "Everyone in the flat share sees the change.",
+		"save": "Save",
+		"saving": "Saving…"
+	},
 	"edit": {
 		"open": "Edit profile",
 		"title": "Edit profile",

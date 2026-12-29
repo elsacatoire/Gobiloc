@@ -5,6 +5,10 @@
 	"dialog": {
 		"close": "Fermer"
 	},
+	"inlineEdit": {
+		"save": "Enregistrer",
+		"cancel": "Annuler"
+	},
 	"language": {
 		"label": "Langue"
 	},

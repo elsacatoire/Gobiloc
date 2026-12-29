@@ -29,14 +29,14 @@
 		"taskHeader": "Task",
 		"actionHeader": "Action",
 		"deleteLabel": "Delete the task {content}",
+		"editLabel": "Edit the task {content}",
+		"editField": "Text of the task",
 		"deleteSelected": "Selected",
 		"deleteAll": "All",
 		"deleteAllConfirm": "Delete all the tasks in this list?"
 	},
 	"header": {
 		"nameLabel": "List name",
-		"saveLabel": "Save the name",
-		"cancelLabel": "Cancel",
 		"renameLabel": "Rename the list",
 		"category": "Category: {category}"
 	},

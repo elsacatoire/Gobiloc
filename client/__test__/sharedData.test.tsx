@@ -1,7 +1,11 @@
 import { createQueryClient } from "@/api/queryClient";
 import { fetchFlatBudgets } from "@/api/services/budgetService";
 import { fetchChecklists } from "@/api/services/checklistService";
-import { fetchFlatshare, leaveFlat } from "@/api/services/flatService";
+import {
+	fetchFlatshare,
+	leaveFlat,
+	updateFlat,
+} from "@/api/services/flatService";
 import { fetchCurrentUser, updateProfile } from "@/api/services/userService";
 import ExpensePage from "@/app/expense/page";
 import FlatmatePage from "@/app/flatmate/[id]/page";
@@ -44,6 +48,7 @@ jest.mock("@/api/services/checklistService", () => ({
 jest.mock("@/api/services/flatService", () => ({
 	fetchFlatshare: jest.fn(),
 	leaveFlat: jest.fn(),
+	updateFlat: jest.fn(),
 }));
 jest.mock("@/api/services/userService", () => ({
 	fetchCurrentUser: jest.fn(),
@@ -190,6 +195,45 @@ describe("the profile page", () => {
 		// The flatmates see the new name: the flat is read again.
 		open(<HomePage />);
 		await waitFor(() => expect(reads.flat).toHaveBeenCalledTimes(2));
+	});
+
+	it("changes the name and the description of the flat", async () => {
+		(updateFlat as jest.Mock).mockResolvedValue(
+			aFlat({ name: "Les Coraux", description: null }),
+		);
+		open(<ProfilePage />);
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Modifier la colocation" }),
+		);
+		fireEvent.change(await screen.findByLabelText("Nom de la colocation"), {
+			target: { value: " Les Coraux " },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+		expect(await screen.findByText(/Les Coraux/)).toBeInTheDocument();
+		expect(updateFlat).toHaveBeenCalledWith({
+			name: "Les Coraux",
+			description: null,
+		});
+		expect(reads.flat).toHaveBeenCalledTimes(1);
+	});
+
+	it("refuses a flat without a name", async () => {
+		open(<ProfilePage />);
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Modifier la colocation" }),
+		);
+		fireEvent.change(await screen.findByLabelText("Nom de la colocation"), {
+			target: { value: " " },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+		expect(await screen.findByRole("alert")).toHaveTextContent(
+			"Donne un nom à ta colocation.",
+		);
+		expect(updateFlat).not.toHaveBeenCalled();
 	});
 
 	it("forgets the data of the flat when the user leaves it", async () => {

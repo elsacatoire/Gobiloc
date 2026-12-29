@@ -25,6 +25,12 @@ export const createFlat = (flat: {
 }): Promise<FlatType> =>
 	request(apiClient.post("/flat/", flat), "flatCreateFailed");
 
+// Any member can change the name and the description of the flat.
+export const updateFlat = (
+	changes: Pick<FlatType, "name" | "description">,
+): Promise<FlatType> =>
+	request(apiFlatClient.patch("/", changes), "flatUpdateFailed");
+
 // The logged-in user leaves their flat. Their expenses stay in its budget.
 export const leaveFlat = (): Promise<void> =>
 	request(apiFlatClient.post("/leave/"), "flatLeaveFailed");

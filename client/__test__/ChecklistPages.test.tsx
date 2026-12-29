@@ -5,7 +5,7 @@ import {
 	fetchChecklists,
 	updateChecklistName,
 } from "@/api/services/checklistService";
-import { checkTask, createTask, deleteTask } from "@/api/services/taskService";
+import { createTask, deleteTask, updateTask } from "@/api/services/taskService";
 import ChecklistPage from "@/app/list/[listId]/page";
 import ChecklistsPage from "@/app/list/page";
 import { AppError } from "@/i18n/errors";
@@ -39,7 +39,7 @@ jest.mock("@/api/services/checklistService", () => ({
 	updateChecklistName: jest.fn(),
 }));
 jest.mock("@/api/services/taskService", () => ({
-	checkTask: jest.fn(),
+	updateTask: jest.fn(),
 	createTask: jest.fn(),
 	deleteTask: jest.fn(),
 }));
@@ -165,7 +165,7 @@ describe("the page of one checklist", () => {
 		await waitFor(() =>
 			expect(screen.getByRole("checkbox", { name: "Pain" })).toBeChecked(),
 		);
-		expect(checkTask).toHaveBeenCalledWith(1, 11, { done: true });
+		expect(updateTask).toHaveBeenCalledWith(1, 11, { done: true });
 		cleanup();
 		await openList(queryClient);
 		expect(screen.getByRole("checkbox", { name: "Pain" })).toBeChecked();
@@ -182,6 +182,42 @@ describe("the page of one checklist", () => {
 
 		expect(await screen.findByRole("checkbox", { name: "Café" })).toBeVisible();
 		expect(field).toHaveValue("");
+	});
+
+	it("corrects the text of a task", async () => {
+		(updateTask as jest.Mock).mockResolvedValue(task(11, "Pain complet"));
+		await openList();
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Modifier la tâche Pain" }),
+		);
+		fireEvent.change(screen.getByLabelText("Texte de la tâche"), {
+			target: { value: "Pain complet" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+		expect(
+			await screen.findByRole("checkbox", { name: "Pain complet" }),
+		).toBeVisible();
+		expect(updateTask).toHaveBeenCalledWith(1, 11, { content: "Pain complet" });
+		expect(fetchLists).toHaveBeenCalledTimes(1);
+	});
+
+	it("keeps the page and what was typed when a correction is refused", async () => {
+		(updateTask as jest.Mock).mockRejectedValue(new AppError("updateFailed"));
+		await openList();
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Modifier la tâche Pain" }),
+		);
+		fireEvent.change(screen.getByLabelText("Texte de la tâche"), {
+			target: { value: "Brioche" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+		expect(await screen.findByRole("alert")).toBeVisible();
+		expect(screen.getByLabelText("Texte de la tâche")).toHaveValue("Brioche");
+		expect(screen.getByRole("heading", { name: "Courses" })).toBeVisible();
 	});
 
 	it("deletes the checked tasks only", async () => {
@@ -221,7 +257,7 @@ describe("the page of one checklist", () => {
 		fireEvent.change(screen.getByDisplayValue("Courses"), {
 			target: { value: "Marché" },
 		});
-		fireEvent.click(screen.getByRole("button", { name: "Enregistrer le nom" }));
+		fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
 		expect(
 			await screen.findByRole("heading", { name: "Marché" }),

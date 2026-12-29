@@ -86,7 +86,7 @@ The lexicon says "Créer" / "Create" for making a thing, so the button reads "Cr
 - No migration: no column was added.
 - Leaving a flat, deleting an account or the last member leaving behave as before (the flat
   goes with all its budgets when its last member leaves).
-- The name of a budget cannot be changed from the client (the API allows it with `PATCH`).
+- Any member can rename a budget, the main one included, from the card that chooses it.
 
 ## Questions for the product owner
 
