@@ -58,6 +58,21 @@ export const updateProfile = (
 ): Promise<UserType> =>
 	request(apiClient.patch(`/user/${userId}/`, changes), "profileSaveFailed");
 
+// The API checks the current password, then the rules on the new one.
+export const changePassword = async (
+	userId: number,
+	currentPassword: string,
+	newPassword: string,
+): Promise<void> => {
+	await request(
+		apiClient.post(`/user/${userId}/change-password/`, {
+			current_password: currentPassword,
+			new_password: newPassword,
+		}),
+		"passwordChangeFailed",
+	);
+};
+
 // Keeps the language or the writing style the user chose in their account.
 export const savePreferences = async (
 	userId: number,

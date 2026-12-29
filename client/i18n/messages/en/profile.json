@@ -10,6 +10,17 @@
 		"logout": "Log out",
 		"delete": "Delete my account"
 	},
+	"password": {
+		"open": "Change my password",
+		"current": "Current password",
+		"next": "New password",
+		"repeated": "New password, once more",
+		"rules": "At least 8 characters, not only digits. Special characters are accepted.",
+		"otherDevices": "Your other devices stay logged in.",
+		"save": "Save",
+		"saving": "Saving…",
+		"done": "Your password has been changed."
+	},
 	"conformityLink": "Accessibility and ecodesign compliance",
 	"card": {
 		"avatarAlt": "Avatar of {username}",

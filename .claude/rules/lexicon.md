@@ -67,6 +67,7 @@ Words are given in sentence case, as in a title or a button.
 | Make a thing (list, flat share) | Créer | Create | fr: nouveau / nouvelle (on a button), générer · en: new, make | |
 | Put a thing in a list (task, expense) | Ajouter | Add | fr: créer (for a task, an expense), insérer · en: create, insert | |
 | Change a thing | Modifier | Edit | fr: éditer, changer, mettre à jour · en: modify, update, change | "éditer" is a calque |
+| Change a password | Modifier | Change | | "change a password" is the set phrase in English |
 | Change a name | Renommer | Rename | | |
 | Keep a change | Enregistrer | Save | fr: sauvegarder, valider, confirmer, OK · en: submit, confirm, OK | |
 | Give up a change | Annuler | Cancel | fr: abandonner, retour · en: discard, abort | |

@@ -26,6 +26,7 @@ import GobilocDescriptionLink from "../components/customsComponents/links/Gobilo
 import UsefulLinks from "../components/customsComponents/links/UsefulLinks";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader } from "../components/ui/card";
+import ChangePassword from "./components/ChangePassword";
 import ProfileDetailsCard from "./components/ProfileDetailsCard";
 import ProfileSuggestionCard from "./components/ProfileSuggestionCard";
 import UserProfileCard from "./components/UserProfileCard";
@@ -149,7 +150,13 @@ const ProfilePage: React.FC = () => {
 
 					<Card>
 						<CardHeader className="font-bold">{t("account.title")}</CardHeader>
-						<CardContent>
+						<CardContent className="flex flex-col gap-4">
+							{user && (
+								<ChangePassword
+									userId={user.user_id}
+									email={currentUser.email}
+								/>
+							)}
 							<div className="flex flex-col md:flex-row justify-center gap-4 md:gap-8">
 								<Button
 									className="w-full md:w-1/2"

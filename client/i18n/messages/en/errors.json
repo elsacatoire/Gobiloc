@@ -21,6 +21,8 @@
 	"usernameTaken": "This username is already taken.",
 	"passwordTooCommon": "This password is too common.",
 	"passwordTooSimilar": "This password is too close to your username or your email.",
+	"passwordsDiffer": "The two new passwords are different.",
+	"passwordChangeFailed": "Could not change the password. Please try again.",
 	"currentPasswordWrong": "The current password is incorrect.",
 	"registrationFailed": "Sign-up failed. Please try again.",
 	"inviteFailed": "Could not load the invitation. Please try again.",
