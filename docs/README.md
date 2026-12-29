@@ -14,6 +14,7 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [design/browser-storage.md](design/browser-storage.md) | Know what the app keeps in the browser (cookies, `localStorage`, `sessionStorage`), why, and what is proposed next |
 | [design/flat-documents.md](design/flat-documents.md) | Read the design of the documents page: links to files kept elsewhere, the rules on the link, what is left out |
 | [design/flat-setup.md](design/flat-setup.md) | Read the design of the form that creates a flat and invites its flatmates, and why it has no search for users |
+| [design/installable-app.md](design/installable-app.md) | Read the evaluation of Gobiloc as an app one can install (PWA): what it brings, what it takes, the alternatives |
 | [deployment.md](deployment.md) | Know the state of CI, environment variables and Docker, and what is missing before going live |
 | [roadmap.md](roadmap.md) | See what is planned and what is only a placeholder today |
 | [audit/2026-12-security-and-upgrade.md](audit/2026-12-security-and-upgrade.md) | Read the first audit, of December 2026: security, client, dependencies, tests. Closed |
@@ -21,6 +22,7 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [audit/2026-12-styling.md](audit/2026-12-styling.md) | Read the audit of styling, theming and UI structure (issue #203), with the issues it proposes |
 | [audit/2026-12-clean-code.md](audit/2026-12-clean-code.md) | Read the clean-code and architecture audit of `main` at `ee5ff15`: duplicated logic, naming, stale docs, the AI setup, and twelve proposed issues |
 | [audit/2026-12-api-calls.md](audit/2026-12-api-calls.md) | Read which calls the client makes to the API, how a visit went from 22 to 10, and which routes would save more |
+| [audit/2026-12-react-rendering.md](audit/2026-12-react-rendering.md) | Read what React rendered for nothing, and why the React Compiler does the memoization |
 
 The first audit and its plan describe `main` at commit `0b7b61a`; the styling audit and the
 clean-code audit describe `ee5ff15`. The other pages describe the current code.

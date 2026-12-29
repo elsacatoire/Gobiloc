@@ -43,6 +43,16 @@
   `app/components/customsComponents/common/`, are the only places that show an error key, and
   the only ones that decide how it looks.
 
+## Rendering
+
+- The React Compiler memoizes components and hooks at build time (`reactCompiler` in
+  `client/next.config.mjs`). No `useMemo`, `useCallback` or `React.memo` by hand.
+- It skips a component it cannot read: no `finally`, and no condition (`? :`, `||`, `?.`) directly
+  inside a `try`. Prepare the value before the `try`; reset the state after the `catch`. The
+  ESLint rule `react-hooks/todo` reports most of these cases.
+- The row of a list that can get long is a component of its own, so that one change renders one
+  row (`docs/audit/2026-12-react-rendering.md`).
+
 ## Phones and the installed app
 
 - What is fixed to an edge of the screen (a header, a menu, a notice) adds the safe area of that

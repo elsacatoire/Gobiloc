@@ -65,12 +65,13 @@ const ProfilePage: React.FC = () => {
 		if (!window.confirm(t("confirmLeaveFlat"))) {
 			return;
 		}
+		const leftFlat = flatKey(user?.flat_id);
 		setActionError(null);
 		try {
 			await leaveFlat();
 			updateUser({ flat_id: null });
 			// The data of the flat is no longer theirs to see.
-			queryClient.removeQueries({ queryKey: flatKey(user?.flat_id) });
+			queryClient.removeQueries({ queryKey: leftFlat });
 		} catch (error) {
 			setActionError(handleError(error));
 		}

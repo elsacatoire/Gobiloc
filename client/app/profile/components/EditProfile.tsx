@@ -61,9 +61,8 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 			setOpen(false);
 		} catch (error) {
 			setError(handleError(error));
-		} finally {
-			setIsSaving(false);
 		}
+		setIsSaving(false);
 	};
 
 	return (
