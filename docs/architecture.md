@@ -201,7 +201,7 @@ and logout.
 | Route | View | Role |
 |---|---|---|
 | `POST /api/v1/token/` | `LoginView` (`server/api/views/token_view.py`) | Log in with `email` and `password`; returns `access` and `refresh` |
-| `POST /api/v1/token/refresh/` | simplejwt's `TokenRefreshView` | Exchange a refresh token for a new pair |
+| `POST /api/v1/token/refresh/` | simplejwt's `TokenRefreshView`, with `RenewTokenSerializer` (`server/api/serializers/token_serializer.py`) | Exchange a refresh token for a new pair |
 | `POST /api/v1/token/logout/` | simplejwt's `TokenBlacklistView` | Log out: blacklist the refresh token sent in the body |
 
 `LoginView` lower-cases the e-mail before the check, as registration does. It adds
@@ -215,6 +215,7 @@ The main values of `SIMPLE_JWT`, quoted from the settings:
 "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
 "ROTATE_REFRESH_TOKENS": True,
 "BLACKLIST_AFTER_ROTATION": True,
+"CHECK_REVOKE_TOKEN": True,
 "ALGORITHM": "HS256",
 "AUTH_HEADER_TYPES": ("Bearer",),
 ```
@@ -227,8 +228,13 @@ In plain words:
   table (`rest_framework_simplejwt.token_blacklist` in `INSTALLED_APPS`).
 - Tokens are signed with `HS256`. simplejwt signs with Django's `SECRET_KEY` by default, and
   the settings do not set another key.
-- Logout puts the refresh token on the same blacklist. The access token cannot be revoked:
-  it stays valid until it expires, 15 minutes at most.
+- Logout puts the refresh token on the same blacklist. The access token stays valid until it
+  expires, 15 minutes at most.
+- A password change ends every session of the user at once. Each token holds a digest of the
+  stored password (`CHECK_REVOKE_TOKEN`), compared at each request and at each refresh. The
+  device that made the change gets new tokens in the answer. The same happens when an
+  administrator changes the password, and when Django hashes it again at a login, after an
+  update of Django that makes the hashes stronger.
 - Login, registration and invitation acceptance are rate limited
   (`server/api/throttles.py`). The limits are listed in [api.md](api.md#rate-limits).
 

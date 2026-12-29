@@ -77,7 +77,7 @@ Kinds of error (`code`):
 | `not_authenticated` | 401 | No `Authorization` header |
 | `token_not_valid` | 401 | Invalid or expired access token, or invalid, expired or blacklisted refresh token |
 | `no_active_account` | 401 | Wrong e-mail or password at login |
-| `authentication_failed` | 401 | Any other refused authentication (malformed header, deleted or inactive user) |
+| `authentication_failed` | 401 | Any other refused authentication (malformed header, deleted or inactive user, access token issued before the password changed) |
 | `not_flat_member` | 403 | The flat of the path exists but the user is not a member, or has no flat |
 | `permission_denied` | 403 | Any other refused access |
 | `flat_not_found` | 404 | The flat of the path does not exist |
@@ -186,9 +186,11 @@ Tokens are JSON Web Tokens issued by `djangorestframework-simplejwt`. The lifeti
 "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
 "ROTATE_REFRESH_TOKENS": True,
 "BLACKLIST_AFTER_ROTATION": True,
+"CHECK_REVOKE_TOKEN": True,
 ```
 
-So an access token lasts 15 minutes and a refresh token 30 days.
+So an access token lasts 15 minutes and a refresh token 30 days. Because of
+`CHECK_REVOKE_TOKEN`, both stop working before that when the password of the user changes.
 
 ### POST /api/v1/token/
 
@@ -243,7 +245,8 @@ new refresh token. Because of `BLACKLIST_AFTER_ROTATION`, the refresh token that
 blacklisted and cannot be used again.
 
 Errors: 400 (`refresh: required`) when `refresh` is missing, 401 (`token_not_valid`) when the
-refresh token is invalid, expired or blacklisted.
+refresh token is invalid, expired or blacklisted, when it was issued before the password
+changed, or when the account is deleted.
 
 ### POST /api/v1/token/logout/
 
@@ -455,8 +458,12 @@ Request:
 | `current_password` | string | Yes |
 | `new_password` | string | Yes |
 
-Response, 204, no body. The new password is validated by the same rules as at registration,
-then hashed.
+Response, 200: `access` and `refresh`, the tokens of a new session, as at login. The new
+password is validated by the same rules as at registration, then hashed.
+
+**Every token issued before the change is refused at once**, the one that sent this request
+included: the other devices are logged out, and this one goes on with the tokens of the
+answer.
 
 Errors, all 400:
 
@@ -465,8 +472,6 @@ Errors, all 400:
 | A field is missing | `new_password: required` |
 | Wrong current password | `current_password: current_password_wrong` |
 | New password rejected | `new_password:` one or more of the password codes listed under registration |
-
-Tokens issued before the change stay valid.
 
 ## Profile suggestions
 
