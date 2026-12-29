@@ -9,11 +9,24 @@ import {
 	resolveLocale,
 	resolveWritingStyle,
 } from "@/i18n/config";
+import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
 import { AppShell } from "./components/customsComponents/layout/AppShell";
 
 const inter = Inter({ subsets: ["latin"] });
+
+export const metadata: Metadata = {
+	// The name under the icon of an iPhone.
+	appleWebApp: { title: "Gobiloc" },
+};
+
+export const viewport: Viewport = {
+	themeColor: "#fbbf24",
+	// The page goes to the edges of the screen; the frame (AppShell) keeps its
+	// content away from the notch and the home bar.
+	viewportFit: "cover",
+};
 
 type RootLayoutProps = {
 	children: ReactNode;
