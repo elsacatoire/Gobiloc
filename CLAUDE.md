@@ -63,6 +63,9 @@ script.
 - Details by area: `.claude/rules/backend.md`, `.claude/rules/frontend.md`,
   `.claude/rules/writing.md` (how to write an interface text), `.claude/rules/lexicon.md` (the
   word for each thing, in French and English).
+- Explain each choice with the rule or the standard behind it, and say it before doing something
+  that is not good practice: `.claude/rules/explaining.md`. The pull request has a "Why this way"
+  part, and its Discord message a shorter one.
 - When you learn something reusable, add it to `.claude/rules/lessons/<stack>.md`.
 
 ## Skills
