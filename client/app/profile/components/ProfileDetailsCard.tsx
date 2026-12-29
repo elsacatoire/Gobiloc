@@ -3,11 +3,13 @@
 import { handleError } from "@/api/handleError";
 import { updateProfile } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import FieldHint from "@/app/components/common/FieldHint";
 import ProfileItemsFields from "@/app/components/profile/ProfileItemsFields";
 import { Button } from "@/app/components/ui/button";
 import {
 	Card,
 	CardContent,
+	CardDescription,
 	CardHeader,
 	CardTitle,
 } from "@/app/components/ui/card";
@@ -142,7 +144,7 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 		<Card>
 			<CardHeader>
 				<CardTitle className="text-base font-bold">{t("title")}</CardTitle>
-				<p className="text-sm text-gray-600">{t("intro")}</p>
+				<CardDescription className="text-hint">{t("intro")}</CardDescription>
 			</CardHeader>
 			<CardContent>
 				<form onSubmit={handleSubmit} className="flex flex-col gap-6">
@@ -172,9 +174,7 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 								</option>
 							))}
 						</select>
-						<p id={`${id}-status-hint`} className="text-sm text-gray-600">
-							{t("statusHint")}
-						</p>
+						<FieldHint id={`${id}-status-hint`}>{t("statusHint")}</FieldHint>
 						{form.status === "away" && (
 							<>
 								<Label htmlFor={`${id}-away-until`}>
@@ -189,12 +189,9 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 										change({ away_until: event.target.value || null })
 									}
 								/>
-								<p
-									id={`${id}-away-until-hint`}
-									className="text-sm text-gray-600"
-								>
+								<FieldHint id={`${id}-away-until-hint`}>
 									{t("awayUntilHint")}
-								</p>
+								</FieldHint>
 							</>
 						)}
 					</div>

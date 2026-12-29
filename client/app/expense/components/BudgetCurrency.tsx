@@ -3,6 +3,7 @@
 import { handleError } from "@/api/handleError";
 import { updateBudgetCurrency } from "@/api/services/budgetService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import FieldHint from "@/app/components/common/FieldHint";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ErrorKey } from "@/i18n/errors";
 import { type Currency, currencies, currencyName } from "@/utils/currency";
@@ -56,7 +57,7 @@ const BudgetCurrency: React.FC<BudgetCurrencyProps> = ({
 								name: currencyName(currency, locale),
 							})}
 						</p>
-						<p className="text-slate-700">{t("fixedHint")}</p>
+						<FieldHint>{t("fixedHint")}</FieldHint>
 					</>
 				) : (
 					<>
@@ -79,9 +80,7 @@ const BudgetCurrency: React.FC<BudgetCurrencyProps> = ({
 								))}
 							</select>
 						</div>
-						<p id={`${id}-hint`} className="text-slate-700">
-							{t("editableHint")}
-						</p>
+						<FieldHint id={`${id}-hint`}>{t("editableHint")}</FieldHint>
 					</>
 				)}
 				<ErrorMessage error={error} />

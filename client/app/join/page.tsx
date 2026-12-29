@@ -1,5 +1,6 @@
 "use client";
 
+import ErrorText from "@/app/components/common/ErrorText";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { useAuth } from "@/utils/auth/useAuth";
@@ -58,7 +59,7 @@ const JoinPage: React.FC = () => {
 			</CardHeader>
 			<CardContent className="flex flex-col gap-4">
 				{!hasCode ? (
-					<p role="alert">{t("invalid")}</p>
+					<ErrorText>{t("invalid")}</ErrorText>
 				) : isAuthenticated ? (
 					<>
 						<p>{t("alreadyInFlat")}</p>

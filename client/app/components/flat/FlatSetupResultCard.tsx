@@ -1,6 +1,7 @@
 "use client";
 
 import { createFlatInvite } from "@/api/services/flatInviteService";
+import ErrorText from "@/app/components/common/ErrorText";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
@@ -90,9 +91,7 @@ const FlatSetupResultCard: React.FC<FlatSetupResultCardProps> = ({
 						<p>{t("howTo")}</p>
 						<p>{t("warning")}</p>
 						{failed > 0 && (
-							<p className="text-red-700" role="alert">
-								{t("someFailed", { count: failed })}
-							</p>
+							<ErrorText>{t("someFailed", { count: failed })}</ErrorText>
 						)}
 						<ul className="flex flex-col gap-3">
 							{invitations.map((invitation, index) => {
@@ -143,7 +142,7 @@ const FlatSetupResultCard: React.FC<FlatSetupResultCardProps> = ({
 											</>
 										) : (
 											<div className="flex flex-wrap items-center gap-2">
-												<p className="text-red-700">
+												<p className="text-destructive">
 													{t("failed", { name: invitation.name })}
 												</p>
 												<Button
@@ -163,11 +162,7 @@ const FlatSetupResultCard: React.FC<FlatSetupResultCardProps> = ({
 								);
 							})}
 						</ul>
-						{copyFailed && (
-							<p className="text-red-700" role="alert">
-								{t("copyFailed")}
-							</p>
-						)}
+						{copyFailed && <ErrorText>{t("copyFailed")}</ErrorText>}
 						<p>{t("shownOnce")}</p>
 					</>
 				)}

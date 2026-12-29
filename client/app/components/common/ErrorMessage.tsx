@@ -1,8 +1,8 @@
 "use client";
 
-import { cn } from "@/app/lib/utils";
 import type { ErrorKey } from "@/i18n/errors";
 import { useTranslations } from "next-intl";
+import ErrorText from "./ErrorText";
 
 type ErrorMessageProps = {
 	// The key of the message, as `handleError` gives it. Null: nothing is shown.
@@ -11,18 +11,13 @@ type ErrorMessageProps = {
 	className?: string;
 };
 
-// The error of a form or of an action, announced to screen readers. The one
-// place that decides how such an error looks.
+// The error of a form or of an action, from its key.
 const ErrorMessage = ({ error, className }: ErrorMessageProps) => {
 	const tErrors = useTranslations("errors");
 	if (!error) {
 		return null;
 	}
-	return (
-		<p className={cn("text-red-700", className)} role="alert">
-			{tErrors(error)}
-		</p>
-	);
+	return <ErrorText className={className}>{tErrors(error)}</ErrorText>;
 };
 
 export default ErrorMessage;

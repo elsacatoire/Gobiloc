@@ -26,7 +26,8 @@ the colour of text and icons on a `bg-x` background.
 | `destructive-gradient-from`, `destructive-gradient-to` | `slate-900`, `slate-950` | The background of the `destructive` button only (see below) |
 | `success` | `teal-700` | The message that says something worked |
 | `info` | `blue-700` | A neutral status message ("Joining…") |
-| `muted` / `muted-foreground` | pale slate / grey | A quiet surface; a text of less weight (hint, placeholder) |
+| `hint` | `slate-600` | The line that helps to fill a field, a text that introduces a card |
+| `muted` / `muted-foreground` | pale slate / grey | A quiet surface; the example in an empty field, which must not look like a value |
 | `accent` / `accent-foreground` | pale cyan / navy | The surface under the pointer or the focus: `outline` and `ghost` buttons, an item of a list |
 | `border` | pale slate | Lines that separate: cards, tables |
 | `input` | `slate-500` | The edge of a field, of a select, of an `outline` button (4.76:1 on white; an edge needs 3:1) |
@@ -73,4 +74,4 @@ showed. The button has no hover state, as before.
 
 There is none. The `.dark` block of `globals.css` holds the default values of shadcn, nothing
 sets the `dark` class, and the tokens added for the brand (`primary-hover`, `brand`, `cta`,
-`inverse`, `success`, `info`, the gradient) have no dark value.
+`inverse`, `success`, `info`, `hint`, the gradient) have no dark value.

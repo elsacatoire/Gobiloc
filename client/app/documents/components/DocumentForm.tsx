@@ -2,6 +2,7 @@
 
 import { createDocument, updateDocument } from "@/api/services/documentService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import FieldHint from "@/app/components/common/FieldHint";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -98,9 +99,7 @@ const DocumentForm: React.FC<DocumentFormProps> = ({
 				className="border border-slate-500"
 				onChange={(e) => setUrl(e.target.value)}
 			/>
-			<p id={`${id}-url-hint`} className="text-sm text-slate-700">
-				{t("form.urlHint")}
-			</p>
+			<FieldHint id={`${id}-url-hint`}>{t("form.urlHint")}</FieldHint>
 			<Label htmlFor={`${id}-note`}>{t("form.noteLabel")}</Label>
 			<Input
 				id={`${id}-note`}
