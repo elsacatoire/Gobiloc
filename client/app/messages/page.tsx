@@ -4,7 +4,7 @@ import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
 import { useTranslations } from "next-intl";
 
-const Messages = () => {
+const MessagesPage = () => {
 	const t = useTranslations("about.messages");
 	const { user } = useAuth();
 
@@ -16,4 +16,4 @@ const Messages = () => {
 	);
 };
 
-export default isAuth(Messages);
+export default isAuth(MessagesPage);

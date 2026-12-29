@@ -5,9 +5,9 @@ import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { FooterDesktop } from "./FooterDesktop";
+import { HeaderDesktop } from "./HeaderDesktop";
 import { HeaderMobile } from "./HeaderMobile";
-import { NavigationBar } from "./Navbar";
-import { NavBarDesktop } from "./NavbarHeaderDesktop";
+import { NavigationBar } from "./NavigationBar";
 
 const APP_NAME = "Gobiloc";
 
@@ -52,7 +52,7 @@ export const AppShell = ({ children }: AppShellProps) => {
 			<title>{title === APP_NAME ? APP_NAME : `${title} · ${APP_NAME}`}</title>
 			<div className="flex flex-col h-full">
 				<header className="hidden md:block">
-					<NavBarDesktop />
+					<HeaderDesktop />
 				</header>
 				<header className="md:hidden">
 					<HeaderMobile title={title} />

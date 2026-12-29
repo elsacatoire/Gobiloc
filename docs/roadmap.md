@@ -33,7 +33,7 @@ None of these has code on the server side: there is no model, no route and no te
 The two placeholder pages still exist at `/agenda` and `/messages`, but they are out of the
 navigation menus since [issue #108](https://github.com/elsacatoire/Gobiloc/issues/108). To
 bring one back when it is built, add its entry to `menuItems` in
-`client/app/components/layout/Navbar.tsx` and `NavbarHeaderDesktop.tsx`.
+`client/app/components/layout/NavigationBar.tsx` and `HeaderDesktop.tsx`.
 
 The planned features have no specification yet. The one-line ideas above come from the
 feature list of the root [README](../README.md); nothing more is decided.

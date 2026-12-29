@@ -16,7 +16,7 @@ import { useTranslations } from "next-intl";
 import type React from "react";
 import { useState } from "react";
 
-type EditUserProfileProps = {
+type EditProfileProps = {
 	userId: number;
 	initialName?: string;
 	initialAvatar?: string;
@@ -24,7 +24,7 @@ type EditUserProfileProps = {
 	onSaved: (saved: UserType) => void;
 };
 
-const EditUserProfile: React.FC<EditUserProfileProps> = ({
+const EditProfile: React.FC<EditProfileProps> = ({
 	userId,
 	initialName,
 	initialAvatar,
@@ -137,4 +137,4 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 	);
 };
 
-export default EditUserProfile;
+export default EditProfile;

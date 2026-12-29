@@ -15,9 +15,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { ChecklistForm } from "./ListForm";
+import { ChecklistForm } from "./ChecklistForm";
 
-export const CreateList: React.FC = () => {
+export const CreateChecklist: React.FC = () => {
 	const t = useTranslations("lists");
 	const router = useRouter();
 	const queryClient = useQueryClient();

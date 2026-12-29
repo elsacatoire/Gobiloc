@@ -20,7 +20,7 @@ import JoinFlatCard from "./components/flat/JoinFlatCard";
 import FlatNewsCard from "./components/home/FlatNewsCard";
 import FlatmatesCard from "./components/home/FlatmatesCard";
 
-const LandingPage: React.FC = () => {
+const HomePage: React.FC = () => {
 	const { user, isAuthenticated } = useAuth();
 	const t = useTranslations("home");
 	const greeting = t.rich("greeting", {
@@ -98,4 +98,4 @@ const LandingPage: React.FC = () => {
 	);
 };
 
-export default isAuth(LandingPage);
+export default isAuth(HomePage);

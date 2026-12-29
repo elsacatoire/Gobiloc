@@ -4,7 +4,7 @@ import isAuth from "@/utils/auth/isAuth";
 import { useTranslations } from "next-intl";
 import React from "react";
 
-const Agenda = () => {
+const AgendaPage = () => {
 	const t = useTranslations("about.agenda");
 
 	return (
@@ -14,4 +14,4 @@ const Agenda = () => {
 	);
 };
 
-export default isAuth(Agenda);
+export default isAuth(AgendaPage);

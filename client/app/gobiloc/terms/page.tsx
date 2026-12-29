@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import React from "react";
 
-const TermsAndConditions = () => {
+const TermsPage = () => {
 	const t = useTranslations("legal.terms");
 
 	return (
@@ -53,4 +53,4 @@ const TermsAndConditions = () => {
 	);
 };
 
-export default TermsAndConditions;
+export default TermsPage;
