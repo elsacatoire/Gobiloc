@@ -2,6 +2,8 @@
 
 import { createAccount } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import ErrorText from "@/app/components/common/ErrorText";
+import FieldHint from "@/app/components/common/FieldHint";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import { AppError } from "@/i18n/errors";
 import { type ProfileItems, emptyProfileItems } from "@/types/UserType";
@@ -115,7 +117,7 @@ export const RegisterCard: React.FC = () => {
 					<CardTitle>{t("register.title")}</CardTitle>
 				</CardHeader>
 				<CardContent>
-					<p role="alert">{t("register.options.notSaved")}</p>
+					<ErrorText>{t("register.options.notSaved")}</ErrorText>
 				</CardContent>
 				<CardFooter className="flex justify-end">
 					<Button type="button" disabled={isLoggingIn} onClick={openApp}>
@@ -184,9 +186,9 @@ export const RegisterCard: React.FC = () => {
 									placeholder={t("fields.passwordPlaceholder")}
 									aria-describedby="password-rules"
 								/>
-								<span id="password-rules" className="text-xs text-gray-600">
+								<FieldHint id="password-rules">
 									{t("register.passwordRules")}
-								</span>
+								</FieldHint>
 							</div>
 							<div className="flex items-center space-x-2">
 								<input

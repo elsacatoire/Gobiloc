@@ -3,6 +3,7 @@
 import { updateFlat } from "@/api/services/flatService";
 import { AppDialogContent } from "@/app/components/common/AppDialogContent";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import FieldHint from "@/app/components/common/FieldHint";
 import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
@@ -77,7 +78,7 @@ const EditFlat = ({ flat, onSaved }: EditFlatProps) => {
 						maxLength={255}
 						onChange={(event) => setDescription(event.target.value)}
 					/>
-					<p className="text-sm text-slate-700">{t("hint")}</p>
+					<FieldHint>{t("hint")}</FieldHint>
 					<ErrorMessage error={error} />
 					<Button type="submit" className="self-end" disabled={isSending}>
 						{isSending ? t("saving") : t("save")}

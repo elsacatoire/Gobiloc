@@ -1,5 +1,6 @@
 "use client";
 
+import FieldHint from "@/app/components/common/FieldHint";
 import ProfileItemsFields from "@/app/components/profile/ProfileItemsFields";
 import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
 import { WritingStyleSwitch } from "@/app/components/settings/WritingStyleSwitch";
@@ -51,9 +52,7 @@ export const RegistrationOptions: React.FC<RegistrationOptionsProps> = ({
 					className={`h-4 w-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
 				/>
 			</button>
-			<p id={`${id}-help`} className="text-xs text-gray-600">
-				{t("help")}
-			</p>
+			<FieldHint id={`${id}-help`}>{t("help")}</FieldHint>
 			<div id={`${id}-panel`} hidden={!open}>
 				{/* Not rendered while closed: nothing in it can take the focus. */}
 				{open && (
@@ -61,7 +60,7 @@ export const RegistrationOptions: React.FC<RegistrationOptionsProps> = ({
 						<div className="flex flex-col gap-2 text-sm">
 							<LanguageSwitch onChosen={onLanguageChosen} />
 							<WritingStyleSwitch onChosen={onWritingStyleChosen} />
-							<p className="text-xs text-gray-600">{t("preferencesNote")}</p>
+							<FieldHint>{t("preferencesNote")}</FieldHint>
 						</div>
 						<ProfileItemsFields value={items} onChange={onItemsChange} />
 					</div>

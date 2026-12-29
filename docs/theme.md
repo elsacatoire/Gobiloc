@@ -26,7 +26,7 @@ the colour of text and icons on a `bg-x` background.
 | `destructive-gradient-from`, `destructive-gradient-to` | `slate-900`, `slate-950` | The background of the `destructive` button only (see below) |
 | `success` | `teal-700` | The message that says something worked |
 | `info` | `blue-700` | A neutral status message ("Joining…") |
-| `muted` / `muted-foreground` | pale slate / grey | A quiet surface; a text of less weight (hint, placeholder) |
+| `muted` / `muted-foreground` | pale slate / `slate-600` | A quiet surface; a text of less weight (hint, placeholder) |
 | `accent` / `accent-foreground` | pale cyan / navy | The surface under the pointer or the focus: `outline` and `ghost` buttons, an item of a list |
 | `border` | pale slate | Lines that separate: cards, tables |
 | `input` | `slate-500` | The edge of a field, of a select, of an `outline` button (4.76:1 on white; an edge needs 3:1) |

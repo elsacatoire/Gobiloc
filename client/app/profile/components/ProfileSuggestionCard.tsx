@@ -6,6 +6,7 @@ import { Button } from "@/app/components/ui/button";
 import {
 	Card,
 	CardContent,
+	CardDescription,
 	CardHeader,
 	CardTitle,
 } from "@/app/components/ui/card";
@@ -57,7 +58,7 @@ const ProfileSuggestionCard: React.FC = () => {
 		<Card>
 			<CardHeader>
 				<CardTitle className="text-base font-bold">{t("title")}</CardTitle>
-				<p className="text-sm text-gray-600">{t("intro")}</p>
+				<CardDescription>{t("intro")}</CardDescription>
 			</CardHeader>
 			<CardContent>
 				<form onSubmit={submit} className="flex flex-col gap-4">

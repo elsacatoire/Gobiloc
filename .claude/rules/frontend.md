@@ -50,10 +50,11 @@
   (`docs/audit/2026-12-api-calls.md`).
 - While there is no data yet, the page shows `<PageStatus isLoading={isLoading} error={error} />`.
   When a later read fails, it keeps its data and shows `<PageStatus error={error} />` above it.
-- The error of a form or of an action is `<ErrorMessage error={error} />`. No hand-written
-  `<p role="alert">{tErrors(error)}</p>`: the two components, in
-  `app/components/common/`, are the only places that show an error key, and
-  the only ones that decide how it looks.
+- The error of a form or of an action is `<ErrorMessage error={error} />`, which translates its key. An
+  error with its own text is `<ErrorText>`. Both are in `app/components/common/`, with `PageStatus`:
+  `ErrorText` is the only place that decides how an error looks and holds `role="alert"`.
+- The line that helps to fill a field is `<FieldHint id={…}>`, and the field names it in
+  `aria-describedby`. No class for its size or its colour.
 
 - A form is sent with `useSubmit` (`client/utils/useSubmit.ts`): `read` checks the fields and throws
   an `AppError` for one to correct, `send` calls the API and does what follows a success. The hook

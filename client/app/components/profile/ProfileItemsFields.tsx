@@ -1,5 +1,6 @@
 "use client";
 
+import FieldHint from "@/app/components/common/FieldHint";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -72,9 +73,9 @@ const ProfileItemsFields: React.FC<ProfileItemsFieldsProps> = ({
 					</div>
 					{itemActions?.(item)}
 				</div>
-				<p id={`${id}-${item}-visibility`} className="text-sm text-gray-600">
+				<FieldHint id={`${id}-${item}-visibility`}>
 					{hidden ? t("hiddenNote") : t("visibleNote")}
-				</p>
+				</FieldHint>
 			</>
 		);
 	};
@@ -122,9 +123,7 @@ const ProfileItemsFields: React.FC<ProfileItemsFieldsProps> = ({
 
 	return (
 		<>
-			<p id={`${id}-free-text-hint`} className="text-sm text-gray-600">
-				{t("freeTextHint")}
-			</p>
+			<FieldHint id={`${id}-free-text-hint`}>{t("freeTextHint")}</FieldHint>
 			{textItem(
 				"gender",
 				t("genderLabel"),

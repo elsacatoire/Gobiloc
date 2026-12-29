@@ -94,6 +94,17 @@ describe("theme tokens", () => {
 		).toBeGreaterThanOrEqual(3);
 	});
 
+	it.each(["background", "muted"])(
+		"keeps a hint and an error at 4.5:1 or more on %s",
+		(surface) => {
+			for (const text of ["muted-foreground", "destructive"]) {
+				expect(contrast(color(text), color(surface))).toBeGreaterThanOrEqual(
+					4.5,
+				);
+			}
+		},
+	);
+
 	// Text on background of each button variant of ui/button.tsx, at rest and on hover.
 	it.each([
 		["default", "primary-foreground", color("primary")],

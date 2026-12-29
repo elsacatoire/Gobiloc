@@ -3,6 +3,7 @@
 import { handleError } from "@/api/handleError";
 import { deleteBudget, renameBudget } from "@/api/services/budgetService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import FieldHint from "@/app/components/common/FieldHint";
 import InlineEdit from "@/app/components/common/InlineEdit";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
@@ -102,11 +103,7 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 						))}
 					</select>
 				</div>
-				{hint && (
-					<p id={`${id}-hint`} className="text-slate-700">
-						{hint}
-					</p>
-				)}
+				{hint && <FieldHint id={`${id}-hint`}>{hint}</FieldHint>}
 				{isRenaming && (
 					<InlineEdit
 						key={selected.id}

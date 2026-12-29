@@ -2,6 +2,7 @@
 
 import { createBudget } from "@/api/services/budgetService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import FieldHint from "@/app/components/common/FieldHint";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { AppError } from "@/i18n/errors";
@@ -77,9 +78,7 @@ const NewBudgetForm: React.FC<NewBudgetFormProps> = ({
 					</option>
 				))}
 			</select>
-			<p id={`${id}-hint`} className="text-slate-700">
-				{t("hint")}
-			</p>
+			<FieldHint id={`${id}-hint`}>{t("hint")}</FieldHint>
 			<ErrorMessage error={error} />
 			<div className="flex flex-wrap gap-2">
 				<Button type="submit" disabled={isSending}>

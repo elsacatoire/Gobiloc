@@ -3,6 +3,7 @@
 import { createFlatInvites } from "@/api/services/flatInviteService";
 import { createFlat } from "@/api/services/flatService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import FieldHint from "@/app/components/common/FieldHint";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
@@ -145,9 +146,9 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 							</option>
 						))}
 					</select>
-					<p id="flat-currency-warning" className="text-sm text-slate-700">
+					<FieldHint id="flat-currency-warning">
 						{t("currencyWarning")}
-					</p>
+					</FieldHint>
 					<fieldset
 						className="mt-2 flex flex-col gap-2"
 						aria-describedby="flat-flatmates-hint"
@@ -155,9 +156,7 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 						<legend className="text-sm font-medium">
 							{t("flatmatesLegend")}
 						</legend>
-						<p id="flat-flatmates-hint" className="text-sm text-slate-700">
-							{t("flatmatesHint")}
-						</p>
+						<FieldHint id="flat-flatmates-hint">{t("flatmatesHint")}</FieldHint>
 						<ul className="flex flex-col gap-2">
 							{flatmates.map((row, index) => (
 								<li key={row.id} className="flex gap-2">

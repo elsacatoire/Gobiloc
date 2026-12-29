@@ -64,7 +64,7 @@ const MealNotes = ({ flatmates }: MealNotesProps) => {
 			</h2>
 			{group("allergies", t("allergies"), allergyLines)}
 			{group("diets", t("diets"), dietLines)}
-			<p className="text-slate-700">{t("hint")}</p>
+			<p className="text-muted-foreground">{t("hint")}</p>
 		</section>
 	);
 };

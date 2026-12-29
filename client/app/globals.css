@@ -40,7 +40,8 @@
 		--inverse-foreground: 0 0% 100%;
 
 		--muted: 210 40% 96.1%;
-		--muted-foreground: 215.4 16.3% 46.9%;
+		/* slate-600: 7.58:1 on white */
+		--muted-foreground: 215.3 19.3% 34.5%;
 
 		--accent: 180 100% 90%;
 		--accent-foreground: 222.2 47.4% 11.2%;

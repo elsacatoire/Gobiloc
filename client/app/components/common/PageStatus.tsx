@@ -3,6 +3,7 @@
 import { handleError } from "@/api/handleError";
 import type { ErrorKey } from "@/i18n/errors";
 import { useTranslations } from "next-intl";
+import ErrorText from "./ErrorText";
 
 type PageStatusProps = {
 	isLoading?: boolean;
@@ -21,7 +22,9 @@ const PageStatus = ({ isLoading = false, error = null }: PageStatusProps) => {
 	if (error) {
 		const key = error instanceof Error ? handleError(error) : error;
 		return (
-			<p role="alert">{tCommon("errorMessage", { message: tErrors(key) })}</p>
+			<ErrorText>
+				{tCommon("errorMessage", { message: tErrors(key) })}
+			</ErrorText>
 		);
 	}
 	return null;

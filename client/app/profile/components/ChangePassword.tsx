@@ -3,6 +3,7 @@
 import { changePassword } from "@/api/services/userService";
 import { AppDialogContent } from "@/app/components/common/AppDialogContent";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import FieldHint from "@/app/components/common/FieldHint";
 import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
@@ -96,11 +97,9 @@ const ChangePassword = ({ userId, email }: ChangePasswordProps) => {
 						/>
 						{field("current", "current-password")}
 						{field("next", "new-password")}
-						<p id={`${id}-rules`} className="text-sm text-slate-700">
-							{t("rules")}
-						</p>
+						<FieldHint id={`${id}-rules`}>{t("rules")}</FieldHint>
 						{field("repeated", "new-password")}
-						<p className="text-sm text-slate-700">{t("otherDevices")}</p>
+						<FieldHint>{t("otherDevices")}</FieldHint>
 						<ErrorMessage error={error} />
 						<Button type="submit" className="self-end" disabled={isSending}>
 							{isSending ? t("saving") : t("save")}
