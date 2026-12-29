@@ -144,7 +144,7 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 		<Card>
 			<CardHeader>
 				<CardTitle className="text-base font-bold">{t("title")}</CardTitle>
-				<CardDescription>{t("intro")}</CardDescription>
+				<CardDescription className="text-hint">{t("intro")}</CardDescription>
 			</CardHeader>
 			<CardContent>
 				<form onSubmit={handleSubmit} className="flex flex-col gap-6">

@@ -9,7 +9,7 @@ type FieldHintProps = {
 
 // The line that helps to fill a field, or a form.
 const FieldHint = ({ id, children }: FieldHintProps) => (
-	<p id={id} className="text-sm text-muted-foreground">
+	<p id={id} className="text-sm text-hint">
 		{children}
 	</p>
 );

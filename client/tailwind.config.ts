@@ -49,6 +49,7 @@ const config = {
 				},
 				success: "hsl(var(--success))",
 				info: "hsl(var(--info))",
+				hint: "hsl(var(--hint))",
 				muted: {
 					DEFAULT: "hsl(var(--muted))",
 					foreground: "hsl(var(--muted-foreground))",

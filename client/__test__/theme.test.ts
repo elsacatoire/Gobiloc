@@ -81,6 +81,7 @@ describe("theme tokens", () => {
 			"inverse",
 			"destructive",
 			"success",
+			"hint",
 			"info",
 		]) {
 			expect(tokens).toHaveProperty(name);
@@ -97,7 +98,7 @@ describe("theme tokens", () => {
 	it.each(["background", "muted"])(
 		"keeps a hint and an error at 4.5:1 or more on %s",
 		(surface) => {
-			for (const text of ["muted-foreground", "destructive"]) {
+			for (const text of ["hint", "destructive"]) {
 				expect(contrast(color(text), color(surface))).toBeGreaterThanOrEqual(
 					4.5,
 				);
