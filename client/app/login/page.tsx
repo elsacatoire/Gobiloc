@@ -1,8 +1,8 @@
 "use client";
 
-import LogoFullName from "@/app/components/customsComponents/design/LogoFullName";
-import { LanguageSwitch } from "@/app/components/customsComponents/settings/LanguageSwitch";
-import { WritingStyleSwitch } from "@/app/components/customsComponents/settings/WritingStyleSwitch";
+import LogoFullName from "@/app/components/common/LogoFullName";
+import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
+import { WritingStyleSwitch } from "@/app/components/settings/WritingStyleSwitch";
 import { Button } from "@/app/components/ui/button";
 import { useTranslations } from "next-intl";
 import Link from "next/link";

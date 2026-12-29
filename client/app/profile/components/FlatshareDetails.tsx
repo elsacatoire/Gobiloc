@@ -1,7 +1,7 @@
 "use client";
 
 import { changeData, flatshareQuery } from "@/api/queries";
-import PageStatus from "@/app/components/customsComponents/common/PageStatus";
+import PageStatus from "@/app/components/common/PageStatus";
 import { useAuth } from "@/utils/auth/useAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FishSymbol, Home } from "lucide-react";

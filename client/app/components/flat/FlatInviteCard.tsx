@@ -1,7 +1,7 @@
 "use client";
 
+import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { useTranslations } from "next-intl";
-import { Card, CardContent, CardHeader } from "../../ui/card";
 import InviteCode from "./InviteCode";
 
 const FlatInviteCard = () => {

@@ -1,4 +1,4 @@
-import { RegisterCard } from "@/app/components/customsComponents/auth/RegisterCard";
+import { RegisterCard } from "@/app/components/auth/RegisterCard";
 import React from "react";
 
 export default function Page() {

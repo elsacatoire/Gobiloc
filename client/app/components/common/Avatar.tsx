@@ -1,15 +1,17 @@
+import { cn } from "@/app/lib/utils";
 import Image from "next/image";
 import type React from "react";
 
 type AvatarProps = {
 	src: string;
-	style?: string;
 	alt: string;
+	// Its size, 40 pixels when left out.
+	className?: string;
 };
 
-const Avatar: React.FC<AvatarProps> = ({ src, alt, style = "w-10 h-10" }) => {
+const Avatar: React.FC<AvatarProps> = ({ src, alt, className }) => {
 	return (
-		<div className={`overflow-hidden rounded-full ${style}`}>
+		<div className={cn("h-10 w-10 overflow-hidden rounded-full", className)}>
 			<Image
 				src={src}
 				alt={alt}

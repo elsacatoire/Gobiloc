@@ -3,7 +3,7 @@
 import { handleError } from "@/api/handleError";
 import { changeData, checklistsQuery } from "@/api/queries";
 import { deleteChecklist } from "@/api/services/checklistService";
-import PageStatus from "@/app/components/customsComponents/common/PageStatus";
+import PageStatus from "@/app/components/common/PageStatus";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { CreateList } from "@/app/list/components/CreateChecklist";
 import type { ErrorKey } from "@/i18n/errors";

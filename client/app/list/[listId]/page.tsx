@@ -11,9 +11,10 @@ import {
 	deleteTasks,
 	updateTask,
 } from "@/api/services/taskService";
-import PageStatus from "@/app/components/customsComponents/common/PageStatus";
+import PageStatus from "@/app/components/common/PageStatus";
 import { Card, CardHeader } from "@/app/components/ui/card";
 import { getCategoryName } from "@/app/enums/ChecklistCategoryEnum";
+import TaskTable from "@/app/list/components/TableTasks";
 import type { ErrorKey } from "@/i18n/errors";
 import type { ChecklistType } from "@/types/ChecklistType";
 import type { TaskType } from "@/types/TaskType";
@@ -21,7 +22,6 @@ import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import TaskTable from "../components/TableTasks";
 import ChecklistHeader from "./components/ChecklistHeader";
 import TaskForm from "./components/TaskForm";
 

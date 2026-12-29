@@ -1,6 +1,7 @@
 "use client";
 
-import Avatar from "@/app/profile/components/Avatar";
+import Avatar from "@/app/components/common/Avatar";
+import LogoLetter from "@/app/components/common/LogoLetter";
 import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
 import { FolderOpen, Pentagon, PiggyBank, SquareCheck } from "lucide-react";
@@ -8,7 +9,6 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
-import LogoLetter from "../design/LogoLetter";
 
 const menuItems = [
 	{ href: "/", icon: Pentagon, label: "home" },

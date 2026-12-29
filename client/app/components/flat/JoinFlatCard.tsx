@@ -2,15 +2,15 @@
 
 import { handleError } from "@/api/handleError";
 import { acceptFlatInvite } from "@/api/services/flatInviteService";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
+import { Button } from "@/app/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
+import { Input } from "@/app/components/ui/input";
 import type { ErrorKey } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
 import { clearPendingInvite } from "@/utils/invitation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button } from "../../ui/button";
-import { Card, CardContent, CardHeader } from "../../ui/card";
-import { Input } from "../../ui/input";
 
 type JoinFlatCardProps = {
 	inviteCode: string | null;

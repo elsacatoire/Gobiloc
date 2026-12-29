@@ -2,8 +2,9 @@
 
 import { handleError } from "@/api/handleError";
 import { updateProfile } from "@/api/services/userService";
-import { AppDialogContent } from "@/app/components/customsComponents/common/AppDialogContent";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import { AppDialogContent } from "@/app/components/common/AppDialogContent";
+import Avatar from "@/app/components/common/Avatar";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
@@ -14,7 +15,6 @@ import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type React from "react";
 import { useState } from "react";
-import Avatar from "./Avatar";
 
 type EditUserProfileProps = {
 	userId: number;
@@ -102,7 +102,7 @@ const EditUserProfile: React.FC<EditUserProfileProps> = ({
 												alt={t("avatarOption", {
 													number: key.replace("avatar", ""),
 												})}
-												style="w-20 h-20"
+												className="w-20 h-20"
 											/>
 										</span>
 									</label>

@@ -1,6 +1,6 @@
 "use client";
 
-import InlineEdit from "@/app/components/customsComponents/common/InlineEdit";
+import InlineEdit from "@/app/components/common/InlineEdit";
 import { Button } from "@/app/components/ui/button";
 import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";

@@ -2,7 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { sendProfileSuggestion } from "@/api/services/profileSuggestionService";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import {
 	Card,

@@ -2,7 +2,7 @@
 
 import { budgetsQuery, changeData } from "@/api/queries";
 import { deleteExpense } from "@/api/services/budgetService";
-import PageStatus from "@/app/components/customsComponents/common/PageStatus";
+import PageStatus from "@/app/components/common/PageStatus";
 import type { BudgetType } from "@/types/BudgetType";
 import type { ExpenseType } from "@/types/ExpenseType";
 import isAuth from "@/utils/auth/isAuth";

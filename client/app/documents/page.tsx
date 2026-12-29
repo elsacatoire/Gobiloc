@@ -3,9 +3,9 @@
 import { handleError } from "@/api/handleError";
 import { changeData, documentsQuery } from "@/api/queries";
 import { deleteDocument } from "@/api/services/documentService";
-import { AppDialogContent } from "@/app/components/customsComponents/common/AppDialogContent";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
-import PageStatus from "@/app/components/customsComponents/common/PageStatus";
+import { AppDialogContent } from "@/app/components/common/AppDialogContent";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
+import PageStatus from "@/app/components/common/PageStatus";
 import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
 import type { ErrorKey } from "@/i18n/errors";

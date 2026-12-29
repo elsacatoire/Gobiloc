@@ -1,5 +1,14 @@
 # Frontend rules (`client/`)
 
+## Where a component goes
+
+- In the folder of its page first: `client/app/<page>/components/`.
+- In `client/app/components/<subject>/` when a second page needs it (the home page, which has no
+  folder of its own, keeps its components in `home/`). The folder has a word of the product
+  (`flat`, `flatmates`, `profile`), not a technical one.
+- In `client/app/components/common/` when it knows nothing about flats, users or the API.
+- An import that leaves its folder starts with `@/`, never with `../` (ESLint checks it).
+
 ## Calling the API
 
 - One API client. Calls go through the two axios clients of `client/utils/api.ts` (`apiClient`, and
@@ -40,11 +49,11 @@
   When a later read fails, it keeps its data and shows `<PageStatus error={error} />` above it.
 - The error of a form or of an action is `<ErrorMessage error={error} />`. No hand-written
   `<p role="alert">{tErrors(error)}</p>`: the two components, in
-  `app/components/customsComponents/common/`, are the only places that show an error key, and
+  `app/components/common/`, are the only places that show an error key, and
   the only ones that decide how it looks.
 
 - A short text changed where it is shown (the name of a list, a task) uses `InlineEdit`
-  (`app/components/customsComponents/common/`): it holds what is typed, saves on Enter, and shows
+  (`app/components/common/`): it holds what is typed, saves on Enter, and shows
   the error next to the field.
 
 ## Rendering
@@ -150,10 +159,10 @@ written by the shadcn CLI, are ours to change within the limits below, and are i
   - `button.tsx`: the variant `cta`, and the classes of `default`, `destructive`, `outline`
     and `secondary`.
   - `card.tsx`: the padding of `CardHeader` and the size of `CardTitle`.
-- Anything else (a wrapper, a layout, a component with project logic) goes in
-  `app/components/customsComponents/`.
+- Anything else (a wrapper, a layout, a component with project logic) goes in the other folders
+  of `app/components/`.
 - A component nothing imports is removed, with its Radix package.
 
 A generated file cannot read the catalogs. A dialog uses `AppDialogContent`
-(`app/components/customsComponents/common/`) instead of the `DialogContent` of `ui/dialog.tsx`:
+(`app/components/common/`) instead of the `DialogContent` of `ui/dialog.tsx`:
 same markup, with the label of the close button taken from `common.dialog.close`.

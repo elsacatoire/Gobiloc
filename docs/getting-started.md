@@ -212,7 +212,7 @@ The import alias `@/` points to `client/`.
 | `client/app/` | Pages (Next.js App Router). One folder per URL, each with a `page.tsx` |
 | `client/app/layout.tsx` | The layout around every page: texts provider, authentication provider, header and navigation (`AppShell`) |
 | `client/app/components/ui/` | shadcn/ui components, added with `npx shadcn@latest add <name>` from `client/` (`client/components.json`). Biome ignores them; `.claude/rules/frontend.md` says what may be changed there |
-| `client/app/components/customsComponents/` | The components of the app, grouped by `auth`, `common` (`ErrorMessage`, `PageStatus`, `WakeUpNotice`), `design`, `flatmates`, `home`, `layout`, `links`, `settings` (the language and writing-style switches) |
+| `client/app/components/` | The components used by several pages, in a folder per subject: `auth`, `flat` (create, join, invite), `flatmates`, `home`, `layout`, `links`, `profile`, `settings` (the language and writing-style switches). `common` holds the small ones that know nothing about a flat (`Avatar`, `ErrorMessage`, `PageStatus`) |
 | `client/app/<page>/components/` | Components used by one page only |
 | `client/app/enums/` | The checklist categories |
 | `client/app/lib/utils.ts` | `cn`, the class-name helper of the shadcn components |

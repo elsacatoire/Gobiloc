@@ -1,12 +1,12 @@
 "use client";
 
-import Avatar from "@/app/profile/components/Avatar";
+import Avatar from "@/app/components/common/Avatar";
+import LogoLetter from "@/app/components/common/LogoLetter";
 import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import * as React from "react";
-import LogoLetter from "../design/LogoLetter";
 
 type HeaderProps = {
 	title: string;

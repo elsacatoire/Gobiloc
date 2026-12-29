@@ -1,11 +1,11 @@
 "use client";
 
+import ContactLink from "@/app/components/links/ContactLink";
+import RegisterLink from "@/app/components/links/RegisterLink";
+import UseGobilocLink from "@/app/components/links/UseGobilocLink";
+import UsefulLinks from "@/app/components/links/UsefulLinks";
 import { useTranslations } from "next-intl";
 import React from "react";
-import ContactLink from "../components/customsComponents/links/ContactLink";
-import RegisterLink from "../components/customsComponents/links/RegisterLink";
-import UseGobilocLink from "../components/customsComponents/links/UseGobilocLink";
-import UsefulLinks from "../components/customsComponents/links/UsefulLinks";
 
 const PresentationPage = () => {
 	const t = useTranslations("about.presentation");

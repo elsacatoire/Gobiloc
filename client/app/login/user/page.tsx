@@ -1,8 +1,8 @@
 "use client";
 
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
-import LogoFullName from "@/app/components/customsComponents/design/LogoFullName";
-import GobilocDescriptionLink from "@/app/components/customsComponents/links/GobilocDescriptionLink";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
+import LogoFullName from "@/app/components/common/LogoFullName";
+import GobilocDescriptionLink from "@/app/components/links/GobilocDescriptionLink";
 import { Button } from "@/app/components/ui/button";
 import {
 	Card,

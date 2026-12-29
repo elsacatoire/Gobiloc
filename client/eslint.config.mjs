@@ -12,6 +12,20 @@ const config = [
 			"react-hooks/todo": "error",
 		},
 	},
+	{
+		// A file can move without breaking what it imports.
+		files: ["{api,app,context,utils}/**/*.{ts,tsx}"],
+		rules: {
+			"no-restricted-imports": [
+				"error",
+				{
+					patterns: [
+						{ group: ["../*"], message: "Import it from the root, with @/." },
+					],
+				},
+			],
+		},
+	},
 ];
 
 export default config;

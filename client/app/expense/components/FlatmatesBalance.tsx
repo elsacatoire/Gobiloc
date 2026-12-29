@@ -2,7 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { flatshareQuery } from "@/api/queries";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ExpenseType } from "@/types/ExpenseType";
 import { useAuth } from "@/utils/auth/useAuth";

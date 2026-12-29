@@ -1,11 +1,11 @@
 "use client";
 
 import { flatshareQuery } from "@/api/queries";
-import PageStatus from "@/app/components/customsComponents/common/PageStatus";
-import FlatmateDetails from "@/app/components/customsComponents/flatmates/FlatmateDetails";
-import FlatmateStatusBadge from "@/app/components/customsComponents/flatmates/FlatmateStatusBadge";
+import Avatar from "@/app/components/common/Avatar";
+import PageStatus from "@/app/components/common/PageStatus";
+import FlatmateDetails from "@/app/components/flatmates/FlatmateDetails";
+import FlatmateStatusBadge from "@/app/components/flatmates/FlatmateStatusBadge";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
-import Avatar from "@/app/profile/components/Avatar";
 import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
@@ -44,7 +44,7 @@ function FlatmatePage() {
 						<Avatar
 							src={avatarSrc(flatmate.avatar)}
 							alt={t("avatarAlt", { name: flatmate.username })}
-							style="w-14 h-14"
+							className="w-14 h-14"
 						/>
 						<h1 className="text-2xl font-semibold">{flatmate.username}</h1>
 						<FlatmateStatusBadge flatmate={flatmate} withDate />

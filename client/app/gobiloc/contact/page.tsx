@@ -1,5 +1,5 @@
-import ContactLink from "@/app/components/customsComponents/links/ContactLink";
-import UseGobilocLink from "@/app/components/customsComponents/links/UseGobilocLink";
+import ContactLink from "@/app/components/links/ContactLink";
+import UseGobilocLink from "@/app/components/links/UseGobilocLink";
 
 const contact = () => {
 	return (

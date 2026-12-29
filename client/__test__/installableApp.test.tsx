@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import InstallHelp from "@/app/components/customsComponents/settings/InstallHelp";
+import InstallHelp from "@/app/components/settings/InstallHelp";
 import manifest from "@/app/manifest";
 import { screen } from "@testing-library/react";
 import { renderWithIntl } from "./helpers/render";

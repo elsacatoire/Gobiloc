@@ -1,4 +1,4 @@
-import { RegisterCard } from "@/app/components/customsComponents/auth/RegisterCard";
+import { RegisterCard } from "@/app/components/auth/RegisterCard";
 import AuthContext from "@/context/AuthContext";
 import apiClient from "@/utils/api";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";

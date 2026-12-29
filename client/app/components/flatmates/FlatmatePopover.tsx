@@ -1,11 +1,11 @@
 "use client";
 
+import Avatar from "@/app/components/common/Avatar";
 import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from "@/app/components/ui/popover";
-import Avatar from "@/app/profile/components/Avatar";
 import type { FlatmateType } from "@/types/FlatType";
 import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
@@ -124,7 +124,7 @@ const FlatmatePopover = ({
 					<Avatar
 						src={avatarSrc(flatmate.avatar)}
 						alt={t("avatarAlt", { name: flatmate.username })}
-						style="w-8 h-8"
+						className="w-8 h-8"
 					/>
 					{flatmate.username}
 					<FlatmateStatusBadge flatmate={flatmate} withDate />
