@@ -1,6 +1,5 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { updateProfile } from "@/api/services/userService";
 import { AppDialogContent } from "@/app/components/common/AppDialogContent";
 import Avatar from "@/app/components/common/Avatar";
@@ -8,9 +7,10 @@ import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
-import type { ErrorKey } from "@/i18n/errors";
+import { AppError } from "@/i18n/errors";
 import type { UserType } from "@/types/UserType";
 import { AVATARS, DEFAULT_AVATAR, avatarSrc } from "@/utils/avatar";
+import { useSubmit } from "@/utils/useSubmit";
 import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type React from "react";
@@ -34,35 +34,27 @@ const EditProfile: React.FC<EditProfileProps> = ({
 	const [open, setOpen] = useState(false);
 	const [name, setName] = useState(initialName ?? "");
 	const [avatar, setAvatar] = useState(initialAvatar ?? DEFAULT_AVATAR);
-	const [error, setError] = useState<ErrorKey | null>(null);
-	const [isSaving, setIsSaving] = useState(false);
+
+	const { submit, isSending, error, clearError } = useSubmit({
+		read: () => {
+			const username = name.trim();
+			if (!username) throw new AppError("profileUsernameRequired");
+			return { username, avatar };
+		},
+		send: async (changes) => {
+			onSaved(await updateProfile(userId, changes));
+			setOpen(false);
+		},
+	});
 
 	const handleOpenChange = (next: boolean) => {
 		if (next) {
 			// Start from the saved values each time the dialog opens.
 			setName(initialName ?? "");
 			setAvatar(initialAvatar ?? DEFAULT_AVATAR);
-			setError(null);
+			clearError();
 		}
 		setOpen(next);
-	};
-
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
-		const username = name.trim();
-		if (!username) {
-			setError("profileUsernameRequired");
-			return;
-		}
-		setError(null);
-		setIsSaving(true);
-		try {
-			onSaved(await updateProfile(userId, { username, avatar }));
-			setOpen(false);
-		} catch (error) {
-			setError(handleError(error));
-		}
-		setIsSaving(false);
 	};
 
 	return (
@@ -79,7 +71,7 @@ const EditProfile: React.FC<EditProfileProps> = ({
 			</DialogTrigger>
 			<AppDialogContent>
 				<DialogTitle>{t("title")}</DialogTitle>
-				<form onSubmit={handleSubmit}>
+				<form onSubmit={submit}>
 					<div className="flex flex-col gap-5">
 						<fieldset className="flex flex-col gap-2 items-center">
 							<legend className="block text-sm font-medium text-gray-700">
@@ -126,8 +118,8 @@ const EditProfile: React.FC<EditProfileProps> = ({
 						</div>
 						<ErrorMessage error={error} />
 						<div className="flex justify-end py-3">
-							<Button type="submit" variant="secondary" disabled={isSaving}>
-								{isSaving ? t("saving") : t("save")}
+							<Button type="submit" variant="secondary" disabled={isSending}>
+								{isSending ? t("saving") : t("save")}
 							</Button>
 						</div>
 					</div>

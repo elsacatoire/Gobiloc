@@ -1,6 +1,5 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { sendProfileSuggestion } from "@/api/services/profileSuggestionService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
@@ -13,12 +12,13 @@ import {
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import type { Locale } from "@/i18n/config";
-import type { ErrorKey } from "@/i18n/errors";
+import { AppError } from "@/i18n/errors";
 import {
 	SUGGESTION_TEXT_MAX_LENGTH,
 	type SuggestionKind,
 	suggestionKinds,
 } from "@/types/ProfileSuggestionType";
+import { useSubmit } from "@/utils/useSubmit";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
 import { useId, useState } from "react";
@@ -36,30 +36,22 @@ const ProfileSuggestionCard: React.FC = () => {
 	// Nothing is preselected.
 	const [kind, setKind] = useState<SuggestionKind | "">("");
 	const [text, setText] = useState("");
-	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isSent, setIsSent] = useState(false);
-	const [isSending, setIsSending] = useState(false);
 
-	const handleSubmit = async (event: React.FormEvent) => {
-		event.preventDefault();
-		setError(null);
-		setIsSent(false);
-		const trimmed = text.trim();
-		if (!kind || !trimmed) {
-			setError("suggestionIncomplete");
-			return;
-		}
-		setIsSending(true);
-		try {
-			await sendProfileSuggestion({ kind, text: trimmed, language: locale });
+	const { submit, isSending, error } = useSubmit({
+		read: () => {
+			setIsSent(false);
+			const trimmed = text.trim();
+			if (!kind || !trimmed) throw new AppError("suggestionIncomplete");
+			return { kind, text: trimmed, language: locale };
+		},
+		send: async (suggestion) => {
+			await sendProfileSuggestion(suggestion);
 			setIsSent(true);
 			setKind("");
 			setText("");
-		} catch (error) {
-			setError(handleError(error));
-		}
-		setIsSending(false);
-	};
+		},
+	});
 
 	return (
 		<Card>
@@ -68,7 +60,7 @@ const ProfileSuggestionCard: React.FC = () => {
 				<p className="text-sm text-gray-600">{t("intro")}</p>
 			</CardHeader>
 			<CardContent>
-				<form onSubmit={handleSubmit} className="flex flex-col gap-4">
+				<form onSubmit={submit} className="flex flex-col gap-4">
 					<div className="flex flex-col gap-2">
 						<Label htmlFor={`${id}-kind`}>{t("kindLabel")}</Label>
 						<select

@@ -55,8 +55,12 @@
   `app/components/common/`, are the only places that show an error key, and
   the only ones that decide how it looks.
 
-- A form is sent once at a time: its submit function returns when a call is already running, and its
-  button is `disabled` until the answer. A test presses the button twice.
+- A form is sent with `useSubmit` (`client/utils/useSubmit.ts`): `read` checks the fields and throws
+  an `AppError` for one to correct, `send` calls the API and does what follows a success. The hook
+  refuses a second sending and holds the error; the form shows `<ErrorMessage error={error} />` and
+  its button is `disabled={isSending}`. `once: true` when a success opens another page. Each field
+  keeps its own `useState`; no form library (`docs/design/form-handling.md`).
+- Two forms do without it, with the reason in the code: the login and the profile details.
 - A short text changed where it is shown (the name of a list, a task) uses `InlineEdit`
   (`app/components/common/`): it holds what is typed, saves on Enter, and shows
   the error next to the field.

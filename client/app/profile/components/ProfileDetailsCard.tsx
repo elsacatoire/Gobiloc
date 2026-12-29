@@ -79,6 +79,7 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 		setFeedback(null);
 	};
 
+	// Not `useSubmit`: the buttons that delete one item send with it too.
 	const send = async (
 		changes: Partial<ProfileDetails>,
 		done: Feedback,

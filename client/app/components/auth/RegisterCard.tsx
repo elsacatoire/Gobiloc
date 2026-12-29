@@ -1,17 +1,17 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { createAccount } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import type { Locale, WritingStyle } from "@/i18n/config";
-import type { ErrorKey } from "@/i18n/errors";
+import { AppError } from "@/i18n/errors";
 import { type ProfileItems, emptyProfileItems } from "@/types/UserType";
 import { useAuth } from "@/utils/auth/useAuth";
 import { checkRegistration, registrationOptions } from "@/utils/registration";
+import { useSubmit } from "@/utils/useSubmit";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type React from "react";
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 
 import LogoFullName from "@/app/components/common/LogoFullName";
 import GobilocDescriptionLink from "@/app/components/links/GobilocDescriptionLink";
@@ -38,8 +38,6 @@ export const RegisterCard: React.FC = () => {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [consent, setConsent] = useState(false);
-	const [error, setError] = useState<ErrorKey | null>(null);
-	const [isLoading, setIsLoading] = useState(false);
 	const { login } = useAuth();
 	// The optional part of the form, closed at first. A language or a writing
 	// style is kept for the account only once the user chose it here.
@@ -49,6 +47,7 @@ export const RegisterCard: React.FC = () => {
 	const [writingStyle, setWritingStyle] = useState<WritingStyle | null>(null);
 	// True when the account was created, but without its optional fields.
 	const [optionsNotSaved, setOptionsNotSaved] = useState(false);
+	const [isLoggingIn, setLoggingIn] = useState(false);
 
 	// Handeling input's changes
 	const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,57 +64,42 @@ export const RegisterCard: React.FC = () => {
 		setConsent(e.target.checked);
 	};
 
-	// Handeling the login form submission
-	const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-		e.preventDefault();
-		setError(null);
-
-		const invalid = checkRegistration({ username, email, password, consent });
-		if (invalid) {
-			setError(invalid);
-			return;
-		}
-
-		const account = {
-			username: username.trim(),
-			email: email.trim(),
-			password,
-		};
-		const options = registrationOptions(items, language, writingStyle);
-
-		setIsLoading(true);
-		try {
-			const { optionsSaved } = await createAccount(account, options);
-			if (!optionsSaved) {
-				// The account exists without its optional fields: the user is told.
-				setOptionsNotSaved(true);
-				setIsLoading(false);
-				return;
-			}
-		} catch (error) {
-			setError(handleError(error));
-			setIsLoading(false);
-			return;
-		}
-
-		await openApp();
-	};
-
 	// The account exists: log in with it. On success the app opens.
 	const openApp = async () => {
-		setIsLoading(true);
+		setLoggingIn(true);
 		const loginFailure = await login(email.trim(), password);
 		if (loginFailure) {
 			router.push("/login/user");
 		}
 	};
 
+	const { submit, isSending, error, clearError } = useSubmit({
+		read: () => {
+			const invalid = checkRegistration({ username, email, password, consent });
+			if (invalid) throw new AppError(invalid);
+			return { username: username.trim(), email: email.trim(), password };
+		},
+		send: async (account) => {
+			const { optionsSaved } = await createAccount(
+				account,
+				registrationOptions(items, language, writingStyle),
+			);
+			if (!optionsSaved) {
+				// The account exists without its optional fields: the user is told.
+				setOptionsNotSaved(true);
+				return;
+			}
+			await openApp();
+		},
+		once: true,
+	});
+
 	const clear = () => {
 		setUsername("");
 		setEmail("");
 		setPassword("");
 		setConsent(false);
-		setError(null);
+		clearError();
 		setItems(emptyProfileItems);
 		setLanguage(null);
 		setWritingStyle(null);
@@ -134,8 +118,8 @@ export const RegisterCard: React.FC = () => {
 					<p role="alert">{t("register.options.notSaved")}</p>
 				</CardContent>
 				<CardFooter className="flex justify-end">
-					<Button type="button" disabled={isLoading} onClick={openApp}>
-						{isLoading
+					<Button type="button" disabled={isLoggingIn} onClick={openApp}>
+						{isLoggingIn
 							? t("register.options.loggingIn")
 							: t("register.options.login")}
 					</Button>
@@ -147,7 +131,7 @@ export const RegisterCard: React.FC = () => {
 	return (
 		<div>
 			<Card className="w-[350px]">
-				<form onSubmit={handleSubmit}>
+				<form onSubmit={submit}>
 					<CardHeader>
 						<div className="flex justify-center mb-5">
 							<LogoFullName />
@@ -249,8 +233,8 @@ export const RegisterCard: React.FC = () => {
 						<Button type="button" variant="outline" onClick={clear}>
 							{t("clear")}
 						</Button>
-						<Button type="submit" disabled={isLoading}>
-							{isLoading ? t("register.submitting") : t("register.submit")}
+						<Button type="submit" disabled={isSending}>
+							{isSending ? t("register.submitting") : t("register.submit")}
 						</Button>
 					</CardFooter>
 				</form>

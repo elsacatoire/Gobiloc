@@ -1,6 +1,5 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { createChecklist } from "@/api/services/checklistService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
@@ -19,11 +18,10 @@ import {
 	getCategoryId,
 	getCategoryName,
 } from "@/app/enums/ChecklistCategoryEnum";
-import type { ErrorKey } from "@/i18n/errors";
 import type { ChecklistType } from "@/types/ChecklistType";
+import { useSubmit } from "@/utils/useSubmit";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import type { FormEvent } from "react";
 
 type ChecklistFormProps = {
 	// Called with the checklist the API has created.
@@ -34,30 +32,21 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
 	const t = useTranslations("lists");
 	const [category, setCategory] = useState<number | null>(null);
 	const [name, setName] = useState("");
-	const [error, setError] = useState<ErrorKey | null>(null);
-	const [isSaving, setSaving] = useState(false);
 
 	const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) =>
 		setName(e.target.value);
 	const handleCategoryChange = (value: string) =>
 		setCategory(getCategoryId(value as ChecklistCategory));
 
-	const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-		e.preventDefault();
-		if (isSaving) return;
-		setError(null);
-		setSaving(true);
-		// Once created, the form stays blocked: the page of the checklist opens.
-		try {
-			onSuccess(await createChecklist({ name, category }));
-		} catch (error) {
-			setError(handleError(error));
-			setSaving(false);
-		}
-	};
+	// Once created, the page of the checklist opens.
+	const { submit, isSending, error } = useSubmit({
+		read: () => ({ name, category }),
+		send: async (checklist) => onSuccess(await createChecklist(checklist)),
+		once: true,
+	});
 
 	return (
-		<form onSubmit={handleSubmit}>
+		<form onSubmit={submit}>
 			<div className="flex flex-col gap-4 py-4">
 				<div className="flex items-center gap-4">
 					<Label htmlFor="checklist-type" className="text-right">
@@ -102,7 +91,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
 				<ErrorMessage error={error} />
 			</div>
 			<div className="flex justify-end">
-				<Button type="submit" disabled={isSaving}>
+				<Button type="submit" disabled={isSending}>
 					{t("form.submit")}
 				</Button>
 			</div>

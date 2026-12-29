@@ -1,11 +1,10 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { createBudget } from "@/api/services/budgetService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
-import type { ErrorKey } from "@/i18n/errors";
+import { AppError } from "@/i18n/errors";
 import type { BudgetType } from "@/types/BudgetType";
 import {
 	type Currency,
@@ -13,6 +12,7 @@ import {
 	currencyName,
 	defaultCurrency,
 } from "@/utils/currency";
+import { useSubmit } from "@/utils/useSubmit";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
 import { useId, useState } from "react";
@@ -32,29 +32,19 @@ const NewBudgetForm: React.FC<NewBudgetFormProps> = ({
 	const id = useId();
 	const [name, setName] = useState("");
 	const [currency, setCurrency] = useState<Currency>(defaultCurrency);
-	const [isSaving, setSaving] = useState(false);
-	const [error, setError] = useState<ErrorKey | null>(null);
 
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
-		setError(null);
-		if (!name.trim()) {
-			setError("budgetNameRequired");
-			return;
-		}
-		setSaving(true);
-		try {
-			onCreated(await createBudget(name.trim(), currency));
-		} catch (e) {
-			// The fields are kept, so the user can try again.
-			setError(handleError(e));
-			setSaving(false);
-		}
-	};
+	const { submit, isSending, error } = useSubmit({
+		read: () => {
+			if (!name.trim()) throw new AppError("budgetNameRequired");
+			return name.trim();
+		},
+		send: async (budgetName) =>
+			onCreated(await createBudget(budgetName, currency)),
+	});
 
 	return (
 		<form
-			onSubmit={handleSubmit}
+			onSubmit={submit}
 			aria-labelledby={`${id}-title`}
 			className="flex flex-col gap-2 border-t border-slate-300 pt-2"
 		>
@@ -92,7 +82,7 @@ const NewBudgetForm: React.FC<NewBudgetFormProps> = ({
 			</p>
 			<ErrorMessage error={error} />
 			<div className="flex flex-wrap gap-2">
-				<Button type="submit" disabled={isSaving}>
+				<Button type="submit" disabled={isSending}>
 					{t("submit")}
 				</Button>
 				<Button type="button" variant="outline" onClick={onCancel}>

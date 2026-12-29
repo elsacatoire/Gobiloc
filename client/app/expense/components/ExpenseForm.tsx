@@ -1,14 +1,14 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { createExpense } from "@/api/services/budgetService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
-import type { ErrorKey } from "@/i18n/errors";
+import { AppError } from "@/i18n/errors";
 import type { ExpenseDTO, ExpenseType } from "@/types/ExpenseType";
 import { useAuth } from "@/utils/auth/useAuth";
+import { useSubmit } from "@/utils/useSubmit";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type React from "react";
@@ -32,46 +32,32 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 	const [date, setDate] = useState("");
 	const { user } = useAuth();
 
-	const [error, setError] = useState<ErrorKey | null>(null);
-	const [isSaving, setSaving] = useState(false);
-
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
-		if (isSaving) return;
-		setError(null);
-
-		const value = Number.parseFloat(amount);
-		if (!user?.user_id || !title.trim() || !date || !(value > 0)) {
-			setError("expenseInvalid");
-			return;
-		}
-
-		const newExpense: ExpenseDTO = {
-			description: title.trim(),
-			amount: value,
-			date: new Date(date).toISOString(),
-			user: user.user_id,
-		};
-		setSaving(true);
-		try {
-			onExpenseAdded(await createExpense(newExpense, budgetId));
-		} catch (error) {
-			// The fields are kept, so the user can try again.
-			setError(handleError(error));
-			setSaving(false);
-			return;
-		}
-		setSaving(false);
-		setTitle("");
-		setAmount("");
-		setDate("");
-	};
+	const { submit, isSending, error } = useSubmit({
+		read: (): ExpenseDTO => {
+			const value = Number.parseFloat(amount);
+			if (!user?.user_id || !title.trim() || !date || !(value > 0)) {
+				throw new AppError("expenseInvalid");
+			}
+			return {
+				description: title.trim(),
+				amount: value,
+				date: new Date(date).toISOString(),
+				user: user.user_id,
+			};
+		},
+		send: async (expense) => {
+			onExpenseAdded(await createExpense(expense, budgetId));
+			setTitle("");
+			setAmount("");
+			setDate("");
+		},
+	});
 
 	return (
 		<Card className="min-w-fit max-h-fit">
 			<CardContent className="flex flex-col gap-2 p-3">
 				<h1 className="font-bold">{t("title")}</h1>
-				<form onSubmit={handleSubmit} className="flex gap-2">
+				<form onSubmit={submit} className="flex gap-2">
 					<div className="w-full flex flex-col gap-2">
 						<Input
 							type="text"
@@ -108,7 +94,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 							aria-label={t("submit")}
 							type="submit"
 							size="icon"
-							disabled={isSaving}
+							disabled={isSending}
 						>
 							<Plus className="h-4 w-4" />
 						</Button>

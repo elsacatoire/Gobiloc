@@ -1,6 +1,5 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { createFlatInvites } from "@/api/services/flatInviteService";
 import { createFlat } from "@/api/services/flatService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
@@ -8,7 +7,7 @@ import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import type { ErrorKey } from "@/i18n/errors";
+import { AppError } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
 import {
 	type Currency,
@@ -17,6 +16,7 @@ import {
 	defaultCurrency,
 } from "@/utils/currency";
 import type { FlatSetupResult, SetupInvitation } from "@/utils/invitation";
+import { useSubmit } from "@/utils/useSubmit";
 import { Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -66,8 +66,6 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 	]);
 	const rowInputs = useRef(new Map<number, HTMLInputElement>());
 	const addButton = useRef<HTMLButtonElement>(null);
-	const [error, setError] = useState<ErrorKey | null>(null);
-	const [isLoading, setIsLoading] = useState(false);
 
 	const addFlatmate = () => {
 		const id = nextRowId.current++;
@@ -87,35 +85,27 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 			rows.map((row) => (row.id === id ? { ...row, name: value } : row)),
 		);
 
-	const submit = async (event: React.FormEvent) => {
-		event.preventDefault();
-		const trimmedName = name.trim();
-		if (!trimmedName) {
-			setError("flatNameRequired");
-			return;
-		}
-		// An empty line invites nobody.
-		const names = flatmates.map((row) => row.name.trim()).filter(Boolean);
-		const newFlat = {
-			name: trimmedName,
-			// The API refuses an empty text: no description is null.
-			description: description.trim() || null,
-			currency,
-		};
-		setError(null);
-		setIsLoading(true);
-		try {
+	const { submit, isSending, error } = useSubmit({
+		read: () => {
+			if (!name.trim()) throw new AppError("flatNameRequired");
+			return {
+				name: name.trim(),
+				// The API refuses an empty text: no description is null.
+				description: description.trim() || null,
+				currency,
+			};
+		},
+		send: async (newFlat) => {
+			// An empty line invites nobody.
+			const names = flatmates.map((row) => row.name.trim()).filter(Boolean);
 			const flat = await createFlat(newFlat);
 			// The flat exists from here on: a failed invitation is reported in
 			// the result, not as a failure of the form.
 			const invitations = await inviteAll(flat.id, names);
 			if (onCreated) onCreated({ flatName: flat.name, invitations });
 			updateUser({ flat_id: flat.id });
-		} catch (error) {
-			setError(handleError(error));
-		}
-		setIsLoading(false);
-	};
+		},
+	});
 
 	return (
 		<Card className="w-full">
@@ -217,8 +207,8 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 						)}
 					</fieldset>
 					<ErrorMessage error={error} />
-					<Button className="w-full" type="submit" disabled={isLoading}>
-						{isLoading ? t("submitting") : t("submit")}
+					<Button className="w-full" type="submit" disabled={isSending}>
+						{isSending ? t("submitting") : t("submit")}
 					</Button>
 				</form>
 			</CardContent>
