@@ -18,6 +18,13 @@
 		"submitting": "Création…",
 		"submit": "Créer la colocation"
 	},
+	"meals": {
+		"title": "Pour les repas",
+		"allergies": "Allergies alimentaires",
+		"diets": "Régimes alimentaires",
+		"line": "{label}\u00a0: {names}",
+		"hint": "Seulement ce que tes colocataires ont choisi de partager\u00a0: en cas de doute, demande."
+	},
 	"setupResult": {
 		"title": "La colocation «\u00a0{name}\u00a0» est créée",
 		"noInvitation": "Pour inviter tes colocataires, utilise «\u00a0Inviter à rejoindre\u00a0» sur cette page.",
