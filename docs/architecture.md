@@ -258,7 +258,7 @@ sequenceDiagram
 
 | File | Role |
 |---|---|
-| `client/context/AuthContext.tsx` | `AuthProvider` wraps the whole app (`client/app/layout.tsx`). It holds the current user and provides `login`, `logoutUser`, `updateUser` (what the API has just answered) and `refreshUserData` (after joining a flat) |
+| `client/context/AuthContext.tsx` | `AuthProvider` wraps the whole app (`client/app/layout.tsx`). It holds the current user and provides `login`, `logoutUser` and `updateUser` (what the API has just answered) |
 | `client/utils/auth/session.ts` | The stored session, and the only module that touches `localStorage`: `getAuthToken`, `getRefreshToken`, `saveTokens`, `saveSession`, `saveUser`, `getFlatId`, `restoreSession`, `removeStoredSession`, `clearSession` |
 | `client/utils/auth/useAuth.ts` | Hook that returns the user, `isAuthenticated` and the functions of the context. Components use it, never `useContext(AuthContext)` |
 | `client/utils/auth/isAuth.tsx` | Wrapper for a page: a logged-out visitor is sent to `/login` |

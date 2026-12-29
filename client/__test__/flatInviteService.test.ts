@@ -67,9 +67,10 @@ describe("acceptFlatInvite", () => {
 	});
 
 	it("joins the flat of the code", async () => {
-		post.mockResolvedValue({ data: { message: "Invitation accepted" } });
+		const flat = { id: 12, name: "Les Lilas", description: null, users: [] };
+		post.mockResolvedValue({ data: flat });
 
-		await expect(acceptFlatInvite(code)).resolves.toBeUndefined();
+		await expect(acceptFlatInvite(code)).resolves.toEqual(flat);
 		expect(post).toHaveBeenCalledWith("/accept-invite/", code);
 	});
 

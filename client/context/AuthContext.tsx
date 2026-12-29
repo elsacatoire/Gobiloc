@@ -34,14 +34,12 @@ const AuthContext = createContext<{
 	login: (email: string, password: string) => Promise<ErrorKey | null>;
 	logoutUser: () => void;
 	updateUser: (changes: UserChanges) => void;
-	refreshUserData: () => Promise<void>;
 	isReady: boolean;
 }>({
 	user: null,
 	login: async () => null,
 	logoutUser: () => {},
 	updateUser: () => {},
-	refreshUserData: async () => {},
 	isReady: false,
 });
 
@@ -124,24 +122,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		saveUser(changed);
 	};
 
-	// Read the user again after they joined a flat: the API does not answer
-	// which one.
-	const refreshUserData = async () => {
-		try {
-			const account = await queryClient.fetchQuery({
-				...currentUserQuery(),
-				staleTime: 0,
-			});
-			updateUser({
-				username: account.username,
-				avatar: account.avatar,
-				flat_id: account.flat_share_id,
-			});
-		} catch (error) {
-			console.error("error", error);
-		}
-	};
-
 	// Method to logout the user
 	const logoutUser = () => {
 		// Revoke the refresh token on the server. The local logout does not wait
@@ -161,7 +141,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		login,
 		logoutUser,
 		updateUser,
-		refreshUserData,
 		isReady,
 	};
 
