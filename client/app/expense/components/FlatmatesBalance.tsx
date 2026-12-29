@@ -6,11 +6,12 @@ import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ExpenseType } from "@/types/ExpenseType";
 import { useAuth } from "@/utils/auth/useAuth";
-import { computeBalance } from "@/utils/balance";
+import { computeBalance, settleUp } from "@/utils/balance";
 import { formatAmount } from "@/utils/currency";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
+import { useId } from "react";
 
 type FlatmatesBalanceProps = {
 	// The expenses of one budget: the balance never counts another one.
@@ -25,6 +26,7 @@ const FlatmatesBalance: React.FC<FlatmatesBalanceProps> = ({
 }) => {
 	const t = useTranslations("budget.balance");
 	const locale = useLocale();
+	const id = useId();
 	const amount = (value: number) => formatAmount(value, currency, locale);
 	const { user } = useAuth();
 	const { data: flat, error } = useQuery({
@@ -35,6 +37,7 @@ const FlatmatesBalance: React.FC<FlatmatesBalanceProps> = ({
 		expenses.length > 0 && flat ? flat.users : [],
 		expenses,
 	);
+	const transfers = settleUp(rows);
 
 	return (
 		<Card>
@@ -68,6 +71,28 @@ const FlatmatesBalance: React.FC<FlatmatesBalanceProps> = ({
 						</tr>
 					</tfoot>
 				</table>
+				{rows.length > 1 && (
+					<section aria-labelledby={`${id}-settle`} className="mt-3">
+						<h2 id={`${id}-settle`} className="font-semibold">
+							{t("settleTitle")}
+						</h2>
+						{transfers.length === 0 ? (
+							<p className="text-sm">{t("settled")}</p>
+						) : (
+							<ul className="text-sm">
+								{transfers.map((transfer) => (
+									<li key={`${transfer.from}-${transfer.to}`}>
+										{t("transfer", {
+											from: transfer.from,
+											to: transfer.to,
+											amount: amount(transfer.amount),
+										})}
+									</li>
+								))}
+							</ul>
+						)}
+					</section>
+				)}
 			</CardContent>
 		</Card>
 	);

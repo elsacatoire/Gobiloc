@@ -1,4 +1,4 @@
-import { computeBalance } from "@/utils/balance";
+import { computeBalance, settleUp } from "@/utils/balance";
 import { anExpense } from "./fixtures/budget";
 import { aFlatmate } from "./fixtures/flat";
 
@@ -53,5 +53,62 @@ describe("computeBalance", () => {
 
 	it("handles an empty flat", () => {
 		expect(computeBalance([], [])).toEqual({ rows: [], total: 0, average: 0 });
+	});
+});
+
+describe("settleUp", () => {
+	const settle = (...amounts: [number, string][]) =>
+		settleUp(
+			computeBalance(
+				[alice, bob, carol],
+				amounts.map(([user, amount]) => paid(user, amount)),
+			).rows,
+		);
+
+	it("makes those who paid less pay the one who paid more", () => {
+		expect(settle([1, "90.00"])).toEqual([
+			{ from: "Bob", to: "Alice", amount: 30 },
+			{ from: "Carol", to: "Alice", amount: 30 },
+		]);
+	});
+
+	it("shares what one person owes between those who are owed", () => {
+		expect(settle([1, "50.00"], [2, "40.00"])).toEqual([
+			{ from: "Carol", to: "Alice", amount: 20 },
+			{ from: "Carol", to: "Bob", amount: 10 },
+		]);
+	});
+
+	it("asks the amount the page shows as the balance, on a half cent", () => {
+		const { rows } = computeBalance([alice, bob], [paid(1, "0.05")]);
+
+		expect(rows[1].balance).toBe(-0.025);
+		expect(settleUp(rows)).toEqual([
+			{ from: "Bob", to: "Alice", amount: 0.03 },
+		]);
+	});
+
+	it("asks nothing when everyone paid the same", () => {
+		expect(settle([1, "10.00"], [2, "10.00"], [3, "10.00"])).toEqual([]);
+	});
+
+	it("brings every balance to zero, give or take a cent", () => {
+		const rows = computeBalance(
+			[alice, bob, carol],
+			[paid(1, "100.00"), paid(2, "33.33"), paid(3, "0.01")],
+		).rows;
+		const left = new Map(rows.map((row) => [row.username, row.balance]));
+		for (const { from, to, amount } of settleUp(rows)) {
+			left.set(from, (left.get(from) ?? 0) + amount);
+			left.set(to, (left.get(to) ?? 0) - amount);
+		}
+
+		for (const balance of left.values()) {
+			expect(Math.abs(balance)).toBeLessThan(0.02);
+		}
+	});
+
+	it("handles an empty flat", () => {
+		expect(settleUp([])).toEqual([]);
 	});
 });

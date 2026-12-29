@@ -3,7 +3,8 @@
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ExpenseType } from "@/types/ExpenseType";
 import { formatAmount } from "@/utils/currency";
-import { useLocale, useTranslations } from "next-intl";
+import { totalByMonth } from "@/utils/months";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type React from "react";
 
 type ExpenseSummaryProps = {
@@ -18,6 +19,7 @@ const ExpenseSummary: React.FC<ExpenseSummaryProps> = ({
 }) => {
 	const t = useTranslations("budget.summary");
 	const locale = useLocale();
+	const format = useFormatter();
 	if (expenses.length === 0) {
 		return;
 	}
@@ -29,13 +31,31 @@ const ExpenseSummary: React.FC<ExpenseSummaryProps> = ({
 
 	return (
 		<Card>
-			<CardContent className="flex p-3 justify-end ">
-				<h1 className="font-bold">
+			<CardContent className="flex flex-col gap-2 p-3">
+				<h1 className="text-right font-bold">
 					{t.rich("total", {
 						total: formatAmount(total, currency, locale),
 						amount: (chunks) => <span className="text-teal-700">{chunks}</span>,
 					})}
 				</h1>
+				<details className="text-sm">
+					<summary className="cursor-pointer font-semibold">
+						{t("byMonth")}
+					</summary>
+					<ul className="mt-1">
+						{totalByMonth(expenses).map(({ month, total }) => (
+							<li key={month.getTime()}>
+								{t("month", {
+									month: format.dateTime(month, {
+										month: "long",
+										year: "numeric",
+									}),
+									total: formatAmount(total, currency, locale),
+								})}
+							</li>
+						))}
+					</ul>
+				</details>
 			</CardContent>
 		</Card>
 	);
