@@ -5,8 +5,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import User
-from api.models.user_model import ALLERGEN_CHOICES
+from api.models import Allergen, User
 from api.tests.helpers import field_codes, make_flat, make_user
 
 PASSWORD = "a-Long-enough-passphrase-42"
@@ -116,9 +115,9 @@ class OwnProfileTest(APITestCase):
         self.assertEqual(self.user.allergens, [])
 
     def test_the_list_of_allergens_is_the_one_of_the_regulation(self):
-        self.assertEqual(len(ALLERGEN_CHOICES), 14)
+        self.assertEqual(len(Allergen), 14)
         self.client.force_authenticate(user=self.user)
-        every = [code for code, _ in ALLERGEN_CHOICES]
+        every = Allergen.values
 
         response = self.client.patch(
             self.detail_url, {"allergens": every}, format="json"

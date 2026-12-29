@@ -83,7 +83,7 @@ erDiagram
         bigint flat_share_id FK
         bigint category_id FK "nullable"
         string name
-        datetime updateDate
+        datetime updated_at
     }
     Task {
         bigint id PK
@@ -178,8 +178,6 @@ Facts worth knowing:
   is in. Any member of the flat can change or delete a link; the author (`added_by`) is kept
   for information, and emptied when the account is deleted
   ([design/flat-documents.md](design/flat-documents.md)).
-- **Field names are not uniform**: `Todo.updateDate` is in camel case, `Task.update_date` in
-  snake case. The API exposes them as they are.
 
 All models are registered in the Django admin site (`server/api/admin.py`).
 

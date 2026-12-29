@@ -79,8 +79,8 @@ beforeEach(() => {
 	]);
 	reads.checklists.mockResolvedValue([
 		aChecklist({ id: 1, name: "Courses" }),
-		aChecklist({ id: 2, name: "Ménage", updateDate: "2026-12-26T10:00:00Z" }),
-		aChecklist({ id: 3, name: "Vieille", updateDate: "2026-01-01T10:00:00Z" }),
+		aChecklist({ id: 2, name: "Ménage", updated_at: "2026-12-26T10:00:00Z" }),
+		aChecklist({ id: 3, name: "Vieille", updated_at: "2026-01-01T10:00:00Z" }),
 	]);
 	reads.flat.mockResolvedValue(aFlat({ users: [aFlatmate({ id: 7 })] }));
 	reads.account.mockResolvedValue(aUser());

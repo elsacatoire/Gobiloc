@@ -1,49 +1,28 @@
-import secrets
-
-from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.mixins import CreateModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.viewsets import GenericViewSet
+from rest_framework.viewsets import GenericViewSet, ViewSet
 
 from api.errors import ErrorCode
-from api.models.invitation_model import Invitation
+from api.models import Invitation
 from api.permissions import IsFlatMember
 from api.serializers.invitation_serializer import InvitationSerializer
 from api.throttles import AcceptInviteIPThrottle, AcceptInviteUserThrottle
 
 
-class CreateInvitationViewSet(GenericViewSet, CreateModelMixin):
+class CreateInvitationViewSet(CreateModelMixin, GenericViewSet):
     serializer_class = InvitationSerializer
     permission_classes = [IsAuthenticated, IsFlatMember]
 
-    def create(self, request, *args, **kwargs):
+    def perform_create(self, serializer):
         Invitation.delete_expired()
-
         # IsFlatMember has checked that the flat of the URL is the user's flat.
-        invitation = Invitation(
-            invited_by=request.user, flat_share=request.user.flat_share
-        )
-
-        while True:
-            code_candidate = self.generate_code()
-            if not Invitation.objects.filter(code=code_candidate).exists():
-                invitation.code = code_candidate
-                break
-        invitation.save()
-
-        return Response(
-            InvitationSerializer(invitation).data, status=status.HTTP_201_CREATED
-        )
-
-    @staticmethod
-    def generate_code() -> str:
-        """20 URL-safe characters from the system's secure random source."""
-        return secrets.token_urlsafe(15)
+        user = self.request.user
+        serializer.save(invited_by=user, flat_share=user.flat_share)
 
 
-class AcceptInvitationViewSet(GenericViewSet, CreateModelMixin):
+class AcceptInvitationViewSet(ViewSet):
     throttle_classes = [AcceptInviteIPThrottle, AcceptInviteUserThrottle]
 
     def create(self, request, *args, **kwargs):
@@ -53,15 +32,15 @@ class AcceptInvitationViewSet(GenericViewSet, CreateModelMixin):
                 "User is already in a flat.", code=ErrorCode.ALREADY_IN_FLAT
             )
 
-        invitation_code = request.data.get("invitation_code")
-
         try:
-            invitation = Invitation.objects.get(code=invitation_code)
-        except Invitation.DoesNotExist as e:
+            invitation = Invitation.objects.get(
+                code=request.data.get("invitation_code")
+            )
+        except Invitation.DoesNotExist as error:
             raise ValidationError(
                 {"invitation_code": "Invalid invitation code."},
                 code=ErrorCode.INVITATION_INVALID,
-            ) from e
+            ) from error
 
         if invitation.is_expired:
             invitation.delete()
@@ -71,6 +50,5 @@ class AcceptInvitationViewSet(GenericViewSet, CreateModelMixin):
             )
 
         user.flat_share = invitation.flat_share
-        user.save()
-
-        return Response({"message": "Invitation accepted"}, status=status.HTTP_200_OK)
+        user.save(update_fields=["flat_share"])
+        return Response({"message": "Invitation accepted"})

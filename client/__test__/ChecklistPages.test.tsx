@@ -54,13 +54,13 @@ const task = (id: number, content: string, done = false) => ({
 const shopping = aChecklist({
 	id: 1,
 	name: "Courses",
-	updateDate: "2026-12-24T10:00:00Z",
+	updated_at: "2026-12-24T10:00:00Z",
 	tasks: [task(11, "Pain"), task(12, "Lait", true), task(13, "Riz", true)],
 });
 const chores = aChecklist({
 	id: 2,
 	name: "Ménage",
-	updateDate: "2026-12-26T10:00:00Z",
+	updated_at: "2026-12-26T10:00:00Z",
 });
 
 let confirm: jest.SpyInstance;

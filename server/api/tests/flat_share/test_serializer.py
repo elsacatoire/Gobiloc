@@ -2,7 +2,7 @@
 
 from django.test import TestCase
 
-from api.models.flat_share_model import FlatShare
+from api.models import FlatShare
 from api.serializers.flat_share_serializer import FlatSerializer
 
 
@@ -39,7 +39,6 @@ class TestFlatShareSerializer(TestCase):
         self.assertEqual(validated_data["name"], data["name"])
         self.assertEqual(validated_data["description"], data["description"])
 
-    # Checks that the serializer raises validation errors for excessively long names and descriptions.
     def test_field_length_validation(self):
         serializer = FlatSerializer(data=self.invalid_data)
         self.assertFalse(serializer.is_valid())

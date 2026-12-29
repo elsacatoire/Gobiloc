@@ -4,5 +4,5 @@ import type { ChecklistType } from "@/types/ChecklistType";
 export const latestFirst = (checklists: ChecklistType[]): ChecklistType[] =>
 	[...checklists].sort(
 		(a, b) =>
-			new Date(b.updateDate).getTime() - new Date(a.updateDate).getTime(),
+			new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
 	);

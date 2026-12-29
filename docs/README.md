@@ -23,6 +23,7 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [audit/2026-12-clean-code.md](audit/2026-12-clean-code.md) | Read the clean-code and architecture audit of `main` at `ee5ff15`: duplicated logic, naming, stale docs, the AI setup, and twelve proposed issues |
 | [audit/2026-12-api-calls.md](audit/2026-12-api-calls.md) | Read which calls the client makes to the API, how a visit went from 22 to 10, and which routes would save more |
 | [audit/2026-12-react-rendering.md](audit/2026-12-react-rendering.md) | Read what React rendered for nothing, and why the React Compiler does the memoization |
+| [audit/2026-12-server-code.md](audit/2026-12-server-code.md) | Read how the server compares with the usual practices of Django and DRF, what was fixed, and what is left to decide |
 
 The first audit and its plan describe `main` at commit `0b7b61a`; the styling audit and the
 clean-code audit describe `ee5ff15`. The other pages describe the current code.

@@ -24,7 +24,7 @@ const ChecklistCard: React.FC<ChecklistCardProps> = ({ list, onDelete }) => {
 				<Link href={`/list/${list.id}`}>
 					<div className="w-60">
 						<p className="font-light text-xs">
-							{formatDate(list.updateDate, locale)}
+							{formatDate(list.updated_at, locale)}
 						</p>
 						<p className="font-semibold">{list.name}</p>
 						<p>{t(`categories.${getCategoryName(list.category)}`)}</p>

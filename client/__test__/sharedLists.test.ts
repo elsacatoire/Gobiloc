@@ -5,51 +5,39 @@ import { allergens, diets, userStatuses } from "@/types/UserType";
 import { AVATARS, DEFAULT_AVATAR } from "@/utils/avatar";
 
 // The lists the client and the API both keep by hand. The one list is the
-// `<NAME>_CHOICES` of server/api/models/user_model.py: the API refuses any
+// class of choices of server/api/models/user_model.py: the API refuses any
 // other value, and a value missing here could not be chosen.
 const file = path.join(__dirname, "../../server/api/models/user_model.py");
 const model = readFileSync(file, "utf8");
 
-// The values of a list of choices, in its order: the first item of each
-// `(value, label)` pair. A value written as a constant (`STATUS_AWAY`) is
-// read from its own line (`STATUS_AWAY = "away"`).
+// The values of a class of choices, in its order: `VEGAN = "vegan", "Vegan"`.
 const apiChoices = (name: string): string[] => {
-	const list = new RegExp(`^${name} = \\[([^\\]]*)\\]`, "m").exec(model);
-	if (!list) {
+	const choices = new RegExp(
+		`^class ${name}\\(models\\.TextChoices\\):\\n((?:    .*\\n|\\n(?!\\n))*)`,
+		"m",
+	).exec(model);
+	if (!choices) {
 		throw new Error(`${name} is not in user_model.py`);
 	}
-	return [...list[1].matchAll(/\(\s*(?:"([^"]+)"|([A-Z_]+))\s*,/g)].map(
-		([, text, constant]) => {
-			if (text !== undefined) {
-				return text;
-			}
-			const value = new RegExp(`^${constant} = "([^"]+)"`, "m").exec(model);
-			if (!value) {
-				throw new Error(`${constant} is not in user_model.py`);
-			}
-			return value[1];
-		},
+	return [...choices[1].matchAll(/^ {4}[A-Z_0-9]+ = "([^"]+)",/gm)].map(
+		([, value]) => value,
 	);
 };
 
 describe("the lists shared with the API", () => {
 	it.each([
-		["avatars", "AVATAR_CHOICES", Object.keys(AVATARS)],
-		["diets", "DIET_CHOICES", [...diets]],
-		["allergens", "ALLERGEN_CHOICES", [...allergens]],
-		["statuses", "STATUS_CHOICES", [...userStatuses]],
-		["languages", "LANGUAGE_CHOICES", [...locales]],
-		["writing styles", "WRITING_STYLE_CHOICES", [...writingStyles]],
+		["avatars", "Avatar", Object.keys(AVATARS)],
+		["diets", "Diet", [...diets]],
+		["allergens", "Allergen", [...allergens]],
+		["statuses", "UserStatus", [...userStatuses]],
+		["languages", "Language", [...locales]],
+		["writing styles", "WritingStyle", [...writingStyles]],
 	])("%s are the ones of the API", (_name, choices, clientValues) => {
 		expect(apiChoices(choices)).toEqual(clientValues);
 	});
 
-	it("reads a value written as a constant", () => {
-		expect(apiChoices("STATUS_CHOICES")).toEqual(["do_not_disturb", "away"]);
-	});
-
 	// The API gives the first avatar of its list to a new account.
 	it("have the same default avatar", () => {
-		expect(apiChoices("AVATAR_CHOICES")[0]).toBe(DEFAULT_AVATAR);
+		expect(apiChoices("Avatar")[0]).toBe(DEFAULT_AVATAR);
 	});
 });

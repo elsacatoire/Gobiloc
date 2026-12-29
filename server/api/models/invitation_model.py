@@ -1,3 +1,4 @@
+import secrets
 from datetime import timedelta
 
 from django.db import models
@@ -6,9 +7,14 @@ from django.utils import timezone
 from api.models.user_model import User
 
 
+def generate_code():
+    """20 URL-safe characters, impossible to guess."""
+    return secrets.token_urlsafe(15)
+
+
 class Invitation(models.Model):
-    # A code can be used by any number of people for 7 days after its creation;
-    # then it is refused and deleted.
+    """A code that lets any number of people join a flat, until it expires."""
+
     LIFETIME = timedelta(days=7)
 
     invited_by = models.ForeignKey(
@@ -17,11 +23,11 @@ class Invitation(models.Model):
     flat_share = models.ForeignKey(
         "FlatShare", on_delete=models.CASCADE, related_name="invitations"
     )
-    code = models.CharField(max_length=20, unique=True)
+    code = models.CharField(max_length=20, unique=True, default=generate_code)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.code}"
+        return self.code
 
     @property
     def expires_at(self):

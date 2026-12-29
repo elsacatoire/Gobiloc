@@ -1,7 +1,7 @@
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
 
-from api.models.todo_model import Todo
+from api.models import Todo
 from api.permissions import IsFlatMember
 from api.serializers.todo_serializer import TodoSerializer
 

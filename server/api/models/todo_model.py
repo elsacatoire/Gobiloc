@@ -13,5 +13,8 @@ class Todo(Model):
 
     flat_share = ForeignKey("FlatShare", related_name="todos", on_delete=CASCADE)
     name = CharField(max_length=50)
-    updateDate = DateTimeField(auto_now=True)
+    updated_at = DateTimeField(auto_now=True)
     category = ForeignKey("Category", on_delete=SET_NULL, null=True)
+
+    def __str__(self):
+        return self.name

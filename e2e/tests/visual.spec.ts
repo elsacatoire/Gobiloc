@@ -17,7 +17,7 @@ const viewports = {
 // and the dates that come from the day the seed runs.
 const NOW = "2026-12-15T12:00:00+01:00";
 const pinnedDates: Record<string, string> = {
-	updateDate: "2026-12-10T10:00:00Z",
+	updated_at: "2026-12-10T10:00:00Z",
 	away_until: "2026-12-22",
 	date_joined: "2026-12-01T10:00:00Z",
 };
