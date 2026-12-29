@@ -1,5 +1,6 @@
 "use client";
 
+import TextLink from "@/app/components/common/TextLink";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { DocumentType } from "@/types/DocumentType";
@@ -46,11 +47,11 @@ const DocumentList: React.FC<DocumentListProps> = ({
 										<div className="min-w-0 flex-1">
 											{/* A link the page cannot vouch for is shown as text. */}
 											{host ? (
-												<a
+												<TextLink
 													href={document.url}
 													target="_blank"
 													rel="noopener noreferrer"
-													className="inline-flex items-center gap-1 font-semibold text-teal-800 underline underline-offset-2 break-all"
+													className="inline-flex items-center gap-1 break-all font-semibold"
 												>
 													{document.title}
 													<ExternalLink
@@ -58,7 +59,7 @@ const DocumentList: React.FC<DocumentListProps> = ({
 														className="h-4 w-4 shrink-0"
 													/>
 													<span className="sr-only">{t("list.newTab")}</span>
-												</a>
+												</TextLink>
 											) : (
 												<p className="font-semibold break-all">
 													{document.title}

@@ -5,7 +5,7 @@ import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import type { ChecklistType } from "@/types/ChecklistType";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import type React from "react";
 
 type NewsProps = {
@@ -19,7 +19,6 @@ const FlatNewsCard: React.FC<NewsProps> = ({
 	isLoading,
 	error,
 }) => {
-	const router = useRouter();
 	const t = useTranslations("home.news");
 
 	return (
@@ -30,12 +29,10 @@ const FlatNewsCard: React.FC<NewsProps> = ({
 				<ul className="flex flex-col gap-3 md:gap-8 align-middle md:flex-row">
 					{checklists.map((checklist) => (
 						<li key={checklist.id} className="w-full">
-							<Button
-								className="w-full"
-								variant={"secondary"}
-								onClick={() => router.push(`/list/${checklist.id}`)}
-							>
-								{t("list", { name: checklist.name })}
+							<Button asChild className="w-full" variant="secondary">
+								<Link href={`/list/${checklist.id}`}>
+									{t("list", { name: checklist.name })}
+								</Link>
 							</Button>
 						</li>
 					))}
