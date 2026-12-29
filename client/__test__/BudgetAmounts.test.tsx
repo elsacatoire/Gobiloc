@@ -24,24 +24,40 @@ const cells = (row: HTMLElement) =>
 
 describe("ExpenseSummary", () => {
 	it("writes the total the French way", () => {
-		const { container } = renderWithIntl(
-			<ExpenseSummary expenses={expenses} currency="EUR" />,
-		);
+		renderWithIntl(<ExpenseSummary expenses={expenses} currency="EUR" />);
 
-		expect(plainSpaces(container.textContent ?? "")).toBe(
+		expect(plainSpaces(screen.getByRole("heading").textContent ?? "")).toBe(
 			"Total des dépenses : 1 234,50 €",
 		);
 	});
 
 	it("writes the total the English way, in the currency of the budget", () => {
-		const { container } = renderWithIntl(
-			<ExpenseSummary expenses={expenses} currency="USD" />,
-			{ locale: "en" },
-		);
+		renderWithIntl(<ExpenseSummary expenses={expenses} currency="USD" />, {
+			locale: "en",
+		});
 
-		expect(plainSpaces(container.textContent ?? "")).toBe(
+		expect(plainSpaces(screen.getByRole("heading").textContent ?? "")).toBe(
 			"Total expenses: US$1,234.50",
 		);
+	});
+
+	it("gives the total of each month, the latest first", () => {
+		renderWithIntl(
+			<ExpenseSummary
+				expenses={[
+					anExpense({ id: 1, amount: "10.10", date: "2026-11-15T12:00:00Z" }),
+					anExpense({ id: 2, amount: "20.20", date: "2026-12-02T12:00:00Z" }),
+					anExpense({ id: 3, amount: "0.10", date: "2026-11-20T12:00:00Z" }),
+				]}
+				currency="EUR"
+			/>,
+		);
+
+		expect(
+			screen
+				.getAllByRole("listitem", { hidden: true })
+				.map((item) => plainSpaces(item.textContent ?? "")),
+		).toEqual(["décembre 2026 : 20,20 €", "novembre 2026 : 10,20 €"]);
 	});
 });
 
@@ -91,6 +107,31 @@ describe("FlatmatesBalance", () => {
 			"£617.25",
 		]);
 		expect(cells(bob as HTMLElement)).toEqual(["Bob", "£0.00", "-£617.25"]);
+	});
+
+	it("says who owes how much to whom", async () => {
+		renderWithIntl(<FlatmatesBalance expenses={expenses} currency="EUR" />);
+
+		const list = await screen.findByRole("region", {
+			name: "Pour équilibrer les comptes",
+		});
+		expect(
+			plainSpaces(within(list).getByRole("listitem").textContent ?? ""),
+		).toBe("Bob doit 617,25 € à Alice");
+	});
+
+	it("says so when nobody owes anything", async () => {
+		renderWithIntl(
+			<FlatmatesBalance
+				expenses={[
+					anExpense({ id: 1, amount: "20.00", user: 1 }),
+					anExpense({ id: 2, amount: "20.00", user: 2 }),
+				]}
+				currency="EUR"
+			/>,
+		);
+
+		expect(await screen.findByText("Personne ne doit rien.")).toBeVisible();
 	});
 
 	it("shows the error when the balances cannot be loaded", async () => {

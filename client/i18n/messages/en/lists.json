@@ -12,6 +12,9 @@
 		"deleteConfirm": "Delete this list and all its tasks?"
 	},
 	"card": {
+		"noTask": "No tasks",
+		"allDone": "All tasks are done",
+		"tasksLeft": "{count, plural, one {# task left} other {# tasks left}}",
 		"deleteLabel": "Delete the list {name}"
 	},
 	"createDialog": {
