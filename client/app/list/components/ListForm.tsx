@@ -35,6 +35,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
 	const [category, setCategory] = useState<number | null>(null);
 	const [name, setName] = useState("");
 	const [error, setError] = useState<ErrorKey | null>(null);
+	const [isSaving, setSaving] = useState(false);
 
 	const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) =>
 		setName(e.target.value);
@@ -43,11 +44,15 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
 
 	const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
+		if (isSaving) return;
 		setError(null);
+		setSaving(true);
+		// Once created, the form stays blocked: the page of the checklist opens.
 		try {
 			onSuccess(await createChecklist({ name, category }));
 		} catch (error) {
 			setError(handleError(error));
+			setSaving(false);
 		}
 	};
 
@@ -97,7 +102,9 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
 				<ErrorMessage error={error} />
 			</div>
 			<div className="flex justify-end">
-				<Button type="submit">{t("form.submit")}</Button>
+				<Button type="submit" disabled={isSaving}>
+					{t("form.submit")}
+				</Button>
 			</div>
 		</form>
 	);

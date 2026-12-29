@@ -33,9 +33,11 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 	const { user } = useAuth();
 
 	const [error, setError] = useState<ErrorKey | null>(null);
+	const [isSaving, setSaving] = useState(false);
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
+		if (isSaving) return;
 		setError(null);
 
 		const value = Number.parseFloat(amount);
@@ -50,13 +52,16 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 			date: new Date(date).toISOString(),
 			user: user.user_id,
 		};
+		setSaving(true);
 		try {
 			onExpenseAdded(await createExpense(newExpense, budgetId));
 		} catch (error) {
 			// The fields are kept, so the user can try again.
 			setError(handleError(error));
+			setSaving(false);
 			return;
 		}
+		setSaving(false);
 		setTitle("");
 		setAmount("");
 		setDate("");
@@ -103,6 +108,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 							aria-label={t("submit")}
 							type="submit"
 							size="icon"
+							disabled={isSaving}
 						>
 							<Plus className="h-4 w-4" />
 						</Button>

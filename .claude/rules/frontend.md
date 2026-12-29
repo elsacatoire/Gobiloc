@@ -52,6 +52,8 @@
   `app/components/common/`, are the only places that show an error key, and
   the only ones that decide how it looks.
 
+- A form is sent once at a time: its submit function returns when a call is already running, and its
+  button is `disabled` until the answer. A test presses the button twice.
 - A short text changed where it is shown (the name of a list, a task) uses `InlineEdit`
   (`app/components/common/`): it holds what is typed, saves on Enter, and shows
   the error next to the field.

@@ -691,7 +691,8 @@ Request:
 |---|---|---|
 | `invitation_code` | string | Yes |
 
-Response, 200: `{"message": "Invitation accepted"}`.
+Response, 200: the flat fields, as `GET /flat/{id}/` gives them, with the new member among the
+`users`.
 
 As for flat creation, tokens issued before keep their old `flat_id` claim.
 

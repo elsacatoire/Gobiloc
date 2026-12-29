@@ -56,7 +56,6 @@ beforeEach(() => {
 				login,
 				logoutUser: jest.fn(),
 				updateUser: jest.fn(),
-				refreshUserData: jest.fn(),
 				isReady: true,
 			}}
 		>

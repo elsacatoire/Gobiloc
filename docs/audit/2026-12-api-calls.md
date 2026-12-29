@@ -87,8 +87,9 @@ Two calls were made once per item; each has now one route, all or nothing
 | "Delete all" on a checklist of 20 tasks | 20 calls; if one failed, the others were gone | 1, `task/delete-many/` |
 | A new flat with 3 people to invite | 3 calls | 1, `create-invite/many/` |
 
-Left out: after joining a flat, the account is read to know which flat it is; `accept-invite/`
-could answer the flat.
+Joining a flat was followed by two reads, the account (to know which flat it is) and the flat.
+`accept-invite/` now answers the flat, and both are gone
+([#269](https://github.com/elsacatoire/Gobiloc/issues/269)).
 
 The client no longer calls the two `users_with_expenses/` routes. They are kept: they are part of
 the API and hold the rule of the balance on the server.

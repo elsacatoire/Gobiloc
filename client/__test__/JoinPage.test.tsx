@@ -1,3 +1,5 @@
+import { flatshareQuery } from "@/api/queries";
+import { createQueryClient } from "@/api/queryClient";
 import { acceptFlatInvite } from "@/api/services/flatInviteService";
 import JoinFlatCard from "@/app/components/flat/JoinFlatCard";
 import JoinPage from "@/app/join/page";
@@ -19,14 +21,14 @@ jest.mock("@/api/services/flatInviteService", () => ({
 
 const useAuthMock = useAuth as jest.Mock;
 const CODE = "kJ3v9QxT_b7LmZp2Ra-W";
-const refreshUserData = jest.fn();
+const updateUser = jest.fn();
 
 const session = (user: { flat_id: number | null } | null) =>
 	useAuthMock.mockReturnValue({
 		isReady: true,
 		isAuthenticated: user !== null,
 		user,
-		refreshUserData,
+		updateUser,
 	});
 
 beforeEach(() => {
@@ -109,11 +111,14 @@ describe("JoinPage", () => {
 
 describe("JoinFlatCard with the code of a link", () => {
 	it("says the code is filled in, joins on request and forgets the code", async () => {
+		const flat = { id: 12, name: "Les Lilas", description: null, users: [] };
+		const queryClient = createQueryClient();
 		session({ flat_id: null });
 		savePendingInvite(CODE);
-		(acceptFlatInvite as jest.Mock).mockResolvedValue("Invitation accepted");
+		(acceptFlatInvite as jest.Mock).mockResolvedValue(flat);
 		renderWithIntl(
 			<JoinFlatCard inviteCode={CODE} setInviteCode={jest.fn()} fromLink />,
+			{ queryClient },
 		);
 
 		expect(
@@ -126,7 +131,11 @@ describe("JoinFlatCard with the code of a link", () => {
 			screen.getByRole("button", { name: "Rejoindre la colocation" }),
 		);
 
-		await waitFor(() => expect(refreshUserData).toHaveBeenCalledTimes(1));
+		await waitFor(() =>
+			expect(updateUser).toHaveBeenCalledWith({ flat_id: 12 }),
+		);
+		// The home page has the flat already.
+		expect(queryClient.getQueryData(flatshareQuery(12).queryKey)).toEqual(flat);
 		expect(acceptFlatInvite).toHaveBeenCalledWith({ invitation_code: CODE });
 		expect(readPendingInvite()).toBeNull();
 	});

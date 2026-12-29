@@ -10,6 +10,7 @@ from rest_framework.viewsets import GenericViewSet, ViewSet
 from api.errors import ErrorCode
 from api.models import Invitation
 from api.permissions import IsFlatMember
+from api.serializers.flat_share_serializer import FlatSerializer
 from api.serializers.invitation_serializer import (
     InvitationCountSerializer,
     InvitationSerializer,
@@ -75,4 +76,4 @@ class AcceptInvitationViewSet(ViewSet):
 
         user.flat_share = invitation.flat_share
         user.save(update_fields=["flat_share"])
-        return Response({"message": "Invitation accepted"})
+        return Response(FlatSerializer(invitation.flat_share).data)
