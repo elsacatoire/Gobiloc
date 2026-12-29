@@ -5,8 +5,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import FlatShare
-from api.models.budget_model import DEFAULT_BUDGET_NAME
+from api.models import DEFAULT_BUDGET_NAME, FlatShare
 from api.tests.helpers import make_budget, make_flat, make_user
 
 

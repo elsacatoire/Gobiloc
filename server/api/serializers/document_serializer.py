@@ -1,11 +1,10 @@
-# api/serializers/document_serializer.py
-
 from urllib.parse import urlsplit
 
 from rest_framework import serializers
 
 from api.errors import ErrorCode
-from api.models.document_model import URL_MAX_LENGTH, Document
+from api.models import Document
+from api.models.document_model import URL_MAX_LENGTH
 
 
 def validate_document_url(value):

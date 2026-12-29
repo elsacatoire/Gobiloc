@@ -142,5 +142,12 @@
 		"viewProfile": "View profile",
 		"back": "Back to the home page",
 		"notFound": "This profile isn’t in your flat share."
+	},
+	"install": {
+		"title": "Install Gobiloc",
+		"intro": "Add Gobiloc to your apps: an icon, and a window without the browser’s bars.",
+		"iphone": "<device>iPhone and iPad</device>: in Safari, tap Share (in the “…” menu on recent iPhones), then “Add to Home Screen”. If you don’t see it, tap “View More” first.",
+		"android": "<device>Android</device>: in the menu of Chrome, tap “Add to Home screen”.",
+		"computer": "<device>Computer</device>: in Chrome or Edge, click the install icon at the end of the address bar. In Safari, open the File menu, then “Add to Dock”."
 	}
 }

@@ -1,4 +1,4 @@
-"""Every error of the API has one shape, `{code, detail, errors[]}`, and a known code."""
+"""Every error has one shape, `{code, detail, errors[]}`, and a known code."""
 
 import json
 import re

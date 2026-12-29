@@ -1,7 +1,7 @@
 from django.db import transaction
 from rest_framework import status
 from rest_framework.decorators import action
-from rest_framework.exceptions import NotAuthenticated, ValidationError
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
@@ -16,20 +16,12 @@ class UserViewSet(ModelViewSet):
     serializer_class = UserSerializer
 
     def get_queryset(self):
-        user = self.request.user
-        if user.is_authenticated:
-            return User.objects.filter(id=user.id)
-        else:
-            raise NotAuthenticated()
+        # A user reads and changes their own account only.
+        return User.objects.filter(pk=self.request.user.pk)
 
     def get_permissions(self):
-        """
-        Custom permissions for different actions.
-        """
         if self.action == "create":
-            # Allow anyone to register (no authentication required)
             return [AllowAny()]
-        # For all other actions, apply default permissions (IsAuthenticated)
         return super().get_permissions()
 
     def get_throttles(self):
@@ -37,28 +29,23 @@ class UserViewSet(ModelViewSet):
             return [RegisterIPThrottle()]
         return super().get_throttles()
 
-    def create(self, request, **kwargs):
-        """
-        Register a user into the app
-        """
-        serializer = UserSerializer(data=request.data)
-
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
         try:
             serializer.is_valid(raise_exception=True)
-            serializer.save()
-            return Response({"user": serializer.data}, status=status.HTTP_201_CREATED)
-
-        except ValidationError as e:
+        except ValidationError as error:
             # A username or an email that is already taken is a conflict (409).
-            codes = e.get_codes()
+            codes = error.get_codes()
             if ["unique"] in (codes.get("username"), codes.get("email")):
-                raise Conflict(e.detail) from e
+                raise Conflict(error.detail) from error
             raise
+        serializer.save()
+        return Response({"user": serializer.data}, status=status.HTTP_201_CREATED)
 
     def perform_destroy(self, instance):
-        """
-        Delete the account. The expenses it paid stay in the budget of the flat,
-        without a payer; a flat left with no member is deleted.
+        """Delete the account, and its flat when nobody is left in it.
+
+        The expenses it paid stay in the budget, without a payer.
         """
         flat_share = instance.flat_share
         with transaction.atomic():
@@ -68,13 +55,9 @@ class UserViewSet(ModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="change-password")
     def change_password(self, request, pk=None):
-        """
-        Change the password of the logged-in user: the current password is
-        required, the new one is validated and hashed.
-        """
         self.get_object()  # 404 for any id but the user's own
         serializer = ChangePasswordSerializer(
-            data=request.data, context={"request": request}
+            data=request.data, context=self.get_serializer_context()
         )
         serializer.is_valid(raise_exception=True)
         serializer.save()

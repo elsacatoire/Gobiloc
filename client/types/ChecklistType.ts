@@ -7,7 +7,7 @@ export type ChecklistType = {
 	category: number | null;
 	id: number;
 	name: string;
-	updateDate: string;
+	updated_at: string;
 	tasks: TaskType[];
 };
 
