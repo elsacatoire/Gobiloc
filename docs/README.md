@@ -16,6 +16,7 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [design/flat-setup.md](design/flat-setup.md) | Read the design of the form that creates a flat and invites its flatmates, and why it has no search for users |
 | [design/installable-app.md](design/installable-app.md) | Read the evaluation of Gobiloc as an app one can install (PWA): what it brings, what it takes, the alternatives |
 | [design/pagination.md](design/pagination.md) | Read whether the API should answer in pages: how each list grows, the measures, what to do first |
+| [design/form-handling.md](design/form-handling.md) | Read whether the forms of the client need a library: what is repeated today, the options tried, the recommendation |
 | [deployment.md](deployment.md) | Know the state of CI, environment variables and Docker, and what is missing before going live |
 | [roadmap.md](roadmap.md) | See what is planned and what is only a placeholder today |
 | [audit/2026-12-security-and-upgrade.md](audit/2026-12-security-and-upgrade.md) | Read the first audit, of December 2026: security, client, dependencies, tests. Closed |

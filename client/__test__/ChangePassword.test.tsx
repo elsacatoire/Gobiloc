@@ -1,6 +1,11 @@
 import { changePassword } from "@/api/services/userService";
 import ChangePassword from "@/app/profile/components/ChangePassword";
 import { AppError } from "@/i18n/errors";
+import {
+	getAuthToken,
+	getRefreshToken,
+	saveTokens,
+} from "@/utils/auth/session";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithIntl } from "./helpers/render";
 
@@ -27,7 +32,8 @@ const fill = (...values: string[]) => {
 
 beforeEach(() => {
 	change.mockReset();
-	change.mockResolvedValue(undefined);
+	change.mockResolvedValue({ access: "new-access", refresh: "new-refresh" });
+	saveTokens("old-access", "old-refresh");
 	renderWithIntl(<ChangePassword userId={4} email="jane@example.org" />);
 	open();
 });
@@ -37,10 +43,19 @@ describe("ChangePassword", () => {
 		fill("old-secret", "new-secret", "new-secret");
 
 		expect(
-			await screen.findByText("Ton mot de passe est modifié."),
+			await screen.findByText(
+				"Ton mot de passe est modifié. Tes autres appareils sont déconnectés.",
+			),
 		).toBeInTheDocument();
 		expect(change).toHaveBeenCalledWith(4, "old-secret", "new-secret");
 		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+	});
+
+	it("goes on with the tokens the API answers", async () => {
+		fill("old-secret", "new-secret", "new-secret");
+
+		await waitFor(() => expect(getAuthToken()).toBe("new-access"));
+		expect(getRefreshToken()).toBe("new-refresh");
 	});
 
 	it("refuses two different new passwords, without calling the API", () => {
@@ -67,6 +82,7 @@ describe("ChangePassword", () => {
 			"Le mot de passe actuel est incorrect.",
 		);
 		expect(screen.getByRole("dialog")).toBeVisible();
+		expect(getAuthToken()).toBe("old-access");
 	});
 
 	it("forgets what was typed when it is closed", async () => {
