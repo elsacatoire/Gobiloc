@@ -359,14 +359,4 @@ describe("the data shared with the pages", () => {
 		});
 		expect(currentUser).toHaveBeenCalledTimes(1);
 	});
-
-	it("reads the account again after joining a flat, however recent it is", async () => {
-		await logIn();
-		currentUser.mockResolvedValue(aUser({ flat_share_id: 12 }));
-
-		await act(() => auth.refreshUserData());
-
-		expect(currentUser).toHaveBeenCalledTimes(2);
-		expect(JSON.parse(localStorage.getItem("user") ?? "{}").flat_id).toBe(12);
-	});
 });

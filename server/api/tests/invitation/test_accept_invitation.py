@@ -35,7 +35,12 @@ class AcceptInvitationIntegrationTest(APITestCase):
         response = self.client.post(self.accept_invite_url, data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["message"], "Invitation accepted")
+        # The flat, with its new member: the client has nothing more to ask.
+        self.assertEqual(response.data["id"], self.flat.pk)
+        self.assertEqual(response.data["name"], "Owner Flat")
+        self.assertCountEqual(
+            [user["username"] for user in response.data["users"]], ["owner", "guest"]
+        )
         user_no_flat.refresh_from_db()
         self.assertEqual(user_no_flat.flat_share, self.flat)
 

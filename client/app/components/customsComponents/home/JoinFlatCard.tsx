@@ -1,11 +1,13 @@
 "use client";
 
 import { handleError } from "@/api/handleError";
+import { flatshareQuery } from "@/api/queries";
 import { acceptFlatInvite } from "@/api/services/flatInviteService";
 import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import type { ErrorKey } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
 import { clearPendingInvite } from "@/utils/invitation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "../../ui/button";
@@ -26,7 +28,8 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 }) => {
 	const t = useTranslations("home.joinFlat");
 	const tCommon = useTranslations("common");
-	const { refreshUserData } = useAuth();
+	const { updateUser } = useAuth();
+	const queryClient = useQueryClient();
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 
@@ -36,9 +39,11 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 			setIsLoading(true);
 			try {
 				const code = { invitation_code: inviteCode };
-				await acceptFlatInvite(code);
+				const flat = await acceptFlatInvite(code);
 				clearPendingInvite();
-				await refreshUserData();
+				// The home page shows the flat without asking for it again.
+				queryClient.setQueryData(flatshareQuery(flat.id).queryKey, flat);
+				updateUser({ flat_id: flat.id });
 				setIsLoading(false);
 			} catch (error) {
 				setError(handleError(error));
