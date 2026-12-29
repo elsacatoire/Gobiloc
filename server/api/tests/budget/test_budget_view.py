@@ -39,7 +39,7 @@ class BudgetViewSetTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_get_queryset_permission_denied(self):
-        """Test that permission denied is raised when the user does not have access to the flat."""
+        """A member of another flat is refused."""
         another_user = make_user("anotheruser", make_flat("Another FlatShare"))
 
         self.client.force_authenticate(user=another_user)  # Authenticate another user

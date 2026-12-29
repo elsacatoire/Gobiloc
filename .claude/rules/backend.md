@@ -18,6 +18,20 @@
   test runner (`gobiloc/test_runner.py`) turns them off; a test about a limit sets its own
   with `override_settings(THROTTLE_RATES=...)`.
 
+## Names and comments
+
+- Names: `created_at` and `updated_at` for the dates set by Django; the `related_name` of a
+  foreign key is the plural of the model that holds it (`user.expenses`); a closed list of values
+  is a `TextChoices` class named in the singular (`Diet`, `UserStatus`), next to its model.
+- Import a model from the package (`from api.models import Budget`). Inside `api/models/`, and
+  there only, from its file: the package would import itself.
+- Use what DRF gives before writing it: `perform_create` rather than `create`, the `create` of a
+  serializer when several objects are made, a default value on the field. Mixins come before
+  `GenericViewSet`.
+- A comment says why, in one or two lines, when a good name is not enough: a rule of the product, a
+  trap, a lock. It does not tell what the next line does. A longer reason goes in `docs/`, with its
+  path in the comment.
+
 ## A route is four things
 
 1. **A view**: a viewset that lists only the actions it supports (mixins rather than

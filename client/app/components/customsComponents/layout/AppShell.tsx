@@ -58,7 +58,9 @@ export const AppShell = ({ children }: AppShellProps) => {
 					<HeaderMobile title={title} />
 				</header>
 				<WakeUpNotice />
-				<main className="flex-grow pt-20 p-4 md:mt-10">{children}</main>
+				<main className="flex-grow p-4 pt-[calc(5rem+env(safe-area-inset-top))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] md:mt-10">
+					{children}
+				</main>
 				<footer className="md:hidden">
 					<NavigationBar />
 				</footer>

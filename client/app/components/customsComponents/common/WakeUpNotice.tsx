@@ -16,7 +16,7 @@ const WakeUpNotice = () => {
 		() => false,
 	);
 	return (
-		<output className="pointer-events-none fixed inset-x-4 top-20 z-40 flex justify-center md:top-24">
+		<output className="pointer-events-none fixed inset-x-4 top-[calc(5rem+env(safe-area-inset-top))] z-40 flex justify-center md:top-24">
 			{isWaking && (
 				<p className="max-w-md rounded-md border border-slate-300 bg-white p-4 text-center text-sm text-gray-800 shadow-md">
 					{t("wakeUp")}

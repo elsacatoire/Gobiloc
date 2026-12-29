@@ -1,35 +1,31 @@
-# api/models/profile_suggestion_model.py
-
 from django.db import models
 
-from api.models.user_model import LANGUAGE_CHOICES
-
-# What a suggestion is about: one of the lists of the profile.
-SUGGESTION_KIND_CHOICES = [
-    ("diet", "Diet"),
-    ("allergen", "Food allergen"),
-    ("gender", "Gender"),
-    ("pronouns", "Pronouns"),
-]
+from api.models.user_model import Language
 
 SUGGESTION_TEXT_MAX_LENGTH = 100
+
+
+class SuggestionKind(models.TextChoices):
+    """The list of the profile a suggestion is about."""
+
+    DIET = "diet", "Diet"
+    ALLERGEN = "allergen", "Food allergen"
+    GENDER = "gender", "Gender"
+    PRONOUNS = "pronouns", "Pronouns"
 
 
 class ProfileSuggestion(models.Model):
     """A value a user would like to find in a list of the profile.
 
-    It is a note for the maintainers, read in the Django admin: it changes no
-    list, and no route gives it back. It has no author on purpose: a suggestion
-    often says something about the person who sends it (a gender, an allergy),
-    so it is kept without any link to an account (docs/design/profile-suggestions.md).
+    Read in the Django admin only. It has no author on purpose: it often says
+    something about the person who sends it (docs/design/profile-suggestions.md).
     """
 
-    kind = models.CharField(max_length=16, choices=SUGGESTION_KIND_CHOICES)
+    kind = models.CharField(max_length=16, choices=SuggestionKind.choices)
     text = models.CharField(max_length=SUGGESTION_TEXT_MAX_LENGTH)
-    # The language of the interface when the suggestion was sent: the
-    # suggestions of gender and pronouns differ by language.
+    # The language of the interface when the suggestion was sent.
     language = models.CharField(
-        max_length=8, choices=LANGUAGE_CHOICES, null=True, blank=True
+        max_length=8, choices=Language.choices, null=True, blank=True
     )
     created_at = models.DateTimeField(auto_now_add=True)
     # Ticked in the admin once a maintainer has decided what to do with it.

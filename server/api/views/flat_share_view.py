@@ -6,10 +6,8 @@ from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin, UpdateMo
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from api.currencies import DEFAULT_CURRENCY
 from api.errors import ErrorCode
-from api.models.budget_model import DEFAULT_BUDGET_NAME, Budget
-from api.models.flat_share_model import FlatShare
+from api.models import FlatShare
 from api.serializers.flat_share_serializer import FlatSerializer
 from api.serializers.user_expense_serializer import (
     UserExpensesSerializer,
@@ -18,44 +16,31 @@ from api.serializers.user_expense_serializer import (
 
 
 class FlatShareViewSet(
-    GenericViewSet, CreateModelMixin, RetrieveModelMixin, UpdateModelMixin
+    CreateModelMixin, RetrieveModelMixin, UpdateModelMixin, GenericViewSet
 ):
     serializer_class = FlatSerializer
+
+    def get_queryset(self):
+        return FlatShare.objects.filter(users=self.request.user)
 
     def create(self, request, *args, **kwargs):
         if request.user.has_flat:
             raise ValidationError(
                 "User is already in a flat.", code=ErrorCode.ALREADY_IN_FLAT
             )
+        return super().create(request, *args, **kwargs)
 
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        # The currency is the one of the budget, not a field of the flat.
-        currency = serializer.validated_data.pop("currency", DEFAULT_CURRENCY)
-
-        with transaction.atomic():
-            flat_share = serializer.save()
-            # The main budget of the flat: every flat has one, never deleted.
-            Budget.objects.create(
-                name=DEFAULT_BUDGET_NAME, flat_share=flat_share, currency=currency
-            )
-            self.request.user.flat_share = flat_share
-            self.request.user.save()
-        headers = self.get_success_headers(serializer.data)
-
-        return Response(
-            serializer.data, status=status.HTTP_201_CREATED, headers=headers
-        )
-
-    def get_queryset(self):
-        return FlatShare.objects.filter(users=self.request.user)
+    @transaction.atomic
+    def perform_create(self, serializer):
+        user = self.request.user
+        user.flat_share = serializer.save()
+        user.save(update_fields=["flat_share"])
 
     @action(detail=True, methods=["post"])
     def leave(self, request, pk=None):
-        """
-        The logged-in user leaves the flat. Their expenses stay in the budget.
-        The flat is deleted when its last member leaves.
+        """The logged-in user leaves the flat; the last one out deletes it.
+
+        Their expenses stay in the budget.
         """
         flat_share = self.get_object()  # 404 unless the user is a member
         with transaction.atomic():
@@ -68,12 +53,8 @@ class FlatShareViewSet(
 
     @action(detail=True, methods=["get"])
     def users_with_expenses(self, request, pk=None):
+        """What each member of the flat paid in the main budget."""
         flat_share = self.get_object()
-        # The main budget only: the budgets of a flat can be in different
-        # currencies, and their amounts are never added. The balance of one
-        # budget is at flat/<id>/budget/<id>/users_with_expenses/.
         main_budget = flat_share.budgets.order_by("id").values("pk")[:1]
         users = users_with_totals(flat_share, main_budget)
-
-        user_expenses = UserExpensesSerializer(users, many=True).data
-        return Response(user_expenses, status=status.HTTP_200_OK)
+        return Response(UserExpensesSerializer(users, many=True).data)

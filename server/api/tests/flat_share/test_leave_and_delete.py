@@ -3,8 +3,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import Expense, FlatShare, Todo, User
-from api.models.invitation_model import Invitation
+from api.models import Expense, FlatShare, Invitation, Todo, User
 from api.tests.helpers import make_budget, make_flat, make_todo, make_user
 
 

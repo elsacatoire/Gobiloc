@@ -34,7 +34,7 @@ flat_router.register(r"todo", TodoViewSet, basename="flat-todo")
 flat_router.register(r"budget", BudgetViewSet, basename="flat-budget")
 flat_router.register(r"document", DocumentViewSet, basename="flat-document")
 
-# One level deeper: /flat/<flat_pk>/todo/<todo_pk>/ and /flat/<flat_pk>/budget/<budget_pk>/.
+# One level deeper: /flat/<flat_pk>/todo/<todo_pk>/ and .../budget/<budget_pk>/.
 task_router = NestedSimpleRouter(flat_router, r"todo", lookup="todo")
 task_router.register(r"task", TaskViewSet, basename="todo-task")
 expense_router = NestedSimpleRouter(flat_router, r"budget", lookup="budget")
@@ -51,9 +51,7 @@ urlpatterns = [
     path(prefix, include(flat_router.urls)),
     path(prefix, include(task_router.urls)),
     path(prefix, include(expense_router.urls)),
-    path(
-        f"{prefix}token/", LoginView.as_view(), name="token_obtain_pair"
-    ),  # Custom token to get more user data
+    path(f"{prefix}token/", LoginView.as_view(), name="token_obtain_pair"),
     path(f"{prefix}token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     # Logout: blacklists the refresh token sent in the body.
     path(f"{prefix}token/logout/", TokenBlacklistView.as_view(), name="token_logout"),
