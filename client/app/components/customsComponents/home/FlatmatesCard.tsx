@@ -9,6 +9,7 @@ import { buttonVariants } from "../../ui/button";
 import { Card, CardContent, CardHeader } from "../../ui/card";
 import FlatmatePopover from "../flatmates/FlatmatePopover";
 import FlatmateStatusBadge from "../flatmates/FlatmateStatusBadge";
+import MealNotes from "./MealNotes";
 
 type FlatmatesCardProps = {
 	flatmates: FlatmateType[];
@@ -43,6 +44,7 @@ const FlatmatesCard = ({ flatmates }: FlatmatesCardProps) => {
 				) : (
 					<p>{t("empty")}</p>
 				)}
+				<MealNotes flatmates={flatmates} />
 			</CardContent>
 		</Card>
 	);
