@@ -203,6 +203,29 @@ describe("the page of one checklist", () => {
 		expect(field).toHaveValue("");
 	});
 
+	it("adds a task once when sent twice, and keeps the next one being typed", async () => {
+		let answer = (_: unknown) => {};
+		(createTask as jest.Mock).mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve;
+			}),
+		);
+		await openList();
+		const field = screen.getByRole("textbox");
+		const form = field.closest("form") as HTMLFormElement;
+
+		fireEvent.change(field, { target: { value: "Café" } });
+		fireEvent.submit(form);
+		fireEvent.submit(form);
+		fireEvent.change(field, { target: { value: "Thé" } });
+		answer(task(14, "Café"));
+
+		expect(await screen.findByRole("checkbox", { name: "Café" })).toBeVisible();
+		expect(createTask).toHaveBeenCalledTimes(1);
+		expect(field).toHaveValue("Thé");
+		expect(screen.getByRole("button", { name: "Ajouter" })).toBeEnabled();
+	});
+
 	it("corrects the text of a task", async () => {
 		(updateTask as jest.Mock).mockResolvedValue(task(11, "Pain complet"));
 		await openList();

@@ -30,6 +30,7 @@ function ChecklistPage() {
 	// A failed action takes the place of the page, like a failed load.
 	const [actionError, setActionError] = useState<ErrorKey | null>(null);
 	const [newTask, setNewTask] = useState("");
+	const [isAddingTask, setAddingTask] = useState(false);
 
 	const params = useParams<{ listId: string }>();
 	const checklistId = Number(params.listId);
@@ -62,15 +63,18 @@ function ChecklistPage() {
 
 	const handleTaskAdd = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
-		if (!newTask.trim()) return;
+		if (isAddingTask || !newTask.trim()) return;
 
+		setAddingTask(true);
 		try {
 			const created = await createTask(checklistId, newTask);
 			updateTasks((current) => [...current, created]);
-			setNewTask("");
+			// The next task may have been typed in the meantime: it stays.
+			setNewTask((current) => (current === newTask ? "" : current));
 		} catch (error) {
 			fail(error);
 		}
+		setAddingTask(false);
 	};
 
 	const handleCheckBox = async (idToUpdate: number, state: boolean) => {
@@ -154,6 +158,7 @@ function ChecklistPage() {
 					/>
 					<TaskForm
 						newTask={newTask}
+						isAdding={isAddingTask}
 						onTaskChange={setNewTask}
 						onTaskAdd={handleTaskAdd}
 					/>
