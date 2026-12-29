@@ -9,6 +9,7 @@ import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import type { ErrorKey } from "@/i18n/errors";
+import { saveTokens } from "@/utils/auth/session";
 import { KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
@@ -23,7 +24,7 @@ const empty = { current: "", next: "", repeated: "" };
 
 // Changes the password of the logged-in user. The new one is typed twice:
 // Gobiloc has no way to recover a password, so a typing mistake would lock the
-// user out.
+// user out. The other devices are logged out; this one gets new tokens.
 const ChangePassword = ({ userId, email }: ChangePasswordProps) => {
 	const t = useTranslations("profile.password");
 	const id = useId();
@@ -54,7 +55,8 @@ const ChangePassword = ({ userId, email }: ChangePasswordProps) => {
 		setError(null);
 		setSaving(true);
 		try {
-			await changePassword(userId, values.current, values.next);
+			const tokens = await changePassword(userId, values.current, values.next);
+			saveTokens(tokens.access, tokens.refresh);
 			changeOpen(false);
 			setDone(true);
 		} catch (failure) {

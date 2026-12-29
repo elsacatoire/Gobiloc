@@ -203,4 +203,8 @@ SIMPLE_JWT = {
     # Each renewal gives a new refresh token, and the old one is refused.
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
+    # A token holds a digest of the stored password: when the password changes, every
+    # token issued before is refused.
+    "CHECK_REVOKE_TOKEN": True,
+    "TOKEN_REFRESH_SERIALIZER": "api.serializers.token_serializer.RenewTokenSerializer",
 }

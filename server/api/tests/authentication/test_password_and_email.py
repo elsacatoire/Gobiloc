@@ -59,7 +59,7 @@ class PasswordAndEmailTest(APITestCase):
             format="json",
         )
 
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.user.refresh_from_db()
         self.assertNotEqual(self.user.password, NEW_PASSWORD)
         self.assertTrue(self.user.check_password(NEW_PASSWORD))

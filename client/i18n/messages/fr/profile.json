@@ -16,10 +16,10 @@
 		"next": "Nouveau mot de passe",
 		"repeated": "Nouveau mot de passe, encore une fois",
 		"rules": "Au moins 8 caractères, pas uniquement des chiffres. Les caractères spéciaux sont acceptés.",
-		"otherDevices": "Tes autres appareils restent connectés.",
+		"otherDevices": "Tes autres appareils seront déconnectés.",
 		"save": "Enregistrer",
 		"saving": "Enregistrement…",
-		"done": "Ton mot de passe est modifié."
+		"done": "Ton mot de passe est modifié. Tes autres appareils sont déconnectés."
 	},
 	"conformityLink": "Conformité accessibilité et écoconception",
 	"card": {
