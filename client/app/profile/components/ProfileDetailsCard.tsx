@@ -97,12 +97,11 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 					: { ...current, ...pick(next, Object.keys(changes)) },
 			);
 			setFeedback(done);
-			onSaved?.(answer);
+			if (onSaved) onSaved(answer);
 		} catch (error) {
 			setError(handleError(error));
-		} finally {
-			setIsSaving(false);
 		}
+		setIsSaving(false);
 	};
 
 	const handleSubmit = (event: React.FormEvent) => {

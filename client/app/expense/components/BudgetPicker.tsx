@@ -68,9 +68,8 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 			onDeleted(selected.id);
 		} catch (e) {
 			setError(handleError(e));
-		} finally {
-			setDeleting(false);
 		}
+		setDeleting(false);
 	};
 
 	return (

@@ -31,6 +31,23 @@ type CreateFlatCardProps = {
 	onCreated?: (result: FlatSetupResult) => void;
 };
 
+// One invitation per name. The code is null when an invitation failed.
+const inviteAll = async (
+	flatId: number,
+	names: string[],
+): Promise<SetupInvitation[]> => {
+	const invitations: SetupInvitation[] = [];
+	for (const name of names) {
+		try {
+			const invitation = await createFlatInvite(flatId);
+			invitations.push({ name, code: invitation.code });
+		} catch {
+			invitations.push({ name, code: null });
+		}
+	}
+	return invitations;
+};
+
 // Form shown to a user who has no flat yet: the flat and the people to invite,
 // in one go. It creates the flat, then one invitation per person named, and
 // hands the result to the page, which shows the invitation links. An
@@ -81,33 +98,25 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 		}
 		// An empty line invites nobody.
 		const names = flatmates.map((row) => row.name.trim()).filter(Boolean);
+		const newFlat = {
+			name: trimmedName,
+			// The API refuses an empty text: no description is null.
+			description: description.trim() || null,
+			currency,
+		};
 		setError(null);
 		setIsLoading(true);
 		try {
-			const flat = await createFlat({
-				name: trimmedName,
-				// The API refuses an empty text: no description is null.
-				description: description.trim() || null,
-				currency,
-			});
+			const flat = await createFlat(newFlat);
 			// The flat exists from here on: a failed invitation is reported in
 			// the result, not as a failure of the form.
-			const invitations: SetupInvitation[] = [];
-			for (const flatmate of names) {
-				try {
-					const invitation = await createFlatInvite(flat.id);
-					invitations.push({ name: flatmate, code: invitation.code });
-				} catch {
-					invitations.push({ name: flatmate, code: null });
-				}
-			}
-			onCreated?.({ flatName: flat.name, invitations });
+			const invitations = await inviteAll(flat.id, names);
+			if (onCreated) onCreated({ flatName: flat.name, invitations });
 			updateUser({ flat_id: flat.id });
 		} catch (error) {
 			setError(handleError(error));
-		} finally {
-			setIsLoading(false);
 		}
+		setIsLoading(false);
 	};
 
 	return (
