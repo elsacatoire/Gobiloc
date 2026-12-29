@@ -20,6 +20,7 @@ import type { ChecklistType } from "@/types/ChecklistType";
 import type { TaskType } from "@/types/TaskType";
 import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
+import { useSubmit } from "@/utils/useSubmit";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import ChecklistHeader from "./components/ChecklistHeader";
@@ -30,7 +31,6 @@ function ChecklistPage() {
 	// A failed action takes the place of the page, like a failed load.
 	const [actionError, setActionError] = useState<ErrorKey | null>(null);
 	const [newTask, setNewTask] = useState("");
-	const [isAddingTask, setAddingTask] = useState(false);
 
 	const params = useParams<{ listId: string }>();
 	const checklistId = Number(params.listId);
@@ -61,21 +61,19 @@ function ChecklistPage() {
 		queryClient.invalidateQueries({ queryKey: query.queryKey });
 	};
 
-	const handleTaskAdd = async (e: React.FormEvent<HTMLFormElement>) => {
-		e.preventDefault();
-		if (isAddingTask || !newTask.trim()) return;
-
-		setAddingTask(true);
-		try {
-			const created = await createTask(checklistId, newTask);
-			updateTasks((current) => [...current, created]);
-			// The next task may have been typed in the meantime: it stays.
-			setNewTask((current) => (current === newTask ? "" : current));
-		} catch (error) {
-			fail(error);
-		}
-		setAddingTask(false);
-	};
+	const { submit: addTask, isSending: isAddingTask } = useSubmit({
+		read: () => (newTask.trim() ? newTask : null),
+		send: async (content) => {
+			try {
+				const created = await createTask(checklistId, content);
+				updateTasks((current) => [...current, created]);
+				// The next task may have been typed in the meantime: it stays.
+				setNewTask((current) => (current === content ? "" : current));
+			} catch (error) {
+				fail(error);
+			}
+		},
+	});
 
 	const handleCheckBox = async (idToUpdate: number, state: boolean) => {
 		try {
@@ -160,7 +158,7 @@ function ChecklistPage() {
 						newTask={newTask}
 						isAdding={isAddingTask}
 						onTaskChange={setNewTask}
-						onTaskAdd={handleTaskAdd}
+						onTaskAdd={addTask}
 					/>
 				</CardHeader>
 				<div className="md:max-w-xl m-auto">

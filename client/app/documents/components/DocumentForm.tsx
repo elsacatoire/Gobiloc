@@ -1,13 +1,12 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { createDocument, updateDocument } from "@/api/services/documentService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import type { ErrorKey } from "@/i18n/errors";
-import type { DocumentDTO, DocumentType } from "@/types/DocumentType";
+import { AppError } from "@/i18n/errors";
+import type { DocumentType } from "@/types/DocumentType";
 import {
 	DOCUMENT_URL_MAX_LENGTH,
 	type DocumentCategory,
@@ -15,6 +14,7 @@ import {
 	documentCategories,
 	isHttpsUrl,
 } from "@/utils/documents";
+import { useSubmit } from "@/utils/useSubmit";
 import { useTranslations } from "next-intl";
 import type React from "react";
 import { useId, useState } from "react";
@@ -41,37 +41,25 @@ const DocumentForm: React.FC<DocumentFormProps> = ({
 	);
 	const [url, setUrl] = useState(document?.url ?? "");
 	const [note, setNote] = useState(document?.note ?? "");
-	const [error, setError] = useState<ErrorKey | null>(null);
-	const [isSaving, setSaving] = useState(false);
 
-	const submit = async (event: React.FormEvent) => {
-		event.preventDefault();
-		const values = {
-			title: title.trim(),
-			category,
-			url: url.trim(),
-			note: note.trim(),
-		};
-		if (!values.title) {
-			setError("documentNameRequired");
-			return;
-		}
-		if (!isHttpsUrl(values.url)) {
-			setError("urlNotHttps");
-			return;
-		}
-		const save = (body: DocumentDTO) =>
-			document ? updateDocument(document.id, body) : createDocument(body);
-		setError(null);
-		setSaving(true);
-		try {
-			onSaved(await save(values));
-		} catch (error) {
-			// The fields are kept, so the user can try again.
-			setError(handleError(error));
-			setSaving(false);
-		}
-	};
+	const { submit, isSending, error } = useSubmit({
+		read: () => {
+			if (!title.trim()) throw new AppError("documentNameRequired");
+			if (!isHttpsUrl(url.trim())) throw new AppError("urlNotHttps");
+			return {
+				title: title.trim(),
+				category,
+				url: url.trim(),
+				note: note.trim(),
+			};
+		},
+		send: async (values) =>
+			onSaved(
+				document
+					? await updateDocument(document.id, values)
+					: await createDocument(values),
+			),
+	});
 
 	return (
 		<form className="flex flex-col gap-2" onSubmit={submit} noValidate>
@@ -128,12 +116,12 @@ const DocumentForm: React.FC<DocumentFormProps> = ({
 					type="button"
 					variant="outline"
 					onClick={onCancel}
-					disabled={isSaving}
+					disabled={isSending}
 				>
 					{t("form.cancel")}
 				</Button>
-				<Button type="submit" disabled={isSaving}>
-					{isSaving
+				<Button type="submit" disabled={isSending}>
+					{isSending
 						? t("form.saving")
 						: document
 							? t("form.submitEdit")

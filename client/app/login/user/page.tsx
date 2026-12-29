@@ -39,6 +39,7 @@ export default function LoginPage() {
 		setPassword(e.target.value);
 	};
 
+	// Not `useSubmit`: `login` answers the message to show, it does not throw.
 	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		setError(null);

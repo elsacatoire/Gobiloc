@@ -1,9 +1,9 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
-import type { ErrorKey } from "@/i18n/errors";
+import { AppError } from "@/i18n/errors";
+import { useSubmit } from "@/utils/useSubmit";
 import { Check, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -32,34 +32,22 @@ const InlineEdit = ({
 }: InlineEditProps) => {
 	const t = useTranslations("common.inlineEdit");
 	const [text, setText] = useState(value);
-	const [isSaving, setSaving] = useState(false);
-	const [error, setError] = useState<ErrorKey | null>(null);
 	const field = useRef<HTMLInputElement>(null);
 
 	// The user has just asked to change this text.
 	useEffect(() => field.current?.focus(), []);
 
-	const submit = async (event: React.FormEvent) => {
-		event.preventDefault();
-		const next = text.trim();
-		if (!next) {
-			setError("fieldRequired");
-			return;
-		}
-		if (next === value) {
+	const { submit, isSending, error } = useSubmit({
+		read: () => {
+			const next = text.trim();
+			if (!next) throw new AppError("fieldRequired");
+			return next;
+		},
+		send: async (next) => {
+			if (next !== value) await onSave(next);
 			onClose();
-			return;
-		}
-		setError(null);
-		setSaving(true);
-		try {
-			await onSave(next);
-			onClose();
-		} catch (failure) {
-			setError(handleError(failure));
-			setSaving(false);
-		}
-	};
+		},
+	});
 
 	return (
 		<form onSubmit={submit} className="flex w-full flex-col gap-1">
@@ -78,7 +66,7 @@ const InlineEdit = ({
 					size="icon"
 					className="shrink-0"
 					aria-label={t("save")}
-					disabled={isSaving}
+					disabled={isSending}
 				>
 					<Check aria-hidden="true" className="h-5 w-5" />
 				</Button>

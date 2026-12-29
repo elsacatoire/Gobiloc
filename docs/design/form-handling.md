@@ -9,6 +9,12 @@ simple and easy to follow today. What is repeated, and sometimes forgotten, is w
 form is sent. A hook of 25 lines does that part once. A library would replace the simple part and
 leave the same amount of code.
 
+**Done since** ([#281](https://github.com/elsacatoire/Gobiloc/issues/281)): the hook is
+`client/utils/useSubmit.ts`, and the forms use it, except the login and the profile details. It has one
+more step than the one tried below: the fields are read and checked first (`read`), then sent (`send`).
+A field to correct is said at once, without blocking the button for a moment. How to write a form is in
+`.claude/rules/frontend.md`; the rest of this page is the study as it was made.
+
 Code references are to `main` at `39a8460`. Everything below marked "tried" was written, measured,
 and not kept.
 

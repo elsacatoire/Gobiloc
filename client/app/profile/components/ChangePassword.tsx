@@ -1,6 +1,5 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { changePassword } from "@/api/services/userService";
 import { AppDialogContent } from "@/app/components/common/AppDialogContent";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
@@ -8,8 +7,9 @@ import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import type { ErrorKey } from "@/i18n/errors";
+import { AppError } from "@/i18n/errors";
 import { saveTokens } from "@/utils/auth/session";
+import { useSubmit } from "@/utils/useSubmit";
 import { KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
@@ -30,39 +30,30 @@ const ChangePassword = ({ userId, email }: ChangePasswordProps) => {
 	const id = useId();
 	const [isOpen, setOpen] = useState(false);
 	const [values, setValues] = useState(empty);
-	const [error, setError] = useState<ErrorKey | null>(null);
-	const [isSaving, setSaving] = useState(false);
 	const [isDone, setDone] = useState(false);
+
+	const { submit, isSending, error, clearError } = useSubmit({
+		read: () => {
+			const { current, next, repeated } = values;
+			if (!current || !next) throw new AppError("fieldRequired");
+			if (next !== repeated) throw new AppError("passwordsDiffer");
+			return { current, next };
+		},
+		send: async ({ current, next }) => {
+			const tokens = await changePassword(userId, current, next);
+			saveTokens(tokens.access, tokens.refresh);
+			setValues(empty);
+			setOpen(false);
+			setDone(true);
+		},
+	});
 
 	const changeOpen = (next: boolean) => {
 		// No password stays in memory once the dialog is closed.
 		setValues(empty);
-		setError(null);
+		clearError();
 		if (next) setDone(false);
 		setOpen(next);
-	};
-
-	const submit = async (event: React.FormEvent) => {
-		event.preventDefault();
-		if (!values.current || !values.next) {
-			setError("fieldRequired");
-			return;
-		}
-		if (values.next !== values.repeated) {
-			setError("passwordsDiffer");
-			return;
-		}
-		setError(null);
-		setSaving(true);
-		try {
-			const tokens = await changePassword(userId, values.current, values.next);
-			saveTokens(tokens.access, tokens.refresh);
-			changeOpen(false);
-			setDone(true);
-		} catch (failure) {
-			setError(handleError(failure));
-		}
-		setSaving(false);
 	};
 
 	const field = (
@@ -111,8 +102,8 @@ const ChangePassword = ({ userId, email }: ChangePasswordProps) => {
 						{field("repeated", "new-password")}
 						<p className="text-sm text-slate-700">{t("otherDevices")}</p>
 						<ErrorMessage error={error} />
-						<Button type="submit" className="self-end" disabled={isSaving}>
-							{isSaving ? t("saving") : t("save")}
+						<Button type="submit" className="self-end" disabled={isSending}>
+							{isSending ? t("saving") : t("save")}
 						</Button>
 					</form>
 				</AppDialogContent>

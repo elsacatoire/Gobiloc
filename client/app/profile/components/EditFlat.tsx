@@ -1,6 +1,5 @@
 "use client";
 
-import { handleError } from "@/api/handleError";
 import { updateFlat } from "@/api/services/flatService";
 import { AppDialogContent } from "@/app/components/common/AppDialogContent";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
@@ -8,8 +7,9 @@ import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import type { ErrorKey } from "@/i18n/errors";
+import { AppError } from "@/i18n/errors";
 import type { FlatType } from "@/types/FlatType";
+import { useSubmit } from "@/utils/useSubmit";
 import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
@@ -27,37 +27,28 @@ const EditFlat = ({ flat, onSaved }: EditFlatProps) => {
 	const [isOpen, setOpen] = useState(false);
 	const [name, setName] = useState(flat.name);
 	const [description, setDescription] = useState(flat.description ?? "");
-	const [error, setError] = useState<ErrorKey | null>(null);
-	const [isSaving, setSaving] = useState(false);
+
+	const { submit, isSending, error, clearError } = useSubmit({
+		read: () => {
+			if (!name.trim()) throw new AppError("flatNameRequired");
+			return {
+				name: name.trim(),
+				// The API refuses an empty text: no description is null.
+				description: description.trim() || null,
+			};
+		},
+		send: async (changes) => {
+			onSaved(await updateFlat(changes));
+			setOpen(false);
+		},
+	});
 
 	const changeOpen = (next: boolean) => {
 		// Start from the saved values each time the dialog opens.
 		setName(flat.name);
 		setDescription(flat.description ?? "");
-		setError(null);
+		clearError();
 		setOpen(next);
-	};
-
-	const submit = async (event: React.FormEvent) => {
-		event.preventDefault();
-		const changes = {
-			name: name.trim(),
-			// The API refuses an empty text: no description is null.
-			description: description.trim() || null,
-		};
-		if (!changes.name) {
-			setError("flatNameRequired");
-			return;
-		}
-		setError(null);
-		setSaving(true);
-		try {
-			onSaved(await updateFlat(changes));
-			setOpen(false);
-		} catch (failure) {
-			setError(handleError(failure));
-		}
-		setSaving(false);
 	};
 
 	return (
@@ -88,8 +79,8 @@ const EditFlat = ({ flat, onSaved }: EditFlatProps) => {
 					/>
 					<p className="text-sm text-slate-700">{t("hint")}</p>
 					<ErrorMessage error={error} />
-					<Button type="submit" className="self-end" disabled={isSaving}>
-						{isSaving ? t("saving") : t("save")}
+					<Button type="submit" className="self-end" disabled={isSending}>
+						{isSending ? t("saving") : t("save")}
 					</Button>
 				</form>
 			</AppDialogContent>
