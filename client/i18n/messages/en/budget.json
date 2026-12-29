@@ -30,7 +30,9 @@
 	"list": {
 		"title": "Expense details",
 		"empty": "No expenses yet.",
-		"formerFlatmate": "Former flatmate"
+		"formerFlatmate": "Former flatmate",
+		"deleteLabel": "Delete the expense {description}",
+		"deleteConfirm": "Delete the expense “{description}” of {amount}? The balances of the whole flat share will change."
 	},
 	"summary": {
 		"total": "Total expenses: <amount>{total}</amount>"

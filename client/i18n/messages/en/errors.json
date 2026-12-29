@@ -40,6 +40,7 @@
 	"mainBudgetNotDeletable": "The main budget cannot be deleted.",
 	"budgetHasExpenses": "This budget has expenses: it cannot be deleted.",
 	"expenseCreateFailed": "Could not add the expense. Please try again.",
+	"expenseDeleteFailed": "Could not delete the expense. Please try again.",
 	"expenseInvalid": "Enter a description, a positive amount and a date.",
 	"payerNotInFlat": "The person who paid is not in the flat share.",
 	"currencyNotChangeable": "The currency can no longer be changed: the budget already has an expense.",

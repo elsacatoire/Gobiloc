@@ -2,6 +2,7 @@ import {
 	createBudget,
 	createExpense,
 	deleteBudget,
+	deleteExpense,
 	fetchFlatBudgets,
 	updateBudgetCurrency,
 } from "@/api/services/budgetService";
@@ -68,6 +69,7 @@ const calls: [string, () => Promise<unknown>, string][] = [
 		"currencySaveFailed",
 	],
 	["createExpense", () => createExpense(expense, 1), "expenseCreateFailed"],
+	["deleteExpense", () => deleteExpense(1, 2), "expenseDeleteFailed"],
 	["fetchChecklists", () => fetchChecklists(), "listsFetchFailed"],
 	[
 		"createChecklist",

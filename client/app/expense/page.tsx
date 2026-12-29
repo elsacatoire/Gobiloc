@@ -1,6 +1,7 @@
 "use client";
 
 import { budgetsQuery, changeData } from "@/api/queries";
+import { deleteExpense } from "@/api/services/budgetService";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
 import type { BudgetType } from "@/types/BudgetType";
 import type { ExpenseType } from "@/types/ExpenseType";
@@ -51,6 +52,20 @@ const ExpensePage: React.FC = () => {
 		}));
 	};
 
+	const onDeleteExpense = async (budgetId: number, expenseId: number) => {
+		try {
+			await deleteExpense(budgetId, expenseId);
+		} catch (failure) {
+			// A flatmate may have deleted it first: read the budgets again.
+			queryClient.invalidateQueries({ queryKey: query.queryKey });
+			throw failure;
+		}
+		updateBudget(budgetId, (current) => ({
+			...current,
+			expenses: current.expenses.filter((expense) => expense.id !== expenseId),
+		}));
+	};
+
 	const onCurrencyChanged = (budgetId: number, currency: Currency) => {
 		updateBudget(budgetId, (current) => ({ ...current, currency }));
 	};
@@ -98,7 +113,11 @@ const ExpensePage: React.FC = () => {
 							currency={budget.currency}
 						/>
 						<div className="md:hidden">
-							<ExpenseList expenses={expenses} currency={budget.currency} />
+							<ExpenseList
+								expenses={expenses}
+								currency={budget.currency}
+								onDelete={(id) => onDeleteExpense(budget.id, id)}
+							/>
 						</div>
 						<ExpenseSummary expenses={expenses} currency={budget.currency} />
 						<FlatmatesBalance expenses={expenses} currency={budget.currency} />
@@ -112,7 +131,11 @@ const ExpensePage: React.FC = () => {
 						/>
 					</div>
 					<div className="hidden md:block w-full">
-						<ExpenseList expenses={expenses} currency={budget.currency} />
+						<ExpenseList
+							expenses={expenses}
+							currency={budget.currency}
+							onDelete={(id) => onDeleteExpense(budget.id, id)}
+						/>
 					</div>
 				</div>
 			</div>

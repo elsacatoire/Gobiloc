@@ -928,7 +928,7 @@ Errors, on top of the shared errors of the flat routes:
 
 ### DELETE /api/v1/flat/{flat_id}/budget/{budget_id}/expense/{id}/
 
-Response, 204.
+Any member of the flat can delete any expense, whoever paid it. Response, 204.
 
 Errors, on top of the shared errors of the flat routes:
 

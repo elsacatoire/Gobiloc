@@ -2,6 +2,7 @@ import {
 	createBudget,
 	createExpense,
 	deleteBudget,
+	deleteExpense,
 	fetchFlatBudgets,
 } from "@/api/services/budgetService";
 import { fetchFlatshare } from "@/api/services/flatService";
@@ -33,6 +34,7 @@ jest.mock("@/api/services/budgetService", () => ({
 	createBudget: jest.fn(),
 	deleteBudget: jest.fn(),
 	createExpense: jest.fn(),
+	deleteExpense: jest.fn(),
 	updateBudgetCurrency: jest.fn(),
 }));
 
@@ -45,6 +47,7 @@ const fetchFlat = fetchFlatshare as jest.Mock;
 const create = createBudget as jest.Mock;
 const remove = deleteBudget as jest.Mock;
 const addExpense = createExpense as jest.Mock;
+const removeExpense = deleteExpense as jest.Mock;
 
 const expense = (id: number, budget: number, amount: string) =>
 	anExpense({ id, budget, amount, description: `Expense ${id}`, user: 7 });
@@ -146,6 +149,52 @@ describe("the budget page", () => {
 		fireEvent.change(await picker(), { target: { value: "1" } });
 		await act(async () => {});
 		expect(text()).toContain("Total des dépenses : 30,00 €");
+	});
+
+	// The page holds the list twice, for phones and for computers.
+	const deleteButton = (name: string) =>
+		screen.getAllByRole("button", { name: `Supprimer la dépense ${name}` })[0];
+
+	it("deletes an expense: the total and the balance follow, without reading again", async () => {
+		removeExpense.mockResolvedValue(undefined);
+		renderWithIntl(<ExpensePage />);
+		fireEvent.change(await picker(), { target: { value: "2" } });
+		await waitFor(() => expect(balanceTotal()).toBe("1 000,00 SEK"));
+
+		fireEvent.click(deleteButton("Expense 22"));
+
+		await waitFor(() =>
+			expect(text()).toContain("Total des dépenses : 900,00 SEK"),
+		);
+		expect(removeExpense).toHaveBeenCalledWith(2, 22);
+		expect(balanceTotal()).toBe("900,00 SEK");
+		expect(screen.queryByText("Expense 22")).not.toBeInTheDocument();
+		expect(fetchBudgets).toHaveBeenCalledTimes(1);
+	});
+
+	it("unlocks the currency once the last expense is deleted", async () => {
+		removeExpense.mockResolvedValue(undefined);
+		renderWithIntl(<ExpensePage />);
+		await picker();
+		expect(screen.queryByLabelText("Devise du budget")).toBeNull();
+
+		fireEvent.click(deleteButton("Expense 11"));
+
+		expect(await screen.findByLabelText("Devise du budget")).toBeVisible();
+	});
+
+	it("reads the budgets again when a flatmate deleted the expense first", async () => {
+		removeExpense.mockRejectedValue(new AppError("notFound"));
+		renderWithIntl(<ExpensePage />);
+		await picker();
+		fetchBudgets.mockResolvedValue([{ ...main, expenses: [] }]);
+
+		fireEvent.click(deleteButton("Expense 11"));
+
+		expect(await screen.findByRole("alert")).toBeVisible();
+		await waitFor(() =>
+			expect(screen.queryByText("Expense 11")).not.toBeInTheDocument(),
+		);
 	});
 
 	it("opens an additional budget and shows it", async () => {

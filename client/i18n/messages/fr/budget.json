@@ -30,7 +30,9 @@
 	"list": {
 		"title": "Détail des dépenses",
 		"empty": "Aucune dépense pour le moment.",
-		"formerFlatmate": "Ex-colocataire"
+		"formerFlatmate": "Ex-colocataire",
+		"deleteLabel": "Supprimer la dépense {description}",
+		"deleteConfirm": "Supprimer la dépense «\u00a0{description}\u00a0» de {amount}\u00a0? Les soldes de toute la colocation vont changer."
 	},
 	"summary": {
 		"total": "Total des dépenses\u00a0: <amount>{total}</amount>"
