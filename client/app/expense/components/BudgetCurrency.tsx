@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { updateBudgetCurrency } from "@/api/services/budgetService";
+import CurrencySelect from "@/app/components/budget/CurrencySelect";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import FieldHint from "@/app/components/common/FieldHint";
 import { Card, CardContent } from "@/app/components/ui/card";
@@ -65,20 +66,14 @@ const BudgetCurrency: React.FC<BudgetCurrencyProps> = ({
 							<label htmlFor={id} className="font-semibold">
 								{t("label")}
 							</label>
-							<select
+							<CurrencySelect
 								id={id}
 								value={currency}
 								disabled={isSaving}
 								aria-describedby={`${id}-hint`}
-								className="rounded border border-slate-500 bg-white px-2 py-1 text-gray-800"
-								onChange={(e) => change(e.target.value as Currency)}
-							>
-								{currencies.map((code) => (
-									<option key={code} value={code}>
-										{t("option", { code, name: currencyName(code, locale) })}
-									</option>
-								))}
-							</select>
+								className="w-auto"
+								onChange={change}
+							/>
 						</div>
 						<FieldHint id={`${id}-hint`}>{t("editableHint")}</FieldHint>
 					</>

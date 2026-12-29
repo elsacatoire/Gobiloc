@@ -2,6 +2,7 @@
 
 import { sendProfileSuggestion } from "@/api/services/profileSuggestionService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import Select from "@/app/components/common/Select";
 import { Button } from "@/app/components/ui/button";
 import {
 	Card,
@@ -23,9 +24,6 @@ import { useSubmit } from "@/utils/useSubmit";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
 import { useId, useState } from "react";
-
-const selectClass =
-	"h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 
 // The suggestion box of the profile: the user asks the team for a diet, a
 // food allergy, a gender or pronouns that the lists do not offer. Sending one
@@ -64,14 +62,13 @@ const ProfileSuggestionCard: React.FC = () => {
 				<form onSubmit={submit} className="flex flex-col gap-4">
 					<div className="flex flex-col gap-2">
 						<Label htmlFor={`${id}-kind`}>{t("kindLabel")}</Label>
-						<select
+						<Select
 							id={`${id}-kind`}
 							value={kind}
 							onChange={(event) => {
 								setKind(event.target.value as SuggestionKind | "");
 								setIsSent(false);
 							}}
-							className={selectClass}
 						>
 							<option value="">{t("kindPlaceholder")}</option>
 							{suggestionKinds.map((option) => (
@@ -79,7 +76,7 @@ const ProfileSuggestionCard: React.FC = () => {
 									{t(`kind.${option}`)}
 								</option>
 							))}
-						</select>
+						</Select>
 					</div>
 					<div className="flex flex-col gap-2">
 						<Label htmlFor={`${id}-text`}>{t("textLabel")}</Label>

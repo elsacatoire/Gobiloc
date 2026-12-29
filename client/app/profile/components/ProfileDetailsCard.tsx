@@ -4,6 +4,7 @@ import { handleError } from "@/api/handleError";
 import { updateProfile } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import FieldHint from "@/app/components/common/FieldHint";
+import Select from "@/app/components/common/Select";
 import ProfileItemsFields from "@/app/components/profile/ProfileItemsFields";
 import { Button } from "@/app/components/ui/button";
 import {
@@ -30,9 +31,6 @@ import type React from "react";
 import { useId, useState } from "react";
 
 type Feedback = "saved" | "deleted";
-
-const selectClass =
-	"h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 
 const detailsOf = (user: UserType): ProfileDetails => ({
 	gender: user.gender ?? emptyProfileItems.gender,
@@ -156,7 +154,7 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 
 					<div className="flex flex-col gap-2">
 						<Label htmlFor={`${id}-status`}>{t("statusLabel")}</Label>
-						<select
+						<Select
 							id={`${id}-status`}
 							value={form.status ?? ""}
 							aria-describedby={`${id}-status-hint`}
@@ -165,7 +163,6 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 									status: (event.target.value || null) as UserStatus | null,
 								})
 							}
-							className={selectClass}
 						>
 							<option value="">{t("status.none")}</option>
 							{userStatuses.map((status) => (
@@ -173,7 +170,7 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 									{t(`status.${status}`)}
 								</option>
 							))}
-						</select>
+						</Select>
 						<FieldHint id={`${id}-status-hint`}>{t("statusHint")}</FieldHint>
 						{form.status === "away" && (
 							<>

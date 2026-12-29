@@ -5,6 +5,7 @@ import { deleteBudget, renameBudget } from "@/api/services/budgetService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import FieldHint from "@/app/components/common/FieldHint";
 import InlineEdit from "@/app/components/common/InlineEdit";
+import Select from "@/app/components/common/Select";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ErrorKey } from "@/i18n/errors";
@@ -85,11 +86,10 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 					<label htmlFor={id} className="font-semibold">
 						{t("label")}
 					</label>
-					<select
+					<Select
 						id={id}
 						value={selected.id}
 						aria-describedby={hint ? `${id}-hint` : undefined}
-						className="w-full rounded border border-slate-500 bg-white px-2 py-2 text-gray-800"
 						onChange={(e) => select(Number(e.target.value))}
 					>
 						{budgets.map((budget) => (
@@ -101,7 +101,7 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 								})}
 							</option>
 						))}
-					</select>
+					</Select>
 				</div>
 				{hint && <FieldHint id={`${id}-hint`}>{hint}</FieldHint>}
 				{isRenaming && (

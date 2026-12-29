@@ -36,6 +36,17 @@ describe("ChecklistForm", () => {
 		expect(create).toHaveBeenCalledWith({ name: "Courses", category: null });
 	});
 
+	it("sends the type of the list when one is chosen", async () => {
+		create.mockResolvedValue(aChecklist({ id: 12 }));
+
+		fireEvent.change(screen.getByRole("combobox"), { target: { value: "2" } });
+		submitNamed("Ménage");
+
+		await waitFor(() =>
+			expect(create).toHaveBeenCalledWith({ name: "Ménage", category: 2 }),
+		);
+	});
+
 	it("shows the error when the API refuses", async () => {
 		create.mockRejectedValue(new AppError("listCreateFailed"));
 
