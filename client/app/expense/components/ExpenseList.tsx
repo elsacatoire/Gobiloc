@@ -10,10 +10,12 @@ import {
 	TableCell,
 	TableRow,
 } from "@/app/components/ui/table";
+import { useConfirm } from "@/context/ConfirmProvider";
 import { type Locale, formatLocales } from "@/i18n/config";
 import type { ErrorKey } from "@/i18n/errors";
 import type { ExpenseType } from "@/types/ExpenseType";
 import { formatAmount } from "@/utils/currency";
+import { formatDate } from "@/utils/formatDate";
 import { Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
@@ -25,16 +27,6 @@ type ExpenseListProps = {
 	currency: string;
 	// Deletes the expense for the whole flat; fails when the API refuses.
 	onDelete: (expenseId: number) => Promise<void>;
-};
-
-const formatDate = (date: string, locale: Locale) => {
-	const parsedDate = new Date(date);
-	return parsedDate.getFullYear() === new Date().getFullYear()
-		? parsedDate.toLocaleDateString(formatLocales[locale], {
-				day: "2-digit",
-				month: "2-digit",
-			})
-		: parsedDate.toLocaleDateString(formatLocales[locale]);
 };
 
 // A component of its own: a new expense renders its row, not all the others.
@@ -86,6 +78,8 @@ const ExpenseList: React.FC<ExpenseListProps> = ({
 	onDelete,
 }) => {
 	const t = useTranslations("budget.list");
+	const confirm = useConfirm();
+	const tConfirm = useTranslations("common.confirm");
 	const locale = useLocale();
 	const [deletingId, setDeletingId] = useState<number | null>(null);
 	const [error, setError] = useState<ErrorKey | null>(null);
@@ -94,11 +88,17 @@ const ExpenseList: React.FC<ExpenseListProps> = ({
 	);
 
 	const remove = async (expense: ExpenseType) => {
-		const question = t("deleteConfirm", {
-			description: expense.description,
-			amount: formatAmount(expense.amount, currency, locale),
-		});
-		if (!window.confirm(question)) return;
+		if (
+			!(await confirm({
+				title: t("deleteConfirm.title", {
+					description: expense.description,
+					amount: formatAmount(expense.amount, currency, locale),
+				}),
+				text: t("deleteConfirm.text"),
+				action: tConfirm("delete"),
+			}))
+		)
+			return;
 		setError(null);
 		setDeletingId(expense.id);
 		try {

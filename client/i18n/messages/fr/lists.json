@@ -9,7 +9,10 @@
 	"overview": {
 		"create": "Créer une liste",
 		"empty": "Aucune liste pour le moment.",
-		"deleteConfirm": "Supprimer cette liste et toutes ses tâches\u00a0?"
+		"deleteConfirm": {
+			"title": "Supprimer cette liste\u00a0?",
+			"text": "Toutes ses tâches sont supprimées avec elle."
+		}
 	},
 	"card": {
 		"noTask": "Aucune tâche",
@@ -36,7 +39,10 @@
 		"editField": "Texte de la tâche",
 		"deleteSelected": "Sélection",
 		"deleteAll": "Tout",
-		"deleteAllConfirm": "Supprimer toutes les tâches de cette liste\u00a0?"
+		"deleteAllConfirm": {
+			"title": "Supprimer toutes les tâches de cette liste\u00a0?",
+			"text": "Cette action est définitive."
+		}
 	},
 	"header": {
 		"nameLabel": "Nom de la liste",

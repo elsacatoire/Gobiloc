@@ -8,6 +8,7 @@ import InlineEdit from "@/app/components/common/InlineEdit";
 import Select from "@/app/components/common/Select";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
+import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
 import type { BudgetType } from "@/types/BudgetType";
 import { useTranslations } from "next-intl";
@@ -38,6 +39,8 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 	onDeleted,
 }) => {
 	const t = useTranslations("budget.picker");
+	const confirm = useConfirm();
+	const tConfirm = useTranslations("common.confirm");
 	const id = useId();
 	const [isCreating, setCreating] = useState(false);
 	const [isRenaming, setRenaming] = useState(false);
@@ -65,7 +68,13 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 	};
 
 	const remove = async () => {
-		if (!window.confirm(t("deleteConfirm", { name: selected.name }))) {
+		if (
+			!(await confirm({
+				title: t("deleteConfirm.title", { name: selected.name }),
+				text: t("deleteConfirm.text"),
+				action: tConfirm("delete"),
+			}))
+		) {
 			return;
 		}
 		setError(null);

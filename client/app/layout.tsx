@@ -1,6 +1,7 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { ConfirmProvider } from "@/context/ConfirmProvider";
 import { QueryProvider } from "@/context/QueryProvider";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import {
@@ -51,7 +52,9 @@ const RootLayout = async ({ children }: RootLayoutProps) => {
 				<I18nProvider locale={locale} writingStyle={writingStyle}>
 					<QueryProvider>
 						<AuthProvider>
-							<AppShell>{children}</AppShell>
+							<ConfirmProvider>
+								<AppShell>{children}</AppShell>
+							</ConfirmProvider>
 						</AuthProvider>
 					</QueryProvider>
 				</I18nProvider>

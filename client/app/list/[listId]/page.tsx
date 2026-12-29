@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "@/context/ConfirmProvider";
 import { notFound, useParams } from "next/navigation";
 import { useState } from "react";
 
@@ -28,6 +29,8 @@ import TaskForm from "./components/TaskForm";
 
 function ChecklistPage() {
 	const t = useTranslations("lists");
+	const confirm = useConfirm();
+	const tConfirm = useTranslations("common.confirm");
 	// A failed action takes the place of the page, like a failed load.
 	const [actionError, setActionError] = useState<ErrorKey | null>(null);
 	const [newTask, setNewTask] = useState("");
@@ -105,7 +108,13 @@ function ChecklistPage() {
 		.map((task) => task.id);
 
 	const handleDeleteAllTasks = async () => {
-		if (!window.confirm(t("tasks.deleteAllConfirm"))) {
+		if (
+			!(await confirm({
+				title: t("tasks.deleteAllConfirm.title"),
+				text: t("tasks.deleteAllConfirm.text"),
+				action: tConfirm("delete"),
+			}))
+		) {
 			return;
 		}
 		await removeTasks(tasks.map((task) => task.id));

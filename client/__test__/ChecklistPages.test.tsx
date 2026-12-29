@@ -1,3 +1,4 @@
+import { answerConfirm } from "@/__test__/helpers/confirm";
 import { createQueryClient } from "@/api/queryClient";
 import {
 	createChecklist,
@@ -67,17 +68,12 @@ const chores = aChecklist({
 	updated_at: "2026-12-26T10:00:00Z",
 });
 
-let confirm: jest.SpyInstance;
-
 beforeEach(() => {
 	jest.clearAllMocks();
 	logIn();
 	route.params = { listId: "1" };
 	fetchLists.mockResolvedValue([shopping, chores]);
-	confirm = jest.spyOn(window, "confirm").mockReturnValue(true);
 });
-
-afterEach(() => confirm.mockRestore());
 
 const links = () =>
 	screen.getAllByRole("link").map((link) => link.getAttribute("href"));
@@ -117,6 +113,7 @@ describe("the page of the checklists", () => {
 		fireEvent.click(
 			screen.getByRole("button", { name: "Supprimer la liste Ménage" }),
 		);
+		await answerConfirm("Supprimer");
 
 		await waitFor(() => expect(links()).toEqual(["/list/1"]));
 		expect(deleteChecklist).toHaveBeenCalledWith(2);

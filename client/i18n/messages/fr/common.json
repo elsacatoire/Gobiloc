@@ -5,6 +5,11 @@
 	"dialog": {
 		"close": "Fermer"
 	},
+	"confirm": {
+		"cancel": "Annuler",
+		"delete": "Supprimer",
+		"leave": "Quitter"
+	},
 	"inlineEdit": {
 		"save": "Enregistrer",
 		"cancel": "Annuler"

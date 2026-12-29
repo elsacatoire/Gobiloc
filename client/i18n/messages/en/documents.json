@@ -3,7 +3,10 @@
 	"intro": "Gobiloc only stores the link, never the file. Access to the file depends on the sharing settings of the storage space it is in.",
 	"add": "Add a document",
 	"empty": "No documents yet.",
-	"deleteConfirm": "Delete the link to “{name}”? The file stays in its storage space.",
+	"deleteConfirm": {
+		"title": "Delete the link to “{name}”?",
+		"text": "The file stays in its storage space."
+	},
 	"categories": {
 		"lease": "Lease and contracts",
 		"inventory": "Inventory",

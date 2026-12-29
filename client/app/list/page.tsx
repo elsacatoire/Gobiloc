@@ -6,6 +6,7 @@ import { deleteChecklist } from "@/api/services/checklistService";
 import PageStatus from "@/app/components/common/PageStatus";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { CreateChecklist } from "@/app/list/components/CreateChecklist";
+import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
 import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
@@ -17,6 +18,8 @@ import ChecklistCard from "./components/ChecklistCard";
 
 function ChecklistsPage() {
 	const t = useTranslations("lists");
+	const confirm = useConfirm();
+	const tConfirm = useTranslations("common.confirm");
 	const { user } = useAuth();
 	const queryClient = useQueryClient();
 	const query = checklistsQuery(user?.flat_id);
@@ -27,7 +30,13 @@ function ChecklistsPage() {
 
 	/* ----- DELETE a checklist ----- */
 	const handleDeleteChecklist = async (idToDelete: number) => {
-		if (!window.confirm(t("overview.deleteConfirm"))) {
+		if (
+			!(await confirm({
+				title: t("overview.deleteConfirm.title"),
+				text: t("overview.deleteConfirm.text"),
+				action: tConfirm("delete"),
+			}))
+		) {
 			return;
 		}
 		try {

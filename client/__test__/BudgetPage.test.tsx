@@ -1,3 +1,4 @@
+import { answerConfirm } from "@/__test__/helpers/confirm";
 import {
 	createBudget,
 	createExpense,
@@ -75,12 +76,9 @@ const balanceTotal = () => {
 const picker = () => screen.findByLabelText("Budget affiché");
 const text = () => plainSpaces(document.body.textContent ?? "");
 
-let confirm: jest.SpyInstance;
-
 beforeEach(() => {
 	jest.resetAllMocks();
 	logIn({ user_id: 7 });
-	confirm = jest.spyOn(window, "confirm").mockReturnValue(true);
 	fetchBudgets.mockResolvedValue([main, trip]);
 	fetchFlat.mockResolvedValue(
 		aFlat({ users: [aFlatmate({ id: 7 }), aFlatmate({ id: 8 })] }),
@@ -90,7 +88,6 @@ beforeEach(() => {
 afterEach(async () => {
 	// Let the balance that is still loading settle before the test ends.
 	await act(async () => {});
-	confirm.mockRestore();
 });
 
 describe("the budget page", () => {
@@ -164,6 +161,7 @@ describe("the budget page", () => {
 		await waitFor(() => expect(balanceTotal()).toBe("1 000,00 SEK"));
 
 		fireEvent.click(deleteButton("Expense 22"));
+		await answerConfirm("Supprimer");
 
 		await waitFor(() =>
 			expect(text()).toContain("Total des dépenses : 900,00 SEK"),
@@ -181,6 +179,7 @@ describe("the budget page", () => {
 		expect(screen.queryByLabelText("Devise du budget")).toBeNull();
 
 		fireEvent.click(deleteButton("Expense 11"));
+		await answerConfirm("Supprimer");
 
 		expect(await screen.findByLabelText("Devise du budget")).toBeVisible();
 	});
@@ -192,6 +191,7 @@ describe("the budget page", () => {
 		fetchBudgets.mockResolvedValue([{ ...main, expenses: [] }]);
 
 		fireEvent.click(deleteButton("Expense 11"));
+		await answerConfirm("Supprimer");
 
 		expect(await screen.findByRole("alert")).toBeVisible();
 		await waitFor(() =>
@@ -260,6 +260,7 @@ describe("the budget page", () => {
 		fireEvent.click(
 			screen.getByRole("button", { name: "Supprimer ce budget" }),
 		);
+		await answerConfirm("Supprimer");
 
 		expect(remove).toHaveBeenCalledWith(2);
 		await waitFor(async () => expect(await picker()).toHaveValue("1"));

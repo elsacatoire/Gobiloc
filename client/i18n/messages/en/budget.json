@@ -7,7 +7,10 @@
 		"rename": "Rename this budget",
 		"nameLabel": "Budget name",
 		"delete": "Delete this budget",
-		"deleteConfirm": "Delete the budget “{name}”? This cannot be undone.",
+		"deleteConfirm": {
+			"title": "Delete the budget “{name}”?",
+			"text": "This cannot be undone."
+		},
 		"mainHint": "The main budget cannot be deleted.",
 		"hasExpensesHint": "{count, plural, one {# expense in this budget: it cannot be deleted.} other {# expenses in this budget: it cannot be deleted.}}"
 	},
@@ -33,7 +36,10 @@
 		"empty": "No expenses yet.",
 		"formerFlatmate": "Former flatmate",
 		"deleteLabel": "Delete the expense {description}",
-		"deleteConfirm": "Delete the expense “{description}” of {amount}? The balances of the whole flat share will change."
+		"deleteConfirm": {
+			"title": "Delete the expense “{description}” of {amount}?",
+			"text": "The balances of the whole flat share will change."
+		}
 	},
 	"summary": {
 		"byMonth": "Total per month",

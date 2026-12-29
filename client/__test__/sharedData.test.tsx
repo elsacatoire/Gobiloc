@@ -1,3 +1,4 @@
+import { answerConfirm } from "@/__test__/helpers/confirm";
 import { createQueryClient } from "@/api/queryClient";
 import { fetchFlatBudgets } from "@/api/services/budgetService";
 import { fetchChecklists } from "@/api/services/checklistService";
@@ -237,17 +238,16 @@ describe("the profile page", () => {
 	});
 
 	it("forgets the data of the flat when the user leaves it", async () => {
-		const confirm = jest.spyOn(window, "confirm").mockReturnValue(true);
 		(leaveFlat as jest.Mock).mockResolvedValue(undefined);
 		queryClient.setQueryData(["flat", 2, "checklists"], [aChecklist()]);
 		open(<ProfilePage />);
 
 		fireEvent.click(await screen.findByRole("button", { name: /Quitter/ }));
+		await answerConfirm("Quitter");
 
 		await waitFor(() =>
 			expect(authActions.updateUser).toHaveBeenCalledWith({ flat_id: null }),
 		);
 		expect(queryClient.getQueryData(["flat", 2, "checklists"])).toBeUndefined();
-		confirm.mockRestore();
 	});
 });

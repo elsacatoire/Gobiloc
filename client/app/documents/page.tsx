@@ -8,6 +8,7 @@ import ErrorMessage from "@/app/components/common/ErrorMessage";
 import PageStatus from "@/app/components/common/PageStatus";
 import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
+import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
 import type { DocumentType } from "@/types/DocumentType";
 import isAuth from "@/utils/auth/isAuth";
@@ -29,6 +30,8 @@ type Editing = { document?: DocumentType };
 // storage. Gobiloc holds the links only (docs/design/flat-documents.md).
 const DocumentsPage: React.FC = () => {
 	const t = useTranslations("documents");
+	const confirm = useConfirm();
+	const tConfirm = useTranslations("common.confirm");
 	const { user } = useAuth();
 	const queryClient = useQueryClient();
 	const query = documentsQuery(user?.flat_id);
@@ -60,7 +63,13 @@ const DocumentsPage: React.FC = () => {
 	const onDelete = async (document: DocumentType) => {
 		setError(null);
 		setNotice(null);
-		if (!window.confirm(t("deleteConfirm", { name: document.title }))) {
+		if (
+			!(await confirm({
+				title: t("deleteConfirm.title", { name: document.title }),
+				text: t("deleteConfirm.text"),
+				action: tConfirm("delete"),
+			}))
+		) {
 			return;
 		}
 		try {

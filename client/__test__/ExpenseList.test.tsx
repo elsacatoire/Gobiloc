@@ -1,3 +1,4 @@
+import { answerConfirm } from "@/__test__/helpers/confirm";
 import { renderWithIntl } from "@/__test__/helpers/render";
 import ExpenseList from "@/app/expense/components/ExpenseList";
 import { AppError } from "@/i18n/errors";
@@ -58,14 +59,12 @@ describe("ExpenseList", () => {
 	});
 
 	describe("deleting an expense", () => {
-		let confirm: jest.SpyInstance;
 		const remove = () =>
 			fireEvent.click(
 				screen.getByRole("button", { name: "Supprimer la dépense Groceries" }),
 			);
 
 		beforeEach(() => {
-			confirm = jest.spyOn(window, "confirm").mockReturnValue(true);
 			onDelete.mockResolvedValue(undefined);
 			renderWithIntl(
 				<ExpenseList
@@ -75,21 +74,20 @@ describe("ExpenseList", () => {
 				/>,
 			);
 		});
-		afterEach(() => confirm.mockRestore());
 
 		it("asks first, with the name, the amount and the consequence", async () => {
 			remove();
+			const asked = await answerConfirm("Supprimer");
 
 			await waitFor(() => expect(onDelete).toHaveBeenCalledWith(9));
-			expect(plainSpaces(confirm.mock.calls[0][0])).toBe(
+			expect(plainSpaces(asked)).toBe(
 				"Supprimer la dépense « Groceries » de 50,00 € ? Les soldes de toute la colocation vont changer.",
 			);
 		});
 
-		it("deletes nothing when the answer is no", () => {
-			confirm.mockReturnValue(false);
-
+		it("deletes nothing when the answer is no", async () => {
 			remove();
+			await answerConfirm("Annuler");
 
 			expect(onDelete).not.toHaveBeenCalled();
 		});
@@ -98,6 +96,7 @@ describe("ExpenseList", () => {
 			onDelete.mockRejectedValue(new AppError("expenseDeleteFailed"));
 
 			remove();
+			await answerConfirm("Supprimer");
 
 			expect(await screen.findByRole("alert")).toHaveTextContent(
 				"Impossible de supprimer la dépense. Réessaie.",

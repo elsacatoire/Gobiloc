@@ -3,7 +3,10 @@
 	"intro": "Gobiloc enregistre seulement le lien, jamais le fichier. L’accès au fichier dépend des réglages de partage de l’espace de stockage où il se trouve.",
 	"add": "Ajouter un document",
 	"empty": "Aucun document pour le moment.",
-	"deleteConfirm": "Supprimer le lien vers «\u00a0{name}\u00a0»\u00a0? Le fichier reste dans son espace de stockage.",
+	"deleteConfirm": {
+		"title": "Supprimer le lien vers «\u00a0{name}\u00a0»\u00a0?",
+		"text": "Le fichier reste dans son espace de stockage."
+	},
 	"categories": {
 		"lease": "Bail et contrats",
 		"inventory": "État des lieux",
