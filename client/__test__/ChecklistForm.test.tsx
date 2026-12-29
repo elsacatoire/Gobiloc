@@ -43,5 +43,22 @@ describe("ChecklistForm", () => {
 
 		expect(await screen.findByRole("alert")).toBeInTheDocument();
 		expect(onSuccess).not.toHaveBeenCalled();
+		// It can be sent again.
+		expect(
+			screen.getByRole("button", { name: "Créer la liste" }),
+		).toBeEnabled();
+	});
+
+	it("creates one checklist when the button is pressed twice", async () => {
+		create.mockResolvedValue(aChecklist({ id: 12 }));
+		const button = screen.getByRole("button", { name: "Créer la liste" });
+
+		submitNamed("Courses");
+		fireEvent.click(button);
+		await waitFor(() => expect(onSuccess).toHaveBeenCalled());
+		// The page of the checklist is about to open.
+		fireEvent.click(button);
+
+		expect(create).toHaveBeenCalledTimes(1);
 	});
 });

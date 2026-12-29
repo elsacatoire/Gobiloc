@@ -77,4 +77,38 @@ describe("ExpenseForm", () => {
 		expect(screen.getByLabelText("Montant (CHF)")).toHaveValue(12.5);
 		expect(onExpenseAdded).not.toHaveBeenCalled();
 	});
+
+	it("adds one expense when the button is pressed twice", async () => {
+		let answer = (_: unknown) => {};
+		createExpenseMock.mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve;
+			}),
+		);
+		const button = screen.getByRole("button", { name: "Ajouter une dépense" });
+
+		fillAll();
+		fireEvent.click(button);
+		fireEvent.click(button);
+		submit();
+
+		expect(createExpenseMock).toHaveBeenCalledTimes(1);
+		expect(button).toBeDisabled();
+
+		answer(anExpense());
+		// The next expense can be added.
+		await waitFor(() => expect(button).toBeEnabled());
+	});
+
+	it("can be sent again after an error", async () => {
+		createExpenseMock.mockRejectedValue(new AppError("expenseCreateFailed"));
+
+		fillAll();
+		submit();
+
+		await screen.findByRole("alert");
+		expect(
+			screen.getByRole("button", { name: "Ajouter une dépense" }),
+		).toBeEnabled();
+	});
 });

@@ -7,11 +7,17 @@ import type { FormEvent } from "react";
 
 interface TaskFormProps {
 	newTask: string;
+	isAdding: boolean;
 	onTaskChange: (value: string) => void;
 	onTaskAdd: (e: FormEvent<HTMLFormElement>) => void;
 }
 
-const TaskForm = ({ newTask, onTaskChange, onTaskAdd }: TaskFormProps) => {
+const TaskForm = ({
+	newTask,
+	isAdding,
+	onTaskChange,
+	onTaskAdd,
+}: TaskFormProps) => {
 	const t = useTranslations("lists");
 	return (
 		<form onSubmit={onTaskAdd}>
@@ -23,7 +29,12 @@ const TaskForm = ({ newTask, onTaskChange, onTaskAdd }: TaskFormProps) => {
 					onChange={(e) => onTaskChange(e.target.value)}
 					placeholder={t("taskForm.placeholder")}
 				/>
-				<Button className="md:w-1/3" variant="default" type="submit">
+				<Button
+					className="md:w-1/3"
+					variant="default"
+					type="submit"
+					disabled={isAdding}
+				>
 					{t("taskForm.submit")}
 				</Button>
 			</div>
