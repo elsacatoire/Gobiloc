@@ -2,7 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { savePreferences } from "@/api/services/userService";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { type Locale, localeNames, locales } from "@/i18n/config";
 import type { ErrorKey } from "@/i18n/errors";
 import { writeLocaleCookie } from "@/i18n/preferences";

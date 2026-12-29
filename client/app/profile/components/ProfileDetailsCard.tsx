@@ -2,7 +2,8 @@
 
 import { handleError } from "@/api/handleError";
 import { updateProfile } from "@/api/services/userService";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
+import ProfileItemsFields from "@/app/components/profile/ProfileItemsFields";
 import { Button } from "@/app/components/ui/button";
 import {
 	Card,
@@ -25,7 +26,6 @@ import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type React from "react";
 import { useId, useState } from "react";
-import ProfileItemsFields from "./ProfileItemsFields";
 
 type Feedback = "saved" | "deleted";
 

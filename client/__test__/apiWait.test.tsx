@@ -1,6 +1,6 @@
 import { handleError } from "@/api/handleError";
 import { login } from "@/api/services/authService";
-import WakeUpNotice from "@/app/components/customsComponents/common/WakeUpNotice";
+import WakeUpNotice from "@/app/components/common/WakeUpNotice";
 import apiClient, { apiFlatClient, apiPublicClient } from "@/utils/api";
 import {
 	API_TIMEOUT_MS,

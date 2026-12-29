@@ -1,7 +1,7 @@
 import { flatshareQuery } from "@/api/queries";
 import { createQueryClient } from "@/api/queryClient";
 import { acceptFlatInvite } from "@/api/services/flatInviteService";
-import JoinFlatCard from "@/app/components/customsComponents/home/JoinFlatCard";
+import JoinFlatCard from "@/app/components/flat/JoinFlatCard";
 import JoinPage from "@/app/join/page";
 import { useAuth } from "@/utils/auth/useAuth";
 import { readPendingInvite, savePendingInvite } from "@/utils/invitation";

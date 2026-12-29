@@ -2,7 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { updateBudgetCurrency } from "@/api/services/budgetService";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ErrorKey } from "@/i18n/errors";
 import { type Currency, currencies, currencyName } from "@/utils/currency";

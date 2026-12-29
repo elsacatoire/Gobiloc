@@ -2,7 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { createAccount } from "@/api/services/userService";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import type { ErrorKey } from "@/i18n/errors";
 import { type ProfileItems, emptyProfileItems } from "@/types/UserType";
@@ -13,6 +13,8 @@ import { useRouter } from "next/navigation";
 import type React from "react";
 import { type FormEvent, useState } from "react";
 
+import LogoFullName from "@/app/components/common/LogoFullName";
+import GobilocDescriptionLink from "@/app/components/links/GobilocDescriptionLink";
 import { Button } from "@/app/components/ui/button";
 import {
 	Card,
@@ -25,8 +27,6 @@ import {
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import Link from "next/link";
-import LogoFullName from "../design/LogoFullName";
-import GobilocDescriptionLink from "../links/GobilocDescriptionLink";
 import { RegistrationOptions } from "./RegistrationOptions";
 
 export const RegisterCard: React.FC = () => {

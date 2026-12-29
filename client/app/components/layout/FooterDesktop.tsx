@@ -1,11 +1,11 @@
 "use client";
 
+import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
+import { WritingStyleSwitch } from "@/app/components/settings/WritingStyleSwitch";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
-import { LanguageSwitch } from "../settings/LanguageSwitch";
-import { WritingStyleSwitch } from "../settings/WritingStyleSwitch";
 
 export function FooterDesktop() {
 	const t = useTranslations("common.footer");

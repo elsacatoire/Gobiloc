@@ -1,14 +1,14 @@
 "use client";
 
-import Avatar from "@/app/profile/components/Avatar";
+import Avatar from "@/app/components/common/Avatar";
+import FlatmatePopover from "@/app/components/flatmates/FlatmatePopover";
+import FlatmateStatusBadge from "@/app/components/flatmates/FlatmateStatusBadge";
+import { buttonVariants } from "@/app/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import type { FlatmateType } from "@/types/FlatType";
 import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
 import React from "react";
-import { buttonVariants } from "../../ui/button";
-import { Card, CardContent, CardHeader } from "../../ui/card";
-import FlatmatePopover from "../flatmates/FlatmatePopover";
-import FlatmateStatusBadge from "../flatmates/FlatmateStatusBadge";
 import MealNotes from "./MealNotes";
 
 type FlatmatesCardProps = {
@@ -33,7 +33,7 @@ const FlatmatesCard = ({ flatmates }: FlatmatesCardProps) => {
 									<Avatar
 										src={avatarSrc(mate.avatar)}
 										alt={t("avatarAlt", { name: mate.username })}
-										style="w-8"
+										className="h-8 w-8"
 									/>
 									<span>{mate.username}</span>
 									<FlatmateStatusBadge flatmate={mate} />

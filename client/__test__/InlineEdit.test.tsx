@@ -1,4 +1,4 @@
-import InlineEdit from "@/app/components/customsComponents/common/InlineEdit";
+import InlineEdit from "@/app/components/common/InlineEdit";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithIntl } from "./helpers/render";

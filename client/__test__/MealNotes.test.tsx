@@ -1,4 +1,4 @@
-import MealNotes from "@/app/components/customsComponents/home/MealNotes";
+import MealNotes from "@/app/components/home/MealNotes";
 import { screen, within } from "@testing-library/react";
 import { aFlatmate } from "./fixtures/flat";
 import { renderWithIntl } from "./helpers/render";

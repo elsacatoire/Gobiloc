@@ -1,12 +1,12 @@
 "use client";
 
+import PageStatus from "@/app/components/common/PageStatus";
+import { Button } from "@/app/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import type { ChecklistType } from "@/types/ChecklistType";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type React from "react";
-import { Button } from "../../ui/button";
-import { Card, CardContent, CardHeader } from "../../ui/card";
-import PageStatus from "../common/PageStatus";
 
 type NewsProps = {
 	checklists: ChecklistType[];

@@ -1,5 +1,6 @@
 "use client";
 
+import Avatar from "@/app/components/common/Avatar";
 import {
 	Card,
 	CardContent,
@@ -15,7 +16,6 @@ import { enGB, fr } from "date-fns/locale";
 import { AtSign, Atom } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
-import Avatar from "./Avatar";
 import EditUserProfile from "./EditProfile";
 import FlatshareDetails from "./FlatshareDetails";
 
@@ -57,7 +57,7 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 						<Avatar
 							src={avatarSrc(avatar)}
 							alt={t("avatarAlt", { username: username ?? "" })}
-							style="w-20 md:w-32 h-20 md:h-32"
+							className="w-20 md:w-32 h-20 md:h-32"
 						/>
 						<div className="p-4">
 							{user && (

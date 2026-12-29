@@ -1,6 +1,9 @@
 "use client";
 
 import { createFlatInvite } from "@/api/services/flatInviteService";
+import { Button } from "@/app/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
+import { Input } from "@/app/components/ui/input";
 import {
 	type FlatSetupResult,
 	type SetupInvitation,
@@ -9,9 +12,6 @@ import {
 import { Copy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "../../ui/button";
-import { Card, CardContent, CardHeader } from "../../ui/card";
-import { Input } from "../../ui/input";
 
 type FlatSetupResultCardProps = {
 	result: FlatSetupResult;

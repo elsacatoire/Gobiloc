@@ -2,12 +2,12 @@
 
 import { handleError } from "@/api/handleError";
 import { createFlatInvite } from "@/api/services/flatInviteService";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
+import { Button } from "@/app/components/ui/button";
 import type { ErrorKey } from "@/i18n/errors";
 import { Copy, Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button } from "../../ui/button";
 
 type InviteCodeProps = {
 	className?: string;

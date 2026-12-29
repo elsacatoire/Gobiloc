@@ -1,7 +1,7 @@
 "use client";
 
 import { changeData, checklistsQuery } from "@/api/queries";
-import { AppDialogContent } from "@/app/components/customsComponents/common/AppDialogContent";
+import { AppDialogContent } from "@/app/components/common/AppDialogContent";
 import { Button } from "@/app/components/ui/button";
 import {
 	Dialog,

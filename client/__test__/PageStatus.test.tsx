@@ -1,4 +1,4 @@
-import PageStatus from "@/app/components/customsComponents/common/PageStatus";
+import PageStatus from "@/app/components/common/PageStatus";
 import { screen } from "@testing-library/react";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";

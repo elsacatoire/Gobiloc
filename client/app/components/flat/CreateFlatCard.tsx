@@ -3,7 +3,11 @@
 import { handleError } from "@/api/handleError";
 import { createFlatInvites } from "@/api/services/flatInviteService";
 import { createFlat } from "@/api/services/flatService";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
+import { Button } from "@/app/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
+import { Input } from "@/app/components/ui/input";
+import { Label } from "@/app/components/ui/label";
 import type { ErrorKey } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
 import {
@@ -16,10 +20,6 @@ import type { FlatSetupResult, SetupInvitation } from "@/utils/invitation";
 import { Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import { Button } from "../../ui/button";
-import { Card, CardContent, CardHeader } from "../../ui/card";
-import { Input } from "../../ui/input";
-import { Label } from "../../ui/label";
 
 // One invitation per person: more than a flat usually holds.
 export const MAX_FLATMATES = 10;

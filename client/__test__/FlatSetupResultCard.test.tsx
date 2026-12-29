@@ -1,6 +1,6 @@
 import { renderWithIntl } from "@/__test__/helpers/render";
 import { createFlatInvite } from "@/api/services/flatInviteService";
-import FlatSetupResultCard from "@/app/components/customsComponents/home/FlatSetupResultCard";
+import FlatSetupResultCard from "@/app/components/flat/FlatSetupResultCard";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { plainSpaces } from "./helpers/spaces";

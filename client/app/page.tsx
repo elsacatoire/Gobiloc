@@ -13,12 +13,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import type React from "react";
 import { useState } from "react";
-import CreateFlatCard from "./components/customsComponents/home/CreateFlatCard";
-import FlatInviteCard from "./components/customsComponents/home/FlatInviteCard";
-import FlatNewsCard from "./components/customsComponents/home/FlatNewsCard";
-import FlatSetupResultCard from "./components/customsComponents/home/FlatSetupResultCard";
-import FlatmatesCard from "./components/customsComponents/home/FlatmatesCard";
-import JoinFlatCard from "./components/customsComponents/home/JoinFlatCard";
+import CreateFlatCard from "./components/flat/CreateFlatCard";
+import FlatInviteCard from "./components/flat/FlatInviteCard";
+import FlatSetupResultCard from "./components/flat/FlatSetupResultCard";
+import JoinFlatCard from "./components/flat/JoinFlatCard";
+import FlatNewsCard from "./components/home/FlatNewsCard";
+import FlatmatesCard from "./components/home/FlatmatesCard";
 
 const LandingPage: React.FC = () => {
 	const { user, isAuthenticated } = useAuth();

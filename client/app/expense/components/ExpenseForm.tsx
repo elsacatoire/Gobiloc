@@ -2,7 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { createExpense } from "@/api/services/budgetService";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";

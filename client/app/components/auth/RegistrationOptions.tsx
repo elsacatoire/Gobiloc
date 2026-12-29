@@ -1,14 +1,14 @@
 "use client";
 
-import ProfileItemsFields from "@/app/profile/components/ProfileItemsFields";
+import ProfileItemsFields from "@/app/components/profile/ProfileItemsFields";
+import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
+import { WritingStyleSwitch } from "@/app/components/settings/WritingStyleSwitch";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import type { ProfileItems } from "@/types/UserType";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type React from "react";
 import { useId } from "react";
-import { LanguageSwitch } from "../settings/LanguageSwitch";
-import { WritingStyleSwitch } from "../settings/WritingStyleSwitch";
 
 type RegistrationOptionsProps = {
 	open: boolean;

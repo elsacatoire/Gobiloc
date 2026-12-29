@@ -2,7 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { createChecklist } from "@/api/services/checklistService";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";

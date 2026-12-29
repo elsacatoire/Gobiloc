@@ -2,8 +2,8 @@
 
 import { handleError } from "@/api/handleError";
 import { updateFlat } from "@/api/services/flatService";
-import { AppDialogContent } from "@/app/components/customsComponents/common/AppDialogContent";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import { AppDialogContent } from "@/app/components/common/AppDialogContent";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";

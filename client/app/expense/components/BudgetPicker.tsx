@@ -2,8 +2,8 @@
 
 import { handleError } from "@/api/handleError";
 import { deleteBudget, renameBudget } from "@/api/services/budgetService";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
-import InlineEdit from "@/app/components/customsComponents/common/InlineEdit";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
+import InlineEdit from "@/app/components/common/InlineEdit";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ErrorKey } from "@/i18n/errors";

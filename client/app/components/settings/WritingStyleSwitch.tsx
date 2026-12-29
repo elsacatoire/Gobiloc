@@ -2,7 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import { savePreferences } from "@/api/services/userService";
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { useWritingStyle } from "@/i18n/I18nProvider";
 import {
 	type WritingStyle,

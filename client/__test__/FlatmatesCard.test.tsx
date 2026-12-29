@@ -1,4 +1,4 @@
-import FlatmatesCard from "@/app/components/customsComponents/home/FlatmatesCard";
+import FlatmatesCard from "@/app/components/home/FlatmatesCard";
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { aFlatmate } from "./fixtures/flat";
 import { renderWithIntl } from "./helpers/render";

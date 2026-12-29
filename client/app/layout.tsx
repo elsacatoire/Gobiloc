@@ -12,7 +12,7 @@ import {
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
-import { AppShell } from "./components/customsComponents/layout/AppShell";
+import { AppShell } from "./components/layout/AppShell";
 
 const inter = Inter({ subsets: ["latin"] });
 

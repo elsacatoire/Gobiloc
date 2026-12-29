@@ -1,4 +1,4 @@
-import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
+import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { screen } from "@testing-library/react";
 import { renderWithIntl } from "./helpers/render";
 

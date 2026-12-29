@@ -1,9 +1,9 @@
 "use client";
 
+import WakeUpNotice from "@/app/components/common/WakeUpNotice";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import WakeUpNotice from "../common/WakeUpNotice";
 import { FooterDesktop } from "./FooterDesktop";
 import { HeaderMobile } from "./HeaderMobile";
 import { NavigationBar } from "./Navbar";
