@@ -6,6 +6,7 @@ import { leaveFlat } from "@/api/services/flatService";
 import { deleteAccount } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/customsComponents/common/ErrorMessage";
 import PageStatus from "@/app/components/customsComponents/common/PageStatus";
+import InstallHelp from "@/app/components/customsComponents/settings/InstallHelp";
 import { LanguageSwitch } from "@/app/components/customsComponents/settings/LanguageSwitch";
 import { WritingStyleSwitch } from "@/app/components/customsComponents/settings/WritingStyleSwitch";
 import type { ErrorKey } from "@/i18n/errors";
@@ -143,6 +144,8 @@ const ProfilePage: React.FC = () => {
 							<WritingStyleSwitch className="justify-center" />
 						</CardContent>
 					</Card>
+
+					<InstallHelp />
 
 					<Card>
 						<CardHeader className="font-bold">{t("account.title")}</CardHeader>
