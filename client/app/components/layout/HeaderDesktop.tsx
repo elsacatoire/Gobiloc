@@ -17,7 +17,7 @@ const menuItems = [
 	{ href: "/documents", icon: FolderOpen, label: "documents" },
 ] as const;
 
-export function NavBarDesktop() {
+export function HeaderDesktop() {
 	const t = useTranslations("common");
 	const { isAuthenticated, user } = useAuth();
 	const profileImgSrc = avatarSrc(user?.avatar);

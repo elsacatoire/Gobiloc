@@ -14,7 +14,7 @@ import {
 import PageStatus from "@/app/components/common/PageStatus";
 import { Card, CardHeader } from "@/app/components/ui/card";
 import { getCategoryName } from "@/app/enums/ChecklistCategoryEnum";
-import TaskTable from "@/app/list/components/TableTasks";
+import TaskTable from "@/app/list/components/TaskTable";
 import type { ErrorKey } from "@/i18n/errors";
 import type { ChecklistType } from "@/types/ChecklistType";
 import type { TaskType } from "@/types/TaskType";

@@ -16,8 +16,8 @@ import { enGB, fr } from "date-fns/locale";
 import { AtSign, Atom } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
-import EditUserProfile from "./EditProfile";
-import FlatshareDetails from "./FlatshareDetails";
+import EditProfile from "./EditProfile";
+import FlatDetails from "./FlatDetails";
 
 // The date-fns locale of each language, for "joined 3 months ago".
 const dateFnsLocales: Record<Locale, DateFnsLocale> = { fr, en: enGB };
@@ -61,7 +61,7 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 						/>
 						<div className="p-4">
 							{user && (
-								<EditUserProfile
+								<EditProfile
 									userId={user.user_id}
 									initialName={username}
 									initialAvatar={avatar}
@@ -88,7 +88,7 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 							{t("joined", { since: joinedSince })}
 						</p>
 					</div>
-					{user?.flat_id && <FlatshareDetails />}
+					{user?.flat_id && <FlatDetails />}
 				</CardContent>
 			</Card>
 		</div>

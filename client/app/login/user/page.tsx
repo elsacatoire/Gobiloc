@@ -21,7 +21,7 @@ import Link from "next/link";
 import type React from "react";
 import { useState } from "react";
 
-export default function LoginCard() {
+export default function LoginPage() {
 	const t = useTranslations("auth");
 	const { login } = useAuth();
 	const [error, setError] = useState<ErrorKey | null>(null);

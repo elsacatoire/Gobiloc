@@ -1,7 +1,7 @@
 import ContactLink from "@/app/components/links/ContactLink";
 import UseGobilocLink from "@/app/components/links/UseGobilocLink";
 
-const contact = () => {
+const ContactPage = () => {
 	return (
 		<div className="flex flex-col gap-8 md:max-w-2xl md:m-auto">
 			<ContactLink />
@@ -10,4 +10,4 @@ const contact = () => {
 	);
 };
 
-export default contact;
+export default ContactPage;

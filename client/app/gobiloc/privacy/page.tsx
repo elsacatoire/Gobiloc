@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import React from "react";
 
-const PrivacyPolicy = () => {
+const PrivacyPage = () => {
 	const t = useTranslations("legal.privacy");
 
 	return (
@@ -69,4 +69,4 @@ const PrivacyPolicy = () => {
 	);
 };
 
-export default PrivacyPolicy;
+export default PrivacyPage;

@@ -7,6 +7,9 @@
   folder of its own, keeps its components in `home/`). The folder has a word of the product
   (`flat`, `flatmates`, `profile`), not a technical one.
 - In `client/app/components/common/` when it knows nothing about flats, users or the API.
+- A file has the name of the component it holds, and the component of a page ends with `Page`
+  (`ChecklistsPage`), a different name for each page. The list is a `checklist` in all the client
+  code; `todo` is only in the addresses and the fields of the API.
 - An import that leaves its folder starts with `@/`, never with `../` (ESLint checks it).
 
 ## Calling the API

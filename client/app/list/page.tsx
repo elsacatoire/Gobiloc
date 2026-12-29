@@ -5,7 +5,7 @@ import { changeData, checklistsQuery } from "@/api/queries";
 import { deleteChecklist } from "@/api/services/checklistService";
 import PageStatus from "@/app/components/common/PageStatus";
 import { Card, CardContent } from "@/app/components/ui/card";
-import { CreateList } from "@/app/list/components/CreateChecklist";
+import { CreateChecklist } from "@/app/list/components/CreateChecklist";
 import type { ErrorKey } from "@/i18n/errors";
 import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
@@ -15,7 +15,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import ChecklistCard from "./components/ChecklistCard";
 
-function ChecklistPage() {
+function ChecklistsPage() {
 	const t = useTranslations("lists");
 	const { user } = useAuth();
 	const queryClient = useQueryClient();
@@ -55,7 +55,7 @@ function ChecklistPage() {
 						<Card className="flex max-w-sm md:m-auto sm:h-full min-w-80">
 							<CardContent className="flex justify-between items-center p-3 w-full">
 								<p className="font-bold">{t("overview.create")}</p>
-								<CreateList />
+								<CreateChecklist />
 							</CardContent>
 						</Card>
 					</div>
@@ -80,4 +80,4 @@ function ChecklistPage() {
 	);
 }
 
-export default isAuth(ChecklistPage);
+export default isAuth(ChecklistsPage);

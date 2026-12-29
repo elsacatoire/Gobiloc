@@ -1,4 +1,4 @@
-import PrivacyPolicy from "@/app/gobiloc/privacy/page";
+import PrivacyPage from "@/app/gobiloc/privacy/page";
 import { LOCALE_COOKIE, WRITING_COOKIE, locales } from "@/i18n/config";
 import { screen } from "@testing-library/react";
 import { renderWithIntl } from "./helpers/render";
@@ -8,7 +8,7 @@ import { renderWithIntl } from "./helpers/render";
 // renamed or added in the text too.
 describe.each(locales)("privacy policy in %s", (locale) => {
 	it("names each cookie the app writes", () => {
-		renderWithIntl(<PrivacyPolicy />, { locale });
+		renderWithIntl(<PrivacyPage />, { locale });
 
 		const items = screen
 			.getAllByRole("listitem")
