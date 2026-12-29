@@ -41,9 +41,8 @@ const BudgetCurrency: React.FC<BudgetCurrencyProps> = ({
 			onCurrencyChanged(saved.currency);
 		} catch (e) {
 			setError(handleError(e));
-		} finally {
-			setSaving(false);
 		}
+		setSaving(false);
 	};
 
 	return (

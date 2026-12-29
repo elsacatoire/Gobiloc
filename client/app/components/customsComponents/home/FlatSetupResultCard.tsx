@@ -67,9 +67,8 @@ const FlatSetupResultCard: React.FC<FlatSetupResultCardProps> = ({
 			);
 		} catch {
 			// Still failed: the line keeps its message.
-		} finally {
-			setRetrying(null);
 		}
+		setRetrying(null);
 	};
 
 	return (

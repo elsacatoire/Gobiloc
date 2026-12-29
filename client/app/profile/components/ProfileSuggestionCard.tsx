@@ -57,9 +57,8 @@ const ProfileSuggestionCard: React.FC = () => {
 			setText("");
 		} catch (error) {
 			setError(handleError(error));
-		} finally {
-			setIsSending(false);
 		}
+		setIsSending(false);
 	};
 
 	return (
