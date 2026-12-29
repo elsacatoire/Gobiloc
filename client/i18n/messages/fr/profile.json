@@ -153,5 +153,12 @@
 		"viewProfile": "Voir le profil",
 		"back": "Retour à la page d’accueil",
 		"notFound": "Ce profil n’existe pas dans ta colocation."
+	},
+	"install": {
+		"title": "Installer Gobiloc",
+		"intro": "Ajoute Gobiloc à tes applications\u00a0: une icône, et une fenêtre sans les barres du navigateur.",
+		"iphone": "<device>iPhone et iPad</device>\u00a0: dans Safari, touche Partager (dans le menu «\u00a0…\u00a0» sur les iPhone récents), puis «\u00a0Sur l’écran d’accueil\u00a0». S’il n’y est pas, touche d’abord «\u00a0Afficher plus\u00a0».",
+		"android": "<device>Android</device>\u00a0: dans le menu de Chrome, touche «\u00a0Ajouter à l’écran d’accueil\u00a0».",
+		"computer": "<device>Ordinateur</device>\u00a0: dans Chrome ou Edge, clique sur l’icône d’installation, au bout de la barre d’adresse. Dans Safari, ouvre le menu Fichier, puis «\u00a0Ajouter au Dock\u00a0»."
 	}
 }
