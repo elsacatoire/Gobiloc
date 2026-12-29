@@ -35,7 +35,7 @@ the same card, extended: there is one way to create a flat, not two).
    username. "Add a person" adds a line and puts the cursor in it; each line has a delete
    button; ten lines at most; an empty line is ignored.
 3. "Create the flat share" creates the flat (`POST flat/`), then **one invitation per person
-   named** (`POST flat/{id}/create-invite/`, the existing route, once per line).
+   named** (`POST flat/{id}/create-invite/many/`, one call for all of them).
 4. The home page of the new flat opens with a **result panel** on top: "The flat share … has
    been created", and for each person their **invitation link**, a button that copies it, and
    the code. The panel says that a link is valid 7 days, that whoever has it can join, and that
@@ -51,10 +51,10 @@ press the button themselves.
 
 ### Partial failure
 
-The flat and the invitations are separate calls, on purpose (see "Why no new route"). When
-the flat is created and an invitation fails, the flat is kept and the result panel says so:
-how many invitations could not be created, which person each one was for, and a "Try again"
-button on that line. When the flat itself is refused, nothing else is attempted and the form
+The flat and the invitations are two calls, on purpose (see "Why two calls"). When the flat is
+created and the invitations fail, the flat is kept and the result panel says so: how many
+invitations could not be created, which person each one was for, and a "Try again" button on each
+line. When the flat itself is refused, nothing else is attempted and the form
 keeps what was typed.
 
 ## The privacy choice: no search for users
@@ -93,17 +93,17 @@ Other choices that follow from it:
 - **`/join` never joins by itself**, not even for a logged-in user: a link opened by mistake,
   or sent by someone else, must not move a person into a flat.
 
-## Why no new route
+## Why two calls
 
-The form reuses `POST flat/` and `POST flat/{id}/create-invite/` as they are; nothing changes
-on the server. One route that creates the flat and its invitations in one transaction would
-make the two steps atomic, but a missing invitation is harmless and easy to redo (unlike a
-missing budget), the existing routes are already tested and rate limited, and the client must
-handle the failure of an invitation anyway (the "Try again" button, the existing "Invite
-someone to join").
+The form calls `POST flat/`, then `POST flat/{id}/create-invite/many/`, which creates all the
+invitations or none ([#261](https://github.com/elsacatoire/Gobiloc/issues/261); at first the form
+made one call per person). One route that creates the flat and its invitations in one transaction
+would make the two steps atomic, but missing invitations are harmless and easy to redo (unlike a
+missing budget), and the client must handle their failure anyway (the "Try again" button, the
+existing "Invite someone to join").
 
-The client calls `create-invite` with the id the creation answered, because the session only
-learns its flat afterwards (`createFlatInvite(flatId)`); the server checks membership from the
+The client calls the second route with the id the creation answered, because the session only
+learns its flat afterwards (`createFlatInvites(flatId, count)`); the server checks membership from the
 database, not from the token.
 
 ## What it does not do

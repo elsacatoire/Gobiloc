@@ -1,11 +1,14 @@
 from django.shortcuts import get_object_or_404
+from rest_framework import status
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from api.mixins.check_empty_patch_mixin import CheckEmptyPatchMixin
 from api.models import Task, Todo
 from api.permissions import IsFlatMember
-from api.serializers.task_serializer import TaskSerializer
+from api.serializers.task_serializer import TaskIdsSerializer, TaskSerializer
 
 
 class TaskViewSet(CheckEmptyPatchMixin, ModelViewSet):
@@ -23,3 +26,15 @@ class TaskViewSet(CheckEmptyPatchMixin, ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(todo=self.get_todo())
+
+    @action(detail=False, methods=["post"], url_path="delete-many")
+    def delete_many(self, request, **kwargs):
+        """Delete several tasks of the list at once: all of them, or none.
+
+        A task that is not there any more is not an error: a flatmate may have
+        deleted it a moment before.
+        """
+        serializer = TaskIdsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.get_queryset().filter(pk__in=serializer.validated_data["ids"]).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

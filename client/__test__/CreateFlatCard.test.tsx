@@ -1,5 +1,5 @@
 import { renderWithIntl } from "@/__test__/helpers/render";
-import { createFlatInvite } from "@/api/services/flatInviteService";
+import { createFlatInvites } from "@/api/services/flatInviteService";
 import { createFlat } from "@/api/services/flatService";
 import CreateFlatCard from "@/app/components/customsComponents/home/CreateFlatCard";
 import { AppError } from "@/i18n/errors";
@@ -11,7 +11,7 @@ jest.mock("@/api/services/flatService", () => ({
 	createFlat: jest.fn(),
 }));
 jest.mock("@/api/services/flatInviteService", () => ({
-	createFlatInvite: jest.fn(),
+	createFlatInvites: jest.fn(),
 }));
 jest.mock(
 	"@/utils/auth/useAuth",
@@ -19,7 +19,7 @@ jest.mock(
 );
 
 const createFlatMock = createFlat as jest.Mock;
-const createFlatInviteMock = createFlatInvite as jest.Mock;
+const createInvitesMock = createFlatInvites as jest.Mock;
 const { updateUser } = authActions;
 const onCreated = jest.fn();
 
@@ -173,10 +173,11 @@ describe("CreateFlatCard", () => {
 			).not.toBeInTheDocument();
 		});
 
-		it("creates the flat, then one invitation per person named", async () => {
-			createFlatInviteMock
-				.mockResolvedValueOnce({ code: "code-for-lea" })
-				.mockResolvedValueOnce({ code: "code-for-sam" });
+		it("creates the flat, then the invitations of the people named, in one call", async () => {
+			createInvitesMock.mockResolvedValue([
+				{ code: "code-for-lea" },
+				{ code: "code-for-sam" },
+			]);
 			renderWithIntl(<CreateFlatCard onCreated={onCreated} />);
 
 			fill("Nom de la colocation", "Rue Malbec");
@@ -189,7 +190,7 @@ describe("CreateFlatCard", () => {
 
 			await waitFor(() => expect(updateUser).toHaveBeenCalledTimes(1));
 			// With the id of the new flat: the session does not know it yet.
-			expect(createFlatInviteMock.mock.calls).toEqual([[7], [7]]);
+			expect(createInvitesMock.mock.calls).toEqual([[7, 2]]);
 			expect(onCreated).toHaveBeenCalledWith({
 				flatName: "Rue Malbec",
 				invitations: [
@@ -210,17 +211,15 @@ describe("CreateFlatCard", () => {
 			submit();
 
 			await waitFor(() => expect(updateUser).toHaveBeenCalledTimes(1));
-			expect(createFlatInviteMock).not.toHaveBeenCalled();
+			expect(createInvitesMock).not.toHaveBeenCalled();
 			expect(onCreated).toHaveBeenCalledWith({
 				flatName: "Rue Malbec",
 				invitations: [],
 			});
 		});
 
-		it("keeps the flat and says which invitation failed", async () => {
-			createFlatInviteMock
-				.mockRejectedValueOnce(new AppError("inviteFailed"))
-				.mockResolvedValueOnce({ code: "code-for-sam" });
+		it("keeps the flat when the invitations fail, and says so for each person", async () => {
+			createInvitesMock.mockRejectedValue(new AppError("inviteFailed"));
 			renderWithIntl(<CreateFlatCard onCreated={onCreated} />);
 
 			fill("Nom de la colocation", "Rue Malbec");
@@ -234,7 +233,7 @@ describe("CreateFlatCard", () => {
 				flatName: "Rue Malbec",
 				invitations: [
 					{ name: "Léa", code: null },
-					{ name: "Sam", code: "code-for-sam" },
+					{ name: "Sam", code: null },
 				],
 			});
 			expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -251,7 +250,7 @@ describe("CreateFlatCard", () => {
 			expect(await screen.findByRole("alert")).toHaveTextContent(
 				"Tu fais déjà partie d’une colocation.",
 			);
-			expect(createFlatInviteMock).not.toHaveBeenCalled();
+			expect(createInvitesMock).not.toHaveBeenCalled();
 			expect(onCreated).not.toHaveBeenCalled();
 			expect(person(1)).toHaveValue("Léa");
 		});

@@ -21,11 +21,15 @@ export const createTask = (
 		"createFailed",
 	);
 
-export const deleteTask = (
+// Deletes tasks of one checklist in one call: all of them, or none when it
+// fails. A task that is already gone is not an error.
+export const deleteTasks = (
 	idChecklist: number,
-	idTask: number,
+	idTasks: number[],
 ): Promise<void> =>
 	request(
-		apiFlatClient.delete(`/todo/${idChecklist}/task/${idTask}/`),
+		apiFlatClient.post(`/todo/${idChecklist}/task/delete-many/`, {
+			ids: idTasks,
+		}),
 		"deleteFailed",
 	);

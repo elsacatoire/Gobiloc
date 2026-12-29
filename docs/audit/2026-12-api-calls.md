@@ -77,13 +77,18 @@ It replaces our own hook, `useLoad`: one thing less that only this project knows
 So a change made by a flatmate can take 30 seconds to show for someone who goes from page to
 page. Before, each page change showed it.
 
-## Left out: they need the API to change
+## The routes added since
 
-| Today | A route that would help |
-|---|---|
-| "Delete all" on a checklist makes one call per task: 20 tasks, 20 calls. If one fails, the others are gone | Delete several tasks in one call, all or nothing |
-| The form that creates a flat makes one call per person invited (10 at most) | Create several invitations in one call |
-| After joining a flat, the account is read to know which flat it is | `accept-invite/` could answer the flat |
+Two calls were made once per item; each has now one route, all or nothing
+([#261](https://github.com/elsacatoire/Gobiloc/issues/261)):
+
+| Action | Before | Now |
+|---|---|---|
+| "Delete all" on a checklist of 20 tasks | 20 calls; if one failed, the others were gone | 1, `task/delete-many/` |
+| A new flat with 3 people to invite | 3 calls | 1, `create-invite/many/` |
+
+Left out: after joining a flat, the account is read to know which flat it is; `accept-invite/`
+could answer the flat.
 
 The client no longer calls the two `users_with_expenses/` routes. They are kept: they are part of
 the API and hold the rule of the balance on the server.
