@@ -8,6 +8,7 @@ from rest_framework.viewsets import ModelViewSet
 
 from api.errors import Conflict
 from api.models import User
+from api.serializers.token_serializer import LoginTokenSerializer
 from api.serializers.user_serializer import ChangePasswordSerializer, UserSerializer
 from api.throttles import RegisterIPThrottle
 
@@ -55,10 +56,14 @@ class UserViewSet(ModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="change-password")
     def change_password(self, request, pk=None):
+        """Change the password, which ends every session of the user.
+
+        The answer holds the tokens of a new session, for the device that asked.
+        """
         self.get_object()  # 404 for any id but the user's own
         serializer = ChangePasswordSerializer(
             data=request.data, context=self.get_serializer_context()
         )
         serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        refresh = LoginTokenSerializer.get_token(serializer.save())
+        return Response({"access": str(refresh.access_token), "refresh": str(refresh)})

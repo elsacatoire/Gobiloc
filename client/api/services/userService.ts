@@ -1,6 +1,7 @@
 import { request } from "@/api/request";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import { AppError } from "@/i18n/errors";
+import type { AuthTokens } from "@/types/TokenType";
 import type { ProfileDetails, UserType } from "@/types/UserType";
 import apiClient from "@/utils/api";
 import {
@@ -58,20 +59,20 @@ export const updateProfile = (
 ): Promise<UserType> =>
 	request(apiClient.patch(`/user/${userId}/`, changes), "profileSaveFailed");
 
-// The API checks the current password, then the rules on the new one.
-export const changePassword = async (
+// The API checks the current password, then the rules on the new one. The change
+// ends every session of the user: the answer is the one this device goes on with.
+export const changePassword = (
 	userId: number,
 	currentPassword: string,
 	newPassword: string,
-): Promise<void> => {
-	await request(
+): Promise<AuthTokens> =>
+	request(
 		apiClient.post(`/user/${userId}/change-password/`, {
 			current_password: currentPassword,
 			new_password: newPassword,
 		}),
 		"passwordChangeFailed",
 	);
-};
 
 // Keeps the language or the writing style the user chose in their account.
 export const savePreferences = async (
