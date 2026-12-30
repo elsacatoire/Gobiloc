@@ -20,7 +20,7 @@ import ExpenseList from "./components/ExpenseList";
 import ExpenseSummary from "./components/ExpenseSummary";
 import FlatmatesBalance from "./components/FlatmatesBalance";
 
-const ExpensePage = () => {
+const BudgetPage = () => {
 	const t = useTranslations("budget");
 	const tTitles = useTranslations("common.titles");
 	const { user } = useAuth();
@@ -150,4 +150,4 @@ const ExpensePage = () => {
 	);
 };
 
-export default withAuth(ExpensePage);
+export default withAuth(BudgetPage);

@@ -29,7 +29,7 @@ const AppShell = ({ children }: AppShellProps) => {
 				return t("profile");
 			case "/agenda":
 				return t("agenda");
-			case "/expense":
+			case "/budget":
 				return t("budget");
 			case "/join":
 				return t("join");

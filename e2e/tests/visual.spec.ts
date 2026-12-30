@@ -150,11 +150,11 @@ for (const [size, viewport] of Object.entries(viewports)) {
 			await expect(page.getByText("Take the bins out")).toBeVisible();
 			await shoot(page, "list");
 
-			await page.goto("/expense");
+			await page.goto("/budget");
 			await expect(
 				page.getByText("Groceries").filter({ visible: true }).first(),
 			).toBeVisible();
-			await shoot(page, "expense");
+			await shoot(page, "budget");
 
 			await page.goto("/profile");
 			await expect(

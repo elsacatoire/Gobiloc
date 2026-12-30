@@ -34,7 +34,7 @@ describe("AppShell", () => {
 		expect(mobileTitle("/")).toBe("Gobiloc");
 		expect(mobileTitle("/profile")).toBe("Profil");
 		expect(mobileTitle("/list/12")).toBe("Listes");
-		expect(mobileTitle("/expense")).toBe("Budget");
+		expect(mobileTitle("/budget")).toBe("Budget");
 		expect(mobileTitle("/documents")).toBe("Documents");
 	});
 

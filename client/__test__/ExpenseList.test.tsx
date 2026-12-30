@@ -1,6 +1,6 @@
 import { answerConfirm } from "@/__test__/helpers/confirm";
 import { renderWithIntl } from "@/__test__/helpers/render";
-import ExpenseList from "@/app/expense/components/ExpenseList";
+import ExpenseList from "@/app/budget/components/ExpenseList";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { anExpense } from "./fixtures/budget";
