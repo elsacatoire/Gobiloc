@@ -1,7 +1,7 @@
 import { apiErrorKey, isApiErrorBody, statusErrorKey } from "@/api/apiError";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import type { ErrorKey } from "@/i18n/errors";
-import { type ProfileItems, emptyProfileItems } from "@/types/UserType";
+import { type ProfileItems, emptyProfileItems } from "@/types/user";
 import { isAxiosError } from "axios";
 
 // Checks made before the request. The server has the last word: it also

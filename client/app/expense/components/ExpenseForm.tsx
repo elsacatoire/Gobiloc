@@ -7,7 +7,7 @@ import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
 import { AppError } from "@/i18n/errors";
-import type { ExpenseDTO, ExpenseType } from "@/types/ExpenseType";
+import type { Expense, ExpenseDTO } from "@/types/expense";
 import { useAuth } from "@/utils/auth/useAuth";
 import { useSubmit } from "@/utils/useSubmit";
 import { Plus } from "lucide-react";
@@ -18,7 +18,7 @@ type ExpenseFormProps = {
 	budgetId: number;
 	// The currency of the budget (ISO 4217 code).
 	currency: string;
-	onExpenseAdded: (expense: ExpenseType) => void;
+	onExpenseAdded: (expense: Expense) => void;
 };
 
 const ExpenseForm = ({

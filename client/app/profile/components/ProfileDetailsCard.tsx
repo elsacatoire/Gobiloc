@@ -20,11 +20,11 @@ import type { ErrorKey } from "@/i18n/errors";
 import {
 	type ProfileDetails,
 	type ProfileItem,
+	type User,
 	type UserStatus,
-	type UserType,
 	emptyProfileItems,
 	userStatuses,
-} from "@/types/UserType";
+} from "@/types/user";
 import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type React from "react";
@@ -32,7 +32,7 @@ import { useId, useState } from "react";
 
 type Feedback = "saved" | "deleted";
 
-const detailsOf = (user: UserType): ProfileDetails => ({
+const detailsOf = (user: User): ProfileDetails => ({
 	gender: user.gender ?? emptyProfileItems.gender,
 	gender_hidden: user.gender_hidden ?? emptyProfileItems.gender_hidden,
 	pronouns: user.pronouns ?? emptyProfileItems.pronouns,
@@ -52,9 +52,9 @@ const deleted = (item: ProfileItem): Partial<ProfileDetails> =>
 type ProfileDetailsCardProps = {
 	userId: number;
 	// The profile as the server has it.
-	profile: UserType;
+	profile: User;
 	// Called with the profile the server answers after a save or a deletion.
-	onSaved?: (profile: UserType) => void;
+	onSaved?: (profile: User) => void;
 };
 
 // The optional data of the user's own profile: gender, pronouns, diet, food

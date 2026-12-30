@@ -1,13 +1,13 @@
 "use client";
 
 import Badge from "@/app/components/common/Badge";
-import type { FlatmateType } from "@/types/FlatType";
+import type { Flatmate } from "@/types/flat";
 import { formatDate } from "@/utils/formatDate";
 import { BellOff, Luggage } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 type FlatmateStatusBadgeProps = {
-	flatmate: FlatmateType;
+	flatmate: Flatmate;
 	// Also says until when the flatmate is away, where there is room for it.
 	withDate?: boolean;
 };

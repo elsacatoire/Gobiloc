@@ -4,12 +4,12 @@ import PageStatus from "@/app/components/common/PageStatus";
 import SectionTitle from "@/app/components/common/SectionTitle";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
-import type { ChecklistType } from "@/types/ChecklistType";
+import type { Checklist } from "@/types/checklist";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 type FlatNewsCardProps = {
-	checklists: ChecklistType[];
+	checklists: Checklist[];
 	isLoading: boolean;
 	error: Error | null;
 };

@@ -1,9 +1,7 @@
-import type { BudgetType } from "@/types/BudgetType";
-import type { ExpenseType } from "@/types/ExpenseType";
+import type { Budget } from "@/types/budget";
+import type { Expense } from "@/types/expense";
 
-export const anExpense = (
-	overrides: Partial<ExpenseType> = {},
-): ExpenseType => ({
+export const anExpense = (overrides: Partial<Expense> = {}): Expense => ({
 	id: 1,
 	budget: 1,
 	description: "Groceries",
@@ -15,7 +13,7 @@ export const anExpense = (
 });
 
 // The main budget of a flat, in euros, without expense.
-export const aBudget = (overrides: Partial<BudgetType> = {}): BudgetType => ({
+export const aBudget = (overrides: Partial<Budget> = {}): Budget => ({
 	id: 1,
 	name: "Budget",
 	flat_share: 2,

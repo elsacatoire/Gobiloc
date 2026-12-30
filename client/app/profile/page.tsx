@@ -20,7 +20,7 @@ import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
-import type { UserType } from "@/types/UserType";
+import type { User } from "@/types/user";
 import { useAuth } from "@/utils/auth/useAuth";
 import withAuth from "@/utils/auth/withAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -52,7 +52,7 @@ const ProfilePage = () => {
 	// After an edit: the account the API answered goes in the page and in the
 	// session. The flatmates read a part of it with the flat, which is asked
 	// again by the next page that shows it.
-	const handleProfileSaved = (saved: UserType) => {
+	const handleProfileSaved = (saved: User) => {
 		queryClient.setQueryData(currentUserQuery().queryKey, saved);
 		updateUser({ username: saved.username, avatar: saved.avatar });
 		void queryClient.invalidateQueries({

@@ -1,12 +1,12 @@
 "use client";
 
-import type { FlatmateType } from "@/types/FlatType";
-import { allergens, diets } from "@/types/UserType";
+import type { Flatmate } from "@/types/flat";
+import { allergens, diets } from "@/types/user";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId } from "react";
 
 type MealNotesProps = {
-	flatmates: FlatmateType[];
+	flatmates: Flatmate[];
 };
 
 // The diets and the food allergies of the flat in one place, to plan a meal.
@@ -20,10 +20,7 @@ const MealNotes = ({ flatmates }: MealNotesProps) => {
 	const format = useFormatter();
 	const id = useId();
 
-	const line = (
-		label: string,
-		concerns: (flatmate: FlatmateType) => boolean,
-	) => {
+	const line = (label: string, concerns: (flatmate: Flatmate) => boolean) => {
 		const names = flatmates.filter(concerns).map((mate) => mate.username);
 		return names.length > 0
 			? [t("line", { label, names: format.list(names) })]

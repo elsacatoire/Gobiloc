@@ -7,7 +7,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/app/components/ui/popover";
-import type { FlatmateType } from "@/types/FlatType";
+import type { Flatmate } from "@/types/flat";
 import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -18,7 +18,7 @@ import FlatmateStatusBadge from "./FlatmateStatusBadge";
 const CLOSE_DELAY_MS = 150;
 
 type FlatmatePopoverProps = {
-	flatmate: FlatmateType;
+	flatmate: Flatmate;
 	// What names the flatmate on the page: the content of the button.
 	children: ReactNode;
 	className?: string;

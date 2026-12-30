@@ -1,5 +1,5 @@
-import type { DecodedToken } from "@/types/TokenType";
-import type { UserType } from "@/types/UserType";
+import type { DecodedToken } from "@/types/token";
+import type { User } from "@/types/user";
 import { inOneHour } from "../helpers/token";
 
 // The objects the tests share: one builder per type, with what a test wants
@@ -22,7 +22,7 @@ export const aSessionUser = (
 
 // The account of the same user as the API sends it (`GET /user/`), without
 // the optional data of the profile.
-export const aUser = (overrides: Partial<UserType> = {}): UserType => ({
+export const aUser = (overrides: Partial<User> = {}): User => ({
 	username: "jane",
 	email: "jane@example.org",
 	date_joined: "2026-01-01T00:00:00Z",

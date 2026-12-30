@@ -1,7 +1,7 @@
 import { updateProfile } from "@/api/services/userService";
 import ProfileDetailsCard from "@/app/profile/components/ProfileDetailsCard";
 import { AppError } from "@/i18n/errors";
-import { type UserType, emptyProfileItems } from "@/types/UserType";
+import { type User, emptyProfileItems } from "@/types/user";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { aUser } from "./fixtures/user";
 import { renderWithIntl } from "./helpers/render";
@@ -14,14 +14,14 @@ const save = updateProfile as jest.Mock;
 
 const account = aUser();
 
-const empty: UserType = {
+const empty: User = {
 	...account,
 	...emptyProfileItems,
 	status: null,
 	away_until: null,
 };
 
-const filled: UserType = {
+const filled: User = {
 	...empty,
 	gender: "femme",
 	gender_hidden: false,

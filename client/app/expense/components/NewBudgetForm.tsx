@@ -8,14 +8,14 @@ import SectionTitle from "@/app/components/common/SectionTitle";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { AppError } from "@/i18n/errors";
-import type { BudgetType } from "@/types/BudgetType";
+import type { Budget } from "@/types/budget";
 import { type Currency, defaultCurrency } from "@/utils/currency";
 import { useSubmit } from "@/utils/useSubmit";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 type NewBudgetFormProps = {
-	onCreated: (budget: BudgetType) => void;
+	onCreated: (budget: Budget) => void;
 	onCancel: () => void;
 };
 

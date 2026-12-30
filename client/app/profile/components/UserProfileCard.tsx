@@ -4,7 +4,7 @@ import Avatar from "@/app/components/common/Avatar";
 import PageTitle from "@/app/components/common/PageTitle";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import type { Locale } from "@/i18n/config";
-import type { UserType } from "@/types/UserType";
+import type { User } from "@/types/user";
 import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
 import { type Locale as DateFnsLocale, formatDistanceToNow } from "date-fns";
@@ -23,7 +23,7 @@ type UserProfileCardProps = {
 	avatar?: string;
 	joinedDate?: string;
 	// Called with the profile the API answers after it was saved.
-	onProfileSaved: (saved: UserType) => void;
+	onProfileSaved: (saved: User) => void;
 };
 
 const UserProfileCard = ({

@@ -9,16 +9,16 @@ import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import { AppError } from "@/i18n/errors";
-import type { FlatType } from "@/types/FlatType";
+import type { Flat } from "@/types/flat";
 import { useSubmit } from "@/utils/useSubmit";
 import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 type EditFlatProps = {
-	flat: FlatType;
+	flat: Flat;
 	// Called with the flat the API answers once it has saved it.
-	onSaved: (flat: FlatType) => void;
+	onSaved: (flat: Flat) => void;
 };
 
 // Changes the name and the description of the flat, for all its members.

@@ -4,15 +4,15 @@ import SectionTitle from "@/app/components/common/SectionTitle";
 import TextLink from "@/app/components/common/TextLink";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
-import type { DocumentType } from "@/types/DocumentType";
+import type { FlatDocument } from "@/types/document";
 import { documentCategories, linkHost } from "@/utils/documents";
 import { ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 type DocumentListProps = {
-	documents: DocumentType[];
-	onEdit: (document: DocumentType) => void;
-	onDelete: (document: DocumentType) => void;
+	documents: FlatDocument[];
+	onEdit: (document: FlatDocument) => void;
+	onDelete: (document: FlatDocument) => void;
 };
 
 // The documents of the flat, grouped by category. Each one is a link to

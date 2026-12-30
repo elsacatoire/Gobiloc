@@ -1,7 +1,7 @@
 import { changeData, checklistsQuery } from "@/api/queries";
 import { FRESH_FOR_MS, createQueryClient } from "@/api/queryClient";
 import { fetchChecklists } from "@/api/services/checklistService";
-import type { ChecklistType } from "@/types/ChecklistType";
+import type { Checklist } from "@/types/checklist";
 import { aChecklist } from "./fixtures/checklist";
 
 jest.mock("@/api/services/checklistService", () => ({
@@ -12,7 +12,7 @@ const fetchLists = fetchChecklists as jest.Mock;
 const query = checklistsQuery(2);
 const first = aChecklist({ id: 1 });
 const second = aChecklist({ id: 2 });
-const add = (current: ChecklistType[]) => [...current, second];
+const add = (current: Checklist[]) => [...current, second];
 
 beforeEach(() => {
 	fetchLists.mockReset();
@@ -83,7 +83,7 @@ describe("changeData", () => {
 	it("is not undone by an answer that left before the change", async () => {
 		const queryClient = createQueryClient();
 		queryClient.setQueryData(query.queryKey, [first], { updatedAt: 1 });
-		let answer: (lists: ChecklistType[]) => void = () => {};
+		let answer: (lists: Checklist[]) => void = () => {};
 		fetchLists.mockReturnValue(
 			new Promise((resolve) => {
 				answer = resolve;

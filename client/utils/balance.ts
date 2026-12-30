@@ -1,5 +1,5 @@
-import type { ExpenseType } from "@/types/ExpenseType";
-import type { FlatmateType } from "@/types/FlatType";
+import type { Expense } from "@/types/expense";
+import type { Flatmate } from "@/types/flat";
 
 export type BalanceRow = {
 	id: number;
@@ -20,8 +20,8 @@ export type BalanceSummary = {
 // when its payer is in the flat today, not when they left or deleted their
 // account. Amounts are counted in cents to avoid rounding drift.
 export const computeBalance = (
-	flatmates: Pick<FlatmateType, "id" | "username">[],
-	expenses: Pick<ExpenseType, "user" | "amount">[],
+	flatmates: Pick<Flatmate, "id" | "username">[],
+	expenses: Pick<Expense, "user" | "amount">[],
 ): BalanceSummary => {
 	const members = [...flatmates].sort((a, b) => a.id - b.id);
 	const cents = members.map((member) =>

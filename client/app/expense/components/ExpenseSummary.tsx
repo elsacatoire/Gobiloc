@@ -1,13 +1,13 @@
 "use client";
 
 import { Card, CardContent } from "@/app/components/ui/card";
-import type { ExpenseType } from "@/types/ExpenseType";
+import type { Expense } from "@/types/expense";
 import { formatAmount } from "@/utils/currency";
 import { totalByMonth } from "@/utils/months";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 type ExpenseSummaryProps = {
-	expenses: ExpenseType[];
+	expenses: Expense[];
 	// The currency of the budget (ISO 4217 code).
 	currency: string;
 };

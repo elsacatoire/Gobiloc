@@ -2,7 +2,7 @@
 
 import { Button } from "@/app/components/ui/button";
 import { Card } from "@/app/components/ui/card";
-import type { ChecklistType } from "@/types/ChecklistType";
+import type { Checklist } from "@/types/checklist";
 import { categoryName } from "@/utils/checklistCategories";
 import { formatDate } from "@/utils/formatDate";
 import { Trash2 } from "lucide-react";
@@ -10,7 +10,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
 type ChecklistCardProps = {
-	checklist: ChecklistType;
+	checklist: Checklist;
 	onDelete?: (id: number) => void;
 };
 

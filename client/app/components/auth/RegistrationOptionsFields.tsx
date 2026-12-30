@@ -5,7 +5,7 @@ import ProfileItemsFields from "@/app/components/profile/ProfileItemsFields";
 import LanguageSwitch from "@/app/components/settings/LanguageSwitch";
 import WritingStyleSwitch from "@/app/components/settings/WritingStyleSwitch";
 import type { Locale, WritingStyle } from "@/i18n/config";
-import type { ProfileItems } from "@/types/UserType";
+import type { ProfileItems } from "@/types/user";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId } from "react";

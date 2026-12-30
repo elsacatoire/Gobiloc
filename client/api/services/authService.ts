@@ -1,7 +1,7 @@
 import { apiErrorKey } from "@/api/apiError";
 import { request } from "@/api/request";
 import { AppError } from "@/i18n/errors";
-import type { AuthTokens } from "@/types/TokenType";
+import type { AuthTokens } from "@/types/token";
 import apiClient, { apiPublicClient } from "@/utils/api";
 import { isAxiosError } from "axios";
 

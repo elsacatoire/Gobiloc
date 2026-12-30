@@ -1,10 +1,10 @@
 import { request } from "@/api/request";
-import type { FlatInviteType, FlatType } from "@/types/FlatType";
-import type { InviteCodeDTO } from "@/types/InviteCodeType";
+import type { Flat, FlatInvite } from "@/types/flat";
+import type { InviteCodeDTO } from "@/types/inviteCode";
 import apiClient, { apiFlatClient } from "@/utils/api";
 
 // Creates an invitation code for the user's flat.
-export const createFlatInvite = (): Promise<FlatInviteType> =>
+export const createFlatInvite = (): Promise<FlatInvite> =>
 	request(apiFlatClient.post("/create-invite/"), "inviteFailed");
 
 // Creates several codes in one call: all of them, or none when it fails. It is
@@ -13,12 +13,12 @@ export const createFlatInvite = (): Promise<FlatInviteType> =>
 export const createFlatInvites = (
 	flatId: number,
 	count: number,
-): Promise<FlatInviteType[]> =>
+): Promise<FlatInvite[]> =>
 	request(
 		apiClient.post(`/flat/${flatId}/create-invite/many/`, { count }),
 		"inviteFailed",
 	);
 
 // The logged-in user joins the flat of the code, which the API answers.
-export const acceptFlatInvite = (code: InviteCodeDTO): Promise<FlatType> =>
+export const acceptFlatInvite = (code: InviteCodeDTO): Promise<Flat> =>
 	request(apiClient.post("/accept-invite/", code), "inviteCodeFailed");

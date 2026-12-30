@@ -6,13 +6,13 @@ import FlatmatePopover from "@/app/components/flatmates/FlatmatePopover";
 import FlatmateStatusBadge from "@/app/components/flatmates/FlatmateStatusBadge";
 import { buttonVariants } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
-import type { FlatmateType } from "@/types/FlatType";
+import type { Flatmate } from "@/types/flat";
 import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
 import MealNotes from "./MealNotes";
 
 type FlatmatesCardProps = {
-	flatmates: FlatmateType[];
+	flatmates: Flatmate[];
 };
 
 const FlatmatesCard = ({ flatmates }: FlatmatesCardProps) => {

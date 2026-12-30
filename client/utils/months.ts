@@ -1,4 +1,4 @@
-import type { ExpenseType } from "@/types/ExpenseType";
+import type { Expense } from "@/types/expense";
 
 export type MonthTotal = {
 	// The first day of the month, in the time of the browser, like the dates of
@@ -10,7 +10,7 @@ export type MonthTotal = {
 // The total of each month that has an expense, the latest first. Amounts are
 // counted in cents to avoid rounding drift.
 export const totalByMonth = (
-	expenses: Pick<ExpenseType, "date" | "amount">[],
+	expenses: Pick<Expense, "date" | "amount">[],
 ): MonthTotal[] => {
 	const cents = new Map<number, number>();
 	for (const expense of expenses) {

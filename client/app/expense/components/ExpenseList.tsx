@@ -13,7 +13,7 @@ import {
 } from "@/app/components/ui/table";
 import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
-import type { ExpenseType } from "@/types/ExpenseType";
+import type { Expense } from "@/types/expense";
 import { formatAmount } from "@/utils/currency";
 import { formatDate } from "@/utils/formatDate";
 import { Trash2 } from "lucide-react";
@@ -21,7 +21,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 type ExpenseListProps = {
-	expenses: ExpenseType[];
+	expenses: Expense[];
 	// The currency of the budget (ISO 4217 code).
 	currency: string;
 	// Deletes the expense for the whole flat; fails when the API refuses.
@@ -35,10 +35,10 @@ const ExpenseRow = ({
 	isDeleting,
 	onDelete,
 }: {
-	expense: ExpenseType;
+	expense: Expense;
 	currency: string;
 	isDeleting: boolean;
-	onDelete: (expense: ExpenseType) => void;
+	onDelete: (expense: Expense) => void;
 }) => {
 	const t = useTranslations("budget.list");
 	const locale = useLocale();
@@ -80,7 +80,7 @@ const ExpenseList = ({ expenses, currency, onDelete }: ExpenseListProps) => {
 		(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
 	);
 
-	const remove = async (expense: ExpenseType) => {
+	const remove = async (expense: Expense) => {
 		if (
 			!(await confirm({
 				title: t("deleteConfirm.title", {

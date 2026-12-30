@@ -6,7 +6,7 @@ import Select from "@/app/components/common/Select";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import type { ChecklistType } from "@/types/ChecklistType";
+import type { Checklist } from "@/types/checklist";
 import { checklistCategories } from "@/utils/checklistCategories";
 import { useSubmit } from "@/utils/useSubmit";
 import { useTranslations } from "next-intl";
@@ -14,7 +14,7 @@ import { useState } from "react";
 
 type ChecklistFormProps = {
 	// Called with the checklist the API has created.
-	onSuccess: (checklist: ChecklistType) => void;
+	onSuccess: (checklist: Checklist) => void;
 };
 
 const ChecklistForm = ({ onSuccess }: ChecklistFormProps) => {

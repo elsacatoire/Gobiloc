@@ -9,7 +9,7 @@ import TextLink from "@/app/components/common/TextLink";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import { AppError } from "@/i18n/errors";
-import { type ProfileItems, emptyProfileItems } from "@/types/UserType";
+import { type ProfileItems, emptyProfileItems } from "@/types/user";
 import { useAuth } from "@/utils/auth/useAuth";
 import { checkRegistration, registrationOptions } from "@/utils/registration";
 import { useSubmit } from "@/utils/useSubmit";

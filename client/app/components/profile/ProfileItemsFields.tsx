@@ -12,7 +12,7 @@ import {
 	type ProfileItems,
 	allergens,
 	diets,
-} from "@/types/UserType";
+} from "@/types/user";
 import { useTranslations } from "next-intl";
 import type React from "react";
 import { useId } from "react";
