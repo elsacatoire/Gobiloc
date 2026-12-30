@@ -2,7 +2,9 @@
 
 import { budgetsQuery, changeData } from "@/api/queries";
 import { deleteExpense } from "@/api/services/budgetService";
+import PageContainer from "@/app/components/common/PageContainer";
 import PageStatus from "@/app/components/common/PageStatus";
+import PageTitle from "@/app/components/common/PageTitle";
 import type { BudgetType } from "@/types/BudgetType";
 import type { ExpenseType } from "@/types/ExpenseType";
 import isAuth from "@/utils/auth/isAuth";
@@ -20,6 +22,7 @@ import FlatmatesBalance from "./components/FlatmatesBalance";
 
 const ExpensePage: React.FC = () => {
 	const t = useTranslations("budget");
+	const tTitles = useTranslations("common.titles");
 	const { user } = useAuth();
 	const queryClient = useQueryClient();
 	const query = budgetsQuery(user?.flat_id);
@@ -94,7 +97,8 @@ const ExpensePage: React.FC = () => {
 	}
 
 	return (
-		<div className="max-w-5xl m-auto">
+		<PageContainer width="wide">
+			<PageTitle hidden>{tTitles("budget")}</PageTitle>
 			<PageStatus error={error} />
 			<div className="flex flex-col gap-3">
 				<BudgetPicker
@@ -144,7 +148,7 @@ const ExpensePage: React.FC = () => {
 					</div>
 				</div>
 			</div>
-		</div>
+		</PageContainer>
 	);
 };
 

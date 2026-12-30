@@ -1,6 +1,7 @@
 "use client";
 
 import Avatar from "@/app/components/common/Avatar";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import FlatmatePopover from "@/app/components/flatmates/FlatmatePopover";
 import FlatmateStatusBadge from "@/app/components/flatmates/FlatmateStatusBadge";
 import { buttonVariants } from "@/app/components/ui/button";
@@ -20,7 +21,9 @@ const FlatmatesCard = ({ flatmates }: FlatmatesCardProps) => {
 
 	return (
 		<Card className="w-full">
-			<CardHeader className="font-bold">{t("title")}</CardHeader>
+			<CardHeader>
+				<SectionTitle>{t("title")}</SectionTitle>
+			</CardHeader>
 			<CardContent className="px-0">
 				{flatmates.length > 0 ? (
 					<ul className="flex flex-col md:flex-row md:justify-evenly">

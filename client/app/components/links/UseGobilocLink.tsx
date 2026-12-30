@@ -1,5 +1,6 @@
 "use client";
 
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { Button } from "@/app/components/ui/button";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -10,8 +11,8 @@ const UseGobilocLink = () => {
 
 	return (
 		<div>
-			<section className="flex flex-col gap-4 md:gap-8">
-				<h2 className="text-lg md:text-2xl font-semibold">{t("title")}</h2>
+			<section className="flex flex-col gap-4">
+				<SectionTitle>{t("title")}</SectionTitle>
 				<div className="flex flex-col gap-4">
 					<p>{t("loginText")}</p>
 					<Button asChild className="mx-auto">

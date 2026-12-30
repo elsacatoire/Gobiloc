@@ -1,6 +1,7 @@
 "use client";
 
 import InlineEdit from "@/app/components/common/InlineEdit";
+import PageTitle from "@/app/components/common/PageTitle";
 import { Button } from "@/app/components/ui/button";
 import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -36,7 +37,7 @@ const ChecklistHeader = ({
 	return (
 		<div className="flex flex-col gap-1">
 			<div className="flex items-center">
-				<h1 className="text-xl font-semibold">{name}</h1>
+				<PageTitle>{name}</PageTitle>
 				<Button
 					variant="ghost"
 					aria-label={t("renameLabel")}

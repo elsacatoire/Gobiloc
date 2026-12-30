@@ -92,6 +92,8 @@ for (const [size, viewport] of Object.entries(viewports)) {
 		// Soft: a page that changed does not hide the ones after it.
 		const shoot = async (page: Page, name: string) => {
 			await page.waitForLoadState("networkidle");
+			// One title per page, the one a screen reader starts from.
+			await expect.soft(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 			// Away from the button it clicked last: no hover style in the picture.
 			await page.mouse.move(0, 0);
 			await page.evaluate(() => document.fonts.ready);

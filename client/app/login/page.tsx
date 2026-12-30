@@ -1,6 +1,7 @@
 "use client";
 
 import LogoFullName from "@/app/components/common/LogoFullName";
+import PageTitle from "@/app/components/common/PageTitle";
 import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
 import { WritingStyleSwitch } from "@/app/components/settings/WritingStyleSwitch";
 import { Button } from "@/app/components/ui/button";
@@ -15,7 +16,7 @@ export default function LandingPage() {
 	return (
 		<>
 			<div className="relative flex flex-col items-center justify-center">
-				<h2 className="text-xl md:text-2xl mb-4 text-center">{t("welcome")}</h2>
+				<PageTitle className="mb-4 text-center">{t("welcome")}</PageTitle>
 				<div className="flex justify-center items-center w-full">
 					<LogoFullName />
 				</div>

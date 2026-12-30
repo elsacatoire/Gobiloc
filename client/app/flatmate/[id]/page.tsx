@@ -2,7 +2,9 @@
 
 import { flatshareQuery } from "@/api/queries";
 import Avatar from "@/app/components/common/Avatar";
+import PageContainer from "@/app/components/common/PageContainer";
 import PageStatus from "@/app/components/common/PageStatus";
+import PageTitle from "@/app/components/common/PageTitle";
 import TextLink from "@/app/components/common/TextLink";
 import FlatmateDetails from "@/app/components/flatmates/FlatmateDetails";
 import FlatmateStatusBadge from "@/app/components/flatmates/FlatmateStatusBadge";
@@ -35,7 +37,7 @@ function FlatmatePage() {
 	}
 
 	return (
-		<div className="flex flex-col gap-4 md:max-w-4xl md:m-auto">
+		<PageContainer>
 			<PageStatus error={error} />
 			{!error && !flatmate && <p>{t("notFound")}</p>}
 			{flatmate && (
@@ -46,7 +48,7 @@ function FlatmatePage() {
 							alt={t("avatarAlt", { name: flatmate.username })}
 							className="w-14 h-14"
 						/>
-						<h1 className="text-2xl font-semibold">{flatmate.username}</h1>
+						<PageTitle>{flatmate.username}</PageTitle>
 						<FlatmateStatusBadge flatmate={flatmate} withDate />
 					</CardHeader>
 					<CardContent>
@@ -55,7 +57,7 @@ function FlatmatePage() {
 				</Card>
 			)}
 			<TextLink href="/">{t("back")}</TextLink>
-		</div>
+		</PageContainer>
 	);
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import PageStatus from "@/app/components/common/PageStatus";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import type { ChecklistType } from "@/types/ChecklistType";
@@ -23,7 +24,9 @@ const FlatNewsCard: React.FC<NewsProps> = ({
 
 	return (
 		<Card className="w-full">
-			<CardHeader className="font-bold">{t("title")}</CardHeader>
+			<CardHeader>
+				<SectionTitle>{t("title")}</SectionTitle>
+			</CardHeader>
 			<CardContent>
 				<PageStatus isLoading={isLoading} error={error} />
 				<ul className="flex flex-col gap-3 md:gap-8 align-middle md:flex-row">

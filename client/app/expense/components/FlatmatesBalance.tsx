@@ -3,6 +3,7 @@
 import { handleError } from "@/api/handleError";
 import { flatshareQuery } from "@/api/queries";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ExpenseType } from "@/types/ExpenseType";
 import { useAuth } from "@/utils/auth/useAuth";
@@ -42,7 +43,7 @@ const FlatmatesBalance: React.FC<FlatmatesBalanceProps> = ({
 	return (
 		<Card>
 			<CardContent className="p-3">
-				<h1 className="font-bold">{t("title")}</h1>
+				<SectionTitle>{t("title")}</SectionTitle>
 				<ErrorMessage error={error && handleError(error)} />
 				<table className="w-full text-left table-auto text-xs md:text-base">
 					<thead>
@@ -73,9 +74,9 @@ const FlatmatesBalance: React.FC<FlatmatesBalanceProps> = ({
 				</table>
 				{rows.length > 1 && (
 					<section aria-labelledby={`${id}-settle`} className="mt-3">
-						<h2 id={`${id}-settle`} className="font-semibold">
+						<h3 id={`${id}-settle`} className="font-semibold">
 							{t("settleTitle")}
-						</h2>
+						</h3>
 						{transfers.length === 0 ? (
 							<p className="text-sm">{t("settled")}</p>
 						) : (

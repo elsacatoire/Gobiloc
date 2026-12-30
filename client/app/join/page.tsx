@@ -1,6 +1,8 @@
 "use client";
 
 import ErrorText from "@/app/components/common/ErrorText";
+import PageContainer from "@/app/components/common/PageContainer";
+import PageTitle from "@/app/components/common/PageTitle";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { useAuth } from "@/utils/auth/useAuth";
@@ -53,35 +55,37 @@ const JoinPage: React.FC = () => {
 	}
 
 	return (
-		<Card className="w-full md:max-w-xl md:m-auto">
-			<CardHeader>
-				<h1 className="font-bold text-xl">{t("title")}</h1>
-			</CardHeader>
-			<CardContent className="flex flex-col gap-4">
-				{!hasCode ? (
-					<ErrorText>{t("invalid")}</ErrorText>
-				) : isAuthenticated ? (
-					<>
-						<p>{t("alreadyInFlat")}</p>
-						<Button asChild className="self-start">
-							<Link href="/">{t("home")}</Link>
-						</Button>
-					</>
-				) : (
-					<>
-						<p>{t("anonymous")}</p>
-						<div className="flex flex-col gap-2 sm:flex-row">
-							<Button asChild className="w-full sm:w-auto" variant="cta">
-								<Link href="/register">{t("register")}</Link>
+		<PageContainer width="text">
+			<Card>
+				<CardHeader>
+					<PageTitle>{t("title")}</PageTitle>
+				</CardHeader>
+				<CardContent className="flex flex-col gap-4">
+					{!hasCode ? (
+						<ErrorText>{t("invalid")}</ErrorText>
+					) : isAuthenticated ? (
+						<>
+							<p>{t("alreadyInFlat")}</p>
+							<Button asChild className="self-start">
+								<Link href="/">{t("home")}</Link>
 							</Button>
-							<Button asChild className="w-full sm:w-auto">
-								<Link href="/login/user">{t("login")}</Link>
-							</Button>
-						</div>
-					</>
-				)}
-			</CardContent>
-		</Card>
+						</>
+					) : (
+						<>
+							<p>{t("anonymous")}</p>
+							<div className="flex flex-col gap-2 sm:flex-row">
+								<Button asChild className="w-full sm:w-auto" variant="cta">
+									<Link href="/register">{t("register")}</Link>
+								</Button>
+								<Button asChild className="w-full sm:w-auto">
+									<Link href="/login/user">{t("login")}</Link>
+								</Button>
+							</div>
+						</>
+					)}
+				</CardContent>
+			</Card>
+		</PageContainer>
 	);
 };
 

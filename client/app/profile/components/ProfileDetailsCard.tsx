@@ -4,6 +4,7 @@ import { handleError } from "@/api/handleError";
 import { updateProfile } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import FieldHint from "@/app/components/common/FieldHint";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import Select from "@/app/components/common/Select";
 import ProfileItemsFields from "@/app/components/profile/ProfileItemsFields";
 import { Button } from "@/app/components/ui/button";
@@ -12,7 +13,6 @@ import {
 	CardContent,
 	CardDescription,
 	CardHeader,
-	CardTitle,
 } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -141,7 +141,7 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle className="text-base font-bold">{t("title")}</CardTitle>
+				<SectionTitle>{t("title")}</SectionTitle>
 				<CardDescription className="text-hint">{t("intro")}</CardDescription>
 			</CardHeader>
 			<CardContent>

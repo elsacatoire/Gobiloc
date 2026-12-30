@@ -5,7 +5,9 @@ import { changeData, documentsQuery } from "@/api/queries";
 import { deleteDocument } from "@/api/services/documentService";
 import { AppDialogContent } from "@/app/components/common/AppDialogContent";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import PageContainer from "@/app/components/common/PageContainer";
 import PageStatus from "@/app/components/common/PageStatus";
+import PageTitle from "@/app/components/common/PageTitle";
 import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
 import { useConfirm } from "@/context/ConfirmProvider";
@@ -88,9 +90,9 @@ const DocumentsPage: React.FC = () => {
 	}
 
 	return (
-		<div className="flex flex-col gap-3 md:max-w-3xl md:m-auto">
+		<PageContainer>
 			<PageStatus error={loadError} />
-			<h1 className="text-2xl font-bold">{t("title")}</h1>
+			<PageTitle>{t("title")}</PageTitle>
 			<p className="text-sm text-slate-700">{t("intro")}</p>
 			<Button className="self-start" onClick={() => open({})}>
 				<Plus aria-hidden="true" className="mr-1 h-4 w-4" />
@@ -132,7 +134,7 @@ const DocumentsPage: React.FC = () => {
 					)}
 				</AppDialogContent>
 			</Dialog>
-		</div>
+		</PageContainer>
 	);
 };
 

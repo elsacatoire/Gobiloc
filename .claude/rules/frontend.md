@@ -62,6 +62,14 @@
   its button is `disabled={isSending}`. `once: true` when a success opens another page. Each field
   keeps its own `useState`; no form library (`docs/design/form-handling.md`).
 - Two forms do without it, with the reason in the code: the login and the profile details.
+- A page is in one `<PageContainer>` (`app/components/common/`), which gives its width (`page`, `wide`,
+  `text`, `form`) and the space between its parts. No `max-w-*` nor `m-auto` for a page.
+- A page has one `<h1>`, `<PageTitle>`; the title of a part or of a card is `<SectionTitle>` (`<h2>`), and a
+  part of a card has an `<h3>`. When the name of the page is not in its content, the title is
+  `<PageTitle hidden>`, for screen readers. The headers hold no heading. A Jest test (`titles.test.tsx`)
+  checks where the tags are written, and the visual tests count the `<h1>` of each page.
+- A link of a menu is `<MenuLink>` (`app/components/layout/`): it knows if its page is open, and is the
+  only place for that look and for `aria-current`.
 - A link in a text is `<TextLink>` (`app/components/common/`). What opens a page and looks like a button is
   `<Button asChild><Link href="…">…</Link></Button>`: no button inside a link, no `onClick` that only
   calls `router.push`.

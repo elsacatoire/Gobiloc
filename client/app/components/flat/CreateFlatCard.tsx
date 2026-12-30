@@ -5,6 +5,7 @@ import { createFlat } from "@/api/services/flatService";
 import CurrencySelect from "@/app/components/budget/CurrencySelect";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import FieldHint from "@/app/components/common/FieldHint";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
@@ -111,7 +112,9 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 
 	return (
 		<Card className="w-full">
-			<CardHeader className="font-bold">{t("title")}</CardHeader>
+			<CardHeader>
+				<SectionTitle>{t("title")}</SectionTitle>
+			</CardHeader>
 			<CardContent>
 				<form className="flex flex-col gap-2" onSubmit={submit}>
 					<Label htmlFor="flat-name">{t("nameLabel")}</Label>

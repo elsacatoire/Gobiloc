@@ -1,12 +1,8 @@
 "use client";
 
 import Avatar from "@/app/components/common/Avatar";
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "@/app/components/ui/card";
+import PageTitle from "@/app/components/common/PageTitle";
+import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import type { Locale } from "@/i18n/config";
 import type { UserType } from "@/types/UserType";
 import { useAuth } from "@/utils/auth/useAuth";
@@ -71,9 +67,7 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 						</div>
 					</div>
 					<div>
-						<CardTitle className="text-center text-2xl font-semibold md:-mt-28">
-							{username}
-						</CardTitle>
+						<PageTitle className="text-center md:-mt-28">{username}</PageTitle>
 						<p className="text-center text-gray-600">@{username}</p>
 					</div>
 				</CardHeader>

@@ -26,7 +26,7 @@ describe("ExpenseSummary", () => {
 	it("writes the total the French way", () => {
 		renderWithIntl(<ExpenseSummary expenses={expenses} currency="EUR" />);
 
-		expect(plainSpaces(screen.getByRole("heading").textContent ?? "")).toBe(
+		expect(plainSpaces(screen.getByRole("paragraph").textContent ?? "")).toBe(
 			"Total des dépenses : 1 234,50 €",
 		);
 	});
@@ -36,7 +36,7 @@ describe("ExpenseSummary", () => {
 			locale: "en",
 		});
 
-		expect(plainSpaces(screen.getByRole("heading").textContent ?? "")).toBe(
+		expect(plainSpaces(screen.getByRole("paragraph").textContent ?? "")).toBe(
 			"Total expenses: US$1,234.50",
 		);
 	});

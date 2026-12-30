@@ -1,5 +1,5 @@
 import { AppShell } from "@/app/components/layout/AppShell";
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { route } from "./helpers/navigation";
 import { renderWithIntl } from "./helpers/render";
 
@@ -12,7 +12,7 @@ jest.mock(
 	() => jest.requireActual("./helpers/auth").useAuthModule,
 );
 
-// The title of the mobile header: the <h1> of the header shown under `md`.
+// The name of the page in the mobile header, shown under `md`.
 const mobileTitle = (path: string, locale: "fr" | "en" = "fr") => {
 	route.pathname = path;
 	const { unmount } = renderWithIntl(
@@ -24,9 +24,7 @@ const mobileTitle = (path: string, locale: "fr" | "en" = "fr") => {
 	const header = screen
 		.getAllByRole("banner")
 		.find((banner) => banner.className.includes("md:hidden"));
-	const title = within(header as HTMLElement).getByRole("heading", {
-		level: 1,
-	}).textContent;
+	const title = header?.textContent;
 	unmount();
 	return title;
 };
@@ -43,5 +41,31 @@ describe("AppShell", () => {
 	it("names the page of a flatmate", () => {
 		expect(mobileTitle("/flatmate/8")).toBe("Colocataire");
 		expect(mobileTitle("/flatmate/8", "en")).toBe("Flatmate");
+	});
+
+	it("leaves the title of the page to the page", () => {
+		route.pathname = "/list";
+		renderWithIntl(
+			<AppShell>
+				<p>page</p>
+			</AppShell>,
+		);
+
+		expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+	});
+
+	it("says which link of the menus is the page now open", () => {
+		route.pathname = "/gobiloc/contact";
+		renderWithIntl(
+			<AppShell>
+				<p>page</p>
+			</AppShell>,
+		);
+
+		expect(
+			screen
+				.getAllByRole("link", { current: "page" })
+				.map((link) => link.textContent),
+		).toEqual(["Contact"]);
 	});
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import SectionTitle from "@/app/components/common/SectionTitle";
 import TextLink from "@/app/components/common/TextLink";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
@@ -38,7 +39,7 @@ const DocumentList: React.FC<DocumentListProps> = ({
 			{groups.map(({ category, items }) => (
 				<Card key={category}>
 					<CardContent className="p-3">
-						<h2 className="font-bold">{t(`categories.${category}`)}</h2>
+						<SectionTitle>{t(`categories.${category}`)}</SectionTitle>
 						<ul className="flex flex-col divide-y">
 							{items.map((document) => {
 								const host = linkHost(document.url);

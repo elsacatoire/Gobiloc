@@ -1,5 +1,6 @@
 "use client";
 
+import PageContainer from "@/app/components/common/PageContainer";
 import { useConfirm } from "@/context/ConfirmProvider";
 import { notFound, useParams } from "next/navigation";
 import { useState } from "react";
@@ -154,9 +155,9 @@ function ChecklistPage() {
 	}
 
 	return (
-		<div className="flex flex-col">
+		<PageContainer>
 			<PageStatus error={error} />
-			<Card className="md:max-w-4xl w-full mx-auto">
+			<Card>
 				<CardHeader>
 					<ChecklistHeader
 						name={checklist.name}
@@ -182,7 +183,7 @@ function ChecklistPage() {
 					/>
 				</div>
 			</Card>
-		</div>
+		</PageContainer>
 	);
 }
 

@@ -1,12 +1,19 @@
+"use client";
+
+import PageContainer from "@/app/components/common/PageContainer";
+import PageTitle from "@/app/components/common/PageTitle";
 import ContactLink from "@/app/components/links/ContactLink";
 import UseGobilocLink from "@/app/components/links/UseGobilocLink";
+import { useTranslations } from "next-intl";
 
 const ContactPage = () => {
+	const t = useTranslations("common.footer");
 	return (
-		<div className="flex flex-col gap-8 md:max-w-2xl md:m-auto">
+		<PageContainer width="text">
+			<PageTitle hidden>{t("contact")}</PageTitle>
 			<ContactLink />
 			<UseGobilocLink />
-		</div>
+		</PageContainer>
 	);
 };
 

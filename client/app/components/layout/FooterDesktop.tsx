@@ -3,9 +3,8 @@
 import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
 import { WritingStyleSwitch } from "@/app/components/settings/WritingStyleSwitch";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import React from "react";
+import MenuLink from "./MenuLink";
 
 export function FooterDesktop() {
 	const t = useTranslations("common.footer");
@@ -15,8 +14,6 @@ export function FooterDesktop() {
 		{ key: 3, href: "/gobiloc/terms", text: t("terms") },
 		{ key: 4, href: "/gobiloc/privacy", text: t("privacy") },
 	];
-
-	const pathname = usePathname();
 
 	return (
 		<div className="flex justify-between bg-gray-800 text-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] items-center text-xs">
@@ -29,17 +26,13 @@ export function FooterDesktop() {
 				<LanguageSwitch />
 				<WritingStyleSwitch />
 				{footerLinks.map((link) => (
-					<Link
+					<MenuLink
 						key={link.key}
 						href={link.href}
-						className={`flex items-center gap-1 ${
-							pathname === link.href
-								? "text-amber-300 font-bold underline decoration-wavy underline-offset-4"
-								: ""
-						}`}
+						className="flex items-center gap-1 aria-[current=page]:text-amber-300"
 					>
 						{link.text}
-					</Link>
+					</MenuLink>
 				))}
 			</div>
 		</div>
