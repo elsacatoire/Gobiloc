@@ -196,7 +196,7 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 					<ErrorMessage error={error} />
 					<div className="flex flex-wrap items-center justify-end gap-4">
 						{/* Always there, so that a screen reader says the text when it comes. */}
-						<output className="text-sm text-teal-700">
+						<output className="text-sm text-success">
 							{feedback && t(feedback)}
 						</output>
 						<Button type="submit" variant="secondary" disabled={isSaving}>

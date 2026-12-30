@@ -35,7 +35,7 @@ const ExpenseSummary: React.FC<ExpenseSummaryProps> = ({
 				<p className="text-right font-bold">
 					{t.rich("total", {
 						total: formatAmount(total, currency, locale),
-						amount: (chunks) => <span className="text-teal-700">{chunks}</span>,
+						amount: (chunks) => <span className="text-primary">{chunks}</span>,
 					})}
 				</p>
 				<details className="text-sm">

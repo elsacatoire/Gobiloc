@@ -50,9 +50,7 @@ const ExpenseRow = ({
 				<div className="flex items-center gap-2">{expense.description}</div>
 			</TableCell>
 			<TableCell>
-				<span className="text-slate-700">
-					{formatDate(expense.date, locale)}
-				</span>
+				<span className="text-hint">{formatDate(expense.date, locale)}</span>
 			</TableCell>
 			<TableCell className="italic">
 				{expense.username ?? t("formerFlatmate")}

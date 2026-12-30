@@ -27,7 +27,7 @@ const ChecklistCard: React.FC<ChecklistCardProps> = ({ list, onDelete }) => {
 	}
 	return (
 		<Card>
-			<div className="flex p-3 bg-teal-50">
+			<div className="flex p-3 bg-secondary/20">
 				<Link href={`/list/${list.id}`}>
 					<div className="w-60">
 						<p className="font-light text-xs">
@@ -35,7 +35,7 @@ const ChecklistCard: React.FC<ChecklistCardProps> = ({ list, onDelete }) => {
 						</p>
 						<p className="font-semibold">{list.name}</p>
 						<p>{t(`categories.${getCategoryName(list.category)}`)}</p>
-						<p className="text-sm text-slate-700">{tasksText}</p>
+						<p className="text-sm text-hint">{tasksText}</p>
 					</div>
 				</Link>
 				{onDelete && (
@@ -46,11 +46,7 @@ const ChecklistCard: React.FC<ChecklistCardProps> = ({ list, onDelete }) => {
 							aria-label={t("card.deleteLabel", { name: list.name })}
 							onClick={() => onDelete(list.id)}
 						>
-							<Trash2
-								strokeWidth={1}
-								color="white"
-								className="h-5 w-5 justify-center"
-							/>
+							<Trash2 strokeWidth={1} className="h-5 w-5 justify-center" />
 						</Button>
 					</div>
 				)}

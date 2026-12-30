@@ -1,5 +1,6 @@
 "use client";
 
+import Badge from "@/app/components/common/Badge";
 import type { FlatmateType } from "@/types/FlatType";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
@@ -39,11 +40,8 @@ const FlatmateDetails = ({
 						className="mt-1 flex flex-wrap gap-1"
 					>
 						{allergens.map((allergen) => (
-							<li
-								key={allergen}
-								className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-gray-800"
-							>
-								{tAllergen(allergen)}
+							<li key={allergen}>
+								<Badge look="brand">{tAllergen(allergen)}</Badge>
 							</li>
 						))}
 					</ul>

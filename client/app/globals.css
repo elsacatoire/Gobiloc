@@ -26,8 +26,9 @@
 		--secondary: 172 70% 77%;
 		--secondary-foreground: 222.2 47.4% 11.2%;
 
-		/* amber-400 with gray-800 */
+		/* amber-400 with gray-800; amber-200 for the light side of the header and the badges */
 		--brand: 43.3 96.4% 56.3%;
+		--brand-soft: 48 96.6% 76.7%;
 		--brand-foreground: 215 28% 17%;
 
 		/* orange-700, orange-800 */

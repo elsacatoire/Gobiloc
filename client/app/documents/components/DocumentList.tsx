@@ -66,7 +66,7 @@ const DocumentList: React.FC<DocumentListProps> = ({
 													{document.title}
 												</p>
 											)}
-											<p className="text-xs text-slate-700 break-all">
+											<p className="text-xs text-hint break-all">
 												{host
 													? t("list.externalSite", { host })
 													: t("list.invalidLink")}
@@ -75,7 +75,7 @@ const DocumentList: React.FC<DocumentListProps> = ({
 												<p className="text-sm break-words">{document.note}</p>
 											)}
 											{document.added_by && (
-												<p className="text-xs italic text-slate-700">
+												<p className="text-xs italic text-hint">
 													{t("list.addedBy", {
 														name: document.added_by.username,
 													})}

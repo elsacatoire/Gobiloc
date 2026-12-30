@@ -77,6 +77,7 @@ describe("theme tokens", () => {
 			"primary",
 			"primary-hover",
 			"brand",
+			"brand-soft",
 			"cta",
 			"inverse",
 			"destructive",
@@ -105,6 +106,29 @@ describe("theme tokens", () => {
 			}
 		},
 	);
+
+	// The header goes from brand-soft to brand.
+	it.each([
+		["the header, left", "brand-foreground", color("brand-soft")],
+		["the header, right", "brand-foreground", color("brand")],
+		["a dark menu", "inverse-foreground", color("inverse")],
+		["the open page in a dark menu", "brand", color("inverse")],
+		["a success message", "success", color("background")],
+		["a status message", "info", color("background")],
+		[
+			"a second text on the card of a list",
+			"hint",
+			over(color("secondary"), 0.2, color("background")),
+		],
+	])("keeps %s at 4.5:1 or more", (_, text, background) => {
+		expect(contrast(color(text), background)).toBeGreaterThanOrEqual(4.5);
+	});
+
+	it("keeps the ring of the open profile at 3:1 or more on the header", () => {
+		for (const side of ["brand-soft", "brand"]) {
+			expect(contrast(color("primary"), color(side))).toBeGreaterThanOrEqual(3);
+		}
+	});
 
 	// Text on background of each button variant of ui/button.tsx, at rest and on hover.
 	it.each([

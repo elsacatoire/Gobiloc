@@ -43,10 +43,10 @@ const ChecklistHeader = ({
 					aria-label={t("renameLabel")}
 					onClick={() => setEditing(true)}
 				>
-					<Pencil color="teal" className="h-5 w-5" />
+					<Pencil className="h-5 w-5 text-primary" />
 				</Button>
 			</div>
-			<p className="text-sm text-gray-600">{t("category", { category })}</p>
+			<p className="text-sm text-hint">{t("category", { category })}</p>
 		</div>
 	);
 };

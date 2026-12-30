@@ -30,6 +30,7 @@ const config = {
 				},
 				brand: {
 					DEFAULT: "hsl(var(--brand))",
+					soft: "hsl(var(--brand-soft))",
 					foreground: "hsl(var(--brand-foreground))",
 				},
 				cta: {

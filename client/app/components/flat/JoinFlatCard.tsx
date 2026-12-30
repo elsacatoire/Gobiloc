@@ -60,7 +60,7 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 					<Button className="w-full" type="submit" disabled={isSending}>
 						{isSending ? tCommon("loading") : t("submit")}
 					</Button>
-					{isSending && <p className="text-blue-500">{t("inProgress")}</p>}
+					{isSending && <p className="text-info">{t("inProgress")}</p>}
 				</form>
 			</CardContent>
 		</Card>

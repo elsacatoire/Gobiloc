@@ -93,13 +93,13 @@ const DocumentsPage: React.FC = () => {
 		<PageContainer>
 			<PageStatus error={loadError} />
 			<PageTitle>{t("title")}</PageTitle>
-			<p className="text-sm text-slate-700">{t("intro")}</p>
+			<p className="text-sm text-hint">{t("intro")}</p>
 			<Button className="self-start" onClick={() => open({})}>
 				<Plus aria-hidden="true" className="mr-1 h-4 w-4" />
 				{t("add")}
 			</Button>
 			{/* Always there, so that a screen reader announces what changes in it. */}
-			<output className="block text-sm text-teal-800 empty:hidden">
+			<output className="block text-sm text-success empty:hidden">
 				{notice && t(`notice.${notice}`)}
 			</output>
 			<ErrorMessage error={error} />
@@ -110,7 +110,7 @@ const DocumentsPage: React.FC = () => {
 					onDelete={onDelete}
 				/>
 			) : (
-				<p className="mt-6 text-center text-lg font-semibold text-gray-500">
+				<p className="mt-6 text-center text-lg font-semibold text-hint">
 					{t("empty")}
 				</p>
 			)}

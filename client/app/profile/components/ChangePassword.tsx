@@ -108,7 +108,7 @@ const ChangePassword = ({ userId, email }: ChangePasswordProps) => {
 				</AppDialogContent>
 			</Dialog>
 			{/* Always there, so that a screen reader says the text when it comes. */}
-			<output className="block text-center text-sm text-teal-700 empty:hidden">
+			<output className="block text-center text-sm text-success empty:hidden">
 				{isDone && t("done")}
 			</output>
 		</div>

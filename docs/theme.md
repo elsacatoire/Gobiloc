@@ -18,7 +18,8 @@ the colour of text and icons on a `bg-x` background.
 | `primary` / `primary-foreground` | `teal-700` / near-white | The main action of a screen, links, a checked box |
 | `primary-hover` | `teal-800` | The background of a `primary` element under the pointer |
 | `secondary` / `secondary-foreground` | light teal / navy | An action that matters less than the main one (`secondary` button) |
-| `brand` / `brand-foreground` | `amber-400` / `gray-800` | The identity of Gobiloc: the header |
+| `brand` / `brand-foreground` | `amber-400` / `gray-800` | The identity of Gobiloc: the header, the open page in a dark menu |
+| `brand-soft` | `amber-200` | The light side of the header, a badge that must be seen; its text is `brand-foreground` |
 | `cta` / `cta-foreground` | `orange-700` / near-white | The one call to action that must stand out from the main buttons ("Register") |
 | `cta-hover` | `orange-800` | The background of a `cta` element under the pointer |
 | `inverse` / `inverse-foreground` | `gray-800` / white | A dark bar on a light page: the bottom menu, the footer |
@@ -26,7 +27,7 @@ the colour of text and icons on a `bg-x` background.
 | `destructive-gradient-from`, `destructive-gradient-to` | `slate-900`, `slate-950` | The background of the `destructive` button only (see below) |
 | `success` | `teal-700` | The message that says something worked |
 | `info` | `blue-700` | A neutral status message ("Joining…") |
-| `hint` | `slate-600` | The line that helps to fill a field, a text that introduces a card |
+| `hint` | `slate-600` | A second text: the line that helps to fill a field, a date, "nothing here yet" |
 | `muted` / `muted-foreground` | pale slate / grey | A quiet surface; the example in an empty field, which must not look like a value |
 | `accent` / `accent-foreground` | pale cyan / navy | The surface under the pointer or the focus: `outline` and `ghost` buttons, an item of a list |
 | `border` | pale slate | Lines that separate: cards, tables |
@@ -40,10 +41,20 @@ the colour of text and icons on a `bg-x` background.
 - A text and its background are at 4.5:1 or more, at rest and under the pointer. For the
   buttons, `client/__test__/theme.test.ts` computes it from `globals.css`: a new value that
   breaks a pair fails the test.
-- `client/app/components/ui/button.tsx` holds no palette class (`bg-teal-700`): the same test
-  checks it. The rest of the app still has palette classes; they move to tokens page by page.
+- No palette class (`bg-teal-700`), no colour written by hand (`text-[#0f766e]`): see "The check".
+- An icon takes its colour from a class (`<Pencil className="text-primary" />`), never from the `color`
+  prop. In a button it needs none: it has the colour of the text.
+- A paler surface is a token with an opacity (`bg-secondary/20`), not a new colour.
 - A new token is added in three places: its value in `:root`, its line in `tailwind.config.ts`,
   its row in the table above.
+
+## The check
+
+`npm --prefix client run colours:check` (part of `run check` and of the CI) fails on a palette class, on a
+colour written by hand and on a `color` prop in `client/app/`, with the file and the line. It leaves out
+`components/ui/`, written by the shadcn CLI: its two dialogs darken the page with `bg-black/80`.
+Two colours stay outside the tokens because no CSS reads them: `themeColor` in `layout.tsx` and the ones
+of `manifest.ts`, which the browser and the phone take as they are. Change them with `brand`.
 
 ## The buttons
 
@@ -73,5 +84,5 @@ showed. The button has no hover state, as before.
 ## Dark theme
 
 There is none. The `.dark` block of `globals.css` holds the default values of shadcn, nothing
-sets the `dark` class, and the tokens added for the brand (`primary-hover`, `brand`, `cta`,
+sets the `dark` class, and the tokens added for the brand (`primary-hover`, `brand`, `brand-soft`, `cta`,
 `inverse`, `success`, `info`, `hint`, the gradient) have no dark value.

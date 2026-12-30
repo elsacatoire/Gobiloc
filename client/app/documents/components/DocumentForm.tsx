@@ -71,7 +71,6 @@ const DocumentForm: React.FC<DocumentFormProps> = ({
 				type="text"
 				value={title}
 				maxLength={100}
-				className="border border-slate-500"
 				onChange={(e) => setTitle(e.target.value)}
 			/>
 			<Label htmlFor={`${id}-category`}>{t("form.categoryLabel")}</Label>
@@ -96,7 +95,6 @@ const DocumentForm: React.FC<DocumentFormProps> = ({
 				maxLength={DOCUMENT_URL_MAX_LENGTH}
 				placeholder={t("form.urlPlaceholder")}
 				aria-describedby={`${id}-url-hint`}
-				className="border border-slate-500"
 				onChange={(e) => setUrl(e.target.value)}
 			/>
 			<FieldHint id={`${id}-url-hint`}>{t("form.urlHint")}</FieldHint>
@@ -106,7 +104,6 @@ const DocumentForm: React.FC<DocumentFormProps> = ({
 				type="text"
 				value={note}
 				maxLength={255}
-				className="border border-slate-500"
 				onChange={(e) => setNote(e.target.value)}
 			/>
 			<ErrorMessage error={error} />
