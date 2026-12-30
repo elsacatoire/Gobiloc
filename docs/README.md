@@ -20,7 +20,7 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [deployment.md](deployment.md) | Know the state of CI, environment variables and Docker, and what is missing before going live |
 | [roadmap.md](roadmap.md) | See what is planned and what is only a placeholder today |
 | [audit/2026-12-security-and-upgrade.md](audit/2026-12-security-and-upgrade.md) | Read the first audit, of December 2026: security, client, dependencies, tests. Closed |
-| [audit/2026-12-security-and-upgrade-plan.md](audit/2026-12-security-and-upgrade-plan.md) | Read the 33 tickets that came out of it. Closed: #110 and #111 remain |
+| [audit/2026-12-security-and-upgrade-plan.md](audit/2026-12-security-and-upgrade-plan.md) | Read the 33 tickets that came out of it. Closed: all are done |
 | [audit/2026-12-styling.md](audit/2026-12-styling.md) | Read the audit of styling, theming and UI structure (issue #203), with the issues it proposes |
 | [audit/2026-12-clean-code.md](audit/2026-12-clean-code.md) | Read the clean-code and architecture audit of `main` at `ee5ff15`: duplicated logic, naming, stale docs, the AI setup, and twelve proposed issues |
 | [audit/2026-12-api-calls.md](audit/2026-12-api-calls.md) | Read which calls the client makes to the API, how a visit went from 22 to 10, and which routes would save more |
