@@ -170,7 +170,6 @@ folder or a file of this list moves, change it here.
 | `docs/` | This documentation. [Its index](README.md) lists the pages |
 | `Makefile` | The entry points: `make help` |
 | `compose.yaml`, `compose.db-port.yaml`, `.env.example` | The Docker development stack and its optional variables. See [deployment.md](deployment.md#docker) |
-| `docker/`, `client/compose.yaml`, `server/compose.yaml` | Older Docker files that the root `compose.yaml` does not use. Whether they stay is [issue #110](https://github.com/elsacatoire/Gobiloc/issues/110) |
 | `.github/workflows/ci.yml`, `.github/dependabot.yml` | The checks run on each pull request, and the dependency updates. See [deployment.md](deployment.md#ci) |
 | `CLAUDE.md`, `.claude/` | Instructions for Claude Code: rules (`rules/`), lessons (`rules/lessons/`), skills (`skills/`) |
 
