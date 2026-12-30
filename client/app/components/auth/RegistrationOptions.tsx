@@ -37,7 +37,7 @@ export const RegistrationOptions: React.FC<RegistrationOptionsProps> = ({
 	const id = useId();
 
 	return (
-		<div className="flex flex-col gap-2 rounded-md border border-slate-300 p-3">
+		<div className="flex flex-col gap-2 rounded-md border p-3">
 			<button
 				type="button"
 				aria-expanded={open}

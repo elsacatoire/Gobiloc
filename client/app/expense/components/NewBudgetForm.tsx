@@ -49,7 +49,7 @@ const NewBudgetForm: React.FC<NewBudgetFormProps> = ({
 		<form
 			onSubmit={submit}
 			aria-labelledby={`${id}-title`}
-			className="flex flex-col gap-2 border-t border-slate-300 pt-2"
+			className="flex flex-col gap-2 border-t pt-2"
 		>
 			<SectionTitle id={`${id}-title`}>{t("title")}</SectionTitle>
 			<label htmlFor={`${id}-name`} className="font-semibold">

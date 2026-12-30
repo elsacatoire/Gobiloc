@@ -68,6 +68,9 @@
   part of a card has an `<h3>`. When the name of the page is not in its content, the title is
   `<PageTitle hidden>`, for screen readers. The headers hold no heading. A Jest test (`titles.test.tsx`)
   checks where the tags are written, and the visual tests count the `<h1>` of each page.
+- A colour is a token (`text-hint`, `bg-muted`; `docs/theme.md` lists them), for an icon too: no palette
+  class, no `color` prop. `npm --prefix client run colours:check` fails on them.
+- A status or a short word in a rounded shape is `<Badge>` (`app/components/common/`).
 - A link of a menu is `<MenuLink>` (`app/components/layout/`): it knows if its page is open, and is the
   only place for that look and for `aria-current`.
 - A link in a text is `<TextLink>` (`app/components/common/`). What opens a page and looks like a button is

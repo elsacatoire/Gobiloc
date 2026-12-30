@@ -1,5 +1,6 @@
 "use client";
 
+import Badge from "@/app/components/common/Badge";
 import type { FlatmateType } from "@/types/FlatType";
 import { formatDate } from "@/utils/formatDate";
 import { BellOff, Luggage } from "lucide-react";
@@ -33,10 +34,10 @@ const FlatmateStatusBadge = ({
 			: t(status);
 
 	return (
-		<span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-xs font-normal text-slate-700 no-underline">
+		<Badge>
 			<Icon aria-hidden="true" className="h-3 w-3" />
 			{text}
-		</span>
+		</Badge>
 	);
 };
 

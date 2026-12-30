@@ -74,7 +74,7 @@ const FlatSetupResultCard: React.FC<FlatSetupResultCardProps> = ({
 	};
 
 	return (
-		<Card className="w-full border-teal-600">
+		<Card className="w-full border-primary">
 			<CardHeader className="pb-2">
 				<SectionTitle
 					ref={heading}
@@ -113,7 +113,6 @@ const FlatSetupResultCard: React.FC<FlatSetupResultCardProps> = ({
 														aria-label={t("linkLabel", {
 															name: invitation.name,
 														})}
-														className="border border-slate-500"
 														onFocus={(e) => e.target.select()}
 													/>
 													<Button
@@ -130,7 +129,7 @@ const FlatSetupResultCard: React.FC<FlatSetupResultCardProps> = ({
 														{copied === index ? t("copied") : t("copy")}
 													</Button>
 												</div>
-												<p className="text-slate-700">
+												<p className="text-hint">
 													{t.rich("code", {
 														code: invitation.code ?? "",
 														value: (chunks) => (

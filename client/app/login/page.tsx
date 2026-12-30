@@ -35,7 +35,7 @@ export default function LandingPage() {
 					{bubbles.map((bubble) => (
 						<div
 							key={bubble}
-							className="bubble absolute bg-blue-400 rounded-full"
+							className="bubble absolute bg-info/50 rounded-full"
 						/>
 					))}
 				</div>

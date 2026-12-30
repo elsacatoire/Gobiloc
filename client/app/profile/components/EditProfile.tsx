@@ -66,7 +66,7 @@ const EditProfile: React.FC<EditProfileProps> = ({
 					// Above the user name, which overlaps this row on wide screens.
 					className="relative z-10"
 				>
-					<Pencil color="teal" className="h-7 w-7" />
+					<Pencil className="h-7 w-7 text-primary" />
 				</button>
 			</DialogTrigger>
 			<AppDialogContent>
@@ -74,7 +74,7 @@ const EditProfile: React.FC<EditProfileProps> = ({
 				<form onSubmit={submit}>
 					<div className="flex flex-col gap-5">
 						<fieldset className="flex flex-col gap-2 items-center">
-							<legend className="block text-sm font-medium text-gray-700">
+							<legend className="block text-sm font-medium">
 								{t("avatarLegend")}
 							</legend>
 							<div className="flex gap-4">
@@ -88,7 +88,7 @@ const EditProfile: React.FC<EditProfileProps> = ({
 											onChange={() => setAvatar(key)}
 											className="sr-only peer"
 										/>
-										<span className="block rounded-full border-4 border-transparent peer-checked:border-teal-600 peer-focus-visible:ring-2">
+										<span className="block rounded-full border-4 border-transparent peer-checked:border-primary peer-focus-visible:ring-2">
 											<Avatar
 												src={avatarSrc(key)}
 												alt={t("avatarOption", {
@@ -104,7 +104,7 @@ const EditProfile: React.FC<EditProfileProps> = ({
 						<div className="flex flex-col gap-2">
 							<label
 								htmlFor="profile-name"
-								className="block text-sm font-medium text-gray-700"
+								className="block text-sm font-medium"
 							>
 								{t("nameLabel")}
 							</label>

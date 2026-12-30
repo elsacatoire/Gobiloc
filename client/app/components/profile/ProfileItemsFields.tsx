@@ -183,7 +183,7 @@ const ProfileItemsFields: React.FC<ProfileItemsFieldsProps> = ({
 					))}
 				</div>
 				{/* Set apart from the list above: it is not one more allergen. */}
-				<div className="mt-1 flex flex-col gap-2 border-t border-slate-200 pt-2">
+				<div className="mt-1 flex flex-col gap-2 border-t pt-2">
 					{itemControls("allergens")}
 				</div>
 			</fieldset>

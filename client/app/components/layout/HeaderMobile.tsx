@@ -18,7 +18,7 @@ export function HeaderMobile({ title }: HeaderProps) {
 	const profileImgSrc = avatarSrc(user?.avatar);
 
 	return (
-		<div className="flex fixed  top-0 left-0 w-full shadow-md z-50 justify-between items-center bg-gradient-to-r from-yellow-200 to-amber-400 text-gray-800 p-2 pt-[calc(0.5rem+env(safe-area-inset-top))]">
+		<div className="flex fixed  top-0 left-0 w-full shadow-md z-50 justify-between items-center bg-gradient-to-r from-brand-soft to-brand text-brand-foreground p-2 pt-[calc(0.5rem+env(safe-area-inset-top))]">
 			<Link
 				href="/"
 				className="flex h-8 w-auto items-center justify-center rounded-full"

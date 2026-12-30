@@ -56,7 +56,7 @@ const EditFlat = ({ flat, onSaved }: EditFlatProps) => {
 		<Dialog open={isOpen} onOpenChange={changeOpen}>
 			<DialogTrigger asChild>
 				<Button variant="ghost" size="icon" aria-label={t("open")}>
-					<Pencil color="teal" aria-hidden="true" className="h-5 w-5" />
+					<Pencil aria-hidden="true" className="h-5 w-5 text-primary" />
 				</Button>
 			</DialogTrigger>
 			<AppDialogContent>

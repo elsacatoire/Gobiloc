@@ -74,7 +74,7 @@ const TaskRow = ({
 					aria-label={t("tasks.editLabel", { content: task.content })}
 					onClick={() => setEditing(true)}
 				>
-					<Pencil color="teal" className="h-5 w-5" />
+					<Pencil className="h-5 w-5 text-primary" />
 				</Button>
 				<Button
 					variant="ghost"
@@ -82,7 +82,7 @@ const TaskRow = ({
 					aria-label={t("tasks.deleteLabel", { content: task.content })}
 					onClick={() => onDeleteTask(task.id)}
 				>
-					<Trash2 color="darkred" className="h-5 w-5" />
+					<Trash2 className="h-5 w-5 text-destructive" />
 				</Button>
 			</TableCell>
 		</TableRow>
@@ -125,14 +125,14 @@ const TaskTable: React.FC<TaskTableProps> = ({
 					))}
 				</TableBody>
 			</Table>
-			<div className="bg-slate-50 rounded-b-lg flex flex-wrap items-center justify-center gap-x-5 gap-y-1 p-3">
+			<div className="bg-muted rounded-b-lg flex flex-wrap items-center justify-center gap-x-5 gap-y-1 p-3">
 				<Button
 					variant="default"
 					className="flex gap-1"
 					onClick={onDeleteSelectedTasks}
 					disabled={selectedTasks.length === 0}
 				>
-					<Trash2 color="white" className="h-5 w-5 m-1" />
+					<Trash2 className="h-5 w-5 m-1" />
 					<span> {t("tasks.deleteSelected")}</span>
 				</Button>
 				<Button
@@ -141,7 +141,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
 					onClick={onDeleteAllTasks}
 					disabled={tasks.length === 0}
 				>
-					<Trash2 color="white" className="h-5 w-5 m-1" />
+					<Trash2 className="h-5 w-5 m-1" />
 					<span> {t("tasks.deleteAll")}</span>
 				</Button>
 			</div>

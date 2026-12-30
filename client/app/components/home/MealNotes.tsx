@@ -57,7 +57,7 @@ const MealNotes = ({ flatmates }: MealNotesProps) => {
 	return (
 		<section
 			aria-labelledby={id}
-			className="mx-4 mt-4 flex flex-col gap-2 border-t border-slate-200 pt-4 text-sm"
+			className="mx-4 mt-4 flex flex-col gap-2 border-t pt-4 text-sm"
 		>
 			<h3 id={id} className="text-base font-semibold">
 				{t("title")}

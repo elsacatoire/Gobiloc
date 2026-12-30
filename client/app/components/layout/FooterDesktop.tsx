@@ -16,7 +16,7 @@ export function FooterDesktop() {
 	];
 
 	return (
-		<div className="flex justify-between bg-gray-800 text-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] items-center text-xs">
+		<div className="flex justify-between bg-inverse text-inverse-foreground p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] items-center text-xs">
 			<div>
 				<p>{t("copyright")}</p>
 				<p>{t("madeWith")}</p>
@@ -29,7 +29,7 @@ export function FooterDesktop() {
 					<MenuLink
 						key={link.key}
 						href={link.href}
-						className="flex items-center gap-1 aria-[current=page]:text-amber-300"
+						className="flex items-center gap-1 aria-[current=page]:text-brand"
 					>
 						{link.text}
 					</MenuLink>

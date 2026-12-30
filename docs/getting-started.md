@@ -227,7 +227,7 @@ The import alias `@/` points to `client/`.
 | `client/utils/` (other files) | `currency.ts` (the currencies, `formatAmount`), `formatDate.ts`, `balance.ts` (who owes whom), `avatar.ts`, `registration.ts` (checks of the registration form) |
 | `client/context/AuthContext.tsx` | Login, logout and the current user, shared with every page |
 | `client/i18n/` | Interface texts: `config.ts` (locales, writing styles), `messages/<locale>/<namespace>.json` (catalogs), `I18nProvider.tsx`, `errors.ts` (`AppError`), `preferences.ts` (cookies and the account). See [i18n.md](i18n.md) |
-| `client/scripts/` | Node scripts: `i18n-check.mjs`, run by `npm run i18n:check` (catalogs against each other and against the code) |
+| `client/scripts/` | Node scripts: `i18n-check.mjs`, run by `npm run i18n:check` (catalogs against each other and against the code), and `colours-check.mjs`, run by `npm run colours:check` (see [theme.md](theme.md#the-check)) |
 | `client/types/` | TypeScript types of the API resources |
 | `client/public/images/` | Pictures served as they are |
 | `client/__test__/` | Jest tests; `fixtures/` holds the builders of the objects they share (`aUser()`, `aFlat()`…), `helpers/` the rendering (`renderWithIntl`) and the mocks of the router and of the session |

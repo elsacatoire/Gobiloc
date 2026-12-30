@@ -47,7 +47,7 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 
 	return (
 		<div className="flex items-center justify-center">
-			<Card className="flex flex-col gap-5 w-full max-w-md md:max-w-4xl bg-white shadow-lg rounded-lg">
+			<Card className="flex flex-col gap-5 w-full max-w-md md:max-w-4xl shadow-lg rounded-lg">
 				<CardHeader className="flex gap-5">
 					<div className="flex flex-row justify-between items-center">
 						<Avatar
@@ -68,7 +68,7 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 					</div>
 					<div>
 						<PageTitle className="text-center md:-mt-28">{username}</PageTitle>
-						<p className="text-center text-gray-600">@{username}</p>
+						<p className="text-center text-hint">@{username}</p>
 					</div>
 				</CardHeader>
 				<CardContent className="flex flex-col gap-3">
@@ -78,7 +78,7 @@ const UserProfileCard: React.FC<UserProfileProps> = ({
 					</div>
 					<div className="flex items-center">
 						<Atom className="min-w-10" />
-						<p className="text-teal-700 text-pretty">
+						<p className="text-primary text-pretty">
 							{t("joined", { since: joinedSince })}
 						</p>
 					</div>

@@ -168,7 +168,6 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 										autoComplete="off"
 										aria-label={t("flatmateLabel", { number: index + 1 })}
 										placeholder={t("flatmatePlaceholder")}
-										className="border border-slate-500"
 										onChange={(e) => renameFlatmate(row.id, e.target.value)}
 									/>
 									<Button

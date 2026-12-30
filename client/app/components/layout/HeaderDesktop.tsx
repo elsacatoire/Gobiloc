@@ -17,7 +17,7 @@ export function HeaderDesktop() {
 
 	return (
 		<div className="fixed top-0 left-0 w-full shadow-md z-50">
-			<div className="flex justify-between items-center bg-gradient-to-r from-amber-200 to-amber-500 p-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
+			<div className="flex justify-between items-center bg-gradient-to-r from-brand-soft to-brand text-brand-foreground p-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
 				<div className="px-4 flex gap-1 justify-start items-center">
 					<Link
 						href="/"
@@ -25,15 +25,13 @@ export function HeaderDesktop() {
 					>
 						<LogoLetter />
 					</Link>
-					<p className="font-bold text-2xl hidden lg:block text-gray-800">
-						{"obiloc"}
-					</p>
+					<p className="font-bold text-2xl hidden lg:block">{"obiloc"}</p>
 				</div>
 				{isAuthenticated && (
 					<nav className="flex justify-end">
 						<ul className="flex justify-between sm:justify-end sm:gap-x-4 sm:pr-7">
 							{menuItems.map((item) => (
-								<li key={item.href} className="flex px-1 md:px-2 text-gray-800">
+								<li key={item.href} className="flex px-1 md:px-2">
 									<MenuLink
 										href={item.href}
 										className="flex items-center gap-1"
@@ -46,7 +44,7 @@ export function HeaderDesktop() {
 						</ul>
 						<MenuLink
 							href="/profile"
-							activeClassName="border-4 border-teal-400 rounded-full border-dashed"
+							activeClassName="border-4 border-primary rounded-full border-dashed"
 						>
 							<Avatar src={profileImgSrc} alt={t("header.profileAlt")} />
 						</MenuLink>

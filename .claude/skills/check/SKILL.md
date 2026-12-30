@@ -1,6 +1,6 @@
 ---
 name: check
-description: "Run every check of Gobiloc (Ruff, migrations check, backend tests, type check, ESLint, Biome, i18n check, Jest, client build) and sum up what breaks, by tool, with file and line. Use before opening a pull request, after a change, when CI is red, or when someone asks whether the checks pass or runs /check. It reports only: no fix unless asked."
+description: "Run every check of Gobiloc (Ruff, migrations check, backend tests, type check, ESLint, Biome, i18n check, colours check, Jest, client build) and sum up what breaks, by tool, with file and line. Use before opening a pull request, after a change, when CI is red, or when someone asks whether the checks pass or runs /check. It reports only: no fix unless asked."
 argument-hint: "[server | client]  (empty: both)"
 allowed-tools: Read, Grep, Glob, Bash(make:*), Bash(npm --prefix client run:*), Bash(git status:*), Bash(git diff:*)
 ---
@@ -30,6 +30,7 @@ Do not fix anything unless the user asks. Do not run `format` targets: they rewr
    npm --prefix client run lint
    npm --prefix client run format:check
    npm --prefix client run i18n:check
+   npm --prefix client run colours:check
    npm --prefix client run test
    npm --prefix client run build
    ```

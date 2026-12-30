@@ -90,6 +90,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run i18n:check
+      - run: npm run colours:check
       - run: npm run test
       - run: npm run build
 

@@ -136,7 +136,7 @@ export const RegisterCard: React.FC = () => {
 							<LogoFullName />
 						</div>
 						<PageTitle>{t("register.title")}</PageTitle>
-						<CardDescription className="text-black">
+						<CardDescription className="text-foreground">
 							{t.rich("register.description", {
 								link: (chunks) => (
 									<TextLink href="/login/user">{chunks}</TextLink>
