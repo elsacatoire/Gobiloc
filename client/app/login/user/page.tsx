@@ -41,7 +41,7 @@ export default function LoginPage() {
 	};
 
 	// Not `useSubmit`: `login` answers the message to show, it does not throw.
-	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		setError(null);
 		setIsLoading(true);

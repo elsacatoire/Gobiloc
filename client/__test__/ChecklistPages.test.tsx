@@ -201,7 +201,7 @@ describe("the page of one checklist", () => {
 	});
 
 	it("adds a task once when sent twice, and keeps the next one being typed", async () => {
-		let answer = (_: unknown) => {};
+		let answer: (value?: unknown) => void = () => {};
 		(createTask as jest.Mock).mockReturnValue(
 			new Promise((resolve) => {
 				answer = resolve;

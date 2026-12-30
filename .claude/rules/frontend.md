@@ -26,6 +26,16 @@
   code; `todo` is only in the addresses and the fields of the API.
 - An import that leaves its folder starts with `@/`, never with `../` (ESLint checks it).
 
+## TypeScript
+
+- ESLint runs the recommended preset of typescript-eslint, with the types
+  (`client/eslint.config.mjs`), and refuses what a library marks as deprecated. A new exception goes
+  there with its reason, not in a comment in the code.
+- What comes from outside (an answer of the API, the storage of the browser) gets its type where it
+  enters: `apiClient.post<AuthTokens>(…)`. No `any` goes further.
+- A promise nobody waits for says so with `void`, and only when a failure has nothing to say to the
+  user (`void queryClient.invalidateQueries(…)`).
+
 ## Calling the API
 
 - One API client. Calls go through the two axios clients of `client/utils/api.ts` (`apiClient`, and

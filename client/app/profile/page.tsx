@@ -56,7 +56,7 @@ const ProfilePage: React.FC = () => {
 	const onProfileSaved = (saved: UserType) => {
 		queryClient.setQueryData(currentUserQuery().queryKey, saved);
 		updateUser({ username: saved.username, avatar: saved.avatar });
-		queryClient.invalidateQueries({
+		void queryClient.invalidateQueries({
 			queryKey: flatshareQuery(user?.flat_id).queryKey,
 			refetchType: "none",
 		});

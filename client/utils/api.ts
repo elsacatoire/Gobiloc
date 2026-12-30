@@ -1,4 +1,5 @@
 import { AppError } from "@/i18n/errors";
+import type { AuthTokens } from "@/types/TokenType";
 import axios, {
 	type AxiosError,
 	type AxiosInstance,
@@ -28,10 +29,12 @@ let refreshing: Promise<string> | null = null;
 const refreshAccessToken = (): Promise<string> => {
 	if (!refreshing) {
 		refreshing = axios
-			.post(`${API_URL}/token/refresh/`, { refresh: getRefreshToken() })
-			.then((response) => {
-				saveTokens(response.data.access, response.data.refresh);
-				return response.data.access as string;
+			.post<AuthTokens>(`${API_URL}/token/refresh/`, {
+				refresh: getRefreshToken(),
+			})
+			.then(({ data }) => {
+				saveTokens(data.access, data.refresh);
+				return data.access;
 			})
 			.finally(() => {
 				refreshing = null;
@@ -96,16 +99,16 @@ const createClient = (flatScoped: boolean): AxiosInstance => {
 		async (error: AxiosError) => {
 			const request = error.config as RetriableRequest | undefined;
 			// No response: the server is unreachable. Nothing to refresh.
-			if (!error.response || !request) return Promise.reject(error);
+			if (!error.response || !request) throw error;
 
 			if (error.response.status !== 401 || request._retry) {
-				return Promise.reject(error);
+				throw error;
 			}
 			request._retry = true;
 
 			if (!getRefreshToken()) {
 				clearSession();
-				return Promise.reject(error);
+				throw error;
 			}
 			try {
 				const accessToken = await refreshAccessToken();
@@ -114,7 +117,7 @@ const createClient = (flatScoped: boolean): AxiosInstance => {
 			} catch (refreshError) {
 				// The refresh token is expired or revoked: back to the login page.
 				clearSession();
-				return Promise.reject(refreshError);
+				throw refreshError;
 			}
 		},
 	);

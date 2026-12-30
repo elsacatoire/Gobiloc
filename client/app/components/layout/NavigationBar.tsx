@@ -2,7 +2,6 @@
 
 import { useAuth } from "@/utils/auth/useAuth";
 import { useTranslations } from "next-intl";
-import React from "react";
 import MenuLink from "./MenuLink";
 import { menuItems } from "./menuItems";
 

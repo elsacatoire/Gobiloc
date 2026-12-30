@@ -12,7 +12,6 @@ import {
 	TableRow,
 } from "@/app/components/ui/table";
 import { useConfirm } from "@/context/ConfirmProvider";
-import { type Locale, formatLocales } from "@/i18n/config";
 import type { ErrorKey } from "@/i18n/errors";
 import type { ExpenseType } from "@/types/ExpenseType";
 import { formatAmount } from "@/utils/currency";

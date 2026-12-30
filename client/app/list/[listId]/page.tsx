@@ -62,7 +62,7 @@ function ChecklistPage() {
 	// checklists again.
 	const fail = (failure: unknown) => {
 		setActionError(handleError(failure));
-		queryClient.invalidateQueries({ queryKey: query.queryKey });
+		void queryClient.invalidateQueries({ queryKey: query.queryKey });
 	};
 
 	const { submit: addTask, isSending: isAddingTask } = useSubmit({
@@ -126,7 +126,7 @@ function ChecklistPage() {
 		try {
 			await save();
 		} catch (failure) {
-			queryClient.invalidateQueries({ queryKey: query.queryKey });
+			void queryClient.invalidateQueries({ queryKey: query.queryKey });
 			throw failure;
 		}
 	};

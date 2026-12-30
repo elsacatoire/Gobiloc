@@ -4,7 +4,6 @@ import SectionTitle from "@/app/components/common/SectionTitle";
 import { Button } from "@/app/components/ui/button";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import React from "react";
 
 const UseGobilocLink = () => {
 	const t = useTranslations("common.links.useGobiloc");

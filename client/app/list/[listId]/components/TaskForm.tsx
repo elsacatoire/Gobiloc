@@ -3,13 +3,13 @@
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { useTranslations } from "next-intl";
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 
 interface TaskFormProps {
 	newTask: string;
 	isAdding: boolean;
 	onTaskChange: (value: string) => void;
-	onTaskAdd: (e: FormEvent<HTMLFormElement>) => void;
+	onTaskAdd: (e: SubmitEvent<HTMLFormElement>) => void;
 }
 
 const TaskForm = ({

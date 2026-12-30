@@ -105,9 +105,9 @@ const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
 		setIsSaving(false);
 	};
 
-	const handleSubmit = (event: React.FormEvent) => {
+	const handleSubmit = (event: React.SubmitEvent) => {
 		event.preventDefault();
-		send(
+		void send(
 			{
 				...form,
 				gender: form.gender?.trim() || null,

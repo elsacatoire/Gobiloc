@@ -4,12 +4,12 @@ import { act, renderHook } from "@testing-library/react";
 import type React from "react";
 
 const press = () =>
-	({ preventDefault: jest.fn() }) as unknown as React.FormEvent;
+	({ preventDefault: jest.fn() }) as unknown as React.SubmitEvent;
 
 // A call the test ends when it wants.
 const pending = () => {
 	let resolve = () => {};
-	let reject = (_: unknown) => {};
+	let reject: (reason?: unknown) => void = () => {};
 	const promise = new Promise<void>((ok, ko) => {
 		resolve = ok;
 		reject = ko;
