@@ -63,22 +63,20 @@ const JoinPage: React.FC = () => {
 				) : isAuthenticated ? (
 					<>
 						<p>{t("alreadyInFlat")}</p>
-						<Link href="/" className="self-start">
-							<Button>{t("home")}</Button>
-						</Link>
+						<Button asChild className="self-start">
+							<Link href="/">{t("home")}</Link>
+						</Button>
 					</>
 				) : (
 					<>
 						<p>{t("anonymous")}</p>
 						<div className="flex flex-col gap-2 sm:flex-row">
-							<Link href="/register">
-								<Button className="w-full" variant="cta">
-									{t("register")}
-								</Button>
-							</Link>
-							<Link href="/login/user">
-								<Button className="w-full">{t("login")}</Button>
-							</Link>
+							<Button asChild className="w-full sm:w-auto" variant="cta">
+								<Link href="/register">{t("register")}</Link>
+							</Button>
+							<Button asChild className="w-full sm:w-auto">
+								<Link href="/login/user">{t("login")}</Link>
+							</Button>
 						</div>
 					</>
 				)}

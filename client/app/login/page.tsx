@@ -21,14 +21,12 @@ export default function LandingPage() {
 				</div>
 				<p>{t("tagline")}</p>
 				<div className="flex flex-col md:flex-row items-center justify-center w-full mt-4">
-					<Link href="/register">
-						<Button className="mr-0 md:mr-3 mb-3 md:mb-0" variant="cta">
-							{t("register")}
-						</Button>
-					</Link>
-					<Link href="/login/user">
-						<Button>{t("login")}</Button>
-					</Link>
+					<Button asChild className="mr-0 md:mr-3 mb-3 md:mb-0" variant="cta">
+						<Link href="/register">{t("register")}</Link>
+					</Button>
+					<Button asChild>
+						<Link href="/login/user">{t("login")}</Link>
+					</Button>
 				</div>
 				<LanguageSwitch className="relative z-10 mt-6 text-sm" />
 				<WritingStyleSwitch className="relative z-10 mt-3 text-sm" />

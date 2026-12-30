@@ -1,5 +1,6 @@
 "use client";
 
+import TextLink from "@/app/components/common/TextLink";
 import { useTranslations } from "next-intl";
 import React from "react";
 
@@ -13,12 +14,7 @@ const ContactLink = () => {
 				{t.rich("text", {
 					email: "contact@gobiloc.com",
 					link: (chunks) => (
-						<a
-							href="mailto:contact@gobiloc.com"
-							className="text-teal-700 hover:underline font-semibold"
-						>
-							{chunks}
-						</a>
+						<TextLink href="mailto:contact@gobiloc.com">{chunks}</TextLink>
 					),
 				})}
 			</p>

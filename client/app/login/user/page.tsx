@@ -2,6 +2,7 @@
 
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import LogoFullName from "@/app/components/common/LogoFullName";
+import TextLink from "@/app/components/common/TextLink";
 import GobilocDescriptionLink from "@/app/components/links/GobilocDescriptionLink";
 import { Button } from "@/app/components/ui/button";
 import {
@@ -17,7 +18,6 @@ import { Label } from "@/app/components/ui/label";
 import type { ErrorKey } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import type React from "react";
 import { useState } from "react";
 
@@ -69,12 +69,7 @@ export default function LoginPage() {
 						<CardDescription>
 							{t.rich("login.description", {
 								link: (chunks) => (
-									<Link
-										href="/register"
-										className="text-teal-700 visited:text-teal-700 underline font-semibold"
-									>
-										{chunks}
-									</Link>
+									<TextLink href="/register">{chunks}</TextLink>
 								),
 							})}
 							<br />

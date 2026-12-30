@@ -1,6 +1,7 @@
 "use client";
 
 import Avatar from "@/app/components/common/Avatar";
+import TextLink from "@/app/components/common/TextLink";
 import {
 	Popover,
 	PopoverContent,
@@ -9,7 +10,6 @@ import {
 import type { FlatmateType } from "@/types/FlatType";
 import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import FlatmateDetails from "./FlatmateDetails";
 import FlatmateStatusBadge from "./FlatmateStatusBadge";
@@ -130,12 +130,9 @@ const FlatmatePopover = ({
 					<FlatmateStatusBadge flatmate={flatmate} withDate />
 				</div>
 				<FlatmateDetails flatmate={flatmate} />
-				<Link
-					href={`/flatmate/${flatmate.id}`}
-					className="text-teal-700 underline"
-				>
+				<TextLink href={`/flatmate/${flatmate.id}`}>
 					{t("viewProfile")}
-				</Link>
+				</TextLink>
 			</PopoverContent>
 		</Popover>
 	);

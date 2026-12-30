@@ -3,6 +3,7 @@
 import { flatshareQuery } from "@/api/queries";
 import Avatar from "@/app/components/common/Avatar";
 import PageStatus from "@/app/components/common/PageStatus";
+import TextLink from "@/app/components/common/TextLink";
 import FlatmateDetails from "@/app/components/flatmates/FlatmateDetails";
 import FlatmateStatusBadge from "@/app/components/flatmates/FlatmateStatusBadge";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
@@ -11,7 +12,6 @@ import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 
 // The profile of a flatmate, read only: what the API gives the members of the
@@ -54,9 +54,7 @@ function FlatmatePage() {
 					</CardContent>
 				</Card>
 			)}
-			<Link href="/" className="text-teal-700 underline">
-				{t("back")}
-			</Link>
+			<TextLink href="/">{t("back")}</TextLink>
 		</div>
 	);
 }

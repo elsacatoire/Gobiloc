@@ -62,6 +62,9 @@
   its button is `disabled={isSending}`. `once: true` when a success opens another page. Each field
   keeps its own `useState`; no form library (`docs/design/form-handling.md`).
 - Two forms do without it, with the reason in the code: the login and the profile details.
+- A link in a text is `<TextLink>` (`app/components/common/`). What opens a page and looks like a button is
+  `<Button asChild><Link href="…">…</Link></Button>`: no button inside a link, no `onClick` that only
+  calls `router.push`.
 - A list to choose from is `<Select>` (`app/components/common/`), the select of the browser with the
   look of `Input`; the currencies are `<CurrencySelect>` (`app/components/budget/`). A box to tick is
   `<Checkbox>` (`ui/`). No `<select>` and no class for their colours in a page.

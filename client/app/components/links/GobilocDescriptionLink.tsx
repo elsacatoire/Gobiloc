@@ -1,20 +1,13 @@
 "use client";
 
+import TextLink from "@/app/components/common/TextLink";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import React from "react";
 
 const GobilocDescriptionLink = () => {
 	const t = useTranslations("common.links.about");
 
-	return (
-		<Link
-			href={"/gobiloc"}
-			className="text-orange-700 visited:text-orange-800 underline  text-center"
-		>
-			{t("label")}
-		</Link>
-	);
+	return <TextLink href="/gobiloc">{t("label")}</TextLink>;
 };
 
 export default GobilocDescriptionLink;

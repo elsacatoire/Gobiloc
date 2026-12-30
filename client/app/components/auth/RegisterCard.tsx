@@ -4,6 +4,7 @@ import { createAccount } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import ErrorText from "@/app/components/common/ErrorText";
 import FieldHint from "@/app/components/common/FieldHint";
+import TextLink from "@/app/components/common/TextLink";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import { AppError } from "@/i18n/errors";
@@ -29,7 +30,6 @@ import {
 } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import Link from "next/link";
 import { RegistrationOptions } from "./RegistrationOptions";
 
 export const RegisterCard: React.FC = () => {
@@ -139,12 +139,7 @@ export const RegisterCard: React.FC = () => {
 						<CardDescription className="text-black">
 							{t.rich("register.description", {
 								link: (chunks) => (
-									<Link
-										href="/login/user"
-										className="text-teal-700 visited:text-teal-700 underline font-semibold"
-									>
-										{chunks}
-									</Link>
+									<TextLink href="/login/user">{chunks}</TextLink>
 								),
 							})}
 							<br />
@@ -196,20 +191,10 @@ export const RegisterCard: React.FC = () => {
 								<Label htmlFor="consent">
 									{t.rich("register.consent", {
 										terms: (chunks) => (
-											<Link
-												href="/gobiloc/terms"
-												className="text-teal-700 visited:text-teal-800 underline"
-											>
-												{chunks}
-											</Link>
+											<TextLink href="/gobiloc/terms">{chunks}</TextLink>
 										),
 										privacy: (chunks) => (
-											<Link
-												href="/gobiloc/privacy"
-												className="text-teal-700 visited:text-teal-800 underline"
-											>
-												{chunks}
-											</Link>
+											<TextLink href="/gobiloc/privacy">{chunks}</TextLink>
 										),
 									})}
 								</Label>

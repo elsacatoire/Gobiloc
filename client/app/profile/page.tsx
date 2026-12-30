@@ -6,6 +6,7 @@ import { leaveFlat } from "@/api/services/flatService";
 import { deleteAccount } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import PageStatus from "@/app/components/common/PageStatus";
+import TextLink from "@/app/components/common/TextLink";
 import InviteCode from "@/app/components/flat/InviteCode";
 import JoinFlatCard from "@/app/components/flat/JoinFlatCard";
 import GobilocDescriptionLink from "@/app/components/links/GobilocDescriptionLink";
@@ -23,7 +24,6 @@ import { useAuth } from "@/utils/auth/useAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleAlertIcon, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type React from "react";
 import { useState } from "react";
@@ -194,13 +194,12 @@ const ProfilePage: React.FC = () => {
 					</Card>
 					<div className="md:hidden">
 						<UsefulLinks />
-						<GobilocDescriptionLink />
-						<Link
-							href={"/gobiloc/conformity"}
-							className="text-orange-700 visited:text-orange-800 underline  text-center"
-						>
-							{t("conformityLink")}
-						</Link>
+						<div className="mt-2 flex flex-wrap justify-between gap-2">
+							<GobilocDescriptionLink />
+							<TextLink href="/gobiloc/conformity">
+								{t("conformityLink")}
+							</TextLink>
+						</div>
 					</div>
 				</section>
 			</div>
