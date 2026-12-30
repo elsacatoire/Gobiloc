@@ -25,7 +25,7 @@ beforeEach(() => {
 
 describe("ChecklistForm", () => {
 	// The flat is the one of the URL: the API ignores one sent in the body.
-	it("sends the name and the category, and nothing else", async () => {
+	it("sends the name, and nothing else", async () => {
 		create.mockResolvedValue(aChecklist({ id: 12 }));
 
 		submitNamed("Courses");
@@ -33,17 +33,22 @@ describe("ChecklistForm", () => {
 		await waitFor(() =>
 			expect(onSuccess).toHaveBeenCalledWith(aChecklist({ id: 12 })),
 		);
-		expect(create).toHaveBeenCalledWith({ name: "Courses", category: null });
+		expect(create).toHaveBeenCalledWith({ name: "Courses" });
 	});
 
 	it("sends the type of the list when one is chosen", async () => {
 		create.mockResolvedValue(aChecklist({ id: 12 }));
 
-		fireEvent.change(screen.getByRole("combobox"), { target: { value: "2" } });
+		fireEvent.change(screen.getByRole("combobox"), {
+			target: { value: "cleaning" },
+		});
 		submitNamed("Ménage");
 
 		await waitFor(() =>
-			expect(create).toHaveBeenCalledWith({ name: "Ménage", category: 2 }),
+			expect(create).toHaveBeenCalledWith({
+				name: "Ménage",
+				category: "cleaning",
+			}),
 		);
 	});
 

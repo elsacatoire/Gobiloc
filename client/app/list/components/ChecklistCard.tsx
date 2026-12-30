@@ -3,7 +3,6 @@
 import { Button } from "@/app/components/ui/button";
 import { Card } from "@/app/components/ui/card";
 import type { Checklist } from "@/types/checklist";
-import { categoryName } from "@/utils/checklistCategories";
 import { formatDate } from "@/utils/formatDate";
 import { Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -33,7 +32,7 @@ const ChecklistCard = ({ checklist, onDelete }: ChecklistCardProps) => {
 							{formatDate(checklist.updated_at, locale)}
 						</p>
 						<p className="font-semibold">{checklist.name}</p>
-						<p>{t(`categories.${categoryName(checklist.category)}`)}</p>
+						<p>{t(`categories.${checklist.category}`)}</p>
 						<p className="text-sm text-hint">{tasksText}</p>
 					</div>
 				</Link>

@@ -77,11 +77,7 @@ const calls: [string, () => Promise<unknown>, string][] = [
 	["createExpense", () => createExpense(expense, 1), "expenseCreateFailed"],
 	["deleteExpense", () => deleteExpense(1, 2), "expenseDeleteFailed"],
 	["fetchChecklists", () => fetchChecklists(), "listsFetchFailed"],
-	[
-		"createChecklist",
-		() => createChecklist({ name: "x", category: null }),
-		"listCreateFailed",
-	],
+	["createChecklist", () => createChecklist({ name: "x" }), "listCreateFailed"],
 	["deleteChecklist", () => deleteChecklist(1), "listDeleteFailed"],
 	[
 		"updateChecklistName",
@@ -156,9 +152,12 @@ describe("the bodies of the requests", () => {
 	beforeEach(() => answerWith(() => Promise.resolve({ data: {} })));
 
 	it("createChecklist sends the name and the category", async () => {
-		await createChecklist({ name: "x", category: 2 });
+		await createChecklist({ name: "x", category: "cleaning" });
 
-		expect(post).toHaveBeenCalledWith("/todo/", { name: "x", category: 2 });
+		expect(post).toHaveBeenCalledWith("/todo/", {
+			name: "x",
+			category: "cleaning",
+		});
 	});
 
 	it("createTask sends the content", async () => {

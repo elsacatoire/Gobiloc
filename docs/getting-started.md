@@ -115,9 +115,6 @@ from the client yet. Use the admin site, or the API, for these:
   named in the form, or join one with an invitation link or code, from the home page.
 - **A budget.** A flat created through the API gets its budget ("Budget commun"). A flat
   created in the admin does not: add a "Budget" for it there.
-- **Categories.** No migration creates the `Category` rows. The client maps the category ids
-  1 to 5 to fixed names (`client/utils/checklistCategories.ts`). Create those rows in
-  the admin if you want checklists with a category.
 
 The client reads the flat id from the token at login. After you change the flat of a user in
 the admin, log out and log in again.
