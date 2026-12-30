@@ -103,7 +103,8 @@ Never trust an id from the body for ownership (`flat_share`, `user`, `budget`, `
 ## Settings and data
 
 - Settings come from `server/.env` through `decouple`. A new setting goes in
-  `server/.env.example` with an empty value. `DEBUG` is a real boolean (`cast=bool`), off by
+  `server/.env.example` with an empty value. One that is not a text has its cast (`cast=bool`,
+  `cast=Csv()`): without it, `"False"` is true. `DEBUG` is a real boolean (`cast=bool`), off by
   default; off, it turns on the HTTPS redirect, secure cookies and HSTS.
 - `seed_demo` and `access_probe` are development commands: they refuse to run when `DEBUG` is
   off. Keep that guard (`api/management/debug_guard.py`) on any command that writes test data.

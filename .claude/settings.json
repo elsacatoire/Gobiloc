@@ -6,6 +6,7 @@
       "Bash(make check-server)",
       "Bash(make check-client)",
       "Bash(make help)",
+      "Bash(make e2e)",
 
       "Bash(make -C server help)",
       "Bash(make -C server lint)",
@@ -13,10 +14,13 @@
       "Bash(make -C server migrations-check)",
       "Bash(make -C server check)",
       "Bash(make -C server probe)",
+      "Bash(make -C server error-codes)",
 
       "Bash(npm --prefix client run typecheck)",
       "Bash(npm --prefix client run lint)",
       "Bash(npm --prefix client run format:check)",
+      "Bash(npm --prefix client run i18n:check)",
+      "Bash(npm --prefix client run colours:check)",
       "Bash(npm --prefix client run test)",
       "Bash(npm --prefix client run build)",
       "Bash(npm --prefix client run check)",

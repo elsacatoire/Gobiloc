@@ -212,7 +212,7 @@ The import alias `@/` points to `client/`.
 | `client/app/` | Pages (Next.js App Router). One folder per URL, each with a `page.tsx` |
 | `client/app/layout.tsx` | The layout around every page: texts provider, authentication provider, header and navigation (`AppShell`) |
 | `client/app/components/ui/` | shadcn/ui components, added with `npx shadcn@latest add <name>` from `client/` (`client/components.json`). Biome ignores them; `.claude/rules/frontend.md` says what may be changed there |
-| `client/app/components/` | The components used by several pages, in a folder per subject: `auth`, `flat` (create, join, invite), `flatmates`, `home`, `layout`, `links`, `profile`, `settings` (the language and writing-style switches). `common` holds the small ones that know nothing about a flat (`Avatar`, `ErrorMessage`, `PageStatus`) |
+| `client/app/components/` | The components used by several pages, in a folder per subject: `auth`, `budget`, `flat` (create, join, invite), `flatmates`, `home`, `layout`, `links`, `profile`, `settings` (the language and writing-style switches). `common` holds the small ones that know nothing about a flat (`Avatar`, `ErrorMessage`, `PageStatus`) |
 | `client/app/<page>/components/` | Components used by one page only |
 | `client/app/enums/` | The checklist categories |
 | `client/app/lib/utils.ts` | `cn`, the class-name helper of the shadcn components |
@@ -225,7 +225,8 @@ The import alias `@/` points to `client/`.
 | `client/api/queries.ts` | Everything the app reads from the API, for `useQuery`, and `changeData` to change it after an action |
 | `client/api/queryClient.ts` | The cache the pages share, and how long its data stays fresh |
 | `client/utils/` (other files) | `currency.ts` (the currencies, `formatAmount`), `formatDate.ts`, `balance.ts` (who owes whom), `avatar.ts`, `registration.ts` (checks of the registration form) |
-| `client/context/AuthContext.tsx` | Login, logout and the current user, shared with every page |
+| `client/context/` | What every page shares: `AuthContext.tsx` (login, logout and the current user), `QueryProvider.tsx` (the cache), `ConfirmProvider.tsx` (the question before an action that cannot be undone) |
+| `client/AGENTS.md` | Written by `next dev`, not by hand: tells coding agents to read the documentation of the installed Next.js |
 | `client/i18n/` | Interface texts: `config.ts` (locales, writing styles), `messages/<locale>/<namespace>.json` (catalogs), `I18nProvider.tsx`, `errors.ts` (`AppError`), `preferences.ts` (cookies and the account). See [i18n.md](i18n.md) |
 | `client/scripts/` | Node scripts: `i18n-check.mjs`, run by `npm run i18n:check` (catalogs against each other and against the code), and `colours-check.mjs`, run by `npm run colours:check` (see [theme.md](theme.md#the-check)) |
 | `client/types/` | TypeScript types of the API resources |
