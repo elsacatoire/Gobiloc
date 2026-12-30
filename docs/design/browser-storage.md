@@ -17,7 +17,7 @@ public guidance of the CNIL by a developer, not legal advice.
 
 Everything below was found by searching the code for `cookie`, `localStorage`,
 `sessionStorage` and `indexedDB`. There is no IndexedDB, no Cache API, no service worker, no
-analytics, no third-party script and no stored theme (the app has one theme). The font is
+analytics, and no third-party script. The font is
 downloaded when the client is built (`next/font`, `client/app/layout.tsx:1`) and served by the
 app itself. The avatars are images of the app.
 
@@ -27,6 +27,7 @@ app itself. The avatars are images of the app.
 |---|---|---|---|---|---|
 | `locale` | The client, in JavaScript (`client/i18n/preferences.ts:67`), when the user changes the language switch (`LanguageSwitch.tsx:36`) or logs in to an account that has a language (`preferences.ts:100`) | The language of the interface: `fr` or `en` | One year (`preferences.ts:17`) | `Path=/`, `SameSite=Lax`, `Secure` on an HTTPS page (new), not `HttpOnly` | The Next.js server, to render every page in the right language (`client/app/layout.tsx:27`) |
 | `writing` | The client, the same way (`WritingStyleSwitch.tsx:47`, `preferences.ts:108`) | The writing style: `standard` or `inclusive` | One year | The same | The Next.js server (`client/app/layout.tsx:31`) |
+| `theme` (added later, issue #230) | The client (`writeThemeCookie`, `client/utils/theme.ts`), when the user changes the theme switch | The theme: `system`, `light` or `dark` | One year | The same as `locale` | The Next.js server (`client/app/layout.tsx`), so that the first HTML has the right colours. Not kept in the account: a phone and a computer can have a theme each |
 | `sessionid`, `csrftoken` | Django, on the API host, under `/admin/` only (`server/gobiloc/urls.py:54`) | The session of a staff member in the Django admin | Django defaults: two weeks, one year | `Secure` outside debug mode (`server/gobiloc/settings.py:37`); `sessionid` is `HttpOnly`; `SameSite=Lax` | Django |
 
 The API itself sets and reads no cookie: it authenticates with the `Authorization` header

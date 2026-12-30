@@ -220,8 +220,8 @@ The import alias `@/` points to `client/`.
 | `client/utils/apiWait.ts` | The wait for an API that starts: the delays, and whether a request has been waiting long enough to say so |
 | `client/api/queries.ts` | Everything the app reads from the API, for `useQuery`, and `changeData` to change it after an action |
 | `client/api/queryClient.ts` | The cache the pages share, and how long its data stays fresh |
-| `client/utils/` (other files) | `currency.ts` (the currencies, `formatAmount`), `formatDate.ts`, `balance.ts` (who owes whom), `avatar.ts`, `registration.ts` (checks of the registration form) |
-| `client/context/` | What every page shares: `AuthContext.tsx` (login, logout and the current user), `QueryProvider.tsx` (the cache), `ConfirmProvider.tsx` (the question before an action that cannot be undone) |
+| `client/utils/` (other files) | `currency.ts` (the currencies, `formatAmount`), `formatDate.ts`, `balance.ts` (who owes whom), `avatar.ts`, `theme.ts` (the themes, their cookie), `registration.ts` (checks of the registration form) |
+| `client/context/` | What every page shares: `AuthContext.tsx` (login, logout and the current user), `QueryProvider.tsx` (the cache), `ConfirmProvider.tsx` (the question before an action that cannot be undone), `ThemeContext.tsx` (the theme chosen by the user, for its switch) |
 | `client/AGENTS.md` | Written by `next dev`, not by hand: tells coding agents to read the documentation of the installed Next.js |
 | `client/i18n/` | Interface texts: `config.ts` (locales, writing styles), `messages/<locale>/<namespace>.json` (catalogs), `I18nProvider.tsx`, `errors.ts` (`AppError`), `preferences.ts` (cookies and the account). See [i18n.md](i18n.md) |
 | `client/scripts/` | Node scripts: `i18n-check.mjs`, run by `npm run i18n:check` (catalogs against each other and against the code), and `colours-check.mjs`, run by `npm run colours:check` (see [theme.md](theme.md#the-check)) |

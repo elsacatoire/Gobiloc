@@ -62,10 +62,11 @@
 				"p1": "Gobiloc n’enregistre dans votre navigateur que ce qui sert à vous connecter et à retenir vos réglages\u00a0:",
 				"item1": "Le cookie «\u00a0locale\u00a0» retient la langue que vous avez choisie. Il est conservé un an au plus.",
 				"item2": "Le cookie «\u00a0writing\u00a0» retient l’écriture que vous avez choisie (standard ou inclusive). Il est conservé un an au plus.",
-				"item3": "Le stockage local de votre navigateur garde, le temps de votre session, vos jetons de connexion, votre pseudo, votre avatar et les identifiants de votre compte et de votre colocation. Ces données sont effacées quand vous vous déconnectez.",
-				"item4": "Le stockage de session de votre navigateur garde un marqueur indiquant que les réglages de votre compte ont déjà été lus. Il est effacé quand vous fermez l’onglet ou quand vous vous déconnectez.",
-				"p2": "Les deux cookies ne sont écrits que lorsque vous choisissez une langue ou une écriture, ou lorsque vous vous connectez à un compte qui a ces réglages. Ils ne contiennent aucun identifiant. Gobiloc n’utilise aucun cookie publicitaire, aucun cookie de mesure d’audience et aucun cookie provenant de tiers.",
-				"p3": "Vous pouvez supprimer ou refuser ces cookies dans les réglages de votre navigateur\u00a0: l’application s’affiche alors dans la langue de votre navigateur lorsqu’elle est disponible, avec l’écriture standard. Le stockage local est nécessaire pour se connecter."
+				"item3": "Le cookie «\u00a0theme\u00a0» retient le thème que vous avez choisi (automatique, clair ou sombre). Il est conservé un an au plus.",
+				"item4": "Le stockage local de votre navigateur garde, le temps de votre session, vos jetons de connexion, votre pseudo, votre avatar et les identifiants de votre compte et de votre colocation. Ces données sont effacées quand vous vous déconnectez.",
+				"item5": "Le stockage de session de votre navigateur garde un marqueur indiquant que les réglages de votre compte ont déjà été lus. Il est effacé quand vous fermez l’onglet ou quand vous vous déconnectez.",
+				"p2": "Ces cookies ne sont écrits que lorsque vous choisissez une langue, une écriture ou un thème, ou lorsque vous vous connectez à un compte qui a une langue ou une écriture. Ils ne contiennent aucun identifiant. Gobiloc n’utilise aucun cookie publicitaire, aucun cookie de mesure d’audience et aucun cookie provenant de tiers.",
+				"p3": "Vous pouvez supprimer ou refuser ces cookies dans les réglages de votre navigateur\u00a0: l’application s’affiche alors dans la langue de votre navigateur lorsqu’elle est disponible, avec l’écriture standard et le thème de votre appareil. Le stockage local est nécessaire pour se connecter."
 			},
 			"changes": {
 				"title": "7. Modifications de la politique de confidentialité",

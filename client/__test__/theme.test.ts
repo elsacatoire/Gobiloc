@@ -9,17 +9,25 @@ type Rgb = [number, number, number];
 const read = (file: string) =>
 	fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 
-// The tokens of the light theme: the `--name: h s% l%` lines of the :root block.
-const lightTokens = (): Record<string, string> => {
-	const block = /:root\s*{([^}]*)}/.exec(read("app/globals.css"))?.[1] ?? "";
-	const tokens: Record<string, string> = {};
+type Tokens = Record<string, string>;
+
+// The tokens of a theme: the `--name: h s% l%` lines of its block.
+const readTokens = (selector: string): Tokens => {
+	const css = read("app/globals.css");
+	const start = css.indexOf(`${selector} {`);
+	if (start === -1) {
+		throw new Error(`No ${selector} block in globals.css`);
+	}
+	const block = css.slice(start, css.indexOf("}", start));
+	const tokens: Tokens = {};
 	for (const [, name, value] of block.matchAll(/--([\w-]+):\s*([^;]+);/g)) {
 		tokens[name] = value.trim();
 	}
 	return tokens;
 };
 
-const tokens = lightTokens();
+const light = readTokens(":root,\n\t.light");
+const dark = readTokens("\n\t.dark");
 
 const hslToRgb = (value: string): Rgb => {
 	const channels = /^([\d.]+) ([\d.]+)% ([\d.]+)%$/.exec(value);
@@ -35,13 +43,6 @@ const hslToRgb = (value: string): Rgb => {
 		return (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255;
 	};
 	return [channel(0), channel(8), channel(4)];
-};
-
-const color = (name: string): Rgb => {
-	if (!(name in tokens)) {
-		throw new Error(`No token --${name} in :root`);
-	}
-	return hslToRgb(tokens[name]);
 };
 
 const over = (top: Rgb, alpha: number, under: Rgb): Rgb =>
@@ -60,46 +61,75 @@ const contrast = (a: Rgb, b: Rgb) => {
 	return (light + 0.05) / (dark + 0.05);
 };
 
-describe("theme tokens", () => {
-	it("writes every colour of the light theme as space-separated HSL channels", () => {
-		const colours = Object.entries(tokens).filter(
-			([name]) => name !== "radius",
-		);
+describe("the tokens", () => {
+	it("all have a value in the dark theme, but the radius", () => {
+		const { radius, ...colours } = light;
 
-		expect(colours.length).toBeGreaterThan(0);
-		for (const [, value] of colours) {
-			expect(() => hslToRgb(value)).not.toThrow();
+		expect(radius).toBeDefined();
+		expect(Object.keys(dark).sort()).toEqual(Object.keys(colours).sort());
+	});
+
+	// The header is yellow in both themes, and keeps the light tokens.
+	it("have the same brand in both themes", () => {
+		for (const name of ["brand", "brand-soft", "brand-foreground"]) {
+			expect(dark[name]).toBe(light[name]);
 		}
 	});
 
-	it("has the tokens of the brand", () => {
-		for (const name of [
-			"primary",
-			"primary-hover",
-			"brand",
-			"brand-soft",
-			"cta",
-			"inverse",
-			"destructive",
-			"success",
-			"hint",
-			"info",
-		]) {
-			expect(tokens).toHaveProperty(name);
+	it("keep the ring of the open profile at 3:1 or more on the header", () => {
+		for (const side of ["brand-soft", "brand"]) {
+			expect(
+				contrast(hslToRgb(light.primary), hslToRgb(light[side])),
+			).toBeGreaterThanOrEqual(3);
 		}
-		expect(tokens["popover-foreground"]).toBe(tokens.foreground);
 	});
 
-	it("gives fields a border at 3:1 or more", () => {
-		expect(
-			contrast(color("input"), color("background")),
-		).toBeGreaterThanOrEqual(3);
+	it("are used by the button, which has no palette class", () => {
+		const palette =
+			/\b(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b|\b(?:bg|text|border|from|to)-(?:white|black)\b/;
+
+		expect(read("app/components/ui/button.tsx")).not.toMatch(palette);
+	});
+});
+
+describe.each([
+	["light", light],
+	["dark", dark],
+])("the %s theme", (_theme, tokens) => {
+	const color = (name: string): Rgb => {
+		if (!(name in tokens)) {
+			throw new Error(`No token --${name}`);
+		}
+		return hslToRgb(tokens[name]);
+	};
+
+	it("writes every colour as space-separated HSL channels", () => {
+		for (const name of Object.keys(tokens).filter((key) => key !== "radius")) {
+			expect(() => color(name)).not.toThrow();
+		}
 	});
 
-	it.each(["background", "muted"])(
-		"keeps a hint and an error at 4.5:1 or more on %s",
+	it.each(["background", "card", "popover"])(
+		"shows a field, the focus and a checked box at 3:1 or more on %s",
 		(surface) => {
-			for (const text of ["hint", "destructive"]) {
+			for (const edge of ["input", "ring", "primary"]) {
+				expect(contrast(color(edge), color(surface))).toBeGreaterThanOrEqual(3);
+			}
+		},
+	);
+
+	it.each(["background", "card", "popover"])(
+		"keeps every text at 4.5:1 or more on %s",
+		(surface) => {
+			for (const text of [
+				"foreground",
+				"hint",
+				"muted-foreground",
+				"primary",
+				"destructive",
+				"success",
+				"info",
+			]) {
 				expect(contrast(color(text), color(surface))).toBeGreaterThanOrEqual(
 					4.5,
 				);
@@ -109,25 +139,21 @@ describe("theme tokens", () => {
 
 	// The header goes from brand-soft to brand.
 	it.each([
+		["a text on a card", "card-foreground", color("card")],
+		["a text on a popover", "popover-foreground", color("popover")],
+		["a hint on a quiet surface", "hint", color("muted")],
+		["an error on a quiet surface", "destructive", color("muted")],
 		["the header, left", "brand-foreground", color("brand-soft")],
 		["the header, right", "brand-foreground", color("brand")],
 		["a dark menu", "inverse-foreground", color("inverse")],
 		["the open page in a dark menu", "brand", color("inverse")],
-		["a success message", "success", color("background")],
-		["a status message", "info", color("background")],
 		[
 			"a second text on the card of a list",
 			"hint",
-			over(color("secondary"), 0.2, color("background")),
+			over(color("secondary"), 0.2, color("card")),
 		],
 	])("keeps %s at 4.5:1 or more", (_, text, background) => {
 		expect(contrast(color(text), background)).toBeGreaterThanOrEqual(4.5);
-	});
-
-	it("keeps the ring of the open profile at 3:1 or more on the header", () => {
-		for (const side of ["brand-soft", "brand"]) {
-			expect(contrast(color("primary"), color(side))).toBeGreaterThanOrEqual(3);
-		}
 	});
 
 	// Text on background of each button variant of ui/button.tsx, at rest and on hover.
@@ -152,17 +178,9 @@ describe("theme tokens", () => {
 		[
 			"secondary, hover",
 			"secondary-foreground",
-			over(color("secondary"), 0.8, color("background")),
+			over(color("secondary"), 0.8, color("card")),
 		],
-		["link", "primary", color("background")],
 	])("keeps the %s button at 4.5:1 or more", (_, text, background) => {
 		expect(contrast(color(text), background)).toBeGreaterThanOrEqual(4.5);
-	});
-
-	it("writes no palette class in the button", () => {
-		const palette =
-			/\b(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b|\b(?:bg|text|border|from|to)-(?:white|black)\b/;
-
-		expect(read("app/components/ui/button.tsx")).not.toMatch(palette);
 	});
 });

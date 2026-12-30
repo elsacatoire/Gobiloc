@@ -36,6 +36,11 @@ const RULES = [
 		pattern: /(?<![\w-])color=(?:"[^"]*"|\{[^}]*\})/g,
 		message: "a colour in a prop: use a class, `text-primary`",
 	},
+	{
+		// `dark:bg-card`: it would not know the choice of the user.
+		pattern: /(?<![\w-])dark:[\w-]+/g,
+		message: "a class for the dark theme: give the token a dark value",
+	},
 ];
 
 // The colours of a source file that are not tokens.

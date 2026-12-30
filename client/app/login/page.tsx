@@ -3,6 +3,7 @@
 import LogoFullName from "@/app/components/common/LogoFullName";
 import PageTitle from "@/app/components/common/PageTitle";
 import LanguageSwitch from "@/app/components/settings/LanguageSwitch";
+import ThemeSwitch from "@/app/components/settings/ThemeSwitch";
 import WritingStyleSwitch from "@/app/components/settings/WritingStyleSwitch";
 import { Button } from "@/app/components/ui/button";
 import { useTranslations } from "next-intl";
@@ -31,6 +32,7 @@ const LandingPage = () => {
 				</div>
 				<LanguageSwitch className="relative z-10 mt-6 text-sm" />
 				<WritingStyleSwitch className="relative z-10 mt-3 text-sm" />
+				<ThemeSwitch className="relative z-10 mt-3 text-sm" />
 				<div className="fixed bottom-0 left-0 w-full h-full pointer-events-none overflow-hidden">
 					{bubbles.map((bubble) => (
 						<div

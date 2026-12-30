@@ -221,6 +221,8 @@ written by the shadcn CLI, are ours to change within the limits below, and are i
 - Compare a component with the registry before updating it:
   `npx shadcn@latest add <name> --diff` (writes nothing). `add <name> --overwrite` replaces the
   file and drops the project changes listed below: put them back in the same commit.
+- Colours have a light and a dark value (`docs/theme.md`, "Dark theme"). Never write a `dark:` class:
+  `colours:check` refuses it. Look at a new screen in both themes.
 - Colours and radius come from the theme (the variables of `client/app/globals.css`, mapped in
   `client/tailwind.config.ts`), not from classes written in `ui/`. The variables are written as
   space-separated HSL channels (`172 70% 77%`, no commas), or the opacity classes

@@ -1,5 +1,6 @@
 import PrivacyPage from "@/app/gobiloc/privacy/page";
 import { LOCALE_COOKIE, WRITING_COOKIE, locales } from "@/i18n/config";
+import { THEME_COOKIE } from "@/utils/theme";
 import { screen } from "@testing-library/react";
 import { renderWithIntl } from "./helpers/render";
 
@@ -14,8 +15,9 @@ describe.each(locales)("privacy policy in %s", (locale) => {
 			.getAllByRole("listitem")
 			.map((item) => item.textContent);
 
-		expect(items).toHaveLength(4);
+		expect(items).toHaveLength(5);
 		expect(items[0]).toContain(LOCALE_COOKIE);
 		expect(items[1]).toContain(WRITING_COOKIE);
+		expect(items[2]).toContain(THEME_COOKIE);
 	});
 });

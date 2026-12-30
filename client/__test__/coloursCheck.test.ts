@@ -23,6 +23,7 @@ describe("checkColours", () => {
 		['<p className="text-[#0f766e]">', "text-[#0f766e]"],
 		['<Pencil color="teal" />', 'color="teal"'],
 		["<Pencil color={ink} />", "color={ink}"],
+		['<p className="p-3 dark:bg-card">', "dark:bg-card"],
 	])("finds the colour of %s", (source, expected) => {
 		expect(found(source)).toEqual([expected]);
 	});
@@ -33,6 +34,7 @@ describe("checkColours", () => {
 		'<p className="border-transparent text-current">',
 		'<p className="max-w-[350px] grid-cols-[1fr_auto]">',
 		"const whiteList = [100];",
+		'const theme = { dark: "Sombre" };',
 	])("accepts %s", (source) => {
 		expect(found(source)).toEqual([]);
 	});

@@ -22,6 +22,12 @@
 		"standard": "Standard",
 		"inclusive": "Inclusive"
 	},
+	"theme": {
+		"label": "Theme",
+		"system": "Automatic",
+		"light": "Light",
+		"dark": "Dark"
+	},
 	"titles": {
 		"lists": "Lists",
 		"login": "Log in",

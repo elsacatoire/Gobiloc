@@ -49,7 +49,7 @@ changes the address of the client. `make e2e` runs the two scenarios, not the sc
 
 `tests/visual.spec.ts` takes a screenshot of `/login`, `/login/user`, `/register`, the home
 page without and with a flat, `/list`, one list, `/budget`, `/profile` and `/gobiloc`, at
-390×844 and 1280×800, and compares each with the image of the same name in
+390×844 and 1280×800, in the light and the dark theme, and compares each with the image of the same name in
 `tests/__screenshots__/linux/`. A page that looks different fails the `docker` job of CI until
 its image is recorded again: the reviewer sees what moved.
 

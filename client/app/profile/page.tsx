@@ -15,6 +15,7 @@ import GobilocDescriptionLink from "@/app/components/links/GobilocDescriptionLin
 import UsefulLinks from "@/app/components/links/UsefulLinks";
 import InstallHelp from "@/app/components/settings/InstallHelp";
 import LanguageSwitch from "@/app/components/settings/LanguageSwitch";
+import ThemeSwitch from "@/app/components/settings/ThemeSwitch";
 import WritingStyleSwitch from "@/app/components/settings/WritingStyleSwitch";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
@@ -156,6 +157,7 @@ const ProfilePage = () => {
 					<CardContent className="flex flex-col gap-3 p-6">
 						<LanguageSwitch className="justify-center" />
 						<WritingStyleSwitch className="justify-center" />
+						<ThemeSwitch className="justify-center" />
 					</CardContent>
 				</Card>
 

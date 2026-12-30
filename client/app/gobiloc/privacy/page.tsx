@@ -51,6 +51,7 @@ const PrivacyPage = () => {
 						<li>{t("sections.cookies.item2")}</li>
 						<li>{t("sections.cookies.item3")}</li>
 						<li>{t("sections.cookies.item4")}</li>
+						<li>{t("sections.cookies.item5")}</li>
 					</ul>
 					<p>{t("sections.cookies.p2")}</p>
 					<p>{t("sections.cookies.p3")}</p>
