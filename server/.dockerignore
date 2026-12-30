@@ -12,6 +12,5 @@ staticfiles/
 .gitignore
 .dockerignore
 Dockerfile
-compose.yaml
 Makefile
 *.md
