@@ -65,6 +65,9 @@
 - A list to choose from is `<Select>` (`app/components/common/`), the select of the browser with the
   look of `Input`; the currencies are `<CurrencySelect>` (`app/components/budget/`). A box to tick is
   `<Checkbox>` (`ui/`). No `<select>` and no class for their colours in a page.
+- An action that cannot be undone asks first, with `useConfirm()` (`client/context/ConfirmProvider.tsx`):
+  a question (`title`), what follows from it (`text`), and a button with the verb of the action. No
+  `window.confirm`. A test answers with `answerConfirm("Supprimer")` (`__test__/helpers/confirm.ts`).
 - A short text changed where it is shown (the name of a list, a task) uses `InlineEdit`
   (`app/components/common/`): it holds what is typed, saves on Enter, and shows
   the error next to the field.

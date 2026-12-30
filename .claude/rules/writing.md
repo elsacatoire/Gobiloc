@@ -43,8 +43,9 @@ are in `docs/i18n.md`. The `/review-writing` skill checks texts against this fil
 - Action in progress: the noun and an ellipsis in French ("Connexion…", "Enregistrement…"), the
   -ing form in English ("Logging in…", "Saving…").
 - Empty state: "Aucune liste pour le moment." / "No lists yet."
-- Confirmation: a question that names the action and its object, then the consequence:
-  "Supprimer cette liste et toutes ses tâches ?" / "Delete this list and all its tasks?"
+- Confirmation: a question that names the action and its object, then the consequence in a sentence:
+  "Supprimer cette liste ?" and "Toutes ses tâches sont supprimées avec elle." / "Delete this list?"
+  and "All its tasks are deleted with it." The button says the action, not "OK" or "Oui".
 - Error: what could not be done, then what to do. "Impossible de charger la liste. Réessaie."
   / "Could not load the list. Please try again." Not "Erreur lors de la récupération de…".
   A validation error says what to enter: "Choisis un pseudo." / "Please choose a username."

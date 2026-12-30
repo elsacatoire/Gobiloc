@@ -1,6 +1,12 @@
 {
-	"confirmLeaveFlat": "Leave the flat share? Your expenses stay visible to the others. If you are the last person, the flat share is deleted.",
-	"confirmDeleteAccount": "Delete your account? This cannot be undone: your account and your personal data are deleted.",
+	"confirmLeaveFlat": {
+		"title": "Leave the flat share?",
+		"text": "Your expenses stay visible to the others. If you are the last person, the flat share is deleted."
+	},
+	"confirmDeleteAccount": {
+		"title": "Delete your account?",
+		"text": "This cannot be undone: your account and your personal data are deleted."
+	},
 	"flat": {
 		"title": "Manage the flat share",
 		"leave": "Leave the flat share"

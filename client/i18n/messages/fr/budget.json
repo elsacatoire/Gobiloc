@@ -7,7 +7,10 @@
 		"rename": "Renommer ce budget",
 		"nameLabel": "Nom du budget",
 		"delete": "Supprimer ce budget",
-		"deleteConfirm": "Supprimer le budget «\u00a0{name}\u00a0»\u00a0? Cette action est définitive.",
+		"deleteConfirm": {
+			"title": "Supprimer le budget «\u00a0{name}\u00a0»\u00a0?",
+			"text": "Cette action est définitive."
+		},
 		"mainHint": "Le budget principal ne peut pas être supprimé.",
 		"hasExpensesHint": "{count, plural, one {# dépense dans ce budget\u00a0: il ne peut pas être supprimé.} other {# dépenses dans ce budget\u00a0: il ne peut pas être supprimé.}}"
 	},
@@ -33,7 +36,10 @@
 		"empty": "Aucune dépense pour le moment.",
 		"formerFlatmate": "Ex-colocataire",
 		"deleteLabel": "Supprimer la dépense {description}",
-		"deleteConfirm": "Supprimer la dépense «\u00a0{description}\u00a0» de {amount}\u00a0? Les soldes de toute la colocation vont changer."
+		"deleteConfirm": {
+			"title": "Supprimer la dépense «\u00a0{description}\u00a0» de {amount}\u00a0?",
+			"text": "Les soldes de toute la colocation vont changer."
+		}
 	},
 	"summary": {
 		"byMonth": "Total par mois",

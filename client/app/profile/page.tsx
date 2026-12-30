@@ -15,6 +15,7 @@ import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
 import { WritingStyleSwitch } from "@/app/components/settings/WritingStyleSwitch";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
+import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
 import type { UserType } from "@/types/UserType";
 import isAuth from "@/utils/auth/isAuth";
@@ -33,6 +34,8 @@ import UserProfileCard from "./components/UserProfileCard";
 
 const ProfilePage: React.FC = () => {
 	const t = useTranslations("profile");
+	const confirm = useConfirm();
+	const tConfirm = useTranslations("common.confirm");
 	const [inviteCode, setInviteCode] = useState<string | null>(null);
 	const [actionError, setActionError] = useState<ErrorKey | null>(null);
 	const { user, logoutUser, updateUser } = useAuth();
@@ -63,7 +66,13 @@ const ProfilePage: React.FC = () => {
 	};
 
 	const handleLeaveFlat = async () => {
-		if (!window.confirm(t("confirmLeaveFlat"))) {
+		if (
+			!(await confirm({
+				title: t("confirmLeaveFlat.title"),
+				text: t("confirmLeaveFlat.text"),
+				action: tConfirm("leave"),
+			}))
+		) {
 			return;
 		}
 		const leftFlat = flatKey(user?.flat_id);
@@ -80,7 +89,13 @@ const ProfilePage: React.FC = () => {
 
 	const handleDeleteAccount = async () => {
 		if (!user) return;
-		if (!window.confirm(t("confirmDeleteAccount"))) {
+		if (
+			!(await confirm({
+				title: t("confirmDeleteAccount.title"),
+				text: t("confirmDeleteAccount.text"),
+				action: tConfirm("delete"),
+			}))
+		) {
 			return;
 		}
 		setActionError(null);

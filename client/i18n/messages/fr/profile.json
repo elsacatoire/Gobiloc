@@ -1,6 +1,12 @@
 {
-	"confirmLeaveFlat": "Quitter la colocation\u00a0? Tes dépenses restent visibles pour les autres. Si tu es la dernière personne, la colocation est supprimée.",
-	"confirmDeleteAccount": "Supprimer ton compte\u00a0? Cette action est définitive\u00a0: ton compte et tes données personnelles sont supprimés.",
+	"confirmLeaveFlat": {
+		"title": "Quitter la colocation\u00a0?",
+		"text": "Tes dépenses restent visibles pour les autres. Si tu es la dernière personne, la colocation est supprimée."
+	},
+	"confirmDeleteAccount": {
+		"title": "Supprimer ton compte\u00a0?",
+		"text": "Cette action est définitive\u00a0: ton compte et tes données personnelles sont supprimés."
+	},
 	"flat": {
 		"title": "Gérer la colocation",
 		"leave": "Quitter la colocation"

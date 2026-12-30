@@ -1,3 +1,4 @@
+import { answerConfirm } from "@/__test__/helpers/confirm";
 import { createBudget, deleteBudget } from "@/api/services/budgetService";
 import BudgetPicker from "@/app/expense/components/BudgetPicker";
 import { AppError } from "@/i18n/errors";
@@ -53,15 +54,8 @@ const renderPicker = (selected: BudgetType, locale: "fr" | "en" = "fr") =>
 		{ locale },
 	);
 
-let confirm: jest.SpyInstance;
-
 beforeEach(() => {
 	jest.resetAllMocks();
-	confirm = jest.spyOn(window, "confirm").mockReturnValue(true);
-});
-
-afterEach(() => {
-	confirm.mockRestore();
 });
 
 describe("BudgetPicker", () => {
@@ -132,21 +126,22 @@ describe("BudgetPicker", () => {
 		fireEvent.click(
 			screen.getByRole("button", { name: "Supprimer ce budget" }),
 		);
+		const asked = await answerConfirm("Supprimer");
 
-		expect(plainSpaces(confirm.mock.calls[0][0])).toBe(
+		expect(plainSpaces(asked)).toBe(
 			"Supprimer le budget « Vacances » ? Cette action est définitive.",
 		);
-		expect(remove).toHaveBeenCalledWith(2);
+		await waitFor(() => expect(remove).toHaveBeenCalledWith(2));
 		await waitFor(() => expect(onDeleted).toHaveBeenCalledWith(2));
 	});
 
-	it("keeps the budget when the confirmation is refused", () => {
-		confirm.mockReturnValue(false);
+	it("keeps the budget when the confirmation is refused", async () => {
 		renderPicker(trip);
 
 		fireEvent.click(
 			screen.getByRole("button", { name: "Supprimer ce budget" }),
 		);
+		await answerConfirm("Annuler");
 
 		expect(remove).not.toHaveBeenCalled();
 		expect(onDeleted).not.toHaveBeenCalled();
@@ -159,6 +154,7 @@ describe("BudgetPicker", () => {
 		fireEvent.click(
 			screen.getByRole("button", { name: "Supprimer ce budget" }),
 		);
+		await answerConfirm("Supprimer");
 
 		const alert = await screen.findByRole("alert");
 		expect(plainSpaces(alert.textContent ?? "")).toBe(

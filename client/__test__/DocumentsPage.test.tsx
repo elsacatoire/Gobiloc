@@ -1,3 +1,4 @@
+import { answerConfirm } from "@/__test__/helpers/confirm";
 import {
 	createDocument,
 	deleteDocument,
@@ -56,15 +57,10 @@ const fill = (label: string, value: string) =>
 	fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const text = (element: HTMLElement) => plainSpaces(element.textContent ?? "");
 
-let confirmSpy: jest.SpyInstance;
-
 beforeEach(() => {
 	jest.clearAllMocks();
 	fetchMock.mockResolvedValue([bill, lease]);
-	confirmSpy = jest.spyOn(window, "confirm").mockReturnValue(true);
 });
-
-afterEach(() => confirmSpy.mockRestore());
 
 const renderPage = async (locale: "fr" | "en" = "fr") => {
 	renderWithIntl(<DocumentsPage />, { locale });
@@ -271,9 +267,10 @@ describe("DocumentsPage", () => {
 		fireEvent.click(
 			screen.getByRole("button", { name: "Supprimer le document Bail" }),
 		);
+		const asked = await answerConfirm("Supprimer");
 
 		await waitFor(() => expect(deleteMock).toHaveBeenCalledWith(1));
-		expect(plainSpaces(confirmSpy.mock.calls[0][0])).toBe(
+		expect(plainSpaces(asked)).toBe(
 			"Supprimer le lien vers « Bail » ? Le fichier reste dans son espace de stockage.",
 		);
 		await waitFor(() =>
@@ -287,12 +284,12 @@ describe("DocumentsPage", () => {
 	});
 
 	it("deletes nothing when the confirmation is refused", async () => {
-		confirmSpy.mockReturnValue(false);
 		await renderPage();
 
 		fireEvent.click(
 			screen.getByRole("button", { name: "Supprimer le document Bail" }),
 		);
+		await answerConfirm("Annuler");
 
 		expect(deleteMock).not.toHaveBeenCalled();
 		expect(screen.getByRole("link", { name: /^Bail/ })).toBeInTheDocument();
@@ -305,6 +302,7 @@ describe("DocumentsPage", () => {
 		fireEvent.click(
 			screen.getByRole("button", { name: "Supprimer le document Bail" }),
 		);
+		await answerConfirm("Supprimer");
 
 		expect(await screen.findByRole("alert")).toHaveTextContent(
 			"Impossible de supprimer le lien",

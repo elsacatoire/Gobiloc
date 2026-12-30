@@ -4,18 +4,11 @@ import Avatar from "@/app/components/common/Avatar";
 import LogoLetter from "@/app/components/common/LogoLetter";
 import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
-import { FolderOpen, Pentagon, PiggyBank, SquareCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
-
-const menuItems = [
-	{ href: "/", icon: Pentagon, label: "home" },
-	{ href: "/list", icon: SquareCheck, label: "lists" },
-	{ href: "/expense", icon: PiggyBank, label: "budget" },
-	{ href: "/documents", icon: FolderOpen, label: "documents" },
-] as const;
+import { menuItems } from "./menuItems";
 
 export function HeaderDesktop() {
 	const t = useTranslations("common");

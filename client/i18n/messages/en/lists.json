@@ -9,7 +9,10 @@
 	"overview": {
 		"create": "Create a list",
 		"empty": "No lists yet.",
-		"deleteConfirm": "Delete this list and all its tasks?"
+		"deleteConfirm": {
+			"title": "Delete this list?",
+			"text": "All its tasks are deleted with it."
+		}
 	},
 	"card": {
 		"noTask": "No tasks",
@@ -36,7 +39,10 @@
 		"editField": "Text of the task",
 		"deleteSelected": "Selected",
 		"deleteAll": "All",
-		"deleteAllConfirm": "Delete all the tasks in this list?"
+		"deleteAllConfirm": {
+			"title": "Delete all the tasks in this list?",
+			"text": "This cannot be undone."
+		}
 	},
 	"header": {
 		"nameLabel": "List name",
