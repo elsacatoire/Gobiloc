@@ -27,8 +27,10 @@ for a file, and update it there when something moves. In short:
 - `server/`: Django project `gobiloc` (`settings.py`, `urls.py`) and its `api` app, one file
   per model, serializer and viewset; tests in `server/api/tests/`, one folder
   per subject.
-- `client/`: pages and components in `app/`, API calls in `api/services/`, interface texts in
-  `i18n/`, Jest tests in `__test__/`.
+- `client/`: pages and components in `app/`, API calls in `api/services/`, what the whole app
+  shares in `context/`, types of the API in `types/`, interface texts in `i18n/`, Jest tests in
+  `__test__/`. `client/AGENTS.md` is written by `next dev` (do not edit it): it says to read the
+  Next.js docs of `node_modules/next/dist/docs/` before writing Next.js code.
 - `e2e/`: end-to-end tests (Playwright): the scenarios (`make e2e`) and the screenshots of the
   main pages (`make e2e-visual`, `make e2e-update`).
 - `docs/`: `docs/README.md` lists the pages (`api.md`, `architecture.md`, `i18n.md`, `theme.md`,

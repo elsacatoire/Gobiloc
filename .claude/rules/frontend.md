@@ -1,6 +1,20 @@
 # Frontend rules (`client/`)
 
-## Where a component goes
+## How the code is organised
+
+| Folder of `client/` | Holds |
+|---|---|
+| `app/<page>/` | A page (`page.tsx`) and the components only it uses |
+| `app/components/<subject>/` | The components several pages use |
+| `api/services/` | One function per call to the API |
+| `api/queries.ts` | What the pages read, for `useQuery` |
+| `context/` | What the whole app shares: the session, the cache, the confirmation dialog |
+| `types/` | The types of what the API sends and accepts |
+| `utils/` | Functions and hooks without interface |
+| `i18n/` | The texts and the languages |
+| `__test__/` | The Jest tests, their `fixtures/` and `helpers/` |
+
+`docs/getting-started.md` has the map file by file. Where a component goes:
 
 - In the folder of its page first: `client/app/<page>/components/`.
 - In `client/app/components/<subject>/` when a second page needs it (the home page, which has no
@@ -16,9 +30,10 @@
 
 - One API client. Calls go through the two axios clients of `client/utils/api.ts` (`apiClient`, and
   `apiFlatClient` for the routes of the user's flat), which add the token and refresh it. No
-  `fetch` or bare `axios` call in a component or a context.
+  `fetch` or bare `axios` call in a component or a context (ESLint checks it).
 - One function per call, in `client/api/services/<resource>Service.ts`, typed with the types
-  of `client/types/`. Components call these functions, not the clients.
+  of `client/types/`. Components call these functions, not the clients: ESLint refuses an import
+  of `@/utils/api` outside `api/services/`.
 - A type of `client/types/` says what the serializer sends, and a `…DTO` type what it accepts:
   no field the API ignores (the flat, the checklist and the budget come from the URL), no id
   the answer does not carry. Change both in the same pull request.
