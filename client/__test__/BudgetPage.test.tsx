@@ -207,6 +207,7 @@ describe("the budget page", () => {
 			flat_share: 1,
 			is_main: false,
 			expenses: [],
+			repayments: [],
 		});
 		renderWithIntl(<BudgetPage />);
 		await picker();

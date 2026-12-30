@@ -25,7 +25,7 @@ Gobiloc started as a learning project by the Gobisoft team (see [Team](#team)).
 | Sign up, log in (JWT) | Works |
 | Flat: create, invite, join with a code, leave, list of flatmates | Works |
 | Checklists and tasks | Works |
-| Budget: expenses and balance between flatmates | Works |
+| Budget: expenses, balance and repayments between flatmates | Works |
 | Budget in the currency the flat chooses | Works |
 | Additional budgets, each with its own currency and balance | Works |
 | Documents: links to the files of the flat, kept in the storage of the flatmates (no upload, no preview) | Works |

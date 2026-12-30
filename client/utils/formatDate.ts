@@ -12,3 +12,10 @@ export function formatDate(dateString: string, locale: Locale) {
 		...(sameYear ? {} : { year: "numeric" }),
 	}).format(date);
 }
+
+// The date of today where the user is, as a date field takes it ("2026-12-24").
+export const todayForInput = () => {
+	const now = new Date();
+	const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+	return local.toISOString().slice(0, 10);
+};

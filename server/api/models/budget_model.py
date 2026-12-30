@@ -12,7 +12,7 @@ class Budget(Model):
 
     name = CharField(max_length=100)
     flat_share = ForeignKey(FlatShare, related_name="budgets", on_delete=CASCADE)
-    # Locked once the budget has an expense (BudgetSerializer.validate_currency).
+    # Locked once the budget is used (BudgetSerializer.validate_currency).
     currency = CharField(
         max_length=3, choices=CURRENCY_CHOICES, default=DEFAULT_CURRENCY
     )
@@ -26,3 +26,8 @@ class Budget(Model):
         return not Budget.objects.filter(
             flat_share_id=self.flat_share_id, pk__lt=self.pk
         ).exists()
+
+    @property
+    def is_used(self):
+        """True when the budget holds amounts of money."""
+        return self.expenses.exists() or self.repayments.exists()

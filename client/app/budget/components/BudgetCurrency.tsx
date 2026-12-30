@@ -14,15 +14,15 @@ import { useId, useState } from "react";
 type BudgetCurrencyProps = {
 	budgetId: number;
 	currency: Currency;
-	// The currency is locked once the budget has an expense.
-	hasExpenses: boolean;
+	// The currency is locked once the budget has an expense or a repayment.
+	isUsed: boolean;
 	onCurrencyChanged: (currency: Currency) => void;
 };
 
 const BudgetCurrency = ({
 	budgetId,
 	currency,
-	hasExpenses,
+	isUsed,
 	onCurrencyChanged,
 }: BudgetCurrencyProps) => {
 	const t = useTranslations("budget.currency");
@@ -46,7 +46,7 @@ const BudgetCurrency = ({
 	return (
 		<Card>
 			<CardContent className="flex flex-col gap-1 p-3 text-sm">
-				{hasExpenses ? (
+				{isUsed ? (
 					<>
 						<p className="font-semibold">
 							{t("fixed", {

@@ -24,7 +24,9 @@ class BudgetViewSet(ModelViewSet):
         # Oldest first: the main budget of the flat opens the list.
         return (
             Budget.objects.filter(flat_share_id=self.kwargs["flat_pk"])
-            .prefetch_related("expenses__user")
+            .prefetch_related(
+                "expenses__user", "repayments__payer", "repayments__receiver"
+            )
             .order_by("id")
         )
 
@@ -41,10 +43,10 @@ class BudgetViewSet(ModelViewSet):
                 "The main budget of a flat cannot be deleted.",
                 code=ErrorCode.MAIN_BUDGET_NOT_DELETABLE,
             )
-        # Its expenses would go with it, and what the flatmates owe each other.
-        if budget.expenses.exists():
+        # What it holds would go with it, and what the flatmates owe each other.
+        if budget.is_used:
             raise ValidationError(
-                "A budget that has expenses cannot be deleted.",
+                "A budget that is used cannot be deleted.",
                 code=ErrorCode.BUDGET_HAS_EXPENSES,
             )
         budget.delete()

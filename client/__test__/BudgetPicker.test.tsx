@@ -158,7 +158,7 @@ describe("BudgetPicker", () => {
 
 		const alert = await screen.findByRole("alert");
 		expect(plainSpaces(alert.textContent ?? "")).toBe(
-			"Ce budget a des dépenses : il ne peut pas être supprimé.",
+			"Ce budget a des dépenses ou des remboursements : il ne peut pas être supprimé.",
 		);
 		expect(onDeleted).not.toHaveBeenCalled();
 	});

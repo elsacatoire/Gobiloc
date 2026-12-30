@@ -5,35 +5,39 @@ import { flatshareQuery } from "@/api/queries";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import SectionTitle from "@/app/components/common/SectionTitle";
 import { Card, CardContent } from "@/app/components/ui/card";
-import type { Expense } from "@/types/expense";
+import type { Budget } from "@/types/budget";
+import type { Repayment } from "@/types/repayment";
 import { useAuth } from "@/utils/auth/useAuth";
 import { computeBalance, settleUp } from "@/utils/balance";
 import { formatAmount } from "@/utils/currency";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useId } from "react";
+import SettleUp from "./SettleUp";
 
 type FlatmatesBalanceProps = {
-	// The expenses of one budget: the balance never counts another one.
-	expenses: Expense[];
-	currency: string;
+	budget: Budget;
+	onRepaymentAdded: (repayment: Repayment) => void;
 };
 
-const FlatmatesBalance = ({ expenses, currency }: FlatmatesBalanceProps) => {
+const FlatmatesBalance = ({
+	budget,
+	onRepaymentAdded,
+}: FlatmatesBalanceProps) => {
+	const { expenses, repayments, currency } = budget;
+	const isUsed = expenses.length > 0 || repayments.length > 0;
 	const t = useTranslations("budget.balance");
 	const locale = useLocale();
-	const id = useId();
 	const amount = (value: number) => formatAmount(value, currency, locale);
 	const { user } = useAuth();
 	const { data: flat, error } = useQuery({
 		...flatshareQuery(user?.flat_id),
-		enabled: expenses.length > 0,
+		enabled: isUsed,
 	});
 	const { rows, total, average } = computeBalance(
-		expenses.length > 0 && flat ? flat.users : [],
+		isUsed && flat ? flat.users : [],
 		expenses,
+		repayments,
 	);
-	const transfers = settleUp(rows);
 
 	return (
 		<Card>
@@ -68,26 +72,12 @@ const FlatmatesBalance = ({ expenses, currency }: FlatmatesBalanceProps) => {
 					</tfoot>
 				</table>
 				{rows.length > 1 && (
-					<section aria-labelledby={`${id}-settle`} className="mt-3">
-						<h3 id={`${id}-settle`} className="font-semibold">
-							{t("settleTitle")}
-						</h3>
-						{transfers.length === 0 ? (
-							<p className="text-sm">{t("settled")}</p>
-						) : (
-							<ul className="text-sm">
-								{transfers.map((transfer) => (
-									<li key={`${transfer.from}-${transfer.to}`}>
-										{t("transfer", {
-											from: transfer.from,
-											to: transfer.to,
-											amount: amount(transfer.amount),
-										})}
-									</li>
-								))}
-							</ul>
-						)}
-					</section>
+					<SettleUp
+						budgetId={budget.id}
+						currency={currency}
+						transfers={settleUp(rows)}
+						onRepaymentAdded={onRepaymentAdded}
+					/>
 				)}
 			</CardContent>
 		</Card>

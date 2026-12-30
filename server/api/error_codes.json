@@ -33,6 +33,8 @@
   "password_too_similar",
   "payer_not_in_flat",
   "permission_denied",
+  "receiver_not_in_flat",
+  "repayment_to_oneself",
   "required",
   "server_error",
   "suggestion_limit_reached",

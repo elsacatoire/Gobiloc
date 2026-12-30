@@ -9,7 +9,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.models import Budget, Expense, Invitation, Task, Todo
+from api.models import Budget, Expense, Invitation, Repayment, Task, Todo
 from api.tests.helpers import make_budget, make_flat, make_todo, make_user
 
 
@@ -32,6 +32,14 @@ class FlatIsolationTest(APITestCase):
             description="Bread",
             amount="2.50",
             user=self.member,
+            date=timezone.now(),
+        )
+        self.flatmate = make_user("flatmate", self.flat)
+        self.repayment = Repayment.objects.create(
+            budget=self.budget,
+            payer=self.flatmate,
+            receiver=self.member,
+            amount="1.25",
             date=timezone.now(),
         )
 
@@ -80,6 +88,24 @@ class FlatIsolationTest(APITestCase):
                 },
             ),
             ("delete", self._expense_url(), None),
+            (
+                "post",
+                reverse("budget-repayment-list", kwargs=budget),
+                {
+                    "payer": self.flatmate.pk,
+                    "receiver": self.member.pk,
+                    "amount": "1.00",
+                    "date": "2026-12-24T10:00:00Z",
+                },
+            ),
+            (
+                "delete",
+                reverse(
+                    "budget-repayment-detail",
+                    kwargs={**budget, "pk": self.repayment.pk},
+                ),
+                None,
+            ),
             ("post", reverse("create-invite-list", kwargs=flat), {}),
         ]
 
@@ -117,7 +143,7 @@ class FlatIsolationTest(APITestCase):
     def _counts(self):
         return {
             model.__name__: model.objects.count()
-            for model in (Todo, Task, Budget, Expense, Invitation)
+            for model in (Todo, Task, Budget, Expense, Repayment, Invitation)
         }
 
     def _assert_all_refused(self, user, expected_status):
@@ -213,7 +239,7 @@ class FlatIsolationTest(APITestCase):
         # Deletions last, children first, so that each route still has its target.
         kept = [request for request in self.requests if request[0] != "delete"]
         deleted = [request for request in self.requests if request[0] == "delete"]
-        order = {"task": 0, "expense": 0, "todo": 1, "budget": 1}
+        order = {"task": 0, "expense": 0, "repayment": 0, "todo": 1, "budget": 1}
         deleted.sort(key=lambda request: order[request[1].rstrip("/").split("/")[-2]])
 
         for method, url, body in kept + deleted:

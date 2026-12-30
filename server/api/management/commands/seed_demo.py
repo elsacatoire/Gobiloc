@@ -17,7 +17,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from api.management.debug_guard import require_debug
-from api.models import Budget, Document, Expense, FlatShare, Task, Todo, User
+from api.models import Budget, Document, Expense, FlatShare, Repayment, Task, Todo, User
 
 PASSWORD_ENV = "DEMO_PASSWORD"
 
@@ -89,6 +89,10 @@ EXPENSES = [
         datetime(2026, 12, 9, 12, 0, tzinfo=UTC),
     ),
 ]
+
+# What Bob gave back to Alice, part of what he owes.
+REPAYMENT_AMOUNT = Decimal("10.00")
+REPAYMENT_DATE = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
 
 # Links to documents kept elsewhere: (title, category, url, note, username).
 # `.test` never resolves: the links show the page, they open nothing.
@@ -215,6 +219,15 @@ class Command(BaseCommand):
                     },
                 )
                 created += new
+
+            _, new = first_or_create(
+                Repayment,
+                budget=budget,
+                payer=users["demo-bob"],
+                receiver=users["demo-alice"],
+                defaults={"amount": REPAYMENT_AMOUNT, "date": REPAYMENT_DATE},
+            )
+            created += new
 
             for title, category, url, note, username in DOCUMENTS:
                 _, new = first_or_create(

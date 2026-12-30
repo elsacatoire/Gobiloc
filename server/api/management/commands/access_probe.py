@@ -30,6 +30,7 @@ from api.models import (
     Expense,
     FlatShare,
     Invitation,
+    Repayment,
     Task,
     Todo,
     User,
@@ -110,6 +111,9 @@ class Command(BaseCommand):
         expense = Expense.objects.create(
             budget=budget, description="probe", amount="1.00", user=member, date=date
         )
+        repayment = Repayment.objects.create(
+            budget=budget, payer=member, receiver=outsider, amount="1.00", date=date
+        )
         invitation = Invitation.objects.create(
             invited_by=member, flat_share=flat, code=suffix
         )
@@ -128,6 +132,7 @@ class Command(BaseCommand):
             Task: task.pk,
             Budget: budget.pk,
             Expense: expense.pk,
+            Repayment: repayment.pk,
             Invitation: invitation.pk,
             Document: document.pk,
         }
@@ -143,6 +148,12 @@ class Command(BaseCommand):
                 "description": "probe-changed",
                 "amount": "2.00",
                 "user": member.pk,
+                "date": date.isoformat(),
+            },
+            Repayment: {
+                "payer": member.pk,
+                "receiver": outsider.pk,
+                "amount": "2.00",
                 "date": date.isoformat(),
             },
             Invitation: {},

@@ -7,6 +7,7 @@ from api.models import (
     FlatShare,
     Invitation,
     ProfileSuggestion,
+    Repayment,
     Task,
     Todo,
     User,
@@ -18,6 +19,7 @@ admin.site.register(Todo)
 admin.site.register(Task)
 admin.site.register(Budget)
 admin.site.register(Expense)
+admin.site.register(Repayment)
 admin.site.register(Invitation)
 admin.site.register(Document)
 
