@@ -10,7 +10,7 @@ const ContactPage = () => {
 	const t = useTranslations("common.footer");
 	return (
 		<PageContainer width="text">
-			<PageTitle hidden>{t("contact")}</PageTitle>
+			<PageTitle hiddenOnPhone>{t("contact")}</PageTitle>
 			<ContactLink />
 			<UseGobilocLink />
 		</PageContainer>

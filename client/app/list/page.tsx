@@ -57,7 +57,7 @@ const ChecklistsPage = () => {
 
 	return (
 		<PageContainer>
-			<PageTitle hidden>{tTitles("lists")}</PageTitle>
+			<PageTitle hiddenOnPhone>{tTitles("lists")}</PageTitle>
 			<PageStatus error={error} />
 			<div className="flex flex-wrap justify-center gap-3 sm:gap-8">
 				<div className="md:w-full">

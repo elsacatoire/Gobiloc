@@ -13,7 +13,7 @@ const MessagesPage = () => {
 
 	return (
 		<PageContainer>
-			<PageTitle hidden>{tTitles("messages")}</PageTitle>
+			<PageTitle hiddenOnPhone>{tTitles("messages")}</PageTitle>
 			<p>{t("placeholder")}</p>
 			{user && <p>{t("greeting", { username: user.username })}</p>}
 		</PageContainer>

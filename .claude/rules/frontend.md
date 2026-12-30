@@ -109,7 +109,7 @@
   `text`, `form`) and the space between its parts. No `max-w-*` nor `m-auto` for a page.
 - A page has one `<h1>`, `<PageTitle>`; the title of a part or of a card is `<SectionTitle>` (`<h2>`), and a
   part of a card has an `<h3>`. When the name of the page is not in its content, the title is
-  `<PageTitle hidden>`, for screen readers. The headers hold no heading. A Jest test (`titles.test.tsx`)
+  `<PageTitle hiddenOnPhone>`: there it is for screen readers only. The headers hold no heading. A Jest test (`titles.test.tsx`)
   checks where the tags are written, and the visual tests count the `<h1>` of each page.
 - A colour is a token (`text-hint`, `bg-muted`; `docs/theme.md` lists them), for an icon too: no palette
   class, no `color` prop. `npm --prefix client run colours:check` fails on them.

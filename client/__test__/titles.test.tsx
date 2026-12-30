@@ -29,7 +29,7 @@ describe("Titles", () => {
 	});
 
 	it("are there for a screen reader when the page does not show its name", () => {
-		renderWithIntl(<PageTitle hidden>Listes</PageTitle>);
+		renderWithIntl(<PageTitle hiddenOnPhone>Listes</PageTitle>);
 
 		expect(
 			screen.getByRole("heading", { level: 1, name: "Listes" }),
