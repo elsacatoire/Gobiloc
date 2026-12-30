@@ -8,7 +8,6 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 type ExpenseSummaryProps = {
 	expenses: Expense[];
-	// The currency of the budget (ISO 4217 code).
 	currency: string;
 };
 

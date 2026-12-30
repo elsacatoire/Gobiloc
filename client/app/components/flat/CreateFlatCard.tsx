@@ -25,12 +25,10 @@ export const MAX_FLATMATES = 10;
 type FlatmateRow = { id: number; name: string };
 
 type CreateFlatCardProps = {
-	// Called once the flat exists, with the invitations of its flatmates.
 	onCreated?: (result: FlatSetupResult) => void;
 };
 
-// One invitation per name, in one call. When it fails the codes are null: the
-// result card offers to try again, name by name.
+// Null codes when the call fails: the result card offers to try again.
 const inviteAll = async (
 	flatId: number,
 	names: string[],
@@ -44,13 +42,6 @@ const inviteAll = async (
 	}
 };
 
-// Form shown to a user who has no flat yet: the flat and the people to invite,
-// in one go. It creates the flat, then the invitations of the people named, and
-// hands the result to the page, which shows the invitation links. An
-// invitation that fails does not undo the flat: the result says which one.
-// Then the session takes the new flat, so that the rest of the app sees it.
-// The budget of the flat is opened with it, so its currency is chosen here,
-// with a notice: it can be changed until the first expense, not after.
 const CreateFlatCard = ({ onCreated }: CreateFlatCardProps) => {
 	const t = useTranslations("home.createFlat");
 	const { updateUser } = useAuth();
@@ -96,8 +87,7 @@ const CreateFlatCard = ({ onCreated }: CreateFlatCardProps) => {
 			// An empty line invites nobody.
 			const names = flatmates.map((row) => row.name.trim()).filter(Boolean);
 			const flat = await createFlat(newFlat);
-			// The flat exists from here on: a failed invitation is reported in
-			// the result, not as a failure of the form.
+			// The flat exists from here on: a failed invitation is not a failure of the form.
 			const invitations = await inviteAll(flat.id, names);
 			if (onCreated) onCreated({ flatName: flat.name, invitations });
 			updateUser({ flat_id: flat.id });

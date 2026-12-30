@@ -31,7 +31,6 @@ const ChecklistsPage = () => {
 	// A failed action takes the place of the page, like a failed load.
 	const [actionError, setActionError] = useState<ErrorKey | null>(null);
 
-	/* ----- DELETE a checklist ----- */
 	const handleDeleteChecklist = async (idToDelete: number) => {
 		if (
 			!(await confirm({
@@ -52,12 +51,10 @@ const ChecklistsPage = () => {
 		}
 	};
 
-	/* ----- Render Loading or Error State ----- */
 	if (!data || actionError) {
 		return <PageStatus isLoading={isLoading} error={error ?? actionError} />;
 	}
 
-	/* ----- Render when everything is cooooool ----- */
 	return (
 		<PageContainer>
 			<PageTitle hidden>{tTitles("lists")}</PageTitle>

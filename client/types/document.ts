@@ -1,6 +1,5 @@
 import type { DocumentCategory } from "@/utils/documents";
 
-// A link to a document of the flat, kept in a storage that is not Gobiloc.
 export type FlatDocument = {
 	id: number;
 	title: string;
@@ -14,7 +13,6 @@ export type FlatDocument = {
 	updated_at: string;
 };
 
-// What the form sends to add or change a document.
 export type DocumentDTO = Pick<
 	FlatDocument,
 	"title" | "category" | "url" | "note"

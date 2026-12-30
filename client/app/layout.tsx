@@ -24,8 +24,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
 	themeColor: "#fbbf24",
-	// The page goes to the edges of the screen; the frame (AppShell) keeps its
-	// content away from the notch and the home bar.
+	// The page goes to the edges of the screen; AppShell keeps its content away from the notch.
 	viewportFit: "cover",
 };
 
@@ -33,9 +32,7 @@ type RootLayoutProps = {
 	children: ReactNode;
 };
 
-// The language is chosen on the server, from the cookie of the user or the
-// languages of the browser: the first HTML is already in the right language,
-// and <html lang> is right too. The writing style comes from a cookie too.
+// The language is chosen on the server, so that the first HTML and <html lang> are right.
 const RootLayout = async ({ children }: RootLayoutProps) => {
 	const cookieStore = await cookies();
 	const locale = resolveLocale(

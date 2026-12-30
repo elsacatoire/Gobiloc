@@ -2,12 +2,10 @@ import { cn } from "@/app/lib/utils";
 import type React from "react";
 
 type PageTitleProps = React.ComponentProps<"h1"> & {
-	// For a page whose name is already on the screen, in the header or in the
-	// menu: the title is there for a screen reader only.
+	// When the name of the page is already in the header: for screen readers only.
 	hidden?: boolean;
 };
 
-// The title of a page, its only `<h1>`. `className` is for its place.
 const PageTitle = ({ hidden = false, className, ...props }: PageTitleProps) => (
 	<h1
 		className={cn(

@@ -11,8 +11,6 @@ type PageStatusProps = {
 	error?: Error | ErrorKey | null;
 };
 
-// What a page, or a part of one, shows instead of its content while its data
-// loads, or when the load failed. Nothing when there is nothing to say.
 const PageStatus = ({ isLoading = false, error = null }: PageStatusProps) => {
 	const tCommon = useTranslations("common");
 	const tErrors = useTranslations("errors");

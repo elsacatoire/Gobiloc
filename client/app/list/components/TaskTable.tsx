@@ -22,7 +22,6 @@ const CONTENT_MAX_LENGTH = 127;
 type TaskTableProps = {
 	tasks: Task[];
 	onCheckBoxChange: (idToUpdate: number, state: boolean) => void;
-	// Changes the text of a task; fails when the API refuses it.
 	onEditTask: (taskId: number, content: string) => Promise<void>;
 	onDeleteTask: (taskId: number) => void;
 	onDeleteSelectedTasks: () => void;

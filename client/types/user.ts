@@ -34,9 +34,8 @@ export type Allergen = (typeof allergens)[number];
 export const userStatuses = ["do_not_disturb", "away"] as const;
 export type UserStatus = (typeof userStatuses)[number];
 
-// The optional items of a profile that the user can hide from their flatmates
-// (`<item>_hidden`). Null, or an empty list: the user has not given it. Gender
-// is hidden unless the user shows it; the others are shown unless hidden.
+// Null, or an empty list: the user has not given it. `<item>_hidden` hides it from the
+// flatmates.
 export type ProfileItems = {
 	gender: string | null;
 	gender_hidden: boolean;
@@ -49,7 +48,7 @@ export type ProfileItems = {
 };
 export type ProfileItem = "gender" | "pronouns" | "diet" | "allergens";
 
-// What the API gives to an account that has said nothing.
+// What a new account has: only the gender is hidden.
 export const emptyProfileItems: ProfileItems = {
 	gender: null,
 	gender_hidden: true,
@@ -61,16 +60,13 @@ export const emptyProfileItems: ProfileItems = {
 	allergens_hidden: false,
 };
 
-// The optional data of a profile: the items and the status.
 export type ProfileDetails = ProfileItems & {
 	status: UserStatus | null;
-	// The last day of the absence (YYYY-MM-DD), with the status "away" only.
-	// The API ends the status by itself the day after.
+	// YYYY-MM-DD, with the status "away" only.
 	away_until: string | null;
 };
 
-// The logged-in user as the API sends them (`UserSerializer`). The id is not
-// in the answer: it is in the token (`DecodedToken.user_id`).
+// `UserSerializer`. The id is in the token (`DecodedToken.user_id`).
 export type User = Partial<ProfileDetails> & {
 	username: string;
 	email: string;

@@ -13,13 +13,9 @@ type I18nProviderProps = {
 
 const WritingStyleContext = createContext<WritingStyle>(defaultWritingStyle);
 
-// The writing style the user chose, also while the current language has no
-// variant for it. Only the writing-style switch needs it: texts already come
-// in the right style.
+// For the writing-style switch only: the texts already come in the right style.
 export const useWritingStyle = () => useContext(WritingStyleContext);
 
-// Gives the texts of the locale, in the writing style, to every component
-// below it.
 export const I18nProvider = ({
 	locale,
 	writingStyle,

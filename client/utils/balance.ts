@@ -15,10 +15,8 @@ export type BalanceSummary = {
 	average: number;
 };
 
-// What each flatmate paid in one budget, against an equal share of the total.
-// Same rule as the route `users_with_expenses` of the API: an expense counts
-// when its payer is in the flat today, not when they left or deleted their
-// account. Amounts are counted in cents to avoid rounding drift.
+// An expense counts when its payer is in the flat today, like in the route
+// `users_with_expenses`. Amounts are counted in cents to avoid rounding drift.
 export const computeBalance = (
 	flatmates: Pick<Flatmate, "id" | "username">[],
 	expenses: Pick<Expense, "user" | "amount">[],
@@ -53,9 +51,7 @@ export type Transfer = {
 	amount: number;
 };
 
-// Who pays whom to bring every balance to zero, in as few payments as this
-// simple way gives: the one who owes most pays the one who is owed most, and so
-// on. An equal share rarely falls on a round cent: a cent may be left over.
+// The one who owes most pays the one who is owed most, and so on. A cent may be left over.
 export const settleUp = (rows: BalanceRow[]): Transfer[] => {
 	const inCents = rows.map((row) => ({
 		name: row.username,

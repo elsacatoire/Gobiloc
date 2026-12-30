@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
 
-// What a phone or a computer reads to install Gobiloc as an app
-// (docs/design/installable-app.md). An installed app keeps the address it was
-// installed from: `id` and `start_url` do not change.
+// An installed app keeps the address it was installed from: `id` and `start_url` never
+// change (docs/design/installable-app.md).
 const manifest = (): MetadataRoute.Manifest => ({
 	id: "/",
 	name: "Gobiloc",
@@ -15,8 +14,7 @@ const manifest = (): MetadataRoute.Manifest => ({
 	icons: [
 		{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
 		{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-		// The same drawing: its margin is wide enough for Android to cut it in a
-		// circle.
+		// The margin of the drawing is wide enough for the circle Android cuts.
 		{
 			src: "/icons/icon-512.png",
 			sizes: "512x512",

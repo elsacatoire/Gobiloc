@@ -1,6 +1,4 @@
-// The languages and the writing styles of the interface. To add a language:
-// add its id here, its name in localeNames, its formatLocales entry, and its
-// folder in i18n/messages/ (see docs/i18n.md).
+// To add a language: docs/i18n.md.
 export const locales = ["fr", "en"] as const;
 
 export type Locale = (typeof locales)[number];
@@ -13,22 +11,18 @@ export const localeNames: Record<Locale, string> = {
 	en: "English",
 };
 
-// The regional conventions for dates and numbers. English is British: the
-// day comes before the month, as in French.
+// English is British: the day comes before the month, as in French.
 export const formatLocales: Record<Locale, string> = {
 	fr: "fr-FR",
 	en: "en-GB",
 };
 
-// The cookie that keeps the language chosen by the user.
 export const LOCALE_COOKIE = "locale";
 
 export const isLocale = (value: string): value is Locale =>
 	locales.some((locale) => locale === value);
 
-// The locale to use: the one the user chose (cookie) when it is known, else
-// the first language of the browser (Accept-Language) that exists here, else
-// the default one.
+// The choice of the user (cookie), else the first language of the browser that exists here.
 export const resolveLocale = (
 	cookie: string | undefined | null,
 	acceptLanguage?: string | null,
@@ -57,17 +51,14 @@ export const resolveLocale = (
 	return defaultLocale;
 };
 
-// The writing styles of the interface. "standard" is the base catalog of a
-// language; "inclusive" is a variant that some languages have (see
-// docs/i18n.md).
+// "inclusive" is a variant that some languages have (docs/i18n.md).
 export const writingStyles = ["standard", "inclusive"] as const;
 
 export type WritingStyle = (typeof writingStyles)[number];
 
 export const defaultWritingStyle: WritingStyle = "standard";
 
-// The languages that have an inclusive variant: a folder
-// i18n/messages/<locale>/inclusive/, listed in i18n/messages/index.ts.
+// Each has a folder i18n/messages/<locale>/inclusive/.
 export const inclusiveLocales = ["fr"] as const satisfies readonly Locale[];
 
 export type InclusiveLocale = (typeof inclusiveLocales)[number];
@@ -77,16 +68,12 @@ export const hasInclusiveVariant = (
 ): locale is InclusiveLocale =>
 	inclusiveLocales.some((value) => value === locale);
 
-// The cookie that keeps the writing style chosen by the user.
 export const WRITING_COOKIE = "writing";
 
 export const isWritingStyle = (value: string): value is WritingStyle =>
 	writingStyles.some((style) => style === value);
 
-// The writing style to use: the one the user chose (cookie) when it is known,
-// else the default one. It does not depend on the language: the choice is
-// kept while the user reads a language that has no variant, and getMessages
-// ignores it there.
+// It does not depend on the language: the choice is kept for a language with no variant.
 export const resolveWritingStyle = (
 	cookie: string | undefined | null,
 ): WritingStyle =>

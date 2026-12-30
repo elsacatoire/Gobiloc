@@ -12,8 +12,6 @@ type FlatmateStatusBadgeProps = {
 	withDate?: boolean;
 };
 
-// A discreet badge for a flatmate who asks not to be disturbed or is away.
-// Nothing for a flatmate with no status.
 const FlatmateStatusBadge = ({
 	flatmate,
 	withDate = false,

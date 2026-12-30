@@ -56,8 +56,7 @@ const ChecklistPage = () => {
 			tasks: change(current.tasks),
 		}));
 
-	// A flatmate may have changed or deleted what the action was about: read the
-	// checklists again.
+	// A flatmate may have changed what the action was about.
 	const fail = (failure: unknown) => {
 		setActionError(handleError(failure));
 		void queryClient.invalidateQueries({ queryKey: query.queryKey });
@@ -101,7 +100,6 @@ const ChecklistPage = () => {
 		}
 	};
 
-	// The checked tasks, whenever they were checked.
 	const selectedTasks = tasks
 		.filter((task) => task.done)
 		.map((task) => task.id);
@@ -119,7 +117,7 @@ const ChecklistPage = () => {
 		await removeTasks(tasks.map((task) => task.id));
 	};
 
-	// The two editions say themselves that they failed, where the text is.
+	// `InlineEdit` shows the error itself.
 	const saveInPlace = async (save: () => Promise<void>) => {
 		try {
 			await save();

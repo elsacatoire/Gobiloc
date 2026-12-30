@@ -13,8 +13,6 @@ type InviteCodeProps = {
 	className?: string;
 };
 
-// A button that creates an invitation code for the user's flat, then shows
-// the code with a way to copy it.
 const InviteCode = ({ className = "w-full" }: InviteCodeProps) => {
 	const [inviteCode, setInviteCode] = useState<string | null>(null);
 	const [copied, setCopied] = useState(false);

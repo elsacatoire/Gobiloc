@@ -19,7 +19,6 @@ type EditProfileProps = {
 	userId: number;
 	initialName?: string;
 	initialAvatar?: string;
-	// Called with the profile the API answers once it has saved it.
 	onSaved: (saved: User) => void;
 };
 

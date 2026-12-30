@@ -4,18 +4,13 @@ import type React from "react";
 import { useState } from "react";
 
 type SubmitSteps<Values> = {
-	// Reads the fields, before anything is sent. It throws an AppError for a
-	// field to correct, and answers null when there is nothing to send.
+	// Throws an AppError for a field to correct; null when there is nothing to send.
 	read: () => Values | null;
-	// Calls the API, then does what follows a success.
 	send: (values: Values) => Promise<void>;
-	// True when a success opens another page: the form stays blocked until then,
-	// or it could be sent again while the page loads.
+	// A success opens another page: the form stays blocked until it does.
 	once?: boolean;
 };
 
-// What every form does when it is sent: one call at a time, and the reason when
-// it fails, with the fields kept so that the user can try again.
 export const useSubmit = <Values>({
 	read,
 	send,

@@ -22,7 +22,6 @@ import { useState } from "react";
 
 type ExpenseListProps = {
 	expenses: Expense[];
-	// The currency of the budget (ISO 4217 code).
 	currency: string;
 	// Deletes the expense for the whole flat; fails when the API refuses.
 	onDelete: (expenseId: number) => Promise<void>;

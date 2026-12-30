@@ -10,7 +10,6 @@ type LanguageSwitchProps = {
 	onChosen?: (locale: Locale) => void;
 };
 
-// Lets the user choose the language of the interface.
 const LanguageSwitch = (props: LanguageSwitchProps) => {
 	const t = useTranslations("common.language");
 	const locale = useLocale();

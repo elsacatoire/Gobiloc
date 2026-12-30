@@ -13,7 +13,6 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 type ChecklistFormProps = {
-	// Called with the checklist the API has created.
 	onSuccess: (checklist: Checklist) => void;
 };
 
@@ -25,7 +24,6 @@ const ChecklistForm = ({ onSuccess }: ChecklistFormProps) => {
 	const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) =>
 		setName(e.target.value);
 
-	// Once created, the page of the checklist opens.
 	const { submit, isSending, error } = useSubmit({
 		read: () => ({ name, category }),
 		send: async (checklist) => onSuccess(await createChecklist(checklist)),

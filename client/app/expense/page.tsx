@@ -26,13 +26,11 @@ const ExpensePage = () => {
 	const { user } = useAuth();
 	const queryClient = useQueryClient();
 	const query = budgetsQuery(user?.flat_id);
-	// The budgets of the flat, the main one first, and the one that is shown.
 	const { data, isLoading, error } = useQuery(query);
 	const budgets = data ?? [];
 	const [selectedId, setSelectedId] = useState<number | null>(null);
 
-	// The main budget until another one is chosen, and again when the chosen
-	// one is deleted.
+	// The main budget, until another one is chosen or when the chosen one is deleted.
 	const budget =
 		budgets.find((item) => item.id === selectedId) ?? budgets[0] ?? null;
 	const expenses = budget?.expenses ?? [];
@@ -46,8 +44,7 @@ const ExpensePage = () => {
 		);
 	};
 
-	// Each handler names its budget: an answer of the API that comes back
-	// after the user switched must not land in the budget now shown.
+	// An answer that comes back after the user switched must not land in the budget now shown.
 	const handleExpenseAdded = (budgetId: number, newExpense: Expense) => {
 		updateBudget(budgetId, (current) => ({
 			...current,
@@ -109,8 +106,7 @@ const ExpensePage = () => {
 					onRenamed={handleBudgetRenamed}
 					onDeleted={handleBudgetDeleted}
 				/>
-				{/* Keyed by budget: nothing typed or loaded for one budget is
-				    shown for another. */}
+				{/* Keyed by budget: nothing typed for one is shown for another. */}
 				<div
 					key={budget.id}
 					className="flex flex-col md:flex-row gap-3 md:gap-7"

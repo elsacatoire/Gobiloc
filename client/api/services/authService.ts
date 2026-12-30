@@ -5,9 +5,7 @@ import type { AuthTokens } from "@/types/token";
 import apiClient, { apiPublicClient } from "@/utils/api";
 import { isAxiosError } from "axios";
 
-// Asks for the tokens of an account. The caller keeps them (utils/auth/session).
-// Not through `request`: a server that does not answer has its own message
-// here, the one case where no status has a meaning.
+// Not through `request`: a server that does not answer has its own message here.
 export const login = async (
 	email: string,
 	password: string,
@@ -28,7 +26,6 @@ export const login = async (
 	}
 };
 
-// Revokes a refresh token on the server, so it cannot give new access tokens.
 export const logout = (refreshToken: string): Promise<void> =>
 	request(
 		apiClient.post("/token/logout/", { refresh: refreshToken }),

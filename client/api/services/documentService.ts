@@ -3,7 +3,6 @@ import { AppError } from "@/i18n/errors";
 import type { DocumentDTO, FlatDocument } from "@/types/document";
 import { apiFlatClient } from "@/utils/api";
 
-// The links to the documents of the user's flat.
 export const fetchDocuments = async (): Promise<FlatDocument[]> => {
 	const documents = await request<FlatDocument[]>(
 		apiFlatClient.get("/document/"),

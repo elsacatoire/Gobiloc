@@ -13,15 +13,12 @@ import { useId, useState } from "react";
 
 type BudgetCurrencyProps = {
 	budgetId: number;
-	// The currency of the budget (ISO 4217 code).
 	currency: Currency;
 	// The currency is locked once the budget has an expense.
 	hasExpenses: boolean;
 	onCurrencyChanged: (currency: Currency) => void;
 };
 
-// The currency of the budget. It can be changed while the budget has no
-// expense; after the first one it is shown as fixed (the API refuses a change).
 const BudgetCurrency = ({
 	budgetId,
 	currency,

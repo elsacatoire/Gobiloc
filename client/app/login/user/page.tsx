@@ -28,11 +28,9 @@ const LoginPage = () => {
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 
-	// Local inputs's states
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 
-	// Handeling input's changes
 	const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setEmail(e.target.value);
 	};

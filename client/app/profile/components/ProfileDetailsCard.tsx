@@ -45,21 +45,15 @@ const detailsOf = (user: User): ProfileDetails => ({
 	away_until: user.away_until ?? null,
 });
 
-// What deleting an item sends: null, or an empty list.
 const deleted = (item: ProfileItem): Partial<ProfileDetails> =>
 	item === "allergens" ? { allergens: [] } : { [item]: null };
 
 type ProfileDetailsCardProps = {
 	userId: number;
-	// The profile as the server has it.
 	profile: User;
-	// Called with the profile the server answers after a save or a deletion.
 	onSaved?: (profile: User) => void;
 };
 
-// The optional data of the user's own profile: gender, pronouns, diet, food
-// allergies and status. Each item can be filled, changed, deleted and hidden from the
-// flatmates; nothing is preselected.
 const ProfileDetailsCard = ({
 	userId,
 	profile,
@@ -118,7 +112,6 @@ const ProfileDetailsCard = ({
 		);
 	};
 
-	// Deletes one item at once, when the server has it.
 	const deleteButton = (item: ProfileItem) => {
 		const given =
 			item === "allergens" ? saved.allergens.length > 0 : saved[item] !== null;
@@ -209,7 +202,6 @@ const ProfileDetailsCard = ({
 	);
 };
 
-// The entries of `details` named in `keys`.
 const pick = (details: ProfileDetails, keys: string[]) =>
 	Object.fromEntries(
 		Object.entries(details).filter(([key]) => keys.includes(key)),

@@ -4,12 +4,10 @@ import type { Expense, ExpenseDTO } from "@/types/expense";
 import { apiFlatClient } from "@/utils/api";
 import type { Currency } from "@/utils/currency";
 
-// The budgets of the flat, each with its expenses. The main budget, created
-// with the flat, comes first; the others are additional budgets.
+// The main budget comes first.
 export const fetchFlatBudgets = (): Promise<Budget[]> =>
 	request(apiFlatClient.get("/budget/"), "budgetFetchFailed");
 
-// Opens an additional budget for the flat, in its own currency.
 export const createBudget = (
 	name: string,
 	currency: Currency,
@@ -19,9 +17,7 @@ export const createBudget = (
 		"budgetCreateFailed",
 	);
 
-// Deletes an additional budget. The API refuses the main budget
-// (`main_budget_not_deletable`) and a budget that has expenses
-// (`budget_has_expenses`).
+// The API refuses the main budget, and a budget that has expenses.
 export const deleteBudget = (budgetId: number): Promise<void> =>
 	request(apiFlatClient.delete(`/budget/${budgetId}/`), "budgetDeleteFailed");
 
@@ -31,8 +27,7 @@ export const renameBudget = (budgetId: number, name: string): Promise<Budget> =>
 		"budgetRenameFailed",
 	);
 
-// Changes the currency of a budget. The API accepts it while the budget has
-// no expense, and refuses with `currency_not_changeable` afterwards.
+// The API refuses it once the budget has an expense.
 export const updateBudgetCurrency = (
 	budgetId: number,
 	currency: Currency,
@@ -51,7 +46,7 @@ export const createExpense = (
 		"expenseCreateFailed",
 	);
 
-// Deletes an expense. The API lets any member of the flat do it.
+// Any member of the flat can do it.
 export const deleteExpense = (
 	budgetId: number,
 	expenseId: number,

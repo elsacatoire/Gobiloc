@@ -20,9 +20,7 @@ type FlatSetupResultCardProps = {
 	onClose: () => void;
 };
 
-// What the flat form created: the flat, and one invitation link per person
-// named. An invitation that could not be created is said so, by name, with a
-// way to try again. Shown once: Gobiloc cannot list the codes afterwards.
+// Shown once: Gobiloc cannot list the codes afterwards.
 const FlatSetupResultCard = ({ result, onClose }: FlatSetupResultCardProps) => {
 	const t = useTranslations("home.setupResult");
 	const [invitations, setInvitations] = useState<SetupInvitation[]>(
@@ -32,7 +30,6 @@ const FlatSetupResultCard = ({ result, onClose }: FlatSetupResultCardProps) => {
 	const [copyFailed, setCopyFailed] = useState(false);
 	const [retrying, setRetrying] = useState<number | null>(null);
 	const heading = useRef<HTMLHeadingElement>(null);
-	// The address of the app, known in the browser only.
 	const [origin, setOrigin] = useState("");
 
 	useEffect(() => {

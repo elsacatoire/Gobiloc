@@ -24,11 +24,9 @@ import DocumentList from "./components/DocumentList";
 
 type Notice = "added" | "updated" | "deleted";
 
-// What the dialog is open for: a new document, or one to change.
 type Editing = { document?: FlatDocument };
 
-// The documents of the flat: links to files the flatmates keep in their own
-// storage. Gobiloc holds the links only (docs/design/flat-documents.md).
+// Gobiloc holds the links, never the files (docs/design/flat-documents.md).
 const DocumentsPage = () => {
 	const t = useTranslations("documents");
 	const confirm = useConfirm();

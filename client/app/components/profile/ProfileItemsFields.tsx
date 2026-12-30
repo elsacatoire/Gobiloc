@@ -17,11 +17,10 @@ import { useTranslations } from "next-intl";
 import type React from "react";
 import { useId } from "react";
 
-// Free texts are the user's own words, 50 characters at most in the API.
+// The limit of the API.
 const TEXT_MAX_LENGTH = 50;
 
-// What the catalogs suggest for the two free texts, in each language. The
-// user can pick one or type anything else: the text itself is what is saved.
+// Only suggestions: the text itself is what is saved.
 const genderSuggestions = [
 	"woman",
 	"man",
@@ -38,10 +37,6 @@ type ProfileItemsFieldsProps = {
 	itemActions?: (item: ProfileItem) => React.ReactNode;
 };
 
-// The fields of the optional items a user can hide from their flatmates:
-// gender, pronouns, diet and food allergies. Each one has its "hide" checkbox
-// and a line that says what the flatmates see. Nothing is preselected. Used by
-// the profile page and by the registration form.
 const ProfileItemsFields = ({
 	value,
 	onChange,
@@ -51,7 +46,6 @@ const ProfileItemsFields = ({
 	const tAllergen = useTranslations("profile.allergen");
 	const id = useId();
 
-	// The controls shared by the items: hide it, and what that means.
 	const itemControls = (item: ProfileItem) => {
 		const hiddenField = `${item}_hidden` as const;
 		const hidden = value[hiddenField];

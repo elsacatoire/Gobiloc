@@ -1,4 +1,4 @@
-// An expense as the API sends it (`ExpenseSerializer`).
+// `ExpenseSerializer`.
 export type Expense = {
 	description: string;
 	budget: number;
@@ -12,7 +12,7 @@ export type Expense = {
 	username: string | null;
 };
 
-// What the API accepts to create an expense. The budget is the one of the URL.
+// The budget is the one of the URL.
 export type ExpenseDTO = {
 	description: string;
 	amount: number;

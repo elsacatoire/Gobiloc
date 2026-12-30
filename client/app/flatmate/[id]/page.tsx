@@ -16,8 +16,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 
-// The profile of a flatmate, read only: what the API gives the members of the
-// flat about each other. Someone who is not in the user's flat is not found.
 const FlatmatePage = () => {
 	const t = useTranslations("profile.flatmate");
 	const { user } = useAuth();

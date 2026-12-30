@@ -9,10 +9,7 @@ type MealNotesProps = {
 	flatmates: Flatmate[];
 };
 
-// The diets and the food allergies of the flat in one place, to plan a meal.
-// Only what the flatmates share: the API leaves out what they hide, and the
-// text says that something may be missing. Nothing is shown when nobody has
-// anything to say.
+// The API leaves out what a flatmate hides: the text says that something may be missing.
 const MealNotes = ({ flatmates }: MealNotesProps) => {
 	const t = useTranslations("home.meals");
 	const tDiet = useTranslations("profile.details.diet");

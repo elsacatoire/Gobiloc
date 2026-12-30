@@ -24,10 +24,8 @@ type FlatmatePopoverProps = {
 	className?: string;
 };
 
-// A flatmate's name that opens a small card about them: on hover and on
-// keyboard focus, as a preview that closes by itself, and on click, tap or
-// Enter, where it stays open and takes the focus, so that its link can be
-// reached without a mouse.
+// A preview on hover and on focus; a click keeps it open and moves the focus into it,
+// so that its link can be reached without a mouse.
 const FlatmatePopover = ({
 	flatmate,
 	children,
@@ -107,8 +105,7 @@ const FlatmatePopover = ({
 				}}
 				onCloseAutoFocus={(event) => {
 					event.preventDefault();
-					// Back to the name, only when the focus was in the popover: a
-					// click somewhere else keeps the focus it gave.
+					// A click somewhere else keeps the focus it gave.
 					const active = document.activeElement;
 					const wasInside =
 						active === document.body || contentRef.current?.contains(active);

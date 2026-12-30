@@ -16,7 +16,6 @@ import { useState } from "react";
 
 type ExpenseFormProps = {
 	budgetId: number;
-	// The currency of the budget (ISO 4217 code).
 	currency: string;
 	onExpenseAdded: (expense: Expense) => void;
 };

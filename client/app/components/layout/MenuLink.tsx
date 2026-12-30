@@ -11,8 +11,6 @@ type MenuLinkProps = React.ComponentProps<typeof Link> & {
 	activeClassName?: string;
 };
 
-// A link of a menu (header, bottom bar, footer). The link of the page now open
-// is shown and, with `aria-current`, said by a screen reader.
 const MenuLink = ({
 	href,
 	className,

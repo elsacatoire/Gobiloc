@@ -10,9 +10,8 @@ import { useEffect, useRef, useState } from "react";
 import ErrorMessage from "./ErrorMessage";
 
 type InlineEditProps = {
-	// The name of the field, for screen readers.
+	// For screen readers.
 	label: string;
-	// The text to change.
 	value: string;
 	maxLength: number;
 	// Saves the new text; fails when the API refuses it.
@@ -21,8 +20,7 @@ type InlineEditProps = {
 	onClose: () => void;
 };
 
-// Changes a short text where it is shown: a field, a button to save and one to
-// cancel. Enter saves, Escape cancels. A refused text stays in the field.
+// Enter saves, Escape cancels. A refused text stays in the field.
 const InlineEdit = ({
 	label,
 	value,
