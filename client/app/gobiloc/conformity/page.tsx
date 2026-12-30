@@ -4,7 +4,6 @@ import PageContainer from "@/app/components/common/PageContainer";
 import PageTitle from "@/app/components/common/PageTitle";
 import SectionTitle from "@/app/components/common/SectionTitle";
 import { useTranslations } from "next-intl";
-import React from "react";
 
 const ConformityPage = () => {
 	const t = useTranslations("legal.conformity");

@@ -61,7 +61,7 @@ export const apiErrorKeys = {
 	url_not_https: "urlNotHttps",
 } as const satisfies Record<string, ErrorKey>;
 
-const isApiErrorBody = (data: unknown): data is ApiErrorBody =>
+export const isApiErrorBody = (data: unknown): data is ApiErrorBody =>
 	typeof data === "object" &&
 	data !== null &&
 	typeof (data as ApiErrorBody).code === "string" &&

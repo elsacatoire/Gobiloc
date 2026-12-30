@@ -9,14 +9,9 @@ import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { AppError } from "@/i18n/errors";
 import type { BudgetType } from "@/types/BudgetType";
-import {
-	type Currency,
-	currencies,
-	currencyName,
-	defaultCurrency,
-} from "@/utils/currency";
+import { type Currency, defaultCurrency } from "@/utils/currency";
 import { useSubmit } from "@/utils/useSubmit";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type React from "react";
 import { useId, useState } from "react";
 
@@ -31,7 +26,6 @@ const NewBudgetForm: React.FC<NewBudgetFormProps> = ({
 	onCancel,
 }) => {
 	const t = useTranslations("budget.create");
-	const locale = useLocale();
 	const id = useId();
 	const [name, setName] = useState("");
 	const [currency, setCurrency] = useState<Currency>(defaultCurrency);

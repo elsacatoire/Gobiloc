@@ -67,13 +67,13 @@ export const changeData = <T>(
 	if (state?.data === undefined) return;
 	const isReading = state.fetchStatus === "fetching";
 	if (isReading) {
-		queryClient.cancelQueries({ queryKey });
+		void queryClient.cancelQueries({ queryKey });
 	}
 	queryClient.setQueryData<T>(queryKey, change(state.data), {
 		// As old as before: the changes of the flatmates are still to be read.
 		updatedAt: state.dataUpdatedAt,
 	});
 	if (isReading) {
-		queryClient.invalidateQueries({ queryKey });
+		void queryClient.invalidateQueries({ queryKey });
 	}
 };

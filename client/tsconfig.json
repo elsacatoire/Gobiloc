@@ -4,6 +4,8 @@
 		"allowJs": true,
 		"skipLibCheck": true,
 		"strict": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
 		"noEmit": true,
 		"esModuleInterop": true,
 		"module": "esnext",
@@ -28,8 +30,6 @@
 		"**/*.ts",
 		"**/*.tsx",
 		".next/types/**/*.ts",
-		"context/AuthContext.tsx",
-		"context/AuthContext.tsx",
 		".next/dev/types/**/*.ts"
 	],
 	"exclude": ["node_modules"]

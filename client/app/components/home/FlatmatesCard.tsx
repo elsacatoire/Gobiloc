@@ -9,7 +9,6 @@ import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import type { FlatmateType } from "@/types/FlatType";
 import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
-import React from "react";
 import MealNotes from "./MealNotes";
 
 type FlatmatesCardProps = {

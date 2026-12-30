@@ -13,7 +13,10 @@ export const login = async (
 	password: string,
 ): Promise<AuthTokens> => {
 	try {
-		const response = await apiPublicClient.post("/token/", { email, password });
+		const response = await apiPublicClient.post<AuthTokens>("/token/", {
+			email,
+			password,
+		});
 		return response.data;
 	} catch (error) {
 		const answer = isAxiosError(error) ? error.response : undefined;

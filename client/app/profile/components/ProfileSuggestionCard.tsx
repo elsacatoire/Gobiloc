@@ -13,7 +13,6 @@ import {
 } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import type { Locale } from "@/i18n/config";
 import { AppError } from "@/i18n/errors";
 import {
 	SUGGESTION_TEXT_MAX_LENGTH,
@@ -30,7 +29,7 @@ import { useId, useState } from "react";
 // changes nothing in the profile; the team reads it later.
 const ProfileSuggestionCard: React.FC = () => {
 	const t = useTranslations("profile.suggestion");
-	const locale = useLocale() as Locale;
+	const locale = useLocale();
 	const id = useId();
 	// Nothing is preselected.
 	const [kind, setKind] = useState<SuggestionKind | "">("");

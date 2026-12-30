@@ -3,7 +3,6 @@
 import SectionTitle from "@/app/components/common/SectionTitle";
 import TextLink from "@/app/components/common/TextLink";
 import { useTranslations } from "next-intl";
-import React from "react";
 
 const UsefulLinks = () => {
 	const t = useTranslations("common.links.useful");

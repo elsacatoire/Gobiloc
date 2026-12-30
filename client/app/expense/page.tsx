@@ -60,7 +60,7 @@ const ExpensePage: React.FC = () => {
 			await deleteExpense(budgetId, expenseId);
 		} catch (failure) {
 			// A flatmate may have deleted it first: read the budgets again.
-			queryClient.invalidateQueries({ queryKey: query.queryKey });
+			void queryClient.invalidateQueries({ queryKey: query.queryKey });
 			throw failure;
 		}
 		updateBudget(budgetId, (current) => ({

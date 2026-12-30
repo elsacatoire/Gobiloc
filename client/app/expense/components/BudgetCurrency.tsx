@@ -7,7 +7,7 @@ import ErrorMessage from "@/app/components/common/ErrorMessage";
 import FieldHint from "@/app/components/common/FieldHint";
 import { Card, CardContent } from "@/app/components/ui/card";
 import type { ErrorKey } from "@/i18n/errors";
-import { type Currency, currencies, currencyName } from "@/utils/currency";
+import { type Currency, currencyName } from "@/utils/currency";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
 import { useId, useState } from "react";
