@@ -79,7 +79,7 @@ describe("ExpenseForm", () => {
 	});
 
 	it("adds one expense when the button is pressed twice", async () => {
-		let answer = (_: unknown) => {};
+		let answer: (value?: unknown) => void = () => {};
 		createExpenseMock.mockReturnValue(
 			new Promise((resolve) => {
 				answer = resolve;

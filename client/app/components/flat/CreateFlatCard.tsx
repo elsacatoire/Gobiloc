@@ -12,16 +12,11 @@ import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import { AppError } from "@/i18n/errors";
 import { useAuth } from "@/utils/auth/useAuth";
-import {
-	type Currency,
-	currencies,
-	currencyName,
-	defaultCurrency,
-} from "@/utils/currency";
+import { type Currency, defaultCurrency } from "@/utils/currency";
 import type { FlatSetupResult, SetupInvitation } from "@/utils/invitation";
 import { useSubmit } from "@/utils/useSubmit";
 import { Plus, Trash2 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 // One invitation per person: more than a flat usually holds.
@@ -58,7 +53,6 @@ const inviteAll = async (
 // with a notice: it can be changed until the first expense, not after.
 const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 	const t = useTranslations("home.createFlat");
-	const locale = useLocale();
 	const { updateUser } = useAuth();
 	const [currency, setCurrency] = useState<Currency>(defaultCurrency);
 	const [name, setName] = useState("");

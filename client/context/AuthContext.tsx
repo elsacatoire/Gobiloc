@@ -37,7 +37,7 @@ const AuthContext = createContext<{
 	isReady: boolean;
 }>({
 	user: null,
-	login: async () => null,
+	login: () => Promise.resolve(null),
 	logoutUser: () => {},
 	updateUser: () => {},
 	isReady: false,
@@ -58,7 +58,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	// next load.
 	const applyAccountChoices = async (): Promise<boolean> => {
 		try {
-			const account = await queryClient.fetchQuery(currentUserQuery());
+			const account = await queryClient.query(currentUserQuery());
 			markAccountPreferencesRead();
 			return applyAccountPreferences(account);
 		} catch {
@@ -78,7 +78,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 			// The choices may have changed on another device: the account
 			// is read once per browser session, not at every page load.
 			if (!accountPreferencesWereRead()) {
-				applyAccountChoices().then((changed) => {
+				void applyAccountChoices().then((changed) => {
 					if (changed) {
 						router.refresh();
 					}

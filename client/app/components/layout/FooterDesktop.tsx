@@ -3,7 +3,6 @@
 import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
 import { WritingStyleSwitch } from "@/app/components/settings/WritingStyleSwitch";
 import { useTranslations } from "next-intl";
-import React from "react";
 import MenuLink from "./MenuLink";
 
 export function FooterDesktop() {

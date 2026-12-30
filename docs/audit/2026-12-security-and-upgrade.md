@@ -3,9 +3,8 @@
 > **Closed on 27/12/2026.** A dated record, kept to explain why the code is as it is (the
 > permission class, the error handler). It describes `main` at commit `0b7b61a`: file names,
 > line numbers and counts below are those of that commit, not of the current code. The
-> follow-up work is in the [plan](2026-12-security-and-upgrade-plan.md): 31 of its 33 tickets
-> are done. Open: [#110](https://github.com/elsacatoire/Gobiloc/issues/110) (Docker setup) and
-> [#111](https://github.com/elsacatoire/Gobiloc/issues/111) (production images and host).
+> follow-up work is in the [plan](2026-12-security-and-upgrade-plan.md): its 33 tickets
+> are done.
 
 - **Repository**: `elsacatoire/Gobiloc`, branch `main` at commit `0b7b61a` (last commit on 16/01/2025, last human activity in January 2025).
 - **Audit date**: 23/12/2026.

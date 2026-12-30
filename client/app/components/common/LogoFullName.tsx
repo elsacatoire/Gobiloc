@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import React from "react";
 
 const LogoFullName = () => {
 	const t = useTranslations("common.logo");

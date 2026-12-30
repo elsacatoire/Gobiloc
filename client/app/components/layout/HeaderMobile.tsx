@@ -6,7 +6,6 @@ import { useAuth } from "@/utils/auth/useAuth";
 import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import * as React from "react";
 
 type HeaderProps = {
 	title: string;

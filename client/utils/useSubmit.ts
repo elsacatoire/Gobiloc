@@ -24,7 +24,7 @@ export const useSubmit = <Values>({
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const [isSending, setSending] = useState(false);
 
-	const submit = async (event: React.FormEvent) => {
+	const submit = async (event: React.SubmitEvent) => {
 		event.preventDefault();
 		if (isSending) return;
 		setError(null);

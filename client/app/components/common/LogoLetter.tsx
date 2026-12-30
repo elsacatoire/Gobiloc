@@ -12,7 +12,7 @@ const LogoLetter = () => {
 			width={30}
 			height={30}
 			alt={t("letterAlt")}
-			priority
+			preload
 		/>
 	);
 };

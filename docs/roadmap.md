@@ -12,12 +12,9 @@ The one table of features, with the state of each, is in the root
 
 The repair of the existing application came first: the
 [first audit](audit/2026-12-security-and-upgrade.md) of December 2026 and its
-[plan](audit/2026-12-security-and-upgrade-plan.md) in 33 tickets. 31 are done. Two remain,
-both about Docker and deployment:
-[#110](https://github.com/elsacatoire/Gobiloc/issues/110) (Docker setup) and
-[#111](https://github.com/elsacatoire/Gobiloc/issues/111) (production images and a host). The
-application is not deployed: [deployment.md](deployment.md#before-going-live) lists what is
-left before going live.
+[plan](audit/2026-12-security-and-upgrade-plan.md) in 33 tickets, all done. The application is
+not deployed: [deployment.md](deployment.md#before-going-live) lists what is left before going
+live.
 
 ## Planned features
 

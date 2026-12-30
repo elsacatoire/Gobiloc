@@ -8,7 +8,6 @@ import RegisterLink from "@/app/components/links/RegisterLink";
 import UseGobilocLink from "@/app/components/links/UseGobilocLink";
 import UsefulLinks from "@/app/components/links/UsefulLinks";
 import { useTranslations } from "next-intl";
-import React from "react";
 
 const PresentationPage = () => {
 	const t = useTranslations("about.presentation");

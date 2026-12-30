@@ -13,7 +13,7 @@ const hasStorage = () => typeof window !== "undefined";
 const readTokens = (): Partial<AuthTokens> | null => {
 	if (!hasStorage()) return null;
 	const tokens = localStorage.getItem(TOKENS_KEY);
-	return tokens ? JSON.parse(tokens) : null;
+	return tokens ? (JSON.parse(tokens) as AuthTokens) : null;
 };
 
 export const getAuthToken = (): string | null => readTokens()?.access ?? null;
@@ -44,7 +44,9 @@ export const saveSession = (tokens: AuthTokens): DecodedToken => {
 export const getFlatId = (): number | null => {
 	if (!hasStorage()) return null;
 	try {
-		const user = JSON.parse(localStorage.getItem(USER_KEY) ?? "null");
+		const user = JSON.parse(
+			localStorage.getItem(USER_KEY) ?? "null",
+		) as DecodedToken | null;
 		return user?.flat_id ?? null;
 	} catch {
 		return null;
@@ -72,9 +74,9 @@ export const restoreSession = (): DecodedToken | null => {
 		if (!tokens || !user) {
 			return null;
 		}
-		const refresh = jwtDecode<{ exp: number }>(JSON.parse(tokens).refresh);
-		if (refresh.exp > Date.now() / 1000) {
-			return JSON.parse(user);
+		const { refresh } = JSON.parse(tokens) as AuthTokens;
+		if (jwtDecode<{ exp: number }>(refresh).exp > Date.now() / 1000) {
+			return JSON.parse(user) as DecodedToken;
 		}
 	} catch {
 		// Unreadable stored data: start logged out.

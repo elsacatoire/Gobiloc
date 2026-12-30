@@ -1,4 +1,4 @@
-import { apiErrorKey, statusErrorKey } from "@/api/apiError";
+import { apiErrorKey, isApiErrorBody, statusErrorKey } from "@/api/apiError";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import type { ErrorKey } from "@/i18n/errors";
 import { type ProfileItems, emptyProfileItems } from "@/types/UserType";
@@ -87,15 +87,15 @@ export const onlyOptionsRefused = (
 	if (!isAxiosError(error) || error.response?.status !== 400) {
 		return false;
 	}
-	const reasons: unknown = error.response.data?.errors;
-	if (!Array.isArray(reasons) || reasons.length === 0) {
+	const body: unknown = error.response.data;
+	if (!isApiErrorBody(body) || body.errors.length === 0) {
 		return false;
 	}
 	const sent = Object.keys(options);
-	return reasons.every(
-		(reason) =>
-			typeof reason?.field === "string" &&
+	return body.errors.every(
+		({ field }) =>
+			field !== null &&
 			// "allergens.1" names an item of the list `allergens`.
-			sent.includes(reason.field.split(".")[0]),
+			sent.includes(field.split(".")[0]),
 	);
 };

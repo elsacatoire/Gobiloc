@@ -12,7 +12,7 @@ import * as React from "react";
 // by shadcn, cannot read the catalogs and says "Close" in every language.
 // The markup and the classes are the ones of the generated component.
 export const AppDialogContent = React.forwardRef<
-	React.ElementRef<typeof DialogPrimitive.Content>,
+	React.ComponentRef<typeof DialogPrimitive.Content>,
 	React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, ...props }, ref) => {
 	const t = useTranslations("common.dialog");

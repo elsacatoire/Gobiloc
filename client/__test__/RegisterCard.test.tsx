@@ -20,7 +20,7 @@ jest.mock("@/utils/api", () => ({
 }));
 
 const post = apiClient.post as jest.Mock;
-const { push, refresh } = router;
+const { push } = router;
 
 // The input or the select of a label (an item of the optional part also has
 // a group of the same name).
