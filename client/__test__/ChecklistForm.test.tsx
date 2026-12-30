@@ -1,6 +1,6 @@
 import { renderWithIntl } from "@/__test__/helpers/render";
 import { createChecklist } from "@/api/services/checklistService";
-import { ChecklistForm } from "@/app/list/components/ChecklistForm";
+import ChecklistForm from "@/app/list/components/ChecklistForm";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { aChecklist } from "./fixtures/checklist";

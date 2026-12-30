@@ -51,7 +51,7 @@ const inviteAll = async (
 // Then the session takes the new flat, so that the rest of the app sees it.
 // The budget of the flat is opened with it, so its currency is chosen here,
 // with a notice: it can be changed until the first expense, not after.
-const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
+const CreateFlatCard = ({ onCreated }: CreateFlatCardProps) => {
 	const t = useTranslations("home.createFlat");
 	const { updateUser } = useAuth();
 	const [currency, setCurrency] = useState<Currency>(defaultCurrency);

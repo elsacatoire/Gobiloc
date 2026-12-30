@@ -8,7 +8,7 @@ import { FishSymbol, Home } from "lucide-react";
 import { useTranslations } from "next-intl";
 import EditFlat from "./EditFlat";
 
-const FlatDetails: React.FC = () => {
+const FlatDetails = () => {
 	const t = useTranslations("profile");
 	const { user } = useAuth();
 	const queryClient = useQueryClient();

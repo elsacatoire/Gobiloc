@@ -14,27 +14,26 @@ import JoinFlatCard from "@/app/components/flat/JoinFlatCard";
 import GobilocDescriptionLink from "@/app/components/links/GobilocDescriptionLink";
 import UsefulLinks from "@/app/components/links/UsefulLinks";
 import InstallHelp from "@/app/components/settings/InstallHelp";
-import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
-import { WritingStyleSwitch } from "@/app/components/settings/WritingStyleSwitch";
+import LanguageSwitch from "@/app/components/settings/LanguageSwitch";
+import WritingStyleSwitch from "@/app/components/settings/WritingStyleSwitch";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
 import type { UserType } from "@/types/UserType";
-import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
+import withAuth from "@/utils/auth/withAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleAlertIcon, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import type React from "react";
 import { useState } from "react";
 import ChangePassword from "./components/ChangePassword";
 import ProfileDetailsCard from "./components/ProfileDetailsCard";
 import ProfileSuggestionCard from "./components/ProfileSuggestionCard";
 import UserProfileCard from "./components/UserProfileCard";
 
-const ProfilePage: React.FC = () => {
+const ProfilePage = () => {
 	const t = useTranslations("profile");
 	const confirm = useConfirm();
 	const tConfirm = useTranslations("common.confirm");
@@ -43,7 +42,7 @@ const ProfilePage: React.FC = () => {
 	const { user, logoutUser, updateUser } = useAuth();
 	const router = useRouter();
 	const queryClient = useQueryClient();
-	// The page is behind isAuth: there is always a user here.
+	// The page is behind withAuth: there is always a user here.
 	const {
 		data: currentUser,
 		isLoading,
@@ -53,7 +52,7 @@ const ProfilePage: React.FC = () => {
 	// After an edit: the account the API answered goes in the page and in the
 	// session. The flatmates read a part of it with the flat, which is asked
 	// again by the next page that shows it.
-	const onProfileSaved = (saved: UserType) => {
+	const handleProfileSaved = (saved: UserType) => {
 		queryClient.setQueryData(currentUserQuery().queryKey, saved);
 		updateUser({ username: saved.username, avatar: saved.avatar });
 		void queryClient.invalidateQueries({
@@ -120,7 +119,7 @@ const ProfilePage: React.FC = () => {
 				username={currentUser.username}
 				email={currentUser.email}
 				avatar={currentUser.avatar}
-				onProfileSaved={onProfileSaved}
+				onProfileSaved={handleProfileSaved}
 				joinedDate={currentUser.date_joined}
 			/>
 			<section className="flex flex-col gap-4 md:gap-6">
@@ -128,7 +127,7 @@ const ProfilePage: React.FC = () => {
 					<ProfileDetailsCard
 						userId={user.user_id}
 						profile={currentUser}
-						onSaved={onProfileSaved}
+						onSaved={handleProfileSaved}
 					/>
 				)}
 				<ProfileSuggestionCard />
@@ -205,4 +204,4 @@ const ProfilePage: React.FC = () => {
 	);
 };
 
-export default isAuth(ProfilePage);
+export default withAuth(ProfilePage);

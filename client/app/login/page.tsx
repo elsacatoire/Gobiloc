@@ -2,8 +2,8 @@
 
 import LogoFullName from "@/app/components/common/LogoFullName";
 import PageTitle from "@/app/components/common/PageTitle";
-import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
-import { WritingStyleSwitch } from "@/app/components/settings/WritingStyleSwitch";
+import LanguageSwitch from "@/app/components/settings/LanguageSwitch";
+import WritingStyleSwitch from "@/app/components/settings/WritingStyleSwitch";
 import { Button } from "@/app/components/ui/button";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -11,7 +11,7 @@ import Link from "next/link";
 // Decorative bubbles, placed and animated by the CSS.
 const bubbles = Array.from({ length: 10 }, (_, i) => i);
 
-export default function LandingPage() {
+const LandingPage = () => {
 	const t = useTranslations("auth.landing");
 	return (
 		<>
@@ -42,4 +42,6 @@ export default function LandingPage() {
 			</div>
 		</>
 	);
-}
+};
+
+export default LandingPage;

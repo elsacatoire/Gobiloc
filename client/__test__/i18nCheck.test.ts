@@ -180,7 +180,7 @@ describe("extractUsage", () => {
 		const usage = extractUsage(`
 			const t = useTranslations("lists");
 			t(
-				\`categories.\${getCategoryName({ id: list.category })}\`,
+				\`categories.\${categoryName({ id: list.category })}\`,
 			);
 			t(\`\${section}.title\`);
 		`);

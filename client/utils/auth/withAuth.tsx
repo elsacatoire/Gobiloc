@@ -9,7 +9,9 @@ import { useAuth } from "./useAuth";
 // Guard for private pages: shows the page to a logged-in user, sends anyone
 // else to /login. It waits until the stored session has been read, so that a
 // reload does not log the user out.
-const isAuth = <P extends object>(WrappedComponent: React.ComponentType<P>) => {
+const withAuth = <P extends object>(
+	WrappedComponent: React.ComponentType<P>,
+) => {
 	const AuthenticatedComponent = (props: P) => {
 		const t = useTranslations("auth");
 		const router = useRouter();
@@ -33,4 +35,4 @@ const isAuth = <P extends object>(WrappedComponent: React.ComponentType<P>) => {
 	return AuthenticatedComponent;
 };
 
-export default isAuth;
+export default withAuth;

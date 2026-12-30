@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import MenuLink from "./MenuLink";
 import { menuItems } from "./menuItems";
 
-export function NavigationBar() {
+const NavigationBar = () => {
 	const t = useTranslations("common.nav");
 	const { isAuthenticated, user } = useAuth();
 
@@ -36,4 +36,6 @@ export function NavigationBar() {
 			</ul>
 		</nav>
 	);
-}
+};
+
+export default NavigationBar;

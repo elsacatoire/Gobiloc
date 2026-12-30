@@ -3,7 +3,7 @@
 import { handleError } from "@/api/handleError";
 import { changeData, documentsQuery } from "@/api/queries";
 import { deleteDocument } from "@/api/services/documentService";
-import { AppDialogContent } from "@/app/components/common/AppDialogContent";
+import AppDialogContent from "@/app/components/common/AppDialogContent";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import PageContainer from "@/app/components/common/PageContainer";
 import PageStatus from "@/app/components/common/PageStatus";
@@ -13,12 +13,11 @@ import { Dialog, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
 import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
 import type { DocumentType } from "@/types/DocumentType";
-import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
+import withAuth from "@/utils/auth/withAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type React from "react";
 import { useState } from "react";
 import DocumentForm from "./components/DocumentForm";
 import DocumentList from "./components/DocumentList";
@@ -30,7 +29,7 @@ type Editing = { document?: DocumentType };
 
 // The documents of the flat: links to files the flatmates keep in their own
 // storage. Gobiloc holds the links only (docs/design/flat-documents.md).
-const DocumentsPage: React.FC = () => {
+const DocumentsPage = () => {
 	const t = useTranslations("documents");
 	const confirm = useConfirm();
 	const tConfirm = useTranslations("common.confirm");
@@ -49,7 +48,7 @@ const DocumentsPage: React.FC = () => {
 		setEditing(next);
 	};
 
-	const onSaved = (saved: DocumentType) => {
+	const handleSaved = (saved: DocumentType) => {
 		const isNew = !documents.some((document) => document.id === saved.id);
 		changeData(queryClient, query, (current) =>
 			isNew
@@ -62,7 +61,7 @@ const DocumentsPage: React.FC = () => {
 		setNotice(isNew ? "added" : "updated");
 	};
 
-	const onDelete = async (document: DocumentType) => {
+	const handleDelete = async (document: DocumentType) => {
 		setError(null);
 		setNotice(null);
 		if (
@@ -107,7 +106,7 @@ const DocumentsPage: React.FC = () => {
 				<DocumentList
 					documents={documents}
 					onEdit={(document) => open({ document })}
-					onDelete={onDelete}
+					onDelete={handleDelete}
 				/>
 			) : (
 				<p className="mt-6 text-center text-lg font-semibold text-hint">
@@ -128,7 +127,7 @@ const DocumentsPage: React.FC = () => {
 						<DocumentForm
 							key={editing.document?.id ?? "new"}
 							document={editing.document}
-							onSaved={onSaved}
+							onSaved={handleSaved}
 							onCancel={() => setEditing(null)}
 						/>
 					)}
@@ -138,4 +137,4 @@ const DocumentsPage: React.FC = () => {
 	);
 };
 
-export default isAuth(DocumentsPage);
+export default withAuth(DocumentsPage);

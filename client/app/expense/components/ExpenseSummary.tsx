@@ -5,7 +5,6 @@ import type { ExpenseType } from "@/types/ExpenseType";
 import { formatAmount } from "@/utils/currency";
 import { totalByMonth } from "@/utils/months";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import type React from "react";
 
 type ExpenseSummaryProps = {
 	expenses: ExpenseType[];
@@ -13,10 +12,7 @@ type ExpenseSummaryProps = {
 	currency: string;
 };
 
-const ExpenseSummary: React.FC<ExpenseSummaryProps> = ({
-	expenses,
-	currency,
-}) => {
+const ExpenseSummary = ({ expenses, currency }: ExpenseSummaryProps) => {
 	const t = useTranslations("budget.summary");
 	const locale = useLocale();
 	const format = useFormatter();

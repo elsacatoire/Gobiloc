@@ -18,7 +18,6 @@ import {
 } from "@/utils/documents";
 import { useSubmit } from "@/utils/useSubmit";
 import { useTranslations } from "next-intl";
-import type React from "react";
 import { useId, useState } from "react";
 
 type DocumentFormProps = {
@@ -30,11 +29,7 @@ type DocumentFormProps = {
 
 // The form that adds or changes a link to a document. It checks the link the
 // way the API does, so that the user reads what to fix before sending.
-const DocumentForm: React.FC<DocumentFormProps> = ({
-	document,
-	onSaved,
-	onCancel,
-}) => {
+const DocumentForm = ({ document, onSaved, onCancel }: DocumentFormProps) => {
 	const t = useTranslations("documents");
 	const id = useId();
 	const [title, setTitle] = useState(document?.title ?? "");

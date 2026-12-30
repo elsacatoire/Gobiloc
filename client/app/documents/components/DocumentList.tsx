@@ -8,7 +8,6 @@ import type { DocumentType } from "@/types/DocumentType";
 import { documentCategories, linkHost } from "@/utils/documents";
 import { ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type React from "react";
 
 type DocumentListProps = {
 	documents: DocumentType[];
@@ -18,11 +17,7 @@ type DocumentListProps = {
 
 // The documents of the flat, grouped by category. Each one is a link to
 // another site, opened in a new tab; the site is named under the link.
-const DocumentList: React.FC<DocumentListProps> = ({
-	documents,
-	onEdit,
-	onDelete,
-}) => {
+const DocumentList = ({ documents, onEdit, onDelete }: DocumentListProps) => {
 	const t = useTranslations("documents");
 
 	const groups = documentCategories

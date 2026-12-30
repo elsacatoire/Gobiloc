@@ -12,7 +12,6 @@ import { useAuth } from "@/utils/auth/useAuth";
 import { useSubmit } from "@/utils/useSubmit";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type React from "react";
 import { useState } from "react";
 
 type ExpenseFormProps = {
@@ -22,11 +21,11 @@ type ExpenseFormProps = {
 	onExpenseAdded: (expense: ExpenseType) => void;
 };
 
-const ExpenseForm: React.FC<ExpenseFormProps> = ({
+const ExpenseForm = ({
 	budgetId,
 	currency,
 	onExpenseAdded,
-}) => {
+}: ExpenseFormProps) => {
 	const t = useTranslations("budget.form");
 	const [title, setTitle] = useState("");
 	const [amount, setAmount] = useState("");

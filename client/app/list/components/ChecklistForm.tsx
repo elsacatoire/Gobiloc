@@ -6,8 +6,8 @@ import Select from "@/app/components/common/Select";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import { categoryMap } from "@/app/enums/ChecklistCategoryEnum";
 import type { ChecklistType } from "@/types/ChecklistType";
+import { checklistCategories } from "@/utils/checklistCategories";
 import { useSubmit } from "@/utils/useSubmit";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -17,7 +17,7 @@ type ChecklistFormProps = {
 	onSuccess: (checklist: ChecklistType) => void;
 };
 
-export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
+const ChecklistForm = ({ onSuccess }: ChecklistFormProps) => {
 	const t = useTranslations("lists");
 	const [category, setCategory] = useState<number | null>(null);
 	const [name, setName] = useState("");
@@ -49,7 +49,7 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
 						}
 					>
 						<option value="">{t("form.typePlaceholder")}</option>
-						{Object.entries(categoryMap).map(([id, name]) => {
+						{Object.entries(checklistCategories).map(([id, name]) => {
 							const label = t(`categories.${name}`);
 							return (
 								<option key={id} value={id}>
@@ -81,3 +81,5 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
 		</form>
 	);
 };
+
+export default ChecklistForm;

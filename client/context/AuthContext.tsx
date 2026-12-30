@@ -49,7 +49,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const queryClient = useQueryClient();
 	const [user, setUser] = useState<DecodedToken | null>(null);
 	// False until the stored session has been read: guards wait for it.
-	const [isReady, setReady] = useState(false);
+	const [isReady, setIsReady] = useState(false);
 
 	// Copy the language and the writing style of the account, the source of
 	// truth for a logged-in user, to the cookies the server layout reads. True
@@ -85,7 +85,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 				});
 			}
 		}
-		setReady(true);
+		setIsReady(true);
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, when the page loads
 	}, []);
 	/* eslint-enable react-hooks/set-state-in-effect */

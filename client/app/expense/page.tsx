@@ -7,8 +7,8 @@ import PageStatus from "@/app/components/common/PageStatus";
 import PageTitle from "@/app/components/common/PageTitle";
 import type { BudgetType } from "@/types/BudgetType";
 import type { ExpenseType } from "@/types/ExpenseType";
-import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
+import withAuth from "@/utils/auth/withAuth";
 import type { Currency } from "@/utils/currency";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -20,7 +20,7 @@ import ExpenseList from "./components/ExpenseList";
 import ExpenseSummary from "./components/ExpenseSummary";
 import FlatmatesBalance from "./components/FlatmatesBalance";
 
-const ExpensePage: React.FC = () => {
+const ExpensePage = () => {
 	const t = useTranslations("budget");
 	const tTitles = useTranslations("common.titles");
 	const { user } = useAuth();
@@ -48,14 +48,14 @@ const ExpensePage: React.FC = () => {
 
 	// Each handler names its budget: an answer of the API that comes back
 	// after the user switched must not land in the budget now shown.
-	const onExpenseAdded = (budgetId: number, newExpense: ExpenseType) => {
+	const handleExpenseAdded = (budgetId: number, newExpense: ExpenseType) => {
 		updateBudget(budgetId, (current) => ({
 			...current,
 			expenses: [...current.expenses, newExpense],
 		}));
 	};
 
-	const onDeleteExpense = async (budgetId: number, expenseId: number) => {
+	const handleDeleteExpense = async (budgetId: number, expenseId: number) => {
 		try {
 			await deleteExpense(budgetId, expenseId);
 		} catch (failure) {
@@ -69,20 +69,20 @@ const ExpensePage: React.FC = () => {
 		}));
 	};
 
-	const onCurrencyChanged = (budgetId: number, currency: Currency) => {
+	const handleCurrencyChanged = (budgetId: number, currency: Currency) => {
 		updateBudget(budgetId, (current) => ({ ...current, currency }));
 	};
 
-	const onBudgetCreated = (created: BudgetType) => {
+	const handleBudgetCreated = (created: BudgetType) => {
 		changeData(queryClient, query, (current) => [...current, created]);
 		setSelectedId(created.id);
 	};
 
-	const onBudgetRenamed = (renamed: BudgetType) => {
+	const handleBudgetRenamed = (renamed: BudgetType) => {
 		updateBudget(renamed.id, () => renamed);
 	};
 
-	const onBudgetDeleted = (budgetId: number) => {
+	const handleBudgetDeleted = (budgetId: number) => {
 		changeData(queryClient, query, (current) =>
 			current.filter((item) => item.id !== budgetId),
 		);
@@ -105,9 +105,9 @@ const ExpensePage: React.FC = () => {
 					budgets={budgets}
 					selected={budget}
 					onSelect={setSelectedId}
-					onCreated={onBudgetCreated}
-					onRenamed={onBudgetRenamed}
-					onDeleted={onBudgetDeleted}
+					onCreated={handleBudgetCreated}
+					onRenamed={handleBudgetRenamed}
+					onDeleted={handleBudgetDeleted}
 				/>
 				{/* Keyed by budget: nothing typed or loaded for one budget is
 				    shown for another. */}
@@ -117,7 +117,9 @@ const ExpensePage: React.FC = () => {
 				>
 					<div className="flex flex-col gap-3 min-w-fit">
 						<ExpenseForm
-							onExpenseAdded={(expense) => onExpenseAdded(budget.id, expense)}
+							onExpenseAdded={(expense) =>
+								handleExpenseAdded(budget.id, expense)
+							}
 							budgetId={budget.id}
 							currency={budget.currency}
 						/>
@@ -125,7 +127,7 @@ const ExpensePage: React.FC = () => {
 							<ExpenseList
 								expenses={expenses}
 								currency={budget.currency}
-								onDelete={(id) => onDeleteExpense(budget.id, id)}
+								onDelete={(id) => handleDeleteExpense(budget.id, id)}
 							/>
 						</div>
 						<ExpenseSummary expenses={expenses} currency={budget.currency} />
@@ -135,7 +137,7 @@ const ExpensePage: React.FC = () => {
 							currency={budget.currency}
 							hasExpenses={expenses.length > 0}
 							onCurrencyChanged={(currency) =>
-								onCurrencyChanged(budget.id, currency)
+								handleCurrencyChanged(budget.id, currency)
 							}
 						/>
 					</div>
@@ -143,7 +145,7 @@ const ExpensePage: React.FC = () => {
 						<ExpenseList
 							expenses={expenses}
 							currency={budget.currency}
-							onDelete={(id) => onDeleteExpense(budget.id, id)}
+							onDelete={(id) => handleDeleteExpense(budget.id, id)}
 						/>
 					</div>
 				</div>
@@ -152,4 +154,4 @@ const ExpensePage: React.FC = () => {
 	);
 };
 
-export default isAuth(ExpensePage);
+export default withAuth(ExpensePage);

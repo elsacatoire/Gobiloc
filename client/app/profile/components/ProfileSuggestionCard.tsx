@@ -21,13 +21,12 @@ import {
 } from "@/types/ProfileSuggestionType";
 import { useSubmit } from "@/utils/useSubmit";
 import { useLocale, useTranslations } from "next-intl";
-import type React from "react";
 import { useId, useState } from "react";
 
 // The suggestion box of the profile: the user asks the team for a diet, a
 // food allergy, a gender or pronouns that the lists do not offer. Sending one
 // changes nothing in the profile; the team reads it later.
-const ProfileSuggestionCard: React.FC = () => {
+const ProfileSuggestionCard = () => {
 	const t = useTranslations("profile.suggestion");
 	const locale = useLocale();
 	const id = useId();

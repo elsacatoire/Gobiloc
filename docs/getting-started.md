@@ -116,7 +116,7 @@ from the client yet. Use the admin site, or the API, for these:
 - **A budget.** A flat created through the API gets its budget ("Budget commun"). A flat
   created in the admin does not: add a "Budget" for it there.
 - **Categories.** No migration creates the `Category` rows. The client maps the category ids
-  1 to 5 to fixed names (`client/app/enums/ChecklistCategoryEnum.ts`). Create those rows in
+  1 to 5 to fixed names (`client/utils/checklistCategories.ts`). Create those rows in
   the admin if you want checklists with a category.
 
 The client reads the flat id from the token at login. After you change the flat of a user in
@@ -214,13 +214,12 @@ The import alias `@/` points to `client/`.
 | `client/app/components/ui/` | shadcn/ui components, added with `npx shadcn@latest add <name>` from `client/` (`client/components.json`). Biome ignores them; `.claude/rules/frontend.md` says what may be changed there |
 | `client/app/components/` | The components used by several pages, in a folder per subject: `auth`, `budget`, `flat` (create, join, invite), `flatmates`, `home`, `layout`, `links`, `profile`, `settings` (the language and writing-style switches). `common` holds the small ones that know nothing about a flat (`Avatar`, `ErrorMessage`, `PageStatus`) |
 | `client/app/<page>/components/` | Components used by one page only |
-| `client/app/enums/` | The checklist categories |
 | `client/app/lib/utils.ts` | `cn`, the class-name helper of the shadcn components |
 | `client/api/services/` | The API calls, one file per resource (`authService.ts`, `budgetService.ts`, `checklistService.ts`, `documentService.ts`, `flatInviteService.ts`, `flatService.ts`, `taskService.ts`, `userService.ts`) |
 | `client/api/request.ts` | `request(call, fallbackKey)`: what every service sends its calls through |
 | `client/api/apiError.ts`, `client/api/handleError.ts` | From an API error code to the key of a message (`apiErrorKeys`), and from anything thrown to that key (`handleError`). See [i18n.md](i18n.md#errors) |
 | `client/utils/api.ts` | The Axios clients: `apiClient` for `/api/v1/`, `apiFlatClient` for the routes of the user's flat |
-| `client/utils/auth/` | The stored session (`session.ts`, the only module that touches `localStorage`), the `useAuth` hook, and `isAuth`, a wrapper that sends logged-out visitors to `/login` |
+| `client/utils/auth/` | The stored session (`session.ts`, the only module that touches `localStorage`), the `useAuth` hook, and `withAuth`, a wrapper that sends logged-out visitors to `/login` |
 | `client/utils/apiWait.ts` | The wait for an API that starts: the delays, and whether a request has been waiting long enough to say so |
 | `client/api/queries.ts` | Everything the app reads from the API, for `useQuery`, and `changeData` to change it after an action |
 | `client/api/queryClient.ts` | The cache the pages share, and how long its data stays fresh |

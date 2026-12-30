@@ -4,10 +4,10 @@ import WakeUpNotice from "@/app/components/common/WakeUpNotice";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { FooterDesktop } from "./FooterDesktop";
-import { HeaderDesktop } from "./HeaderDesktop";
-import { HeaderMobile } from "./HeaderMobile";
-import { NavigationBar } from "./NavigationBar";
+import FooterDesktop from "./FooterDesktop";
+import HeaderDesktop from "./HeaderDesktop";
+import HeaderMobile from "./HeaderMobile";
+import NavigationBar from "./NavigationBar";
 
 const APP_NAME = "Gobiloc";
 
@@ -16,7 +16,7 @@ type AppShellProps = {
 };
 
 // The frame around every page: headers, menus and the title of the tab.
-export const AppShell = ({ children }: AppShellProps) => {
+const AppShell = ({ children }: AppShellProps) => {
 	const pathname = usePathname();
 	const t = useTranslations("common.titles");
 
@@ -71,3 +71,5 @@ export const AppShell = ({ children }: AppShellProps) => {
 		</>
 	);
 };
+
+export default AppShell;

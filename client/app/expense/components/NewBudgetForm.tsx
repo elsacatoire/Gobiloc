@@ -12,7 +12,6 @@ import type { BudgetType } from "@/types/BudgetType";
 import { type Currency, defaultCurrency } from "@/utils/currency";
 import { useSubmit } from "@/utils/useSubmit";
 import { useTranslations } from "next-intl";
-import type React from "react";
 import { useId, useState } from "react";
 
 type NewBudgetFormProps = {
@@ -21,10 +20,7 @@ type NewBudgetFormProps = {
 };
 
 // Opens an additional budget: a name and a currency of its own.
-const NewBudgetForm: React.FC<NewBudgetFormProps> = ({
-	onCreated,
-	onCancel,
-}) => {
+const NewBudgetForm = ({ onCreated, onCancel }: NewBudgetFormProps) => {
 	const t = useTranslations("budget.create");
 	const id = useId();
 	const [name, setName] = useState("");

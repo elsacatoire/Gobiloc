@@ -1,7 +1,7 @@
 "use client";
 
 import { updateFlat } from "@/api/services/flatService";
-import { AppDialogContent } from "@/app/components/common/AppDialogContent";
+import AppDialogContent from "@/app/components/common/AppDialogContent";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import FieldHint from "@/app/components/common/FieldHint";
 import { Button } from "@/app/components/ui/button";
@@ -25,7 +25,7 @@ type EditFlatProps = {
 const EditFlat = ({ flat, onSaved }: EditFlatProps) => {
 	const t = useTranslations("profile.editFlat");
 	const id = useId();
-	const [isOpen, setOpen] = useState(false);
+	const [isOpen, setIsOpen] = useState(false);
 	const [name, setName] = useState(flat.name);
 	const [description, setDescription] = useState(flat.description ?? "");
 
@@ -40,7 +40,7 @@ const EditFlat = ({ flat, onSaved }: EditFlatProps) => {
 		},
 		send: async (changes) => {
 			onSaved(await updateFlat(changes));
-			setOpen(false);
+			setIsOpen(false);
 		},
 	});
 
@@ -49,7 +49,7 @@ const EditFlat = ({ flat, onSaved }: EditFlatProps) => {
 		setName(flat.name);
 		setDescription(flat.description ?? "");
 		clearError();
-		setOpen(next);
+		setIsOpen(next);
 	};
 
 	return (

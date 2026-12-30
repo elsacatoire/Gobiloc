@@ -1,4 +1,4 @@
-import { AppDialogContent } from "@/app/components/common/AppDialogContent";
+import AppDialogContent from "@/app/components/common/AppDialogContent";
 import { Dialog, DialogTitle } from "@/app/components/ui/dialog";
 import { fireEvent, screen } from "@testing-library/react";
 import { renderWithIntl } from "./helpers/render";

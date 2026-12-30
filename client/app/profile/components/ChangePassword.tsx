@@ -1,7 +1,7 @@
 "use client";
 
 import { changePassword } from "@/api/services/userService";
-import { AppDialogContent } from "@/app/components/common/AppDialogContent";
+import AppDialogContent from "@/app/components/common/AppDialogContent";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import FieldHint from "@/app/components/common/FieldHint";
 import { Button } from "@/app/components/ui/button";
@@ -29,9 +29,9 @@ const empty = { current: "", next: "", repeated: "" };
 const ChangePassword = ({ userId, email }: ChangePasswordProps) => {
 	const t = useTranslations("profile.password");
 	const id = useId();
-	const [isOpen, setOpen] = useState(false);
+	const [isOpen, setIsOpen] = useState(false);
 	const [values, setValues] = useState(empty);
-	const [isDone, setDone] = useState(false);
+	const [isDone, setIsDone] = useState(false);
 
 	const { submit, isSending, error, clearError } = useSubmit({
 		read: () => {
@@ -44,8 +44,8 @@ const ChangePassword = ({ userId, email }: ChangePasswordProps) => {
 			const tokens = await changePassword(userId, current, next);
 			saveTokens(tokens.access, tokens.refresh);
 			setValues(empty);
-			setOpen(false);
-			setDone(true);
+			setIsOpen(false);
+			setIsDone(true);
 		},
 	});
 
@@ -53,8 +53,8 @@ const ChangePassword = ({ userId, email }: ChangePasswordProps) => {
 		// No password stays in memory once the dialog is closed.
 		setValues(empty);
 		clearError();
-		if (next) setDone(false);
-		setOpen(next);
+		if (next) setIsDone(false);
+		setIsOpen(next);
 	};
 
 	const field = (

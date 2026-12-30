@@ -11,7 +11,6 @@ import { computeBalance, settleUp } from "@/utils/balance";
 import { formatAmount } from "@/utils/currency";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import type React from "react";
 import { useId } from "react";
 
 type FlatmatesBalanceProps = {
@@ -21,10 +20,7 @@ type FlatmatesBalanceProps = {
 	currency: string;
 };
 
-const FlatmatesBalance: React.FC<FlatmatesBalanceProps> = ({
-	expenses,
-	currency,
-}) => {
+const FlatmatesBalance = ({ expenses, currency }: FlatmatesBalanceProps) => {
 	const t = useTranslations("budget.balance");
 	const locale = useLocale();
 	const id = useId();

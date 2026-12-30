@@ -18,7 +18,6 @@ import { formatAmount } from "@/utils/currency";
 import { formatDate } from "@/utils/formatDate";
 import { Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type React from "react";
 import { useState } from "react";
 
 type ExpenseListProps = {
@@ -70,11 +69,7 @@ const ExpenseRow = ({
 	);
 };
 
-const ExpenseList: React.FC<ExpenseListProps> = ({
-	expenses,
-	currency,
-	onDelete,
-}) => {
+const ExpenseList = ({ expenses, currency, onDelete }: ExpenseListProps) => {
 	const t = useTranslations("budget.list");
 	const confirm = useConfirm();
 	const tConfirm = useTranslations("common.confirm");

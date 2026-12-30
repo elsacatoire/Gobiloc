@@ -7,19 +7,14 @@ import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import type { ChecklistType } from "@/types/ChecklistType";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import type React from "react";
 
-type NewsProps = {
+type FlatNewsCardProps = {
 	checklists: ChecklistType[];
 	isLoading: boolean;
 	error: Error | null;
 };
 
-const FlatNewsCard: React.FC<NewsProps> = ({
-	checklists,
-	isLoading,
-	error,
-}) => {
+const FlatNewsCard = ({ checklists, isLoading, error }: FlatNewsCardProps) => {
 	const t = useTranslations("home.news");
 
 	return (

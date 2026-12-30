@@ -5,12 +5,12 @@ import { Input } from "@/app/components/ui/input";
 import { useTranslations } from "next-intl";
 import type { SubmitEvent } from "react";
 
-interface TaskFormProps {
+type TaskFormProps = {
 	newTask: string;
 	isAdding: boolean;
 	onTaskChange: (value: string) => void;
 	onTaskAdd: (e: SubmitEvent<HTMLFormElement>) => void;
-}
+};
 
 const TaskForm = ({
 	newTask,

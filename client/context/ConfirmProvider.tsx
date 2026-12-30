@@ -44,7 +44,7 @@ export const useConfirm = (): Confirm => {
 // on "Cancel", Escape says no, and the focus goes back to where it was.
 export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
 	const t = useTranslations("common.confirm");
-	const [isOpen, setOpen] = useState(false);
+	const [isOpen, setIsOpen] = useState(false);
 	const [asked, setAsked] = useState<
 		(Question & { answer: (yes: boolean) => void }) | null
 	>(null);
@@ -55,14 +55,14 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
 		new Promise((answer) => {
 			askedFrom.current = document.activeElement as HTMLElement | null;
 			setAsked({ ...question, answer });
-			setOpen(true);
+			setIsOpen(true);
 		});
 
 	const close = () => {
 		// After a yes, this no comes too late: a promise keeps its first answer.
 		asked?.answer(false);
 		// The question stays while the dialog fades out.
-		setOpen(false);
+		setIsOpen(false);
 	};
 
 	return (

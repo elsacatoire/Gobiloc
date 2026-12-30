@@ -3,8 +3,8 @@
 import { checklistsQuery, flatshareQuery } from "@/api/queries";
 import PageContainer from "@/app/components/common/PageContainer";
 import PageTitle from "@/app/components/common/PageTitle";
-import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
+import withAuth from "@/utils/auth/withAuth";
 import { latestFirst } from "@/utils/checklists";
 import {
 	type FlatSetupResult,
@@ -13,7 +13,6 @@ import {
 } from "@/utils/invitation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import type React from "react";
 import { useState } from "react";
 import CreateFlatCard from "./components/flat/CreateFlatCard";
 import FlatInviteCard from "./components/flat/FlatInviteCard";
@@ -22,7 +21,7 @@ import JoinFlatCard from "./components/flat/JoinFlatCard";
 import FlatNewsCard from "./components/home/FlatNewsCard";
 import FlatmatesCard from "./components/home/FlatmatesCard";
 
-const HomePage: React.FC = () => {
+const HomePage = () => {
 	const { user, isAuthenticated } = useAuth();
 	const t = useTranslations("home");
 	const greeting = t.rich("greeting", {
@@ -36,7 +35,7 @@ const HomePage: React.FC = () => {
 	// away as soon as the user has a flat.
 	const [setupResult, setSetupResult] = useState<FlatSetupResult | null>(null);
 
-	const onFlatCreated = (result: FlatSetupResult) => {
+	const handleFlatCreated = (result: FlatSetupResult) => {
 		// The user chose their own flat over the invitation.
 		clearPendingInvite();
 		setSetupResult(result);
@@ -70,7 +69,7 @@ const HomePage: React.FC = () => {
 					<p className="text-lg text-center">{t("noFlat")}</p>
 				)}
 				{linkCode !== null && joinCard}
-				<CreateFlatCard onCreated={onFlatCreated} />
+				<CreateFlatCard onCreated={handleFlatCreated} />
 				{linkCode === null && joinCard}
 			</PageContainer>
 		);
@@ -100,4 +99,4 @@ const HomePage: React.FC = () => {
 	);
 };
 
-export default isAuth(HomePage);
+export default withAuth(HomePage);
