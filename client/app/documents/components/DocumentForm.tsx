@@ -3,6 +3,7 @@
 import { createDocument, updateDocument } from "@/api/services/documentService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import FieldHint from "@/app/components/common/FieldHint";
+import Select from "@/app/components/common/Select";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -74,10 +75,9 @@ const DocumentForm: React.FC<DocumentFormProps> = ({
 				onChange={(e) => setTitle(e.target.value)}
 			/>
 			<Label htmlFor={`${id}-category`}>{t("form.categoryLabel")}</Label>
-			<select
+			<Select
 				id={`${id}-category`}
 				value={category}
-				className="rounded border border-slate-500 bg-white px-2 py-2 text-sm text-gray-800"
 				onChange={(e) => setCategory(e.target.value as DocumentCategory)}
 			>
 				{documentCategories.map((value) => (
@@ -85,7 +85,7 @@ const DocumentForm: React.FC<DocumentFormProps> = ({
 						{t(`categories.${value}`)}
 					</option>
 				))}
-			</select>
+			</Select>
 			<Label htmlFor={`${id}-url`}>{t("form.urlLabel")}</Label>
 			<Input
 				id={`${id}-url`}

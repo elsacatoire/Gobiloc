@@ -7,7 +7,6 @@
 		"nameLabel": "Nom de la colocation",
 		"descriptionLabel": "Description (facultatif)",
 		"currencyLabel": "Devise du budget",
-		"currencyOption": "{code} – {name}",
 		"currencyWarning": "Tu pourras changer la devise tant que le budget n’a aucune dépense. Après la première dépense, elle ne pourra plus être modifiée.",
 		"flatmatesLegend": "Tes colocataires (facultatif)",
 		"flatmatesHint": "Une ligne par personne à inviter. Gobiloc prépare une invitation pour chacune, que tu lui envoies ensuite. Le nom sert seulement à t’y retrouver.",

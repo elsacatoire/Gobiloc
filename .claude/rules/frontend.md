@@ -62,6 +62,9 @@
   its button is `disabled={isSending}`. `once: true` when a success opens another page. Each field
   keeps its own `useState`; no form library (`docs/design/form-handling.md`).
 - Two forms do without it, with the reason in the code: the login and the profile details.
+- A list to choose from is `<Select>` (`app/components/common/`), the select of the browser with the
+  look of `Input`; the currencies are `<CurrencySelect>` (`app/components/budget/`). A box to tick is
+  `<Checkbox>` (`ui/`). No `<select>` and no class for their colours in a page.
 - A short text changed where it is shown (the name of a list, a task) uses `InlineEdit`
   (`app/components/common/`): it holds what is typed, saves on Enter, and shows
   the error next to the field.

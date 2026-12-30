@@ -15,7 +15,6 @@
 		"title": "Create a budget",
 		"nameLabel": "Budget name",
 		"currencyLabel": "Currency",
-		"currencyOption": "{code} – {name}",
 		"hint": "Each budget has its own currency and balance. You can change the currency as long as the budget has no expenses.",
 		"submit": "Create the budget",
 		"cancel": "Cancel"

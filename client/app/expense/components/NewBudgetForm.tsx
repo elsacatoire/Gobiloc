@@ -1,6 +1,7 @@
 "use client";
 
 import { createBudget } from "@/api/services/budgetService";
+import CurrencySelect from "@/app/components/budget/CurrencySelect";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import FieldHint from "@/app/components/common/FieldHint";
 import { Button } from "@/app/components/ui/button";
@@ -65,19 +66,12 @@ const NewBudgetForm: React.FC<NewBudgetFormProps> = ({
 			<label htmlFor={`${id}-currency`} className="font-semibold">
 				{t("currencyLabel")}
 			</label>
-			<select
+			<CurrencySelect
 				id={`${id}-currency`}
 				value={currency}
 				aria-describedby={`${id}-hint`}
-				className="w-full rounded border border-slate-500 bg-white px-2 py-2 text-gray-800"
-				onChange={(e) => setCurrency(e.target.value as Currency)}
-			>
-				{currencies.map((code) => (
-					<option key={code} value={code}>
-						{t("currencyOption", { code, name: currencyName(code, locale) })}
-					</option>
-				))}
-			</select>
+				onChange={setCurrency}
+			/>
 			<FieldHint id={`${id}-hint`}>{t("hint")}</FieldHint>
 			<ErrorMessage error={error} />
 			<div className="flex flex-wrap gap-2">

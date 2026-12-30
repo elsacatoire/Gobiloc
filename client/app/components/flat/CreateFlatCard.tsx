@@ -2,6 +2,7 @@
 
 import { createFlatInvites } from "@/api/services/flatInviteService";
 import { createFlat } from "@/api/services/flatService";
+import CurrencySelect from "@/app/components/budget/CurrencySelect";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import FieldHint from "@/app/components/common/FieldHint";
 import { Button } from "@/app/components/ui/button";
@@ -130,22 +131,12 @@ const CreateFlatCard: React.FC<CreateFlatCardProps> = ({ onCreated }) => {
 						onChange={(e) => setDescription(e.target.value)}
 					/>
 					<Label htmlFor="flat-currency">{t("currencyLabel")}</Label>
-					<select
+					<CurrencySelect
 						id="flat-currency"
 						value={currency}
 						aria-describedby="flat-currency-warning"
-						className="rounded border border-slate-500 bg-white px-2 py-2 text-sm text-gray-800"
-						onChange={(e) => setCurrency(e.target.value as Currency)}
-					>
-						{currencies.map((code) => (
-							<option key={code} value={code}>
-								{t("currencyOption", {
-									code,
-									name: currencyName(code, locale),
-								})}
-							</option>
-						))}
-					</select>
+						onChange={setCurrency}
+					/>
 					<FieldHint id="flat-currency-warning">
 						{t("currencyWarning")}
 					</FieldHint>

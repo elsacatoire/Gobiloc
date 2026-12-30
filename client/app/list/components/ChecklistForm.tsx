@@ -2,22 +2,11 @@
 
 import { createChecklist } from "@/api/services/checklistService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import Select from "@/app/components/common/Select";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import {
-	Select,
-	SelectContent,
-	SelectGroup,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/app/components/ui/select";
-import {
-	ChecklistCategory,
-	getCategoryId,
-	getCategoryName,
-} from "@/app/enums/ChecklistCategoryEnum";
+import { categoryMap } from "@/app/enums/ChecklistCategoryEnum";
 import type { ChecklistType } from "@/types/ChecklistType";
 import { useSubmit } from "@/utils/useSubmit";
 import { useTranslations } from "next-intl";
@@ -35,8 +24,6 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
 
 	const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) =>
 		setName(e.target.value);
-	const handleCategoryChange = (value: string) =>
-		setCategory(getCategoryId(value as ChecklistCategory));
 
 	// Once created, the page of the checklist opens.
 	const { submit, isSending, error } = useSubmit({
@@ -52,28 +39,24 @@ export const ChecklistForm: React.FC<ChecklistFormProps> = ({ onSuccess }) => {
 					<Label htmlFor="checklist-type" className="text-right">
 						{t("form.typeLabel")}
 					</Label>
-					<Select onValueChange={handleCategoryChange}>
-						<SelectTrigger id="checklist-type">
-							<SelectValue
-								placeholder={
-									category
-										? t(`categories.${getCategoryName(category)}`)
-										: t("form.typePlaceholder")
-								}
-							/>
-						</SelectTrigger>
-						<SelectContent>
-							<SelectGroup>
-								{Object.values(ChecklistCategory).map((category) => {
-									const label = t(`categories.${category}`);
-									return (
-										<SelectItem key={category} value={category}>
-											{label.charAt(0).toUpperCase() + label.slice(1)}
-										</SelectItem>
-									);
-								})}
-							</SelectGroup>
-						</SelectContent>
+					<Select
+						id="checklist-type"
+						value={category ?? ""}
+						onChange={(event) =>
+							setCategory(
+								event.target.value ? Number(event.target.value) : null,
+							)
+						}
+					>
+						<option value="">{t("form.typePlaceholder")}</option>
+						{Object.entries(categoryMap).map(([id, name]) => {
+							const label = t(`categories.${name}`);
+							return (
+								<option key={id} value={id}>
+									{label.charAt(0).toUpperCase() + label.slice(1)}
+								</option>
+							);
+						})}
 					</Select>
 				</div>
 

@@ -7,7 +7,6 @@
 		"nameLabel": "Flat share name",
 		"descriptionLabel": "Description (optional)",
 		"currencyLabel": "Budget currency",
-		"currencyOption": "{code} – {name}",
 		"currencyWarning": "You can change the currency as long as the budget has no expenses. After the first expense, it can no longer be changed.",
 		"flatmatesLegend": "Your flatmates (optional)",
 		"flatmatesHint": "One line per person to invite. Gobiloc prepares an invitation for each of them, which you then send yourself. The name is only there to help you tell them apart.",

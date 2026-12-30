@@ -1,6 +1,7 @@
 "use client";
 
 import FieldHint from "@/app/components/common/FieldHint";
+import Select from "@/app/components/common/Select";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -29,9 +30,6 @@ const genderSuggestions = [
 	"agender",
 ] as const;
 const pronounsSuggestions = ["she", "he", "they", "sheThey", "heThey"] as const;
-
-const selectClass =
-	"h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 
 type ProfileItemsFieldsProps = {
 	value: ProfileItems;
@@ -144,13 +142,12 @@ const ProfileItemsFields: React.FC<ProfileItemsFieldsProps> = ({
 				<Label id={`${id}-diet-label`} htmlFor={`${id}-diet`}>
 					{t("dietLabel")}
 				</Label>
-				<select
+				<Select
 					id={`${id}-diet`}
 					value={value.diet ?? ""}
 					onChange={(event) =>
 						onChange({ diet: (event.target.value || null) as Diet | null })
 					}
-					className={selectClass}
 				>
 					<option value="">{t("notGiven")}</option>
 					{diets.map((diet) => (
@@ -158,7 +155,7 @@ const ProfileItemsFields: React.FC<ProfileItemsFieldsProps> = ({
 							{t(`diet.${diet}`)}
 						</option>
 					))}
-				</select>
+				</Select>
 				{itemControls("diet")}
 			</div>
 

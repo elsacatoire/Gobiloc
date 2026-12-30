@@ -14,7 +14,7 @@ the colour of text and icons on a `bg-x` background.
 |---|---|---|
 | `background` / `foreground` | white / near-black | The page and its text |
 | `card` / `card-foreground` | white / near-black | The surface of a card |
-| `popover` / `popover-foreground` | white / the foreground colour | Popovers and the list of a select |
+| `popover` / `popover-foreground` | white / the foreground colour | Popovers |
 | `primary` / `primary-foreground` | `teal-700` / near-white | The main action of a screen, links, a checked box |
 | `primary-hover` | `teal-800` | The background of a `primary` element under the pointer |
 | `secondary` / `secondary-foreground` | light teal / navy | An action that matters less than the main one (`secondary` button) |

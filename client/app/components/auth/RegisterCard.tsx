@@ -4,6 +4,7 @@ import { createAccount } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import ErrorText from "@/app/components/common/ErrorText";
 import FieldHint from "@/app/components/common/FieldHint";
+import { Checkbox } from "@/app/components/ui/checkbox";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import { AppError } from "@/i18n/errors";
 import { type ProfileItems, emptyProfileItems } from "@/types/UserType";
@@ -60,10 +61,6 @@ export const RegisterCard: React.FC = () => {
 	};
 	const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setPassword(e.target.value);
-	};
-
-	const handleConsentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		setConsent(e.target.checked);
 	};
 
 	// The account exists: log in with it. On success the app opens.
@@ -191,11 +188,10 @@ export const RegisterCard: React.FC = () => {
 								</FieldHint>
 							</div>
 							<div className="flex items-center space-x-2">
-								<input
-									type="checkbox"
+								<Checkbox
 									id="consent"
 									checked={consent}
-									onChange={handleConsentChange}
+									onCheckedChange={(checked) => setConsent(checked === true)}
 								/>
 								<Label htmlFor="consent">
 									{t.rich("register.consent", {

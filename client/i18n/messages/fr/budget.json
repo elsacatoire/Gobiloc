@@ -15,7 +15,6 @@
 		"title": "Créer un budget",
 		"nameLabel": "Nom du budget",
 		"currencyLabel": "Devise",
-		"currencyOption": "{code} – {name}",
 		"hint": "Chaque budget a sa devise et son solde. Tu peux changer la devise tant que le budget n’a aucune dépense.",
 		"submit": "Créer le budget",
 		"cancel": "Annuler"
