@@ -2,6 +2,8 @@
 
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import LogoFullName from "@/app/components/common/LogoFullName";
+import PageContainer from "@/app/components/common/PageContainer";
+import PageTitle from "@/app/components/common/PageTitle";
 import TextLink from "@/app/components/common/TextLink";
 import GobilocDescriptionLink from "@/app/components/links/GobilocDescriptionLink";
 import { Button } from "@/app/components/ui/button";
@@ -11,7 +13,6 @@ import {
 	CardDescription,
 	CardFooter,
 	CardHeader,
-	CardTitle,
 } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -58,14 +59,14 @@ export default function LoginPage() {
 	};
 
 	return (
-		<div className="flex justify-center mt-1 md:mt-10">
-			<Card className="w-[350px]">
+		<PageContainer width="form">
+			<Card>
 				<form onSubmit={handleSubmit}>
 					<CardHeader>
 						<div className="flex justify-center mb-5">
 							<LogoFullName />
 						</div>
-						<CardTitle>{t("login.title")}</CardTitle>
+						<PageTitle>{t("login.title")}</PageTitle>
 						<CardDescription>
 							{t.rich("login.description", {
 								link: (chunks) => (
@@ -115,6 +116,6 @@ export default function LoginPage() {
 					</CardFooter>
 				</form>
 			</Card>
-		</div>
+		</PageContainer>
 	);
 }

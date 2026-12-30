@@ -25,9 +25,9 @@ export function HeaderMobile({ title }: HeaderProps) {
 			>
 				<LogoLetter />
 			</Link>
-			<h1 className="absolute left-1/2 font-bold transform -translate-x-1/2 text-xl sm:text-2xl">
+			<p className="absolute left-1/2 font-bold transform -translate-x-1/2 text-xl sm:text-2xl">
 				{title}
-			</h1>
+			</p>
 			{isAuthenticated && (
 				<Link href="/profile">
 					<Avatar src={profileImgSrc} alt={t("profileAlt")} />

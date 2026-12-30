@@ -1,6 +1,8 @@
 "use client";
 
 import { checklistsQuery, flatshareQuery } from "@/api/queries";
+import PageContainer from "@/app/components/common/PageContainer";
+import PageTitle from "@/app/components/common/PageTitle";
 import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
 import { latestFirst } from "@/utils/checklists";
@@ -62,22 +64,22 @@ const HomePage: React.FC = () => {
 			/>
 		);
 		return (
-			<div className="flex flex-col gap-4 md:gap-8 md:max-w-4xl md:m-auto">
-				<h1 className="text-4xl font-bold text-center">{greeting}</h1>
+			<PageContainer>
+				<PageTitle className="text-center">{greeting}</PageTitle>
 				{setupResultCard ?? (
 					<p className="text-lg text-center">{t("noFlat")}</p>
 				)}
 				{linkCode !== null && joinCard}
 				<CreateFlatCard onCreated={onFlatCreated} />
 				{linkCode === null && joinCard}
-			</div>
+			</PageContainer>
 		);
 	}
 
 	return (
-		<div className="flex flex-col gap-4 md:gap-8 md:max-w-4xl md:m-auto">
+		<PageContainer>
 			<div className="flex flex-col items-center justify-center h-full">
-				<h1 className="text-4xl font-bold">{greeting}</h1>
+				<PageTitle>{greeting}</PageTitle>
 				<p className="text-lg mb-6">{t("yourSpace")}</p>
 
 				<div className="flex flex-col gap-4 w-full">
@@ -94,7 +96,7 @@ const HomePage: React.FC = () => {
 					</>
 				</div>
 			</div>
-		</div>
+		</PageContainer>
 	);
 };
 

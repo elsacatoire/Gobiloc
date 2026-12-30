@@ -4,6 +4,7 @@ import { createAccount } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import ErrorText from "@/app/components/common/ErrorText";
 import FieldHint from "@/app/components/common/FieldHint";
+import PageTitle from "@/app/components/common/PageTitle";
 import TextLink from "@/app/components/common/TextLink";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import type { Locale, WritingStyle } from "@/i18n/config";
@@ -26,7 +27,6 @@ import {
 	CardDescription,
 	CardFooter,
 	CardHeader,
-	CardTitle,
 } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -106,12 +106,12 @@ export const RegisterCard: React.FC = () => {
 
 	if (optionsNotSaved) {
 		return (
-			<Card className="w-[350px]">
+			<Card>
 				<CardHeader>
 					<div className="flex justify-center mb-5">
 						<LogoFullName />
 					</div>
-					<CardTitle>{t("register.title")}</CardTitle>
+					<PageTitle>{t("register.title")}</PageTitle>
 				</CardHeader>
 				<CardContent>
 					<ErrorText>{t("register.options.notSaved")}</ErrorText>
@@ -129,13 +129,13 @@ export const RegisterCard: React.FC = () => {
 
 	return (
 		<div>
-			<Card className="w-[350px]">
+			<Card>
 				<form onSubmit={submit}>
 					<CardHeader>
 						<div className="flex justify-center mb-5">
 							<LogoFullName />
 						</div>
-						<CardTitle>{t("register.title")}</CardTitle>
+						<PageTitle>{t("register.title")}</PageTitle>
 						<CardDescription className="text-black">
 							{t.rich("register.description", {
 								link: (chunks) => (

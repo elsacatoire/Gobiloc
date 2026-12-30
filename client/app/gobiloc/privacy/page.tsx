@@ -1,5 +1,8 @@
 "use client";
 
+import PageContainer from "@/app/components/common/PageContainer";
+import PageTitle from "@/app/components/common/PageTitle";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { useTranslations } from "next-intl";
 import React from "react";
 
@@ -8,63 +11,63 @@ const PrivacyPage = () => {
 
 	return (
 		<>
-			<div className="container mx-auto p-4 max-w-2xl">
-				<h1 className="text-xl md:text-3xl font-bold mb-4">{t("title")}</h1>
+			<PageContainer width="text">
+				<PageTitle>{t("title")}</PageTitle>
 
-				<p className="mb-4">{t("intro")}</p>
+				<p>{t("intro")}</p>
 
-				<h2 className="text-xl font-semibold mb-2">
-					{t("sections.collection.title")}
-				</h2>
-				<p className="mb-4">{t("sections.collection.p1")}</p>
-				<p className="mb-4">{t("sections.collection.p2")}</p>
-				<p className="mb-4">{t("sections.collection.p3")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.collection.title")}</SectionTitle>
+					<p>{t("sections.collection.p1")}</p>
+					<p>{t("sections.collection.p2")}</p>
+					<p>{t("sections.collection.p3")}</p>
+				</section>
 
-				<h2 className="text-xl font-semibold mb-2">
-					{t("sections.use.title")}
-				</h2>
-				<p className="mb-4">{t("sections.use.p1")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.use.title")}</SectionTitle>
+					<p>{t("sections.use.p1")}</p>
+				</section>
 
-				<h2 className="text-xl font-semibold mb-2">
-					{t("sections.sharing.title")}
-				</h2>
-				<p className="mb-4">{t("sections.sharing.p1")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.sharing.title")}</SectionTitle>
+					<p>{t("sections.sharing.p1")}</p>
+				</section>
 
-				<h2 className="text-xl font-semibold mb-2">
-					{t("sections.security.title")}
-				</h2>
-				<p className="mb-4">{t("sections.security.p1")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.security.title")}</SectionTitle>
+					<p>{t("sections.security.p1")}</p>
+				</section>
 
-				<h2 className="text-xl font-semibold mb-2">
-					{t("sections.rights.title")}
-				</h2>
-				<p className="mb-4">{t("sections.rights.p1")}</p>
-				<p className="mb-4">{t("sections.rights.p2")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.rights.title")}</SectionTitle>
+					<p>{t("sections.rights.p1")}</p>
+					<p>{t("sections.rights.p2")}</p>
+				</section>
 
-				<h2 className="text-xl font-semibold mb-2">
-					{t("sections.cookies.title")}
-				</h2>
-				<p className="mb-4">{t("sections.cookies.p1")}</p>
-				<ul className="list-disc list-inside mb-4">
-					<li>{t("sections.cookies.item1")}</li>
-					<li>{t("sections.cookies.item2")}</li>
-					<li>{t("sections.cookies.item3")}</li>
-					<li>{t("sections.cookies.item4")}</li>
-				</ul>
-				<p className="mb-4">{t("sections.cookies.p2")}</p>
-				<p className="mb-4">{t("sections.cookies.p3")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.cookies.title")}</SectionTitle>
+					<p>{t("sections.cookies.p1")}</p>
+					<ul className="list-disc list-inside">
+						<li>{t("sections.cookies.item1")}</li>
+						<li>{t("sections.cookies.item2")}</li>
+						<li>{t("sections.cookies.item3")}</li>
+						<li>{t("sections.cookies.item4")}</li>
+					</ul>
+					<p>{t("sections.cookies.p2")}</p>
+					<p>{t("sections.cookies.p3")}</p>
+				</section>
 
-				<h2 className="text-xl font-semibold mb-2">
-					{t("sections.changes.title")}
-				</h2>
-				<p className="mb-4">{t("sections.changes.p1")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.changes.title")}</SectionTitle>
+					<p>{t("sections.changes.p1")}</p>
+				</section>
 
-				<p className="mt-8">
+				<p>
 					{t.rich("contact", {
 						strong: (chunks) => <strong>{chunks}</strong>,
 					})}
 				</p>
-			</div>
+			</PageContainer>
 		</>
 	);
 };

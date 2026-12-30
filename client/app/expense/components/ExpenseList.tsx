@@ -2,6 +2,7 @@
 
 import { handleError } from "@/api/handleError";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import {
@@ -112,7 +113,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({
 	return (
 		<Card>
 			<CardContent className="p-3">
-				<h1 className="font-bold">{t("title")}</h1>
+				<SectionTitle>{t("title")}</SectionTitle>
 				<ErrorMessage error={error} />
 				{expenses.length < 1 ? (
 					<p>{t("empty")}</p>

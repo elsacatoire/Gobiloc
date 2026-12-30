@@ -1,5 +1,8 @@
 "use client";
 
+import PageContainer from "@/app/components/common/PageContainer";
+import PageTitle from "@/app/components/common/PageTitle";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { useTranslations } from "next-intl";
 import React from "react";
 
@@ -8,47 +11,49 @@ const TermsPage = () => {
 
 	return (
 		<>
-			<div className="container mx-auto p-4 max-w-2xl">
-				<h1 className="text-xl md:text-3xl font-bold mb-4">{t("title")}</h1>
+			<PageContainer width="text">
+				<PageTitle>{t("title")}</PageTitle>
 
-				<p className="mb-4">{t("intro")}</p>
+				<p>{t("intro")}</p>
 
-				<h2 className="text-lg md:text-xl font-semibold mb-2">
-					{t("sections.acceptance.title")}
-				</h2>
-				<p className="mb-4">{t("sections.acceptance.p1")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.acceptance.title")}</SectionTitle>
+					<p>{t("sections.acceptance.p1")}</p>
+				</section>
 
-				<h2 className="text-lg md:text-xl font-semibold mb-2">
-					{t("sections.services.title")}
-				</h2>
-				<p className="mb-4">{t("sections.services.p1")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.services.title")}</SectionTitle>
+					<p>{t("sections.services.p1")}</p>
+				</section>
 
-				<h2 className="text-lg md:text-xl font-semibold mb-2">
-					{t("sections.use.title")}
-				</h2>
-				<p className="mb-4">{t("sections.use.p1")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.use.title")}</SectionTitle>
+					<p>{t("sections.use.p1")}</p>
+				</section>
 
-				<h2 className="text-lg md:text-xl font-semibold mb-2">
-					{t("sections.intellectualProperty.title")}
-				</h2>
-				<p className="mb-4">{t("sections.intellectualProperty.p1")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>
+						{t("sections.intellectualProperty.title")}
+					</SectionTitle>
+					<p>{t("sections.intellectualProperty.p1")}</p>
+				</section>
 
-				<h2 className="text-lg md:text-xl font-semibold mb-2">
-					{t("sections.liability.title")}
-				</h2>
-				<p className="mb-4">{t("sections.liability.p1")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.liability.title")}</SectionTitle>
+					<p>{t("sections.liability.p1")}</p>
+				</section>
 
-				<h2 className="text-lg md:text-xl font-semibold mb-2">
-					{t("sections.changes.title")}
-				</h2>
-				<p className="mb-4">{t("sections.changes.p1")}</p>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.changes.title")}</SectionTitle>
+					<p>{t("sections.changes.p1")}</p>
+				</section>
 
-				<p className="mt-8">
+				<p>
 					{t.rich("contact", {
 						strong: (chunks) => <strong>{chunks}</strong>,
 					})}
 				</p>
-			</div>
+			</PageContainer>
 		</>
 	);
 };

@@ -5,7 +5,9 @@ import { currentUserQuery, flatKey, flatshareQuery } from "@/api/queries";
 import { leaveFlat } from "@/api/services/flatService";
 import { deleteAccount } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import PageContainer from "@/app/components/common/PageContainer";
 import PageStatus from "@/app/components/common/PageStatus";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import TextLink from "@/app/components/common/TextLink";
 import InviteCode from "@/app/components/flat/InviteCode";
 import JoinFlatCard from "@/app/components/flat/JoinFlatCard";
@@ -112,99 +114,94 @@ const ProfilePage: React.FC = () => {
 	}
 
 	return (
-		<div>
-			<div className="flex flex-col gap-4 md:gap-8 md:max-w-4xl md:m-auto">
-				<PageStatus error={error} />
-				<UserProfileCard
-					username={currentUser.username}
-					email={currentUser.email}
-					avatar={currentUser.avatar}
-					onProfileSaved={onProfileSaved}
-					joinedDate={currentUser.date_joined}
-				/>
-				<section className="flex flex-col gap-4 md:gap-8">
-					{user && (
-						<ProfileDetailsCard
-							userId={user.user_id}
-							profile={currentUser}
-							onSaved={onProfileSaved}
-						/>
-					)}
-					<ProfileSuggestionCard />
-					<ErrorMessage error={actionError} />
-					{!user?.flat_id ? (
-						<JoinFlatCard
-							inviteCode={inviteCode}
-							setInviteCode={setInviteCode}
-						/>
-					) : (
-						<Card>
-							<CardHeader className="font-bold">{t("flat.title")}</CardHeader>
-							<CardContent className="flex flex-col md:flex-row justify-center gap-4 md:gap-8">
-								<InviteCode className="w-full md:w-1/2" />
-								<Button
-									className="w-full md:w-1/2"
-									variant={"destructive"}
-									onClick={handleLeaveFlat}
-								>
-									<CircleAlertIcon className="min-w-10" />
-									{t("flat.leave")}
-								</Button>
-							</CardContent>
-						</Card>
-					)}
-
+		<PageContainer>
+			<PageStatus error={error} />
+			<UserProfileCard
+				username={currentUser.username}
+				email={currentUser.email}
+				avatar={currentUser.avatar}
+				onProfileSaved={onProfileSaved}
+				joinedDate={currentUser.date_joined}
+			/>
+			<section className="flex flex-col gap-4 md:gap-6">
+				{user && (
+					<ProfileDetailsCard
+						userId={user.user_id}
+						profile={currentUser}
+						onSaved={onProfileSaved}
+					/>
+				)}
+				<ProfileSuggestionCard />
+				<ErrorMessage error={actionError} />
+				{!user?.flat_id ? (
+					<JoinFlatCard inviteCode={inviteCode} setInviteCode={setInviteCode} />
+				) : (
 					<Card>
-						<CardContent className="flex flex-col gap-3 p-6">
-							<LanguageSwitch className="justify-center" />
-							<WritingStyleSwitch className="justify-center" />
+						<CardHeader>
+							<SectionTitle>{t("flat.title")}</SectionTitle>
+						</CardHeader>
+						<CardContent className="flex flex-col md:flex-row justify-center gap-4 md:gap-8">
+							<InviteCode className="w-full md:w-1/2" />
+							<Button
+								className="w-full md:w-1/2"
+								variant={"destructive"}
+								onClick={handleLeaveFlat}
+							>
+								<CircleAlertIcon className="min-w-10" />
+								{t("flat.leave")}
+							</Button>
 						</CardContent>
 					</Card>
+				)}
 
-					<InstallHelp />
+				<Card>
+					<CardContent className="flex flex-col gap-3 p-6">
+						<LanguageSwitch className="justify-center" />
+						<WritingStyleSwitch className="justify-center" />
+					</CardContent>
+				</Card>
 
-					<Card>
-						<CardHeader className="font-bold">{t("account.title")}</CardHeader>
-						<CardContent className="flex flex-col gap-4">
-							{user && (
-								<ChangePassword
-									userId={user.user_id}
-									email={currentUser.email}
-								/>
-							)}
-							<div className="flex flex-col md:flex-row justify-center gap-4 md:gap-8">
-								<Button
-									className="w-full md:w-1/2"
-									variant={"destructive"}
-									onClick={() => handleLogOut()}
-								>
-									<LogOut className="min-w-10" />
-									{t("account.logout")}
-								</Button>
-								<Button
-									className="w-full md:w-1/2"
-									variant={"secondary"}
-									onClick={handleDeleteAccount}
-								>
-									<CircleAlertIcon className="min-w-10" />
-									{t("account.delete")}
-								</Button>
-							</div>
-						</CardContent>
-					</Card>
-					<div className="md:hidden">
-						<UsefulLinks />
-						<div className="mt-2 flex flex-wrap justify-between gap-2">
-							<GobilocDescriptionLink />
-							<TextLink href="/gobiloc/conformity">
-								{t("conformityLink")}
-							</TextLink>
+				<InstallHelp />
+
+				<Card>
+					<CardHeader>
+						<SectionTitle>{t("account.title")}</SectionTitle>
+					</CardHeader>
+					<CardContent className="flex flex-col gap-4">
+						{user && (
+							<ChangePassword userId={user.user_id} email={currentUser.email} />
+						)}
+						<div className="flex flex-col md:flex-row justify-center gap-4 md:gap-8">
+							<Button
+								className="w-full md:w-1/2"
+								variant={"destructive"}
+								onClick={() => handleLogOut()}
+							>
+								<LogOut className="min-w-10" />
+								{t("account.logout")}
+							</Button>
+							<Button
+								className="w-full md:w-1/2"
+								variant={"secondary"}
+								onClick={handleDeleteAccount}
+							>
+								<CircleAlertIcon className="min-w-10" />
+								{t("account.delete")}
+							</Button>
 						</div>
+					</CardContent>
+				</Card>
+				<div className="md:hidden">
+					<UsefulLinks />
+					<div className="mt-2 flex flex-wrap justify-between gap-2">
+						<GobilocDescriptionLink />
+						<TextLink href="/gobiloc/conformity">
+							{t("conformityLink")}
+						</TextLink>
 					</div>
-				</section>
-			</div>
-			<div className="h-5" />
-		</div>
+				</div>
+			</section>
+		</PageContainer>
 	);
 };
 

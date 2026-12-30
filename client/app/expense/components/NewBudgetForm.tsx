@@ -4,6 +4,7 @@ import { createBudget } from "@/api/services/budgetService";
 import CurrencySelect from "@/app/components/budget/CurrencySelect";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import FieldHint from "@/app/components/common/FieldHint";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { AppError } from "@/i18n/errors";
@@ -50,9 +51,7 @@ const NewBudgetForm: React.FC<NewBudgetFormProps> = ({
 			aria-labelledby={`${id}-title`}
 			className="flex flex-col gap-2 border-t border-slate-300 pt-2"
 		>
-			<h2 id={`${id}-title`} className="font-bold">
-				{t("title")}
-			</h2>
+			<SectionTitle id={`${id}-title`}>{t("title")}</SectionTitle>
 			<label htmlFor={`${id}-name`} className="font-semibold">
 				{t("nameLabel")}
 			</label>

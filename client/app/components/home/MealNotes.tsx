@@ -42,9 +42,9 @@ const MealNotes = ({ flatmates }: MealNotesProps) => {
 	const group = (name: string, title: string, lines: string[]) =>
 		lines.length > 0 && (
 			<div>
-				<h3 id={`${id}-${name}`} className="font-semibold">
+				<h4 id={`${id}-${name}`} className="font-semibold">
 					{title}
-				</h3>
+				</h4>
 				<ul aria-labelledby={`${id}-${name}`}>
 					{lines.map((text) => (
 						<li key={text}>{text}</li>
@@ -59,9 +59,9 @@ const MealNotes = ({ flatmates }: MealNotesProps) => {
 			aria-labelledby={id}
 			className="mx-4 mt-4 flex flex-col gap-2 border-t border-slate-200 pt-4 text-sm"
 		>
-			<h2 id={id} className="text-base font-bold">
+			<h3 id={id} className="text-base font-semibold">
 				{t("title")}
-			</h2>
+			</h3>
 			{group("allergies", t("allergies"), allergyLines)}
 			{group("diets", t("diets"), dietLines)}
 			<p className="text-hint">{t("hint")}</p>

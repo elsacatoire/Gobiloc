@@ -1,5 +1,6 @@
 "use client";
 
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { useTranslations } from "next-intl";
 
@@ -11,7 +12,9 @@ const InstallHelp = () => {
 	const t = useTranslations("profile.install");
 	return (
 		<Card className="[@media(display-mode:standalone)]:hidden">
-			<CardHeader className="font-bold">{t("title")}</CardHeader>
+			<CardHeader>
+				<SectionTitle>{t("title")}</SectionTitle>
+			</CardHeader>
 			<CardContent className="flex flex-col gap-3 text-sm">
 				<p>{t("intro")}</p>
 				<ul className="flex flex-col gap-2">

@@ -32,12 +32,12 @@ const ExpenseSummary: React.FC<ExpenseSummaryProps> = ({
 	return (
 		<Card>
 			<CardContent className="flex flex-col gap-2 p-3">
-				<h1 className="text-right font-bold">
+				<p className="text-right font-bold">
 					{t.rich("total", {
 						total: formatAmount(total, currency, locale),
 						amount: (chunks) => <span className="text-teal-700">{chunks}</span>,
 					})}
-				</h1>
+				</p>
 				<details className="text-sm">
 					<summary className="cursor-pointer font-semibold">
 						{t("byMonth")}

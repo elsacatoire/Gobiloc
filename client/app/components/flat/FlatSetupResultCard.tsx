@@ -2,6 +2,7 @@
 
 import { createFlatInvite } from "@/api/services/flatInviteService";
 import ErrorText from "@/app/components/common/ErrorText";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
@@ -75,13 +76,13 @@ const FlatSetupResultCard: React.FC<FlatSetupResultCardProps> = ({
 	return (
 		<Card className="w-full border-teal-600">
 			<CardHeader className="pb-2">
-				<h2
+				<SectionTitle
 					ref={heading}
 					tabIndex={-1}
-					className="font-bold text-lg focus:outline-none"
+					className="focus:outline-none"
 				>
 					{t("title", { name: result.flatName })}
-				</h2>
+				</SectionTitle>
 			</CardHeader>
 			<CardContent className="flex flex-col gap-3 text-sm">
 				{invitations.length === 0 ? (

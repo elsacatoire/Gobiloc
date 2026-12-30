@@ -3,6 +3,7 @@
 import { flatshareQuery } from "@/api/queries";
 import { acceptFlatInvite } from "@/api/services/flatInviteService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
@@ -42,7 +43,9 @@ const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
 
 	return (
 		<Card className="w-full">
-			<CardHeader className="font-bold">{t("title")}</CardHeader>
+			<CardHeader>
+				<SectionTitle>{t("title")}</SectionTitle>
+			</CardHeader>
 			<CardContent className="flex flex-col gap-4">
 				<p className="italic">{fromLink ? t("fromLink") : t("hint")}</p>
 				<form className="flex flex-col gap-2" onSubmit={submit}>

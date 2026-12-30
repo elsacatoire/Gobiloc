@@ -2,6 +2,7 @@
 
 import { createExpense } from "@/api/services/budgetService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
@@ -56,7 +57,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 	return (
 		<Card className="min-w-fit max-h-fit">
 			<CardContent className="flex flex-col gap-2 p-3">
-				<h1 className="font-bold">{t("title")}</h1>
+				<SectionTitle>{t("title")}</SectionTitle>
 				<form onSubmit={submit} className="flex gap-2">
 					<div className="w-full flex flex-col gap-2">
 						<Input

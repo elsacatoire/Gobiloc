@@ -1,5 +1,8 @@
 "use client";
 
+import PageContainer from "@/app/components/common/PageContainer";
+import PageTitle from "@/app/components/common/PageTitle";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import { useTranslations } from "next-intl";
 import React from "react";
 
@@ -8,15 +11,13 @@ const ConformityPage = () => {
 
 	return (
 		<>
-			<div className="container mx-auto p-4 max-w-2xl">
-				<h1 className="text-3xl font-bold mb-6">{t("title")}</h1>
+			<PageContainer width="text">
+				<PageTitle>{t("title")}</PageTitle>
 
-				<section className="mb-8">
-					<h2 className="text-2xl font-semibold mb-4">
-						{t("sections.rgesn.title")}
-					</h2>
-					<p className="mb-4">{t("sections.rgesn.p1")}</p>
-					<ul className="list-disc list-inside mb-4">
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.rgesn.title")}</SectionTitle>
+					<p>{t("sections.rgesn.p1")}</p>
+					<ul className="list-disc list-inside">
 						<li>{t("sections.rgesn.item1")}</li>
 						<li>{t("sections.rgesn.item2")}</li>
 						<li>{t("sections.rgesn.item3")}</li>
@@ -26,12 +27,10 @@ const ConformityPage = () => {
 					<p>{t("sections.rgesn.p2")}</p>
 				</section>
 
-				<section className="mb-8">
-					<h2 className="text-2xl font-semibold mb-4">
-						{t("sections.rgaa.title")}
-					</h2>
-					<p className="mb-4">{t("sections.rgaa.p1")}</p>
-					<ul className="list-disc list-inside mb-4">
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.rgaa.title")}</SectionTitle>
+					<p>{t("sections.rgaa.p1")}</p>
+					<ul className="list-disc list-inside">
 						<li>{t("sections.rgaa.item1")}</li>
 						<li>{t("sections.rgaa.item2")}</li>
 						<li>{t("sections.rgaa.item3")}</li>
@@ -42,17 +41,15 @@ const ConformityPage = () => {
 					<p>{t("sections.rgaa.p2")}</p>
 				</section>
 
-				<section>
-					<h2 className="text-2xl font-semibold mb-4">
-						{t("sections.commitment.title")}
-					</h2>
+				<section className="flex flex-col gap-2">
+					<SectionTitle>{t("sections.commitment.title")}</SectionTitle>
 					<p>
 						{t.rich("sections.commitment.p1", {
 							strong: (chunks) => <strong>{chunks}</strong>,
 						})}
 					</p>
 				</section>
-			</div>
+			</PageContainer>
 		</>
 	);
 };

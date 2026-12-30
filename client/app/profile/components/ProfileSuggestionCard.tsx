@@ -2,6 +2,7 @@
 
 import { sendProfileSuggestion } from "@/api/services/profileSuggestionService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
+import SectionTitle from "@/app/components/common/SectionTitle";
 import Select from "@/app/components/common/Select";
 import { Button } from "@/app/components/ui/button";
 import {
@@ -9,7 +10,6 @@ import {
 	CardContent,
 	CardDescription,
 	CardHeader,
-	CardTitle,
 } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -55,7 +55,7 @@ const ProfileSuggestionCard: React.FC = () => {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle className="text-base font-bold">{t("title")}</CardTitle>
+				<SectionTitle>{t("title")}</SectionTitle>
 				<CardDescription className="text-hint">{t("intro")}</CardDescription>
 			</CardHeader>
 			<CardContent>
