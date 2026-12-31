@@ -19,6 +19,7 @@ REST API (`server/`) backed by PostgreSQL. The [root README](../README.md) gives
 | [design/form-handling.md](design/form-handling.md) | Read whether the forms of the client need a library: what is repeated today, the options tried, the recommendation |
 | [design/leaving-a-flat.md](design/leaving-a-flat.md) | Read what a departure changes for each feature, why the balances are wrong after one, and what is proposed |
 | [deployment.md](deployment.md) | Know the state of CI, environment variables and Docker, and what is missing before going live |
+| [decisions.md](decisions.md) | See what was decided, what waits for an answer and what is put off, before asking again |
 | [roadmap.md](roadmap.md) | See what is planned and what is only a placeholder today |
 | [audit/2026-12-security-and-upgrade.md](audit/2026-12-security-and-upgrade.md) | Read the first audit, of December 2026: security, client, dependencies, tests. Closed |
 | [audit/2026-12-security-and-upgrade-plan.md](audit/2026-12-security-and-upgrade-plan.md) | Read the 33 tickets that came out of it. Closed: all are done |
