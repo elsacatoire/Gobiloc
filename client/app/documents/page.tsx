@@ -12,7 +12,7 @@ import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
 import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
-import type { DocumentType } from "@/types/DocumentType";
+import type { FlatDocument } from "@/types/document";
 import { useAuth } from "@/utils/auth/useAuth";
 import withAuth from "@/utils/auth/withAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,7 +25,7 @@ import DocumentList from "./components/DocumentList";
 type Notice = "added" | "updated" | "deleted";
 
 // What the dialog is open for: a new document, or one to change.
-type Editing = { document?: DocumentType };
+type Editing = { document?: FlatDocument };
 
 // The documents of the flat: links to files the flatmates keep in their own
 // storage. Gobiloc holds the links only (docs/design/flat-documents.md).
@@ -48,7 +48,7 @@ const DocumentsPage = () => {
 		setEditing(next);
 	};
 
-	const handleSaved = (saved: DocumentType) => {
+	const handleSaved = (saved: FlatDocument) => {
 		const isNew = !documents.some((document) => document.id === saved.id);
 		changeData(queryClient, query, (current) =>
 			isNew
@@ -61,7 +61,7 @@ const DocumentsPage = () => {
 		setNotice(isNew ? "added" : "updated");
 	};
 
-	const handleDelete = async (document: DocumentType) => {
+	const handleDelete = async (document: FlatDocument) => {
 		setError(null);
 		setNotice(null);
 		if (

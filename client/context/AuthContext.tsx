@@ -12,7 +12,7 @@ import {
 	applyAccountPreferences,
 	markAccountPreferencesRead,
 } from "@/i18n/preferences";
-import type { AuthTokens, DecodedToken } from "@/types/TokenType";
+import type { AuthTokens, DecodedToken } from "@/types/token";
 import {
 	getRefreshToken,
 	removeStoredSession,

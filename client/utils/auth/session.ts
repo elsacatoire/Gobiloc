@@ -1,5 +1,5 @@
 import { forgetAccountPreferencesRead } from "@/i18n/preferences";
-import type { AuthTokens, DecodedToken } from "@/types/TokenType";
+import type { AuthTokens, DecodedToken } from "@/types/token";
 import { jwtDecode } from "jwt-decode";
 
 // The session of the browser: the only module that reads and writes

@@ -1,12 +1,12 @@
 "use client";
 
 import Badge from "@/app/components/common/Badge";
-import type { FlatmateType } from "@/types/FlatType";
+import type { Flatmate } from "@/types/flat";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 type FlatmateDetailsProps = {
-	flatmate: FlatmateType;
+	flatmate: Flatmate;
 	className?: string;
 };
 

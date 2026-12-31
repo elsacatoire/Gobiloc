@@ -1,5 +1,5 @@
 // An expense as the API sends it (`ExpenseSerializer`).
-export type ExpenseType = {
+export type Expense = {
 	description: string;
 	budget: number;
 	// A decimal number in a string ("12.50").

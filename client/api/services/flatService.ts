@@ -1,15 +1,12 @@
 import { request } from "@/api/request";
 import { AppError } from "@/i18n/errors";
-import type { FlatType } from "@/types/FlatType";
+import type { Flat } from "@/types/flat";
 import apiClient, { apiFlatClient } from "@/utils/api";
 import type { Currency } from "@/utils/currency";
 
 // The flat of the user, with its flatmates.
-export const fetchFlatshare = async (): Promise<FlatType> => {
-	const flat = await request<FlatType>(
-		apiFlatClient.get("/"),
-		"flatFetchFailed",
-	);
+export const fetchFlatshare = async (): Promise<Flat> => {
+	const flat = await request<Flat>(apiFlatClient.get("/"), "flatFetchFailed");
 	if (!Array.isArray(flat?.users)) {
 		throw new AppError("invalidData");
 	}
@@ -22,13 +19,13 @@ export const createFlat = (flat: {
 	// The currency of the budget created with the flat; it can be changed on
 	// the budget page until the first expense.
 	currency: Currency;
-}): Promise<FlatType> =>
+}): Promise<Flat> =>
 	request(apiClient.post("/flat/", flat), "flatCreateFailed");
 
 // Any member can change the name and the description of the flat.
 export const updateFlat = (
-	changes: Pick<FlatType, "name" | "description">,
-): Promise<FlatType> =>
+	changes: Pick<Flat, "name" | "description">,
+): Promise<Flat> =>
 	request(apiFlatClient.patch("/", changes), "flatUpdateFailed");
 
 // The logged-in user leaves their flat. Their expenses stay in its budget.

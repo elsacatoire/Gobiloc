@@ -1,9 +1,9 @@
 import type { Currency } from "@/utils/currency";
-import type { ExpenseType } from "./ExpenseType";
+import type { Expense } from "./expense";
 
-export type BudgetType = {
+export type Budget = {
 	id: number;
-	expenses: ExpenseType[];
+	expenses: Expense[];
 	name: string;
 	flat_share: number;
 	// ISO 4217 code: the currency of every amount of the budget.

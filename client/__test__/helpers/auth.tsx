@@ -1,5 +1,5 @@
 import AuthContext from "@/context/AuthContext";
-import type { DecodedToken } from "@/types/TokenType";
+import type { DecodedToken } from "@/types/token";
 import type { useAuth } from "@/utils/auth/useAuth";
 import type { ReactNode } from "react";
 import { aSessionUser } from "../fixtures/user";

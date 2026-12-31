@@ -1,11 +1,11 @@
 import { request } from "@/api/request";
 import { AppError } from "@/i18n/errors";
-import type { DocumentDTO, DocumentType } from "@/types/DocumentType";
+import type { DocumentDTO, FlatDocument } from "@/types/document";
 import { apiFlatClient } from "@/utils/api";
 
 // The links to the documents of the user's flat.
-export const fetchDocuments = async (): Promise<DocumentType[]> => {
-	const documents = await request<DocumentType[]>(
+export const fetchDocuments = async (): Promise<FlatDocument[]> => {
+	const documents = await request<FlatDocument[]>(
 		apiFlatClient.get("/document/"),
 		"documentsFetchFailed",
 	);
@@ -15,13 +15,13 @@ export const fetchDocuments = async (): Promise<DocumentType[]> => {
 	return documents;
 };
 
-export const createDocument = (document: DocumentDTO): Promise<DocumentType> =>
+export const createDocument = (document: DocumentDTO): Promise<FlatDocument> =>
 	request(apiFlatClient.post("/document/", document), "documentAddFailed");
 
 export const updateDocument = (
 	id: number,
 	document: DocumentDTO,
-): Promise<DocumentType> =>
+): Promise<FlatDocument> =>
 	request(
 		apiFlatClient.patch(`/document/${id}/`, document),
 		"documentUpdateFailed",

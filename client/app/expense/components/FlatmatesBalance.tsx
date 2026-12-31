@@ -5,7 +5,7 @@ import { flatshareQuery } from "@/api/queries";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import SectionTitle from "@/app/components/common/SectionTitle";
 import { Card, CardContent } from "@/app/components/ui/card";
-import type { ExpenseType } from "@/types/ExpenseType";
+import type { Expense } from "@/types/expense";
 import { useAuth } from "@/utils/auth/useAuth";
 import { computeBalance, settleUp } from "@/utils/balance";
 import { formatAmount } from "@/utils/currency";
@@ -15,7 +15,7 @@ import { useId } from "react";
 
 type FlatmatesBalanceProps = {
 	// The expenses of one budget: the balance never counts another one.
-	expenses: ExpenseType[];
+	expenses: Expense[];
 	// The currency of the budget (ISO 4217 code).
 	currency: string;
 };

@@ -17,8 +17,8 @@ import PageStatus from "@/app/components/common/PageStatus";
 import { Card, CardHeader } from "@/app/components/ui/card";
 import TaskTable from "@/app/list/components/TaskTable";
 import type { ErrorKey } from "@/i18n/errors";
-import type { ChecklistType } from "@/types/ChecklistType";
-import type { TaskType } from "@/types/TaskType";
+import type { Checklist } from "@/types/checklist";
+import type { Task } from "@/types/task";
 import { useAuth } from "@/utils/auth/useAuth";
 import withAuth from "@/utils/auth/withAuth";
 import { categoryName } from "@/utils/checklistCategories";
@@ -45,14 +45,12 @@ const ChecklistPage = () => {
 	const checklist = data?.find((item) => item.id === checklistId);
 	const tasks = checklist?.tasks ?? [];
 
-	const updateChecklist = (
-		change: (current: ChecklistType) => ChecklistType,
-	) => {
+	const updateChecklist = (change: (current: Checklist) => Checklist) => {
 		changeData(queryClient, query, (current) =>
 			current.map((item) => (item.id === checklistId ? change(item) : item)),
 		);
 	};
-	const updateTasks = (change: (current: TaskType[]) => TaskType[]) =>
+	const updateTasks = (change: (current: Task[]) => Task[]) =>
 		updateChecklist((current) => ({
 			...current,
 			tasks: change(current.tasks),

@@ -8,7 +8,7 @@ import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 import { AppError } from "@/i18n/errors";
-import type { UserType } from "@/types/UserType";
+import type { User } from "@/types/user";
 import { AVATARS, DEFAULT_AVATAR, avatarSrc } from "@/utils/avatar";
 import { useSubmit } from "@/utils/useSubmit";
 import { Pencil } from "lucide-react";
@@ -20,7 +20,7 @@ type EditProfileProps = {
 	initialName?: string;
 	initialAvatar?: string;
 	// Called with the profile the API answers once it has saved it.
-	onSaved: (saved: UserType) => void;
+	onSaved: (saved: User) => void;
 };
 
 const EditProfile = ({

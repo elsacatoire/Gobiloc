@@ -1,5 +1,5 @@
 import { AppError } from "@/i18n/errors";
-import type { AuthTokens } from "@/types/TokenType";
+import type { AuthTokens } from "@/types/token";
 import axios, {
 	type AxiosError,
 	type AxiosInstance,

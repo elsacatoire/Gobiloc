@@ -18,7 +18,7 @@ import {
 	SUGGESTION_TEXT_MAX_LENGTH,
 	type SuggestionKind,
 	suggestionKinds,
-} from "@/types/ProfileSuggestionType";
+} from "@/types/profileSuggestion";
 import { useSubmit } from "@/utils/useSubmit";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";

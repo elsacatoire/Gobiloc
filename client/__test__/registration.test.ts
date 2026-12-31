@@ -1,4 +1,4 @@
-import { emptyProfileItems } from "@/types/UserType";
+import { emptyProfileItems } from "@/types/user";
 import {
 	checkRegistration,
 	onlyOptionsRefused,

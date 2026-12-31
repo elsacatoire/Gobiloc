@@ -1,8 +1,8 @@
 import { request } from "@/api/request";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import { AppError } from "@/i18n/errors";
-import type { AuthTokens } from "@/types/TokenType";
-import type { ProfileDetails, UserType } from "@/types/UserType";
+import type { AuthTokens } from "@/types/token";
+import type { ProfileDetails, User } from "@/types/user";
 import apiClient from "@/utils/api";
 import {
 	type RegistrationOptions,
@@ -11,8 +11,8 @@ import {
 } from "@/utils/registration";
 
 // The logged-in user. The API answers a list that holds them alone.
-export const fetchCurrentUser = async (): Promise<UserType> => {
-	const users = await request<UserType[]>(
+export const fetchCurrentUser = async (): Promise<User> => {
+	const users = await request<User[]>(
 		apiClient.get("/user/"),
 		"userFetchFailed",
 	);
@@ -56,7 +56,7 @@ export const deleteAccount = (userId: number): Promise<void> =>
 export const updateProfile = (
 	userId: number,
 	changes: Partial<ProfileDetails & { username: string; avatar: string }>,
-): Promise<UserType> =>
+): Promise<User> =>
 	request(apiClient.patch(`/user/${userId}/`, changes), "profileSaveFailed");
 
 // The API checks the current password, then the rules on the new one. The change

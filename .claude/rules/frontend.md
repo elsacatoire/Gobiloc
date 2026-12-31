@@ -45,6 +45,9 @@
   (`handleDelete`).
 - A state and its setter have the same name: `[isSaving, setIsSaving]`.
 - A function that wraps a page is `with…` (`withAuth`): `is…` is for a yes or no.
+- A type of `types/` has the name of the thing (`Budget`, `Flatmate`), with no `Type` at the end.
+  What the API accepts ends with `DTO` (`ExpenseDTO`). A document is a `FlatDocument`: `Document` is
+  the page, for a browser.
 - A list of fixed values is an object or an array `as const`, with its type taken from it
   (`utils/currency.ts`), not an `enum`.
 

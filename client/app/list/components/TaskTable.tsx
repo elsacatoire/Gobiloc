@@ -11,7 +11,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/app/components/ui/table";
-import type { TaskType } from "@/types/TaskType";
+import type { Task } from "@/types/task";
 import { Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -20,7 +20,7 @@ import { useState } from "react";
 const CONTENT_MAX_LENGTH = 127;
 
 type TaskTableProps = {
-	tasks: TaskType[];
+	tasks: Task[];
 	onCheckBoxChange: (idToUpdate: number, state: boolean) => void;
 	// Changes the text of a task; fails when the API refuses it.
 	onEditTask: (taskId: number, content: string) => Promise<void>;
@@ -36,7 +36,7 @@ const TaskRow = ({
 	onCheckBoxChange,
 	onEditTask,
 	onDeleteTask,
-}: { task: TaskType } & Pick<
+}: { task: Task } & Pick<
 	TaskTableProps,
 	"onCheckBoxChange" | "onEditTask" | "onDeleteTask"
 >) => {

@@ -2,7 +2,7 @@ import { answerConfirm } from "@/__test__/helpers/confirm";
 import { createBudget, deleteBudget } from "@/api/services/budgetService";
 import BudgetPicker from "@/app/expense/components/BudgetPicker";
 import { AppError } from "@/i18n/errors";
-import type { BudgetType } from "@/types/BudgetType";
+import type { Budget } from "@/types/budget";
 import type { Currency } from "@/utils/currency";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { aBudget, anExpense } from "./fixtures/budget";
@@ -41,7 +41,7 @@ const trip = budget(2, "Vacances", "SEK");
 const works = budget(3, "Travaux", "EUR", 2);
 const budgets = [main, trip, works];
 
-const renderPicker = (selected: BudgetType, locale: "fr" | "en" = "fr") =>
+const renderPicker = (selected: Budget, locale: "fr" | "en" = "fr") =>
 	renderWithIntl(
 		<BudgetPicker
 			budgets={budgets}

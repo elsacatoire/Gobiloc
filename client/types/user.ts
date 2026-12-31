@@ -71,7 +71,7 @@ export type ProfileDetails = ProfileItems & {
 
 // The logged-in user as the API sends them (`UserSerializer`). The id is not
 // in the answer: it is in the token (`DecodedToken.user_id`).
-export type UserType = Partial<ProfileDetails> & {
+export type User = Partial<ProfileDetails> & {
 	username: string;
 	email: string;
 	date_joined: string;

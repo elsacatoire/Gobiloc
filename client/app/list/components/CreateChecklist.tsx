@@ -9,7 +9,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/app/components/ui/dialog";
-import type { ChecklistType } from "@/types/ChecklistType";
+import type { Checklist } from "@/types/checklist";
 import { useAuth } from "@/utils/auth/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
@@ -22,7 +22,7 @@ const CreateChecklist = () => {
 	const router = useRouter();
 	const queryClient = useQueryClient();
 	const { user } = useAuth();
-	const handleSuccess = (created: ChecklistType) => {
+	const handleSuccess = (created: Checklist) => {
 		// Its page shows it without asking the API again.
 		changeData(queryClient, checklistsQuery(user?.flat_id), (current) => [
 			...current,

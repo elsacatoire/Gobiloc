@@ -1,19 +1,19 @@
 import { request } from "@/api/request";
-import type { BudgetType } from "@/types/BudgetType";
-import type { ExpenseDTO, ExpenseType } from "@/types/ExpenseType";
+import type { Budget } from "@/types/budget";
+import type { Expense, ExpenseDTO } from "@/types/expense";
 import { apiFlatClient } from "@/utils/api";
 import type { Currency } from "@/utils/currency";
 
 // The budgets of the flat, each with its expenses. The main budget, created
 // with the flat, comes first; the others are additional budgets.
-export const fetchFlatBudgets = (): Promise<BudgetType[]> =>
+export const fetchFlatBudgets = (): Promise<Budget[]> =>
 	request(apiFlatClient.get("/budget/"), "budgetFetchFailed");
 
 // Opens an additional budget for the flat, in its own currency.
 export const createBudget = (
 	name: string,
 	currency: Currency,
-): Promise<BudgetType> =>
+): Promise<Budget> =>
 	request(
 		apiFlatClient.post("/budget/", { name, currency }),
 		"budgetCreateFailed",
@@ -25,10 +25,7 @@ export const createBudget = (
 export const deleteBudget = (budgetId: number): Promise<void> =>
 	request(apiFlatClient.delete(`/budget/${budgetId}/`), "budgetDeleteFailed");
 
-export const renameBudget = (
-	budgetId: number,
-	name: string,
-): Promise<BudgetType> =>
+export const renameBudget = (budgetId: number, name: string): Promise<Budget> =>
 	request(
 		apiFlatClient.patch(`/budget/${budgetId}/`, { name }),
 		"budgetRenameFailed",
@@ -39,7 +36,7 @@ export const renameBudget = (
 export const updateBudgetCurrency = (
 	budgetId: number,
 	currency: Currency,
-): Promise<BudgetType> =>
+): Promise<Budget> =>
 	request(
 		apiFlatClient.patch(`/budget/${budgetId}/`, { currency }),
 		"currencySaveFailed",
@@ -48,7 +45,7 @@ export const updateBudgetCurrency = (
 export const createExpense = (
 	expense: ExpenseDTO,
 	flatBudgetId: number,
-): Promise<ExpenseType> =>
+): Promise<Expense> =>
 	request(
 		apiFlatClient.post(`/budget/${flatBudgetId}/expense/`, expense),
 		"expenseCreateFailed",

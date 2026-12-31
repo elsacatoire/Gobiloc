@@ -1,8 +1,8 @@
-import type { Allergen, Diet, UserStatus } from "./UserType";
+import type { Allergen, Diet, UserStatus } from "./user";
 
 // What the members of a flat read about each other. An item the flatmate has
 // not given, or hides, is not there at all.
-export type FlatmateType = {
+export type Flatmate = {
 	id: number;
 	username: string;
 	// The key of the picture the flatmate chose (utils/avatar.ts).
@@ -17,15 +17,15 @@ export type FlatmateType = {
 	away_until?: string;
 };
 
-export type FlatType = {
+export type Flat = {
 	id: number;
 	name: string;
 	description: string | null;
-	users: FlatmateType[];
+	users: Flatmate[];
 };
 
 // An invitation as the API sends it (`InvitationSerializer`).
-export type FlatInviteType = {
+export type FlatInvite = {
 	// The username of the flatmate who invites.
 	invited_by: string;
 	flat_share: number;

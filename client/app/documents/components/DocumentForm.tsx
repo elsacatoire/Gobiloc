@@ -8,7 +8,7 @@ import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import { AppError } from "@/i18n/errors";
-import type { DocumentType } from "@/types/DocumentType";
+import type { FlatDocument } from "@/types/document";
 import {
 	DOCUMENT_URL_MAX_LENGTH,
 	type DocumentCategory,
@@ -22,8 +22,8 @@ import { useId, useState } from "react";
 
 type DocumentFormProps = {
 	// The document to change; left out to add one.
-	document?: DocumentType;
-	onSaved: (document: DocumentType) => void;
+	document?: FlatDocument;
+	onSaved: (document: FlatDocument) => void;
 	onCancel: () => void;
 };
 

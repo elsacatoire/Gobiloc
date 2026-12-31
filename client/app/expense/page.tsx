@@ -5,8 +5,8 @@ import { deleteExpense } from "@/api/services/budgetService";
 import PageContainer from "@/app/components/common/PageContainer";
 import PageStatus from "@/app/components/common/PageStatus";
 import PageTitle from "@/app/components/common/PageTitle";
-import type { BudgetType } from "@/types/BudgetType";
-import type { ExpenseType } from "@/types/ExpenseType";
+import type { Budget } from "@/types/budget";
+import type { Expense } from "@/types/expense";
 import { useAuth } from "@/utils/auth/useAuth";
 import withAuth from "@/utils/auth/withAuth";
 import type { Currency } from "@/utils/currency";
@@ -39,7 +39,7 @@ const ExpensePage = () => {
 
 	const updateBudget = (
 		budgetId: number,
-		change: (current: BudgetType) => BudgetType,
+		change: (current: Budget) => Budget,
 	) => {
 		changeData(queryClient, query, (current) =>
 			current.map((item) => (item.id === budgetId ? change(item) : item)),
@@ -48,7 +48,7 @@ const ExpensePage = () => {
 
 	// Each handler names its budget: an answer of the API that comes back
 	// after the user switched must not land in the budget now shown.
-	const handleExpenseAdded = (budgetId: number, newExpense: ExpenseType) => {
+	const handleExpenseAdded = (budgetId: number, newExpense: Expense) => {
 		updateBudget(budgetId, (current) => ({
 			...current,
 			expenses: [...current.expenses, newExpense],
@@ -73,12 +73,12 @@ const ExpensePage = () => {
 		updateBudget(budgetId, (current) => ({ ...current, currency }));
 	};
 
-	const handleBudgetCreated = (created: BudgetType) => {
+	const handleBudgetCreated = (created: Budget) => {
 		changeData(queryClient, query, (current) => [...current, created]);
 		setSelectedId(created.id);
 	};
 
-	const handleBudgetRenamed = (renamed: BudgetType) => {
+	const handleBudgetRenamed = (renamed: Budget) => {
 		updateBudget(renamed.id, () => renamed);
 	};
 

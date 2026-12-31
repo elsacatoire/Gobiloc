@@ -10,19 +10,19 @@ import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
-import type { BudgetType } from "@/types/BudgetType";
+import type { Budget } from "@/types/budget";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import NewBudgetForm from "./NewBudgetForm";
 
 type BudgetPickerProps = {
 	// The budgets of the flat, the main one first.
-	budgets: BudgetType[];
+	budgets: Budget[];
 	// The budget shown on the page.
-	selected: BudgetType;
+	selected: Budget;
 	onSelect: (budgetId: number) => void;
-	onCreated: (budget: BudgetType) => void;
-	onRenamed: (budget: BudgetType) => void;
+	onCreated: (budget: Budget) => void;
+	onRenamed: (budget: Budget) => void;
 	onDeleted: (budgetId: number) => void;
 };
 
@@ -60,7 +60,7 @@ const BudgetPicker = ({
 		onSelect(budgetId);
 	};
 
-	const created = (budget: BudgetType) => {
+	const created = (budget: Budget) => {
 		setIsCreating(false);
 		setError(null);
 		onCreated(budget);

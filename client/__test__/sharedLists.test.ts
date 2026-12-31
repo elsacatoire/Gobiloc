@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { locales, writingStyles } from "@/i18n/config";
-import { allergens, diets, userStatuses } from "@/types/UserType";
+import { allergens, diets, userStatuses } from "@/types/user";
 import { AVATARS, DEFAULT_AVATAR } from "@/utils/avatar";
 
 // The lists the client and the API both keep by hand. The one list is the

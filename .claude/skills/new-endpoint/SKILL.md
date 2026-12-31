@@ -67,7 +67,7 @@ Read `.claude/rules/backend.md` and `.claude/rules/frontend.md` first. Work on a
 10. **Docs.** Add the route to `docs/api.md`: method, path, body, answer, errors.
 
 11. **Client type and service.**
-    - `client/types/<Resource>Type.ts`: a type with what the serializer sends, and a `…DTO` type
+    - `client/types/<resource>.ts`: a type with what the serializer sends, and a `…DTO` type
       with what it accepts. Its builder goes in `client/__test__/fixtures/`.
     - `client/api/services/<resource>Service.ts`: one function per call, through `apiFlatClient`
       (routes of the flat) or `apiClient`, sent with

@@ -1,9 +1,7 @@
-import type { ChecklistType } from "@/types/ChecklistType";
+import type { Checklist } from "@/types/checklist";
 
 // A checklist without category and without task.
-export const aChecklist = (
-	overrides: Partial<ChecklistType> = {},
-): ChecklistType => ({
+export const aChecklist = (overrides: Partial<Checklist> = {}): Checklist => ({
 	id: 1,
 	name: "Courses",
 	category: null,
