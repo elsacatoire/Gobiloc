@@ -20,6 +20,7 @@ the colour of text and icons on a `bg-x` background.
 | `secondary` / `secondary-foreground` | light teal / navy | An action that matters less than the main one (`secondary` button) |
 | `brand` / `brand-foreground` | `amber-400` / `gray-800` | The identity of Gobiloc: the header, the open page in a dark menu |
 | `brand-soft` | `amber-200` | The light side of the header, a badge that must be seen; its text is `brand-foreground` |
+| `brand-ring` | `teal-700` | The ring around the avatar of the header, when the profile is open |
 | `cta` / `cta-foreground` | `orange-700` / near-white | The one call to action that must stand out from the main buttons ("Register") |
 | `cta-hover` | `orange-800` | The background of a `cta` element under the pointer |
 | `inverse` / `inverse-foreground` | `gray-800` / white | A dark bar on a light page: the bottom menu, the footer |
@@ -92,8 +93,8 @@ Automatique, the default, follows the device.
   is dark. No script is needed, so the page never shows in the wrong colours first.
 - **`color-scheme`** is set with the tokens: the browser draws the scrollbars, the lists of a select
   and the calendar of a date in the right theme.
-- **The header stays yellow.** It has the class `light`, which gives the light tokens back to what is
-  inside it. The same class works on any part that must stay light.
+- **The header stays yellow, but less bright**: `amber-400` to `amber-500`, one or two shades below the
+  light theme. The badges and the open page of the menu follow, since they use `brand` too.
 - **No `dark:` class.** By default it only follows the device, not the choice of the user. A colour
   that must change is a token with two values.
 - `light` and `dark` are in the `safelist` of `tailwind.config.ts`: they are not written in `app/`,
@@ -103,5 +104,4 @@ Values: the page is darker than its cards, since a shadow does not show on it. A
 text (`primary`, `destructive`, `success`, `info`) goes from the 700 shade to the 400 one.
 
 Limits: the bar of the phone (`themeColor`) and the start screen of the installed app
-(`manifest.ts`) keep one colour. The full logo (`gobilocShort.png`) has a white background: it shows
-as a plate until there is a transparent version.
+(`manifest.ts`) keep one colour.

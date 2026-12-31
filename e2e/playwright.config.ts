@@ -17,6 +17,9 @@ export default defineConfig({
 			fullPage: true,
 			// Hides what only `next dev` draws.
 			stylePath: "./tests/visual.css",
+			// How different the colour of a pixel may be, from 0 to 1. The default, 0.2,
+			// let another yellow of the header through.
+			threshold: 0.05,
 		},
 	},
 	// One folder per system: a page is not drawn the same on Linux and on macOS.
