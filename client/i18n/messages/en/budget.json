@@ -12,7 +12,8 @@
 			"text": "This cannot be undone."
 		},
 		"mainHint": "The main budget cannot be deleted.",
-		"hasExpensesHint": "{count, plural, one {# expense in this budget: it cannot be deleted.} other {# expenses in this budget: it cannot be deleted.}}"
+		"hasExpensesHint": "{count, plural, one {# expense in this budget: it cannot be deleted.} other {# expenses in this budget: it cannot be deleted.}}",
+		"hasRepaymentsHint": "This budget has repayments: it cannot be deleted."
 	},
 	"create": {
 		"title": "Create a budget",
@@ -51,7 +52,7 @@
 		"option": "{code} – {name}",
 		"editableHint": "You can change the currency as long as the budget has no expenses. After the first expense, it can no longer be changed.",
 		"fixed": "Budget currency: {code} – {name}",
-		"fixedHint": "The currency can no longer be changed: the budget already has an expense."
+		"fixedHint": "The currency can no longer be changed: the budget is already in use."
 	},
 	"balance": {
 		"settleTitle": "To settle up",
@@ -62,6 +63,25 @@
 		"paid": "Paid",
 		"balance": "Balance",
 		"total": "Total",
-		"average": "Avg: {amount}"
+		"average": "Avg: {amount}",
+		"markAsPaid": "Mark as paid",
+		"markAsPaidLabel": "Mark as paid: {transfer}",
+		"repaymentTitle": "Record a repayment"
+	},
+	"repaymentForm": {
+		"amountLabel": "Amount ({currency})",
+		"amountHint": "If only part of it was paid, change the amount.",
+		"dateLabel": "Repayment date",
+		"submit": "Save"
+	},
+	"repayments": {
+		"title": "Repayments",
+		"line": "{payer} repaid {receiver} {amount}",
+		"formerFlatmate": "Former flatmate",
+		"deleteLabel": "Delete the repayment of {amount} from {payer} to {receiver}",
+		"deleteConfirm": {
+			"title": "Delete the repayment of {amount} from {payer} to {receiver}?",
+			"text": "The balances of the whole flat share will change."
+		}
 	}
 }

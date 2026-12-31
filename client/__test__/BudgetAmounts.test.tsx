@@ -2,8 +2,10 @@ import { fetchFlatshare } from "@/api/services/flatService";
 import ExpenseSummary from "@/app/budget/components/ExpenseSummary";
 import FlatmatesBalance from "@/app/budget/components/FlatmatesBalance";
 import { AppError } from "@/i18n/errors";
+import type { Expense } from "@/types/expense";
+import type { Currency } from "@/utils/currency";
 import { screen, within } from "@testing-library/react";
-import { anExpense } from "./fixtures/budget";
+import { aBudget, anExpense } from "./fixtures/budget";
 import { aFlat, aFlatmate } from "./fixtures/flat";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
@@ -62,6 +64,13 @@ describe("ExpenseSummary", () => {
 });
 
 describe("FlatmatesBalance", () => {
+	const balances = (paid: Expense[], currency: Currency) => (
+		<FlatmatesBalance
+			budget={aBudget({ expenses: paid, currency })}
+			onRepaymentAdded={jest.fn()}
+		/>
+	);
+
 	beforeEach(() => {
 		(fetchFlatshare as jest.Mock).mockResolvedValue(
 			aFlat({
@@ -74,7 +83,7 @@ describe("FlatmatesBalance", () => {
 	});
 
 	it("writes what each flatmate paid and is owed the French way", async () => {
-		renderWithIntl(<FlatmatesBalance expenses={expenses} currency="EUR" />);
+		renderWithIntl(balances(expenses, "EUR"));
 
 		const alice = (await screen.findByText("Alice")).closest("tr");
 		const bob = screen.getByText("Bob").closest("tr");
@@ -94,7 +103,7 @@ describe("FlatmatesBalance", () => {
 	});
 
 	it("writes them the English way, in the currency of the budget", async () => {
-		renderWithIntl(<FlatmatesBalance expenses={expenses} currency="GBP" />, {
+		renderWithIntl(balances(expenses, "GBP"), {
 			locale: "en",
 		});
 
@@ -110,25 +119,25 @@ describe("FlatmatesBalance", () => {
 	});
 
 	it("says who owes how much to whom", async () => {
-		renderWithIntl(<FlatmatesBalance expenses={expenses} currency="EUR" />);
+		renderWithIntl(balances(expenses, "EUR"));
 
 		const list = await screen.findByRole("region", {
 			name: "Pour équilibrer les comptes",
 		});
 		expect(
 			plainSpaces(within(list).getByRole("listitem").textContent ?? ""),
-		).toBe("Bob doit 617,25 € à Alice");
+		).toContain("Bob doit 617,25 € à Alice");
 	});
 
 	it("says so when nobody owes anything", async () => {
 		renderWithIntl(
-			<FlatmatesBalance
-				expenses={[
+			balances(
+				[
 					anExpense({ id: 1, amount: "20.00", user: 1 }),
 					anExpense({ id: 2, amount: "20.00", user: 2 }),
-				]}
-				currency="EUR"
-			/>,
+				],
+				"EUR",
+			),
 		);
 
 		expect(await screen.findByText("Personne ne doit rien.")).toBeVisible();
@@ -139,7 +148,7 @@ describe("FlatmatesBalance", () => {
 			new AppError("flatFetchFailed"),
 		);
 
-		renderWithIntl(<FlatmatesBalance expenses={expenses} currency="EUR" />);
+		renderWithIntl(balances(expenses, "EUR"));
 
 		expect(await screen.findByRole("alert")).toHaveTextContent(
 			"Impossible de charger la colocation. Réessaie.",
@@ -147,7 +156,7 @@ describe("FlatmatesBalance", () => {
 	});
 
 	it("asks nothing while the budget has no expense", () => {
-		renderWithIntl(<FlatmatesBalance expenses={[]} currency="EUR" />);
+		renderWithIntl(balances([], "EUR"));
 
 		expect(fetchFlatshare).not.toHaveBeenCalled();
 		expect(screen.queryByRole("alert")).not.toBeInTheDocument();

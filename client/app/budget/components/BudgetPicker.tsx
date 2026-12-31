@@ -25,7 +25,8 @@ type BudgetPickerProps = {
 	onDeleted: (budgetId: number) => void;
 };
 
-// The API never deletes the main budget, nor a budget that has expenses.
+// The API never deletes the main budget, nor one that has expenses or
+// repayments.
 const BudgetPicker = ({
 	budgets,
 	selected,
@@ -43,11 +44,14 @@ const BudgetPicker = ({
 	const [isDeleting, setIsDeleting] = useState(false);
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const expenseCount = selected.expenses.length;
+	const isUsed = expenseCount > 0 || selected.repayments.length > 0;
 	let hint: string | null = null;
 	if (selected.is_main) {
 		hint = t("mainHint");
 	} else if (expenseCount > 0) {
 		hint = t("hasExpensesHint", { count: expenseCount });
+	} else if (isUsed) {
+		hint = t("hasRepaymentsHint");
 	}
 
 	const select = (budgetId: number) => {
@@ -139,7 +143,7 @@ const BudgetPicker = ({
 							{t("create")}
 						</Button>
 					)}
-					{!selected.is_main && expenseCount === 0 && (
+					{!selected.is_main && !isUsed && (
 						<Button
 							type="button"
 							variant="destructive"

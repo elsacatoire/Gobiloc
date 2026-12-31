@@ -117,10 +117,12 @@ Reasons of a validation error (`errors[].code`):
 | `already_in_flat` | `null` | The user creates or joins a flat while being in one |
 | `invitation_invalid` | `invitation_code` | No invitation with this code, or no code sent |
 | `invitation_expired` | `invitation_code` | The invitation is older than 7 days |
-| `payer_not_in_flat` | `user` | The payer of an expense is not a member of the flat |
-| `currency_not_changeable` | `currency` | Another currency sent for a budget that has at least one expense, or a currency sent in an update of a flat (it is a field of the budget) |
+| `payer_not_in_flat` | `user`, `payer` | The payer of an expense or of a repayment is not a member of the flat |
+| `receiver_not_in_flat` | `receiver` | The person repaid is not a member of the flat |
+| `repayment_to_oneself` | `receiver` | The payer and the receiver of a repayment are the same person |
+| `currency_not_changeable` | `currency` | Another currency sent for a budget that has at least one expense or repayment, or a currency sent in an update of a flat (it is a field of the budget) |
 | `main_budget_not_deletable` | `null` | `DELETE` of the main budget of a flat |
-| `budget_has_expenses` | `null` | `DELETE` of an additional budget that has at least one expense |
+| `budget_has_expenses` | `null` | `DELETE` of an additional budget that has at least one expense or repayment |
 | `url_not_https` | `url` | The link of a document does not start with `https://` (`http:`, `javascript:`, `data:`, no scheme…) |
 
 In the rest of this page, an error is written as its status and its code; a validation error
@@ -171,6 +173,8 @@ All paths are relative to `/api/v1/`.
 | GET | `flat/{flat_id}/budget/{id}/users_with_expenses/` | Total expenses per flatmate, in one budget | Yes |
 | POST | `flat/{flat_id}/budget/{budget_id}/expense/` | Create an expense | Yes |
 | DELETE | `flat/{flat_id}/budget/{budget_id}/expense/{id}/` | Delete an expense | Yes |
+| POST | `flat/{flat_id}/budget/{budget_id}/repayment/` | Record a repayment between two flatmates | Yes |
+| DELETE | `flat/{flat_id}/budget/{budget_id}/repayment/{id}/` | Delete a repayment | Yes |
 | GET, POST | `flat/{flat_id}/document/` | List, add links to the documents of the flat | Yes |
 | GET, PUT, PATCH, DELETE | `flat/{flat_id}/document/{id}/` | One document link | Yes |
 
@@ -842,24 +846,25 @@ Budget fields:
 | `id` | integer | Read only |
 | `name` | string | 100 characters at most |
 | `flat_share` | integer | Read only. Flat id, taken from `{flat_id}` in the path |
-| `currency` | string | The currency of every amount of the budget. Can be changed while the budget has no expense. Default `"EUR"` |
+| `currency` | string | The currency of every amount of the budget. Can be changed while the budget has neither expense nor repayment. Default `"EUR"` |
 | `is_main` | boolean | Read only. `true` for the main budget of the flat, which cannot be deleted |
 | `expenses` | array of expenses | Read only. See [Expenses](#expenses) |
+| `repayments` | array of repayments | Read only. See [Repayments](#repayments) |
 
 **Currencies.** `currency` is an ISO 4217 code. The supported currencies are the
 European ones and the US and Canadian dollars: `EUR`, `GBP`, `CHF`, `SEK`, `NOK`, `DKK`, `PLN`,
 `CZK`, `HUF`, `RON`, `USD` and `CAD`; the list is `CURRENCIES` in `server/api/currencies.py`,
 and all of them have two decimals, like the amounts (`ISK`, which has none, is left out). The
-currency of a budget can be changed while it has no expense. From its first expense on it is
-locked: expenses are numbers without a rate, so changing the currency would change what they
-are worth, and one budget never mixes two currencies. The budgets that existed before the
+currency of a budget can be changed while it has neither expense nor repayment. From the first
+one on it is locked: they are numbers without a rate, so changing the currency would change what
+they are worth, and one budget never mixes two currencies. The budgets that existed before the
 field are in euros, and follow the same rule. The API stores and returns amounts as plain
 numbers (`"30.00"`); the client formats them with the currency of the budget and the
 conventions of the language of the reader.
 
 ### GET /api/v1/flat/{flat_id}/budget/
 
-Response, 200: an array of the budgets of the flat, each with its expenses, oldest first: the
+Response, 200: an array of the budgets of the flat, each with its expenses and repayments, oldest first: the
 main budget is the first item.
 
 Errors: the shared errors of the flat routes.
@@ -874,7 +879,7 @@ Request:
 | `currency` | string | No. One of the supported currencies. Default `"EUR"` |
 
 A `flat_share` or an `is_main` sent in the body is ignored. The new budget is an additional
-budget, without expense. Nothing limits the number of budgets of a flat, and two budgets can
+budget, empty. Nothing limits the number of budgets of a flat, and two budgets can
 have the same name.
 
 Response, 201: the budget fields.
@@ -884,15 +889,15 @@ currency (`currency: invalid_choice`), plus the shared errors of the flat routes
 
 ### GET, PUT, PATCH, DELETE /api/v1/flat/{flat_id}/budget/{id}/
 
-- `GET` returns the budget with its expenses, 200.
+- `GET` returns the budget with its expenses and repayments, 200.
 - `PUT` and `PATCH` take `name` and `currency`. Both return the budget, 200. The currency
-  changes only while the budget has no expense: once it has one, a `currency` that is not the
+  changes only while the budget has neither expense nor repayment: after, a `currency` that is not the
   one of the budget returns 400 with `currency: currency_not_changeable` (the same value is
   always accepted, so a `PUT` can send back what it read). A currency that is not supported
   returns `currency: invalid_choice`.
-- `DELETE` deletes an additional budget that has no expense, and returns 204. It is refused
+- `DELETE` deletes an additional budget that is empty, and returns 204. It is refused
   with 400 for the main budget (`null: main_budget_not_deletable`, whatever it holds) and for
-  a budget that has at least one expense (`null: budget_has_expenses`): delete its expenses
+  a budget that has at least one expense or repayment (`null: budget_has_expenses`): delete them
   first. Nothing is deleted when it is refused.
 
 Errors: 404 when the budget does not exist or belongs to another flat, plus the shared errors
@@ -962,6 +967,46 @@ Errors, on top of the shared errors of the flat routes:
 |---|---|
 | The budget does not exist, or is not in this flat | 404 |
 | The expense does not exist in this budget | 404 |
+
+## Repayments
+
+Viewset: `RepaymentViewSet` (`server/api/views/repayment_view.py`). Serializer:
+`RepaymentSerializer`. What a flatmate gave back to another. Only create and delete exist, for
+any member of the flat. Repayments are read through their budget.
+
+It is not an expense: `users_with_expenses` does not count it. The client takes it into account in
+the balances ([architecture.md](architecture.md#the-models-one-by-one)).
+
+Repayment fields:
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | integer | Read only |
+| `budget` | integer | Read only. Budget id, taken from `{budget_id}` in the path |
+| `payer`, `receiver` | integer or `null` | Ids of who gave and who received. `null` once the account is deleted |
+| `payer_username`, `receiver_username` | string or `null` | Read only |
+| `amount` | string | Decimal with 2 places, 10 digits at most, at least `0.01`, for example `"12.50"` |
+| `date` | datetime | |
+
+### POST /api/v1/flat/{flat_id}/budget/{budget_id}/repayment/
+
+Request: `payer`, `receiver`, `amount` and `date`, all required. The payer and the receiver are two
+members of the flat; the caller can be neither. A `budget` sent in the body is ignored.
+
+Response, 201: the repayment fields.
+
+Errors, on top of the shared errors of the flat routes:
+
+| Case | Status | `errors` (`field: code`) |
+|---|---|---|
+| Someone is not a member of the flat | 400 | `payer: payer_not_in_flat`, `receiver: receiver_not_in_flat` |
+| The payer is the receiver | 400 | `receiver: repayment_to_oneself` |
+| The amount is under `0.01` | 400 | `amount: min_value` |
+| The budget does not exist, or is not in this flat | 404 | None |
+
+### DELETE /api/v1/flat/{flat_id}/budget/{budget_id}/repayment/{id}/
+
+Response, 204. 404 when the budget is not in this flat, or the repayment not in this budget.
 
 ## Not in the API
 

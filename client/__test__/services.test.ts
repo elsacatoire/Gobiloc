@@ -1,8 +1,10 @@
 import {
 	createBudget,
 	createExpense,
+	createRepayment,
 	deleteBudget,
 	deleteExpense,
+	deleteRepayment,
 	fetchFlatBudgets,
 	renameBudget,
 	updateBudgetCurrency,
@@ -56,6 +58,13 @@ const answerWith = (answer: () => Promise<unknown>) => {
 	}
 };
 
+const repayment = {
+	payer: 2,
+	receiver: 1,
+	amount: 5,
+	date: "2026-12-24T00:00:00.000Z",
+};
+
 const expense = {
 	amount: 1,
 	description: "bread",
@@ -76,6 +85,12 @@ const calls: [string, () => Promise<unknown>, string][] = [
 	],
 	["createExpense", () => createExpense(expense, 1), "expenseCreateFailed"],
 	["deleteExpense", () => deleteExpense(1, 2), "expenseDeleteFailed"],
+	[
+		"createRepayment",
+		() => createRepayment(repayment, 1),
+		"repaymentCreateFailed",
+	],
+	["deleteRepayment", () => deleteRepayment(1, 2), "repaymentDeleteFailed"],
 	["fetchChecklists", () => fetchChecklists(), "listsFetchFailed"],
 	["createChecklist", () => createChecklist({ name: "x" }), "listCreateFailed"],
 	["deleteChecklist", () => deleteChecklist(1), "listDeleteFailed"],

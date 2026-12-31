@@ -32,7 +32,10 @@ erDiagram
     FlatShare ||--o{ Document : "has"
     Todo ||--o{ Task : "contains"
     Budget ||--o{ Expense : "contains"
-    User ||--o{ Expense : "paid"
+    User |o--o{ Expense : "paid"
+    Budget ||--o{ Repayment : "contains"
+    User |o--o{ Repayment : "gave"
+    User |o--o{ Repayment : "received"
     User ||--o{ Invitation : "sent"
     User |o--o{ Document : "added"
 
@@ -91,13 +94,21 @@ erDiagram
         bigint id PK
         bigint flat_share_id FK
         string name
-        string currency "ISO 4217, locked by the first expense"
+        string currency "ISO 4217, locked by the first amount"
     }
     Expense {
         bigint id PK
         bigint budget_id FK
-        bigint user_id FK
+        bigint user_id FK "nullable"
         string description
+        decimal amount
+        datetime date
+    }
+    Repayment {
+        bigint id PK
+        bigint budget_id FK
+        bigint payer_id FK "nullable"
+        bigint receiver_id FK "nullable"
         decimal amount
         datetime date
     }
@@ -126,6 +137,7 @@ erDiagram
 | `Task` | `task_model.py` | A line of a checklist |
 | `Budget` | `budget_model.py` | A budget of a flat |
 | `Expense` | `expense_model.py` | An amount paid by a user, in a budget |
+| `Repayment` | `repayment_model.py` | What a flatmate gave back to another, in a budget |
 | `Document` | `document_model.py` | A link to a document of a flat, kept in a storage that is not Gobiloc |
 
 Facts worth knowing:
@@ -148,9 +160,14 @@ Facts worth knowing:
   owner reads and writes everything on `user/{id}/`, and can give the hideable items when
   the account is created (the optional part of the registration form). Deleting the account deletes them with
   the row.
-- **Deleting a flat** deletes its checklists, tasks, budgets, expenses and invitations
+- **Deleting a flat** deletes its checklists, tasks, budgets, expenses, repayments and invitations
   (`CASCADE`), and its document links. Its users are kept, with an empty flat (`SET_NULL`).
-- **Deleting a user** deletes the expenses and invitations of that user (`CASCADE`).
+- **Deleting a user** deletes the invitations they sent (`CASCADE`). Their expenses, repayments
+  and document links stay, without their name (`SET_NULL`).
+- **A repayment is not an expense.** It moves the balances of two flatmates, and changes neither
+  the total of the budget nor what each one paid. The client works out the balances
+  (`client/utils/balance.ts`), from the people who are in the flat today: the expenses of someone
+  who left do not count, nor the repayments they made or received. Nothing is deleted.
 - **A flat can have several budgets**: its main budget, created with it (the oldest one, no
   column says so) and never deleted, and additional budgets that the members open and delete
   while they are empty (`docs/design/additional-budgets.md`). There is no exchange rate, so
@@ -158,8 +175,8 @@ Facts worth knowing:
 - **A budget has one currency**, an ISO 4217 code of the list in `server/api/currencies.py`
   (`EUR` by default, and for the budgets that existed before the field). It is chosen when the
   budget is created (with the flat, for its first budget) and can be changed while the budget
-  has no expense (the budget page of the client has the control). From the first expense on
-  the API refuses to change it: expenses are numbers without a rate.
+  has neither expense nor repayment (the budget page of the client has the control). From the
+  first one on the API refuses to change it: they are numbers without a rate.
 - **`amount`** is a decimal with 10 digits, 2 of them after the point. The model has no lower
   bound; the serializer refuses anything under 0.01.
 - **Invitations** have no expiry column. The view compares `created_at` to the current time,
@@ -386,7 +403,7 @@ Every viewset nested under a flat declares
 | `/flat/<id>/todo/<id>/task/…` | `TaskViewSet` | `get_todo` loads the checklist of the URL **in this flat**, or answers 404. On create, the checklist comes from the URL |
 | `/flat/<id>/budget/…` | `BudgetViewSet` | The queryset holds the budgets of this flat only. On create, the flat comes from the URL |
 | `/flat/<id>/document/…` | `DocumentViewSet` | The queryset holds the document links of this flat only. On create, the flat comes from the URL and the author is the user |
-| `/flat/<id>/budget/<id>/expense/…` | `ExpenseViewSet` | `get_budget` loads the budget of the URL **in this flat**, or answers 404. On create, the budget comes from the URL |
+| `/flat/<id>/budget/<id>/expense/…`, `…/repayment/…` | `ExpenseViewSet`, `RepaymentViewSet` | `BudgetItemMixin.get_budget` loads the budget of the URL **in this flat**, or answers 404. On create, the budget comes from the URL |
 
 Two routes do not use the permission, because their id is the flat itself and not a prefix:
 `/flat/<id>/` and `/flat/<id>/users_with_expenses/`. `FlatShareViewSet.get_queryset` only

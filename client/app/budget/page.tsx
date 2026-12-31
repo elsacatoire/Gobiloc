@@ -1,12 +1,13 @@
 "use client";
 
 import { budgetsQuery, changeData } from "@/api/queries";
-import { deleteExpense } from "@/api/services/budgetService";
+import { deleteExpense, deleteRepayment } from "@/api/services/budgetService";
 import PageContainer from "@/app/components/common/PageContainer";
 import PageStatus from "@/app/components/common/PageStatus";
 import PageTitle from "@/app/components/common/PageTitle";
 import type { Budget } from "@/types/budget";
 import type { Expense } from "@/types/expense";
+import type { Repayment } from "@/types/repayment";
 import { useAuth } from "@/utils/auth/useAuth";
 import withAuth from "@/utils/auth/withAuth";
 import type { Currency } from "@/utils/currency";
@@ -19,6 +20,7 @@ import ExpenseForm from "./components/ExpenseForm";
 import ExpenseList from "./components/ExpenseList";
 import ExpenseSummary from "./components/ExpenseSummary";
 import FlatmatesBalance from "./components/FlatmatesBalance";
+import RepaymentList from "./components/RepaymentList";
 
 const BudgetPage = () => {
 	const t = useTranslations("budget");
@@ -33,7 +35,6 @@ const BudgetPage = () => {
 	// The main budget, until another one is chosen or when the chosen one is deleted.
 	const budget =
 		budgets.find((item) => item.id === selectedId) ?? budgets[0] ?? null;
-	const expenses = budget?.expenses ?? [];
 
 	const updateBudget = (
 		budgetId: number,
@@ -52,17 +53,39 @@ const BudgetPage = () => {
 		}));
 	};
 
-	const handleDeleteExpense = async (budgetId: number, expenseId: number) => {
+	const handleRepaymentAdded = (budgetId: number, added: Repayment) => {
+		updateBudget(budgetId, (current) => ({
+			...current,
+			repayments: [...current.repayments, added],
+		}));
+	};
+
+	const readAgainOnFailure = async (deletion: Promise<void>) => {
 		try {
-			await deleteExpense(budgetId, expenseId);
+			await deletion;
 		} catch (failure) {
 			// A flatmate may have deleted it first: read the budgets again.
 			void queryClient.invalidateQueries({ queryKey: query.queryKey });
 			throw failure;
 		}
+	};
+
+	const handleDeleteExpense = async (budgetId: number, expenseId: number) => {
+		await readAgainOnFailure(deleteExpense(budgetId, expenseId));
 		updateBudget(budgetId, (current) => ({
 			...current,
 			expenses: current.expenses.filter((expense) => expense.id !== expenseId),
+		}));
+	};
+
+	const handleDeleteRepayment = async (
+		budgetId: number,
+		repaymentId: number,
+	) => {
+		await readAgainOnFailure(deleteRepayment(budgetId, repaymentId));
+		updateBudget(budgetId, (current) => ({
+			...current,
+			repayments: current.repayments.filter(({ id }) => id !== repaymentId),
 		}));
 	};
 
@@ -92,6 +115,7 @@ const BudgetPage = () => {
 	if (!budget) {
 		return <p>{t("noBudget")}</p>;
 	}
+	const { expenses, repayments } = budget;
 
 	return (
 		<PageContainer width="wide">
@@ -127,11 +151,23 @@ const BudgetPage = () => {
 							/>
 						</div>
 						<ExpenseSummary expenses={expenses} currency={budget.currency} />
-						<FlatmatesBalance expenses={expenses} currency={budget.currency} />
+						<FlatmatesBalance
+							budget={budget}
+							onRepaymentAdded={(added) =>
+								handleRepaymentAdded(budget.id, added)
+							}
+						/>
+						{repayments.length > 0 && (
+							<RepaymentList
+								repayments={repayments}
+								currency={budget.currency}
+								onDelete={(id) => handleDeleteRepayment(budget.id, id)}
+							/>
+						)}
 						<BudgetCurrency
 							budgetId={budget.id}
 							currency={budget.currency}
-							hasExpenses={expenses.length > 0}
+							isUsed={expenses.length > 0 || repayments.length > 0}
 							onCurrencyChanged={(currency) =>
 								handleCurrencyChanged(budget.id, currency)
 							}

@@ -36,7 +36,7 @@ Read `.claude/rules/backend.md` and `.claude/rules/frontend.md` first. Work on a
      `perform_create`, save the flat or the parent from the URL.
 
 6. **URL.** Register the viewset in `server/gobiloc/urls.py` on `flat_router`, the nested router
-   of `flat` (or on `task_router` / `expense_router`, or a new one nested under `flat_router`,
+   of `flat` (or on `task_router` / `budget_router`, or a new one nested under `flat_router`,
    to be included in `urlpatterns`), with a `basename`.
 
 7. **Errors.** Refuse a request by raising a DRF exception with a code of `ErrorCode`

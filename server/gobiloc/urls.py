@@ -10,6 +10,7 @@ from api.views.expense_view import ExpenseViewSet
 from api.views.flat_share_view import FlatShareViewSet
 from api.views.invitation_view import AcceptInvitationViewSet, CreateInvitationViewSet
 from api.views.profile_suggestion_view import ProfileSuggestionViewSet
+from api.views.repayment_view import RepaymentViewSet
 from api.views.task_view import TaskViewSet
 from api.views.todo_view import TodoViewSet
 from api.views.token_view import LoginView
@@ -37,8 +38,9 @@ flat_router.register(r"document", DocumentViewSet, basename="flat-document")
 # One level deeper: /flat/<flat_pk>/todo/<todo_pk>/ and .../budget/<budget_pk>/.
 task_router = NestedSimpleRouter(flat_router, r"todo", lookup="todo")
 task_router.register(r"task", TaskViewSet, basename="todo-task")
-expense_router = NestedSimpleRouter(flat_router, r"budget", lookup="budget")
-expense_router.register(r"expense", ExpenseViewSet, basename="budget-expense")
+budget_router = NestedSimpleRouter(flat_router, r"budget", lookup="budget")
+budget_router.register(r"expense", ExpenseViewSet, basename="budget-expense")
+budget_router.register(r"repayment", RepaymentViewSet, basename="budget-repayment")
 
 # Errors raised outside a view of the API keep the shape of the API errors.
 handler404 = "api.errors.not_found"
@@ -50,7 +52,7 @@ urlpatterns = [
     path(prefix, include(router.urls)),
     path(prefix, include(flat_router.urls)),
     path(prefix, include(task_router.urls)),
-    path(prefix, include(expense_router.urls)),
+    path(prefix, include(budget_router.urls)),
     path(f"{prefix}token/", LoginView.as_view(), name="token_obtain_pair"),
     path(f"{prefix}token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     # Logout: blacklists the refresh token sent in the body.

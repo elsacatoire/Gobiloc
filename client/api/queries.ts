@@ -37,7 +37,7 @@ export const checklistsQuery = (flatId: FlatId) =>
 		queryFn: () => fetchChecklists(),
 	});
 
-// Each with its expenses.
+// Each with its expenses and its repayments.
 export const budgetsQuery = (flatId: FlatId) =>
 	queryOptions({
 		queryKey: [...flatKey(flatId), "budgets"],

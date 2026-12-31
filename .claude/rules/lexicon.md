@@ -23,6 +23,7 @@ Words are given in sentence case, as in a title or a button.
 | The budget every flat share has, created with it, never deleted | budget principal | main budget | fr: budget commun (as the kind), budget par défaut · en: default budget, primary budget | "Budget commun" is the name it gets, not what it is |
 | A budget the flatmates add, with its own currency | budget supplémentaire | additional budget | fr: budget secondaire, sous-budget · en: secondary budget, extra budget, sub-budget | |
 | An amount someone paid for the flat share | dépense | expense | fr: frais, achat, paiement · en: cost, payment, spending | |
+| What a flatmate gives back to another to settle up | remboursement | repayment | fr: paiement, virement, règlement · en: payment, refund, transfer | not an expense: it changes the balances, never the total |
 | Expenses of the flat share, as opposed to personal ones | dépenses partagées | shared expenses | fr: dépenses communes · en: common expenses | |
 | What a flatmate is owed or owes | solde | balance | fr: balance, équilibre | "balance" is a calque of the English word in this sense |
 | The money a budget is counted in (euro, pound…) | devise | currency | fr: monnaie · en: money | "monnaie" also means small change |

@@ -13,12 +13,12 @@ jest.mock("@/api/services/budgetService", () => ({
 const update = updateBudgetCurrency as jest.Mock;
 const onCurrencyChanged = jest.fn();
 
-const renderCurrency = (hasExpenses: boolean, locale: "fr" | "en" = "fr") =>
+const renderCurrency = (isUsed: boolean, locale: "fr" | "en" = "fr") =>
 	renderWithIntl(
 		<BudgetCurrency
 			budgetId={9}
 			currency="EUR"
-			hasExpenses={hasExpenses}
+			isUsed={isUsed}
 			onCurrencyChanged={onCurrencyChanged}
 		/>,
 		{ locale },
@@ -52,7 +52,7 @@ describe("BudgetCurrency", () => {
 
 		expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
 		expect(plainSpaces(container.textContent ?? "")).toBe(
-			"Devise du budget : EUR – euroLa devise ne peut plus être modifiée : le budget a déjà une dépense.",
+			"Devise du budget : EUR – euroLa devise ne peut plus être modifiée : le budget est déjà utilisé.",
 		);
 	});
 
@@ -60,7 +60,7 @@ describe("BudgetCurrency", () => {
 		const { container } = renderCurrency(true, "en");
 
 		expect(container.textContent).toBe(
-			"Budget currency: EUR – EuroThe currency can no longer be changed: the budget already has an expense.",
+			"Budget currency: EUR – EuroThe currency can no longer be changed: the budget is already in use.",
 		);
 	});
 
@@ -74,7 +74,7 @@ describe("BudgetCurrency", () => {
 
 		const alert = await screen.findByRole("alert");
 		expect(plainSpaces(alert.textContent ?? "")).toBe(
-			"La devise ne peut plus être modifiée : le budget a déjà une dépense.",
+			"La devise ne peut plus être modifiée : le budget est déjà utilisé.",
 		);
 		expect(onCurrencyChanged).not.toHaveBeenCalled();
 		expect(screen.getByLabelText("Devise du budget")).toHaveValue("EUR");

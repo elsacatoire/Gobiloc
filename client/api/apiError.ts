@@ -53,6 +53,8 @@ export const apiErrorKeys = {
 	invitation_invalid: "invitationInvalid",
 	invitation_expired: "invitationExpired",
 	payer_not_in_flat: "payerNotInFlat",
+	receiver_not_in_flat: "receiverNotInFlat",
+	repayment_to_oneself: "repaymentToOneself",
 	currency_not_changeable: "currencyNotChangeable",
 	main_budget_not_deletable: "mainBudgetNotDeletable",
 	budget_has_expenses: "budgetHasExpenses",

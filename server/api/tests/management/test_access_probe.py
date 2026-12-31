@@ -4,9 +4,18 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
-from api.models import Budget, Expense, FlatShare, Invitation, Task, Todo, User
+from api.models import (
+    Budget,
+    Expense,
+    FlatShare,
+    Invitation,
+    Repayment,
+    Task,
+    Todo,
+    User,
+)
 
-MODELS = (FlatShare, User, Todo, Task, Budget, Expense, Invitation)
+MODELS = (FlatShare, User, Todo, Task, Budget, Expense, Repayment, Invitation)
 
 
 class AccessProbeCommandTest(TestCase):
@@ -35,7 +44,14 @@ class AccessProbeCommandTest(TestCase):
         output, _ = self.probe()
 
         # Then
-        for route in ("/todo/", "/task/", "/budget/", "/expense/", "/create-invite/"):
+        for route in (
+            "/todo/",
+            "/task/",
+            "/budget/",
+            "/expense/",
+            "/repayment/",
+            "/create-invite/",
+        ):
             self.assertIn(route, output)
         for method in ("GET", "POST", "PATCH", "DELETE"):
             self.assertIn(method, output)
