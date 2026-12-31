@@ -1,7 +1,7 @@
 "use client";
 
 import { updateProfile } from "@/api/services/userService";
-import { AppDialogContent } from "@/app/components/common/AppDialogContent";
+import AppDialogContent from "@/app/components/common/AppDialogContent";
 import Avatar from "@/app/components/common/Avatar";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
 import { Button } from "@/app/components/ui/button";
@@ -13,7 +13,6 @@ import { AVATARS, DEFAULT_AVATAR, avatarSrc } from "@/utils/avatar";
 import { useSubmit } from "@/utils/useSubmit";
 import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type React from "react";
 import { useState } from "react";
 
 type EditProfileProps = {
@@ -24,12 +23,12 @@ type EditProfileProps = {
 	onSaved: (saved: UserType) => void;
 };
 
-const EditProfile: React.FC<EditProfileProps> = ({
+const EditProfile = ({
 	userId,
 	initialName,
 	initialAvatar,
 	onSaved,
-}) => {
+}: EditProfileProps) => {
 	const t = useTranslations("profile.edit");
 	const [open, setOpen] = useState(false);
 	const [name, setName] = useState(initialName ?? "");

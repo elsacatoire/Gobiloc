@@ -50,6 +50,11 @@ const config = defineConfig([
 			// A component written in a way the React Compiler does not support yet
 			// (`finally`, a condition inside a `try`) is not memoized: say so.
 			"react-hooks/todo": "error",
+			// One way to write a component.
+			"react/function-component-definition": [
+				"error",
+				{ namedComponents: "arrow-function" },
+			],
 		},
 	},
 	{

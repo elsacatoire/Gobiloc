@@ -11,7 +11,7 @@ import * as React from "react";
 // Use it instead of `DialogContent` of `ui/dialog.tsx`: that file is generated
 // by shadcn, cannot read the catalogs and says "Close" in every language.
 // The markup and the classes are the ones of the generated component.
-export const AppDialogContent = React.forwardRef<
+const AppDialogContent = React.forwardRef<
 	React.ComponentRef<typeof DialogPrimitive.Content>,
 	React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, ...props }, ref) => {
@@ -38,3 +38,5 @@ export const AppDialogContent = React.forwardRef<
 	);
 });
 AppDialogContent.displayName = "AppDialogContent";
+
+export default AppDialogContent;

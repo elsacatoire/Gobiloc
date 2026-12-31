@@ -12,7 +12,6 @@ import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
 import type { BudgetType } from "@/types/BudgetType";
 import { useTranslations } from "next-intl";
-import type React from "react";
 import { useId, useState } from "react";
 import NewBudgetForm from "./NewBudgetForm";
 
@@ -30,21 +29,21 @@ type BudgetPickerProps = {
 // Which budget of the flat the page shows, with the ways to rename it, to open
 // an additional budget and to delete one. The main budget is never deleted, and
 // a budget that has expenses neither (the API refuses both).
-const BudgetPicker: React.FC<BudgetPickerProps> = ({
+const BudgetPicker = ({
 	budgets,
 	selected,
 	onSelect,
 	onCreated,
 	onRenamed,
 	onDeleted,
-}) => {
+}: BudgetPickerProps) => {
 	const t = useTranslations("budget.picker");
 	const confirm = useConfirm();
 	const tConfirm = useTranslations("common.confirm");
 	const id = useId();
-	const [isCreating, setCreating] = useState(false);
-	const [isRenaming, setRenaming] = useState(false);
-	const [isDeleting, setDeleting] = useState(false);
+	const [isCreating, setIsCreating] = useState(false);
+	const [isRenaming, setIsRenaming] = useState(false);
+	const [isDeleting, setIsDeleting] = useState(false);
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const expenseCount = selected.expenses.length;
 	// Why the budget shown cannot be deleted, when it cannot.
@@ -57,12 +56,12 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 
 	const select = (budgetId: number) => {
 		setError(null);
-		setRenaming(false);
+		setIsRenaming(false);
 		onSelect(budgetId);
 	};
 
 	const created = (budget: BudgetType) => {
-		setCreating(false);
+		setIsCreating(false);
 		setError(null);
 		onCreated(budget);
 	};
@@ -78,14 +77,14 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 			return;
 		}
 		setError(null);
-		setDeleting(true);
+		setIsDeleting(true);
 		try {
 			await deleteBudget(selected.id);
 			onDeleted(selected.id);
 		} catch (e) {
 			setError(handleError(e));
 		}
-		setDeleting(false);
+		setIsDeleting(false);
 	};
 
 	return (
@@ -122,7 +121,7 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 						onSave={async (name) =>
 							onRenamed(await renameBudget(selected.id, name))
 						}
-						onClose={() => setRenaming(false)}
+						onClose={() => setIsRenaming(false)}
 					/>
 				)}
 				<div className="flex flex-wrap gap-2">
@@ -130,7 +129,7 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 						<Button
 							type="button"
 							variant="outline"
-							onClick={() => setRenaming(true)}
+							onClick={() => setIsRenaming(true)}
 						>
 							{t("rename")}
 						</Button>
@@ -139,7 +138,7 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 						<Button
 							type="button"
 							variant="outline"
-							onClick={() => setCreating(true)}
+							onClick={() => setIsCreating(true)}
 						>
 							{t("create")}
 						</Button>
@@ -159,7 +158,7 @@ const BudgetPicker: React.FC<BudgetPickerProps> = ({
 				{isCreating && (
 					<NewBudgetForm
 						onCreated={created}
-						onCancel={() => setCreating(false)}
+						onCancel={() => setIsCreating(false)}
 					/>
 				)}
 			</CardContent>

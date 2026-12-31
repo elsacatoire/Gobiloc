@@ -1,5 +1,5 @@
 import { savePreferences } from "@/api/services/userService";
-import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
+import LanguageSwitch from "@/app/components/settings/LanguageSwitch";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen } from "@testing-library/react";
 import { LoggedIn } from "./helpers/auth";

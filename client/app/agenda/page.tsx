@@ -2,7 +2,7 @@
 
 import PageContainer from "@/app/components/common/PageContainer";
 import PageTitle from "@/app/components/common/PageTitle";
-import isAuth from "@/utils/auth/isAuth";
+import withAuth from "@/utils/auth/withAuth";
 import { useTranslations } from "next-intl";
 
 const AgendaPage = () => {
@@ -17,4 +17,4 @@ const AgendaPage = () => {
 	);
 };
 
-export default isAuth(AgendaPage);
+export default withAuth(AgendaPage);

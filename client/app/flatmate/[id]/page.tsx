@@ -9,8 +9,8 @@ import TextLink from "@/app/components/common/TextLink";
 import FlatmateDetails from "@/app/components/flatmates/FlatmateDetails";
 import FlatmateStatusBadge from "@/app/components/flatmates/FlatmateStatusBadge";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
-import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
+import withAuth from "@/utils/auth/withAuth";
 import { avatarSrc } from "@/utils/avatar";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -18,7 +18,7 @@ import { useParams } from "next/navigation";
 
 // The profile of a flatmate, read only: what the API gives the members of the
 // flat about each other. Someone who is not in the user's flat is not found.
-function FlatmatePage() {
+const FlatmatePage = () => {
 	const t = useTranslations("profile.flatmate");
 	const { user } = useAuth();
 	const params = useParams<{ id: string }>();
@@ -59,6 +59,6 @@ function FlatmatePage() {
 			<TextLink href="/">{t("back")}</TextLink>
 		</PageContainer>
 	);
-}
+};
 
-export default isAuth(FlatmatePage);
+export default withAuth(FlatmatePage);

@@ -36,6 +36,18 @@
 - A promise nobody waits for says so with `void`, and only when a failure has nothing to say to the
   user (`void queryClient.invalidateQueries(…)`).
 
+## Names and components
+
+- A component is an arrow function (ESLint checks it) and the default export of its file, with its
+  props in a type named after it: `const ExpenseForm = ({ onAdded }: ExpenseFormProps) => …`. No
+  `React.FC`. A file of `context/` exports several things, by name.
+- A prop that is an event is `on…` (`onDelete`); the function a page writes for it is `handle…`
+  (`handleDelete`).
+- A state and its setter have the same name: `[isSaving, setIsSaving]`.
+- A function that wraps a page is `with…` (`withAuth`): `is…` is for a yes or no.
+- A list of fixed values is an object or an array `as const`, with its type taken from it
+  (`utils/currency.ts`), not an `enum`.
+
 ## Calling the API
 
 - One API client. Calls go through the two axios clients of `client/utils/api.ts` (`apiClient`, and

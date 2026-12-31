@@ -1,10 +1,12 @@
-import { RegisterCard } from "@/app/components/auth/RegisterCard";
+import RegisterCard from "@/app/components/auth/RegisterCard";
 import PageContainer from "@/app/components/common/PageContainer";
 
-export default function RegisterPage() {
+const RegisterPage = () => {
 	return (
 		<PageContainer width="form">
 			<RegisterCard />
 		</PageContainer>
 	);
-}
+};
+
+export default RegisterPage;

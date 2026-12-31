@@ -2,16 +2,15 @@
 
 import FieldHint from "@/app/components/common/FieldHint";
 import ProfileItemsFields from "@/app/components/profile/ProfileItemsFields";
-import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
-import { WritingStyleSwitch } from "@/app/components/settings/WritingStyleSwitch";
+import LanguageSwitch from "@/app/components/settings/LanguageSwitch";
+import WritingStyleSwitch from "@/app/components/settings/WritingStyleSwitch";
 import type { Locale, WritingStyle } from "@/i18n/config";
 import type { ProfileItems } from "@/types/UserType";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type React from "react";
 import { useId } from "react";
 
-type RegistrationOptionsProps = {
+type RegistrationOptionsFieldsProps = {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	items: ProfileItems;
@@ -25,14 +24,14 @@ type RegistrationOptionsProps = {
 // The optional part of the registration form, closed at first: the language,
 // the writing style and the optional items of the profile. The help text is
 // always shown, so that it is read before the part is opened.
-export const RegistrationOptions: React.FC<RegistrationOptionsProps> = ({
+const RegistrationOptionsFields = ({
 	open,
 	onOpenChange,
 	items,
 	onItemsChange,
 	onLanguageChosen,
 	onWritingStyleChosen,
-}) => {
+}: RegistrationOptionsFieldsProps) => {
 	const t = useTranslations("auth.register.options");
 	const id = useId();
 
@@ -69,3 +68,5 @@ export const RegistrationOptions: React.FC<RegistrationOptionsProps> = ({
 		</div>
 	);
 };
+
+export default RegistrationOptionsFields;

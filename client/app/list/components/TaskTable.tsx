@@ -41,7 +41,7 @@ const TaskRow = ({
 	"onCheckBoxChange" | "onEditTask" | "onDeleteTask"
 >) => {
 	const t = useTranslations("lists");
-	const [isEditing, setEditing] = useState(false);
+	const [isEditing, setIsEditing] = useState(false);
 	if (isEditing) {
 		return (
 			<TableRow>
@@ -51,7 +51,7 @@ const TaskRow = ({
 						value={task.content}
 						maxLength={CONTENT_MAX_LENGTH}
 						onSave={(content) => onEditTask(task.id, content)}
-						onClose={() => setEditing(false)}
+						onClose={() => setIsEditing(false)}
 					/>
 				</TableCell>
 			</TableRow>
@@ -72,7 +72,7 @@ const TaskRow = ({
 					variant="ghost"
 					size="icon"
 					aria-label={t("tasks.editLabel", { content: task.content })}
-					onClick={() => setEditing(true)}
+					onClick={() => setIsEditing(true)}
 				>
 					<Pencil className="h-5 w-5 text-primary" />
 				</Button>
@@ -89,7 +89,7 @@ const TaskRow = ({
 	);
 };
 
-const TaskTable: React.FC<TaskTableProps> = ({
+const TaskTable = ({
 	tasks,
 	onCheckBoxChange,
 	onEditTask,
@@ -97,7 +97,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
 	onDeleteSelectedTasks,
 	onDeleteAllTasks,
 	selectedTasks,
-}) => {
+}: TaskTableProps) => {
 	const t = useTranslations("lists");
 	return (
 		<div>

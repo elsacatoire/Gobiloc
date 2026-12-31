@@ -20,11 +20,11 @@ type JoinFlatCardProps = {
 	fromLink?: boolean;
 };
 
-const JoinFlatCard: React.FC<JoinFlatCardProps> = ({
+const JoinFlatCard = ({
 	inviteCode,
 	setInviteCode,
 	fromLink = false,
-}) => {
+}: JoinFlatCardProps) => {
 	const t = useTranslations("home.joinFlat");
 	const tCommon = useTranslations("common");
 	const { updateUser } = useAuth();

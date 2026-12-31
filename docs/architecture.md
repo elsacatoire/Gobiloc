@@ -267,7 +267,7 @@ sequenceDiagram
 | `client/context/AuthContext.tsx` | `AuthProvider` wraps the whole app (`client/app/layout.tsx`). It holds the current user and provides `login`, `logoutUser` and `updateUser` (what the API has just answered) |
 | `client/utils/auth/session.ts` | The stored session, and the only module that touches `localStorage`: `getAuthToken`, `getRefreshToken`, `saveTokens`, `saveSession`, `saveUser`, `getFlatId`, `restoreSession`, `removeStoredSession`, `clearSession` |
 | `client/utils/auth/useAuth.ts` | Hook that returns the user, `isAuthenticated` and the functions of the context. Components use it, never `useContext(AuthContext)` |
-| `client/utils/auth/isAuth.tsx` | Wrapper for a page: a logged-out visitor is sent to `/login` |
+| `client/utils/auth/withAuth.tsx` | Wrapper for a page: a logged-out visitor is sent to `/login` |
 | `client/api/services/authService.ts` | `login` (asks for the tokens) and `logout` (revokes the refresh token) |
 | `client/utils/api.ts` | The two Axios clients, which add the token to each request, and `apiPublicClient`, without a token, for the login |
 
@@ -337,7 +337,7 @@ answer of the API, and the client's own start on a host that stops it too (nothi
 before the first page).
 
 **After a reload.** `AuthContext.tsx` restores the user from `localStorage` when the page
-loads (`restoreSession`), as long as the refresh token is not expired. The `isAuth` wrapper
+loads (`restoreSession`), as long as the refresh token is not expired. The `withAuth` wrapper
 waits for that before it redirects, and it is the only page protection: there is no Next.js
 middleware.
 

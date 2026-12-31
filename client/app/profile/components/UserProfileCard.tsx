@@ -11,14 +11,13 @@ import { type Locale as DateFnsLocale, formatDistanceToNow } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
 import { AtSign, Atom } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type React from "react";
 import EditProfile from "./EditProfile";
 import FlatDetails from "./FlatDetails";
 
 // The date-fns locale of each language, for "joined 3 months ago".
 const dateFnsLocales: Record<Locale, DateFnsLocale> = { fr, en: enGB };
 
-type UserProfileProps = {
+type UserProfileCardProps = {
 	username?: string;
 	email?: string;
 	avatar?: string;
@@ -27,13 +26,13 @@ type UserProfileProps = {
 	onProfileSaved: (saved: UserType) => void;
 };
 
-const UserProfileCard: React.FC<UserProfileProps> = ({
+const UserProfileCard = ({
 	username,
 	avatar,
 	email: mail,
 	joinedDate,
 	onProfileSaved,
-}) => {
+}: UserProfileCardProps) => {
 	const t = useTranslations("profile.card");
 	const locale = useLocale();
 	const { user } = useAuth();

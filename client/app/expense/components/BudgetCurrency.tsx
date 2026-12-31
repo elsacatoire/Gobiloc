@@ -9,7 +9,6 @@ import { Card, CardContent } from "@/app/components/ui/card";
 import type { ErrorKey } from "@/i18n/errors";
 import { type Currency, currencyName } from "@/utils/currency";
 import { useLocale, useTranslations } from "next-intl";
-import type React from "react";
 import { useId, useState } from "react";
 
 type BudgetCurrencyProps = {
@@ -23,28 +22,28 @@ type BudgetCurrencyProps = {
 
 // The currency of the budget. It can be changed while the budget has no
 // expense; after the first one it is shown as fixed (the API refuses a change).
-const BudgetCurrency: React.FC<BudgetCurrencyProps> = ({
+const BudgetCurrency = ({
 	budgetId,
 	currency,
 	hasExpenses,
 	onCurrencyChanged,
-}) => {
+}: BudgetCurrencyProps) => {
 	const t = useTranslations("budget.currency");
 	const locale = useLocale();
 	const id = useId();
-	const [isSaving, setSaving] = useState(false);
+	const [isSaving, setIsSaving] = useState(false);
 	const [error, setError] = useState<ErrorKey | null>(null);
 
 	const change = async (next: Currency) => {
 		setError(null);
-		setSaving(true);
+		setIsSaving(true);
 		try {
 			const saved = await updateBudgetCurrency(budgetId, next);
 			onCurrencyChanged(saved.currency);
 		} catch (e) {
 			setError(handleError(e));
 		}
-		setSaving(false);
+		setIsSaving(false);
 	};
 
 	return (

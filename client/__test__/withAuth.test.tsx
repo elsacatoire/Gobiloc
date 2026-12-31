@@ -1,4 +1,4 @@
-import isAuth from "@/utils/auth/isAuth";
+import withAuth from "@/utils/auth/withAuth";
 import { screen } from "@testing-library/react";
 import { logIn, logOut } from "./helpers/auth";
 import { router } from "./helpers/navigation";
@@ -14,9 +14,9 @@ jest.mock(
 );
 
 const { push } = router;
-const Guarded = isAuth(() => <p>Page privée</p>);
+const Guarded = withAuth(() => <p>Page privée</p>);
 
-describe("isAuth", () => {
+describe("withAuth", () => {
 	it("shows the page to a logged-in user", () => {
 		logIn();
 

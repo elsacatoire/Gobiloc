@@ -23,7 +23,7 @@ import { logIn } from "./helpers/auth";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
 
-jest.mock("@/utils/auth/isAuth", () => ({
+jest.mock("@/utils/auth/withAuth", () => ({
 	__esModule: true,
 	default: (Component: React.ComponentType) => Component,
 }));

@@ -17,7 +17,7 @@ type WritingStyleSwitchProps = {
 
 // Lets the user choose the writing style of the interface, standard or
 // inclusive. Nothing is shown for a language that has no inclusive variant.
-export const WritingStyleSwitch = (props: WritingStyleSwitchProps) => {
+const WritingStyleSwitch = (props: WritingStyleSwitchProps) => {
 	const t = useTranslations("common.writing");
 	const locale = useLocale();
 	const writingStyle = useWritingStyle();
@@ -36,3 +36,5 @@ export const WritingStyleSwitch = (props: WritingStyleSwitchProps) => {
 		/>
 	);
 };
+
+export default WritingStyleSwitch;

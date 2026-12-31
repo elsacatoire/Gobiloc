@@ -7,11 +7,11 @@ import { avatarSrc } from "@/utils/avatar";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
-type HeaderProps = {
+type HeaderMobileProps = {
 	title: string;
 };
 
-export function HeaderMobile({ title }: HeaderProps) {
+const HeaderMobile = ({ title }: HeaderMobileProps) => {
 	const t = useTranslations("common.header");
 	const { isAuthenticated, user } = useAuth();
 	const profileImgSrc = avatarSrc(user?.avatar);
@@ -34,4 +34,6 @@ export function HeaderMobile({ title }: HeaderProps) {
 			)}
 		</div>
 	);
-}
+};
+
+export default HeaderMobile;

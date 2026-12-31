@@ -1,7 +1,7 @@
 "use client";
 
 import { changeData, checklistsQuery } from "@/api/queries";
-import { AppDialogContent } from "@/app/components/common/AppDialogContent";
+import AppDialogContent from "@/app/components/common/AppDialogContent";
 import { Button } from "@/app/components/ui/button";
 import {
 	Dialog,
@@ -15,9 +15,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { ChecklistForm } from "./ChecklistForm";
+import ChecklistForm from "./ChecklistForm";
 
-export const CreateChecklist: React.FC = () => {
+const CreateChecklist = () => {
 	const t = useTranslations("lists");
 	const router = useRouter();
 	const queryClient = useQueryClient();
@@ -49,3 +49,5 @@ export const CreateChecklist: React.FC = () => {
 		</Dialog>
 	);
 };
+
+export default CreateChecklist;

@@ -23,10 +23,7 @@ type FlatSetupResultCardProps = {
 // What the flat form created: the flat, and one invitation link per person
 // named. An invitation that could not be created is said so, by name, with a
 // way to try again. Shown once: Gobiloc cannot list the codes afterwards.
-const FlatSetupResultCard: React.FC<FlatSetupResultCardProps> = ({
-	result,
-	onClose,
-}) => {
+const FlatSetupResultCard = ({ result, onClose }: FlatSetupResultCardProps) => {
 	const t = useTranslations("home.setupResult");
 	const [invitations, setInvitations] = useState<SetupInvitation[]>(
 		result.invitations,

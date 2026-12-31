@@ -1,6 +1,5 @@
 import { cn } from "@/app/lib/utils";
 import Image from "next/image";
-import type React from "react";
 
 type AvatarProps = {
 	src: string;
@@ -9,7 +8,7 @@ type AvatarProps = {
 	className?: string;
 };
 
-const Avatar: React.FC<AvatarProps> = ({ src, alt, className }) => {
+const Avatar = ({ src, alt, className }: AvatarProps) => {
 	return (
 		<div className={cn("h-10 w-10 overflow-hidden rounded-full", className)}>
 			<Image

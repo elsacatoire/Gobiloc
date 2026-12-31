@@ -15,20 +15,20 @@ import {
 } from "@/api/services/taskService";
 import PageStatus from "@/app/components/common/PageStatus";
 import { Card, CardHeader } from "@/app/components/ui/card";
-import { getCategoryName } from "@/app/enums/ChecklistCategoryEnum";
 import TaskTable from "@/app/list/components/TaskTable";
 import type { ErrorKey } from "@/i18n/errors";
 import type { ChecklistType } from "@/types/ChecklistType";
 import type { TaskType } from "@/types/TaskType";
-import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
+import withAuth from "@/utils/auth/withAuth";
+import { categoryName } from "@/utils/checklistCategories";
 import { useSubmit } from "@/utils/useSubmit";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import ChecklistHeader from "./components/ChecklistHeader";
 import TaskForm from "./components/TaskForm";
 
-function ChecklistPage() {
+const ChecklistPage = () => {
 	const t = useTranslations("lists");
 	const confirm = useConfirm();
 	const tConfirm = useTranslations("common.confirm");
@@ -161,7 +161,7 @@ function ChecklistPage() {
 				<CardHeader>
 					<ChecklistHeader
 						name={checklist.name}
-						category={t(`categories.${getCategoryName(checklist.category)}`)}
+						category={t(`categories.${categoryName(checklist.category)}`)}
 						onRename={handleRename}
 					/>
 					<TaskForm
@@ -185,6 +185,6 @@ function ChecklistPage() {
 			</Card>
 		</PageContainer>
 	);
-}
+};
 
-export default isAuth(ChecklistPage);
+export default withAuth(ChecklistPage);

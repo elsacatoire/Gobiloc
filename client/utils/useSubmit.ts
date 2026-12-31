@@ -22,7 +22,7 @@ export const useSubmit = <Values>({
 	once = false,
 }: SubmitSteps<Values>) => {
 	const [error, setError] = useState<ErrorKey | null>(null);
-	const [isSending, setSending] = useState(false);
+	const [isSending, setIsSending] = useState(false);
 
 	const submit = async (event: React.SubmitEvent) => {
 		event.preventDefault();
@@ -36,15 +36,15 @@ export const useSubmit = <Values>({
 			return;
 		}
 		if (values === null) return;
-		setSending(true);
+		setIsSending(true);
 		try {
 			await send(values);
 		} catch (failure) {
 			setError(handleError(failure));
-			setSending(false);
+			setIsSending(false);
 			return;
 		}
-		if (!once) setSending(false);
+		if (!once) setIsSending(false);
 	};
 
 	return { submit, isSending, error, clearError: () => setError(null) };

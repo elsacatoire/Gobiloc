@@ -7,18 +7,18 @@ import PageContainer from "@/app/components/common/PageContainer";
 import PageStatus from "@/app/components/common/PageStatus";
 import PageTitle from "@/app/components/common/PageTitle";
 import { Card, CardContent } from "@/app/components/ui/card";
-import { CreateChecklist } from "@/app/list/components/CreateChecklist";
+import CreateChecklist from "@/app/list/components/CreateChecklist";
 import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
-import isAuth from "@/utils/auth/isAuth";
 import { useAuth } from "@/utils/auth/useAuth";
+import withAuth from "@/utils/auth/withAuth";
 import { latestFirst } from "@/utils/checklists";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import ChecklistCard from "./components/ChecklistCard";
 
-function ChecklistsPage() {
+const ChecklistsPage = () => {
 	const t = useTranslations("lists");
 	const tTitles = useTranslations("common.titles");
 	const confirm = useConfirm();
@@ -75,7 +75,7 @@ function ChecklistsPage() {
 					checklists.map((checklist) => (
 						<ChecklistCard
 							key={checklist.id}
-							list={checklist}
+							checklist={checklist}
 							onDelete={() => handleDeleteChecklist(checklist.id)}
 						/>
 					))
@@ -89,6 +89,6 @@ function ChecklistsPage() {
 			</div>
 		</PageContainer>
 	);
-}
+};
 
-export default isAuth(ChecklistsPage);
+export default withAuth(ChecklistsPage);

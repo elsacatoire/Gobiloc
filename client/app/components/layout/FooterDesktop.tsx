@@ -1,11 +1,11 @@
 "use client";
 
-import { LanguageSwitch } from "@/app/components/settings/LanguageSwitch";
-import { WritingStyleSwitch } from "@/app/components/settings/WritingStyleSwitch";
+import LanguageSwitch from "@/app/components/settings/LanguageSwitch";
+import WritingStyleSwitch from "@/app/components/settings/WritingStyleSwitch";
 import { useTranslations } from "next-intl";
 import MenuLink from "./MenuLink";
 
-export function FooterDesktop() {
+const FooterDesktop = () => {
 	const t = useTranslations("common.footer");
 	const footerLinks = [
 		{ key: 1, href: "/gobiloc", text: t("about") },
@@ -36,4 +36,6 @@ export function FooterDesktop() {
 			</div>
 		</div>
 	);
-}
+};
+
+export default FooterDesktop;

@@ -9,7 +9,7 @@ import Link from "next/link";
 import MenuLink from "./MenuLink";
 import { menuItems } from "./menuItems";
 
-export function HeaderDesktop() {
+const HeaderDesktop = () => {
 	const t = useTranslations("common");
 	const { isAuthenticated, user } = useAuth();
 	const profileImgSrc = avatarSrc(user?.avatar);
@@ -52,4 +52,6 @@ export function HeaderDesktop() {
 			</div>
 		</div>
 	);
-}
+};
+
+export default HeaderDesktop;

@@ -15,7 +15,7 @@ type InviteCodeProps = {
 
 // A button that creates an invitation code for the user's flat, then shows
 // the code with a way to copy it.
-const InviteCode: React.FC<InviteCodeProps> = ({ className = "w-full" }) => {
+const InviteCode = ({ className = "w-full" }: InviteCodeProps) => {
 	const [inviteCode, setInviteCode] = useState<string | null>(null);
 	const [copied, setCopied] = useState(false);
 	const [error, setError] = useState<ErrorKey | null>(null);

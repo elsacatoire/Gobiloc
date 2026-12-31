@@ -22,7 +22,7 @@ import { useTranslations } from "next-intl";
 import type React from "react";
 import { useState } from "react";
 
-export default function LoginPage() {
+const LoginPage = () => {
 	const t = useTranslations("auth");
 	const { login } = useAuth();
 	const [error, setError] = useState<ErrorKey | null>(null);
@@ -118,4 +118,6 @@ export default function LoginPage() {
 			</Card>
 		</PageContainer>
 	);
-}
+};
+
+export default LoginPage;

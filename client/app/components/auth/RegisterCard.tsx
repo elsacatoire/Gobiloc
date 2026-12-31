@@ -30,9 +30,9 @@ import {
 } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import { RegistrationOptions } from "./RegistrationOptions";
+import RegistrationOptionsFields from "./RegistrationOptionsFields";
 
-export const RegisterCard: React.FC = () => {
+const RegisterCard = () => {
 	const router = useRouter();
 	const t = useTranslations("auth");
 
@@ -50,7 +50,7 @@ export const RegisterCard: React.FC = () => {
 	const [writingStyle, setWritingStyle] = useState<WritingStyle | null>(null);
 	// True when the account was created, but without its optional fields.
 	const [optionsNotSaved, setOptionsNotSaved] = useState(false);
-	const [isLoggingIn, setLoggingIn] = useState(false);
+	const [isLoggingIn, setIsLoggingIn] = useState(false);
 
 	// Handeling input's changes
 	const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,7 +65,7 @@ export const RegisterCard: React.FC = () => {
 
 	// The account exists: log in with it. On success the app opens.
 	const openApp = async () => {
-		setLoggingIn(true);
+		setIsLoggingIn(true);
 		const loginFailure = await login(email.trim(), password);
 		if (loginFailure) {
 			router.push("/login/user");
@@ -199,7 +199,7 @@ export const RegisterCard: React.FC = () => {
 									})}
 								</Label>
 							</div>
-							<RegistrationOptions
+							<RegistrationOptionsFields
 								open={optionsOpen}
 								onOpenChange={setOptionsOpen}
 								items={items}
@@ -225,3 +225,5 @@ export const RegisterCard: React.FC = () => {
 		</div>
 	);
 };
+
+export default RegisterCard;

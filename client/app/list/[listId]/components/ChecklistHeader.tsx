@@ -22,7 +22,7 @@ const ChecklistHeader = ({
 	onRename,
 }: ChecklistHeaderProps) => {
 	const t = useTranslations("lists.header");
-	const [isEditing, setEditing] = useState(false);
+	const [isEditing, setIsEditing] = useState(false);
 	if (isEditing) {
 		return (
 			<InlineEdit
@@ -30,7 +30,7 @@ const ChecklistHeader = ({
 				value={name}
 				maxLength={NAME_MAX_LENGTH}
 				onSave={onRename}
-				onClose={() => setEditing(false)}
+				onClose={() => setIsEditing(false)}
 			/>
 		);
 	}
@@ -41,7 +41,7 @@ const ChecklistHeader = ({
 				<Button
 					variant="ghost"
 					aria-label={t("renameLabel")}
-					onClick={() => setEditing(true)}
+					onClick={() => setIsEditing(true)}
 				>
 					<Pencil className="h-5 w-5 text-primary" />
 				</Button>

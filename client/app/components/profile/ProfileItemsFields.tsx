@@ -42,11 +42,11 @@ type ProfileItemsFieldsProps = {
 // gender, pronouns, diet and food allergies. Each one has its "hide" checkbox
 // and a line that says what the flatmates see. Nothing is preselected. Used by
 // the profile page and by the registration form.
-const ProfileItemsFields: React.FC<ProfileItemsFieldsProps> = ({
+const ProfileItemsFields = ({
 	value,
 	onChange,
 	itemActions,
-}) => {
+}: ProfileItemsFieldsProps) => {
 	const t = useTranslations("profile.details");
 	const tAllergen = useTranslations("profile.allergen");
 	const id = useId();

@@ -60,11 +60,11 @@ type ProfileDetailsCardProps = {
 // The optional data of the user's own profile: gender, pronouns, diet, food
 // allergies and status. Each item can be filled, changed, deleted and hidden from the
 // flatmates; nothing is preselected.
-const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
+const ProfileDetailsCard = ({
 	userId,
 	profile,
 	onSaved,
-}) => {
+}: ProfileDetailsCardProps) => {
 	const t = useTranslations("profile.details");
 	const id = useId();
 	// What the server has, to know which items can be deleted.

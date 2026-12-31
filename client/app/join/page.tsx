@@ -14,14 +14,13 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type React from "react";
 import { useEffect, useState } from "react";
 
 // Where an invitation link lands (`/join#<code>`). The page keeps the code for
 // this tab and takes it out of the address bar, then sends the person where
 // they can accept: the home page when they are logged in, the account pages
 // otherwise. It never joins by itself: the person accepts on the home page.
-const JoinPage: React.FC = () => {
+const JoinPage = () => {
 	const t = useTranslations("home.joinLink");
 	const tCommon = useTranslations("common");
 	const router = useRouter();

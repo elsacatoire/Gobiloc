@@ -1,4 +1,4 @@
-import { AppShell } from "@/app/components/layout/AppShell";
+import AppShell from "@/app/components/layout/AppShell";
 import { screen } from "@testing-library/react";
 import { route } from "./helpers/navigation";
 import { renderWithIntl } from "./helpers/render";
