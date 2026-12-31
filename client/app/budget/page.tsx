@@ -119,7 +119,7 @@ const BudgetPage = () => {
 
 	return (
 		<PageContainer width="wide">
-			<PageTitle hidden>{tTitles("budget")}</PageTitle>
+			<PageTitle hiddenOnPhone>{tTitles("budget")}</PageTitle>
 			<PageStatus error={error} />
 			<div className="flex flex-col gap-3">
 				<BudgetPicker

@@ -11,7 +11,7 @@ const AgendaPage = () => {
 
 	return (
 		<PageContainer>
-			<PageTitle hidden>{tTitles("agenda")}</PageTitle>
+			<PageTitle hiddenOnPhone>{tTitles("agenda")}</PageTitle>
 			<p>{t("placeholder")}</p>
 		</PageContainer>
 	);

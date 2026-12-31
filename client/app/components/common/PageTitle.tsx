@@ -2,14 +2,19 @@ import { cn } from "@/app/lib/utils";
 import type React from "react";
 
 type PageTitleProps = React.ComponentProps<"h1"> & {
-	// When the name of the page is already in the header: for screen readers only.
-	hidden?: boolean;
+	// The header of a phone already shows the name: there, for screen readers only.
+	hiddenOnPhone?: boolean;
 };
 
-const PageTitle = ({ hidden = false, className, ...props }: PageTitleProps) => (
+const PageTitle = ({
+	hiddenOnPhone = false,
+	className,
+	...props
+}: PageTitleProps) => (
 	<h1
 		className={cn(
-			hidden ? "sr-only" : "text-2xl font-bold md:text-3xl",
+			"text-2xl font-bold md:text-3xl",
+			hiddenOnPhone && "sr-only md:not-sr-only",
 			className,
 		)}
 		{...props}
