@@ -1,6 +1,7 @@
 "use client";
 
 import LanguageSwitch from "@/app/components/settings/LanguageSwitch";
+import ThemeSwitch from "@/app/components/settings/ThemeSwitch";
 import WritingStyleSwitch from "@/app/components/settings/WritingStyleSwitch";
 import { useTranslations } from "next-intl";
 import MenuLink from "./MenuLink";
@@ -21,18 +22,23 @@ const FooterDesktop = () => {
 				<p>{t("madeWith")}</p>
 				<p>Python, Django Rest Framework, PostgreSQL</p>
 			</div>
-			<div className="flex items-center gap-4">
-				<LanguageSwitch />
-				<WritingStyleSwitch />
-				{footerLinks.map((link) => (
-					<MenuLink
-						key={link.key}
-						href={link.href}
-						className="flex items-center gap-1 aria-[current=page]:text-brand"
-					>
-						{link.text}
-					</MenuLink>
-				))}
+			<div className="flex flex-col items-end gap-2">
+				<div className="flex gap-4">
+					<LanguageSwitch />
+					<WritingStyleSwitch />
+					<ThemeSwitch />
+				</div>
+				<div className="flex gap-4">
+					{footerLinks.map((link) => (
+						<MenuLink
+							key={link.key}
+							href={link.href}
+							className="flex items-center gap-1 aria-[current=page]:text-brand"
+						>
+							{link.text}
+						</MenuLink>
+					))}
+				</div>
 			</div>
 		</div>
 	);

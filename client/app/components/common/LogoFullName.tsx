@@ -12,7 +12,8 @@ const LogoFullName = () => {
 			height={50}
 			width={500}
 			alt={t("fullNameAlt")}
-			className="min-w-10 max-w-lg"
+			// The picture has a white background: in a dark page, it looks like a plate.
+			className="min-w-10 max-w-lg rounded-lg"
 		/>
 	);
 };

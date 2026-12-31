@@ -6,9 +6,12 @@
 	/*
 	 * The light theme. Each value is the three HSL channels of a colour, separated by spaces;
 	 * the comment gives the Tailwind palette colour it comes from. docs/theme.md says when to
-	 * use each token.
+	 * use each token. `.light` on an element keeps it light in a dark page.
 	 */
-	:root {
+	:root,
+	.light {
+		color-scheme: light;
+
 		--background: 0 0% 100%;
 		--foreground: 222.2 84% 4.9%;
 
@@ -67,38 +70,77 @@
 		--radius: 0.5rem;
 	}
 
-	/*
-	 * Not in use: nothing sets the `dark` class. These are the default values of shadcn, and the
-	 * tokens added to :root have no dark value yet (issue #230).
-	 */
+	/* The dark theme: a value for each colour above. */
 	.dark {
-		--background: 222.2 84% 4.9%;
+		color-scheme: dark;
+
+		/* The page is darker than its cards: a shadow does not show on it. */
+		--background: 222.2 47.4% 7%;
 		--foreground: 210 40% 98%;
 
-		--card: 222.2 84% 4.9%;
+		/* slate-900 */
+		--card: 222.2 47.4% 11.2%;
 		--card-foreground: 210 40% 98%;
 
-		--popover: 222.2 84% 4.9%;
+		--popover: 222.2 47.4% 11.2%;
 		--popover-foreground: 210 40% 98%;
 
-		--primary: 210 40% 98%;
-		--primary-foreground: 222.2 47.4% 11.2%;
+		/* teal-400, teal-300, with slate-950 */
+		--primary: 172.5 66% 50.4%;
+		--primary-hover: 170.6 76.9% 64.3%;
+		--primary-foreground: 229 84% 5%;
 
-		--secondary: 217.2 32.6% 17.5%;
-		--secondary-foreground: 210 40% 98%;
+		/* teal-900 with teal-100 */
+		--secondary: 175.9 60.8% 19%;
+		--secondary-foreground: 167.2 85.5% 89.2%;
 
+		/* The same as in the light theme: the identity of Gobiloc. */
+		--brand: 43.3 96.4% 56.3%;
+		--brand-soft: 48 96.6% 76.7%;
+		--brand-foreground: 215 28% 17%;
+
+		/* The same: they carry their own background. */
+		--cta: 17.5 88.3% 40.4%;
+		--cta-hover: 15 79.1% 33.7%;
+		--cta-foreground: 210 40% 98%;
+
+		/* gray-800 with white */
+		--inverse: 215 28% 17%;
+		--inverse-foreground: 0 0% 100%;
+
+		/* slate-800, slate-400 */
 		--muted: 217.2 32.6% 17.5%;
 		--muted-foreground: 215 20.2% 65.1%;
+		/* slate-300 */
+		--hint: 212.7 26.8% 83.9%;
 
-		--accent: 217.2 32.6% 17.5%;
+		/* slate-700 */
+		--accent: 215.3 25% 26.7%;
 		--accent-foreground: 210 40% 98%;
 
-		--destructive: 0 62.8% 30.6%;
+		/* red-400; the gradient of the destructive button is slate-600 to slate-700 */
+		--destructive: 0 90.6% 70.8%;
 		--destructive-foreground: 210 40% 98%;
+		--destructive-gradient-from: 215.3 19.3% 34.5%;
+		--destructive-gradient-to: 215.3 25% 26.7%;
 
-		--border: 217.2 32.6% 17.5%;
-		--input: 217.2 32.6% 17.5%;
-		--ring: 212.7 26.8% 83.9%;
+		/* teal-400 */
+		--success: 172.5 66% 50.4%;
+		/* blue-400 */
+		--info: 213.1 93.9% 67.8%;
+
+		/* slate-700 */
+		--border: 215.3 25% 26.7%;
+		/* slate-500: 3.75:1 on a card */
+		--input: 215.4 16.3% 46.9%;
+		--ring: 172.5 66% 50.4%;
+	}
+
+	/* No choice made: the theme of the device, without a script and so without a flash. */
+	@media (prefers-color-scheme: dark) {
+		:root:not(.light) {
+			@apply dark;
+		}
 	}
 }
 

@@ -1,7 +1,7 @@
 # Theme: the colour tokens
 
 The colours of the app have names. The values are in `client/app/globals.css` (the `:root`
-block), `client/tailwind.config.ts` maps each one to a Tailwind colour, and the code uses the
+block for the light theme, `.dark` for the dark one), `client/tailwind.config.ts` maps each one to a Tailwind colour, and the code uses the
 name: `bg-primary`, `text-destructive`, `border-input`. To change a colour of the brand, change
 its value in `globals.css`, nowhere else.
 
@@ -10,7 +10,7 @@ its value in `globals.css`, nowhere else.
 A token named `x` gives the classes `bg-x`, `text-x`, `border-x`, and so on. `x-foreground` is
 the colour of text and icons on a `bg-x` background.
 
-| Token | Value today | Use it for |
+| Token | Light value | Use it for |
 |---|---|---|
 | `background` / `foreground` | white / near-black | The page and its text |
 | `card` / `card-foreground` | white / near-black | The surface of a card |
@@ -39,19 +39,19 @@ the colour of text and icons on a `bg-x` background.
 - Write a value as the three HSL channels separated by spaces (`175.3 77.4% 26.1%`), with the
   name of the palette colour in a comment. Commas break the opacity classes (`bg-secondary/80`).
 - A text and its background are at 4.5:1 or more, at rest and under the pointer. For the
-  buttons, `client/__test__/theme.test.ts` computes it from `globals.css`: a new value that
-  breaks a pair fails the test.
+  buttons and the messages, `client/__test__/theme.test.ts` computes it from `globals.css`, in both
+  themes: a new value that breaks a pair fails the test.
 - No palette class (`bg-teal-700`), no colour written by hand (`text-[#0f766e]`): see "The check".
 - An icon takes its colour from a class (`<Pencil className="text-primary" />`), never from the `color`
   prop. In a button it needs none: it has the colour of the text.
 - A paler surface is a token with an opacity (`bg-secondary/20`), not a new colour.
-- A new token is added in three places: its value in `:root`, its line in `tailwind.config.ts`,
-  its row in the table above.
+- A new token is added in four places: its value in `:root`, its value in `.dark`, its line in
+  `tailwind.config.ts`, its row in the table above.
 
 ## The check
 
 `npm --prefix client run colours:check` (part of `run check` and of the CI) fails on a palette class, on a
-colour written by hand and on a `color` prop in `client/app/`, with the file and the line. It leaves out
+colour written by hand, on a `color` prop and on a `dark:` class in `client/app/`, with the file and the line. It leaves out
 `components/ui/`, written by the shadcn CLI: its two dialogs darken the page with `bg-black/80`.
 Two colours stay outside the tokens because no CSS reads them: `themeColor` in `layout.tsx` and the ones
 of `manifest.ts`, which the browser and the phone take as they are. Change them with `brand`.
@@ -83,6 +83,25 @@ showed. The button has no hover state, as before.
 
 ## Dark theme
 
-There is none. The `.dark` block of `globals.css` holds the default values of shadcn, nothing
-sets the `dark` class, and the tokens added for the brand (`primary-hover`, `brand`, `brand-soft`, `cta`,
-`inverse`, `success`, `info`, `hint`, the gradient) have no dark value.
+The user chooses **Automatique**, **Clair** or **Sombre** (`ThemeSwitch`, next to the language).
+Automatique, the default, follows the device.
+
+- **The choice** is in the cookie `theme` (`client/utils/theme.ts`). The server reads it and writes
+  the class of `<html>`: `light`, `dark`, or none for "Automatique" (`client/app/layout.tsx`).
+- **Without a class**, a media query of `globals.css` applies the same `.dark` block when the device
+  is dark. No script is needed, so the page never shows in the wrong colours first.
+- **`color-scheme`** is set with the tokens: the browser draws the scrollbars, the lists of a select
+  and the calendar of a date in the right theme.
+- **The header stays yellow.** It has the class `light`, which gives the light tokens back to what is
+  inside it. The same class works on any part that must stay light.
+- **No `dark:` class.** By default it only follows the device, not the choice of the user. A colour
+  that must change is a token with two values.
+- `light` and `dark` are in the `safelist` of `tailwind.config.ts`: they are not written in `app/`,
+  and Tailwind would leave the `.dark` block out of the built CSS.
+
+Values: the page is darker than its cards, since a shadow does not show on it. A colour used for a
+text (`primary`, `destructive`, `success`, `info`) goes from the 700 shade to the 400 one.
+
+Limits: the bar of the phone (`themeColor`) and the start screen of the installed app
+(`manifest.ts`) keep one colour. The full logo (`gobilocShort.png`) has a white background: it shows
+as a plate until there is a transparent version.

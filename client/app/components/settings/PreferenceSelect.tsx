@@ -16,14 +16,14 @@ type PreferenceSelectProps<Value extends string> = {
 	options: { value: Value; label: string; lang?: string }[];
 	// Writes the choice in its cookie.
 	writeCookie: (value: Value) => void;
-	// The choice, as the account keeps it.
-	toPreferences: (value: Value) => Parameters<typeof savePreferences>[1];
+	// The choice, as the account keeps it; none for a choice of this device only.
+	toPreferences?: (value: Value) => Parameters<typeof savePreferences>[1];
 	className?: string;
 	onChosen?: (value: Value) => void;
 };
 
-// Kept in a cookie, which the server reads to render the pages, and in the account, for
-// the other devices of the user.
+// Kept in a cookie, which the server reads to render the pages. With `toPreferences`,
+// kept in the account too, for the other devices of the user.
 const PreferenceSelect = <Value extends string>({
 	label,
 	value,
@@ -44,7 +44,7 @@ const PreferenceSelect = <Value extends string>({
 		router.refresh();
 		onChosen?.(next);
 		setError(null);
-		if (user) {
+		if (user && toPreferences) {
 			// The cookie already applies: a failed save does not undo the choice.
 			savePreferences(user.user_id, toPreferences(next)).catch((failure) =>
 				setError(handleError(failure)),

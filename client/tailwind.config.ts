@@ -2,8 +2,9 @@ import type { Config } from "tailwindcss";
 import tailwindcssAnimate from "tailwindcss-animate";
 
 const config = {
-	darkMode: ["class"],
 	content: ["./app/**/*.{ts,tsx}"],
+	// Set on <html> from the cookie: not written in app/, so left out without this.
+	safelist: ["light", "dark"],
 	prefix: "",
 	theme: {
 		container: {

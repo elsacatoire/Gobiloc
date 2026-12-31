@@ -58,3 +58,7 @@
   too (`one {La colocation…}`): start each branch with `#` and keep the shared words around
   the plural.
   (issue #200, 2026-12-27)
+- Tailwind 3 leaves out of the built CSS a class written in `@layer` that no file of `content` names:
+  `.dark`, set on `<html>` from a cookie, was gone and the choice "Sombre" did nothing, while the
+  dark theme of the device worked. Put such a class in the `safelist`, and try the built app, not
+  only the unit tests. (issue #230, 2026-12-30)

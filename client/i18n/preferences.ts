@@ -58,7 +58,7 @@ export const preferenceCookie = (
 ): string =>
 	`${name}=${value}; path=/; max-age=${ONE_YEAR}; samesite=lax${secure ? "; secure" : ""}`;
 
-const writeCookie = (name: string, value: string) => {
+export const writeCookie = (name: string, value: string) => {
 	document.cookie = preferenceCookie(
 		name,
 		value,

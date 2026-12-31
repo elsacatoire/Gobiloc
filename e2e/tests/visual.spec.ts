@@ -8,9 +8,15 @@ const password = process.env.E2E_DEMO_PASSWORD ?? "";
 const withFlat = "alice@demo.gobiloc.test";
 const withoutFlat = "dave@demo.gobiloc.test";
 
-const viewports = {
-	phone: { width: 390, height: 844 },
-	desktop: { width: 1280, height: 800 },
+const phone = { width: 390, height: 844 };
+const desktop = { width: 1280, height: 800 };
+
+// The two ways to get the dark theme: a dark device, or the choice of the user.
+const looks = {
+	phone: { viewport: phone },
+	desktop: { viewport: desktop },
+	"phone-dark": { viewport: phone, colorScheme: "dark" as const },
+	"desktop-dark": { viewport: desktop, theme: "dark" },
 };
 
 // What changes from one run to the next is pinned: the clock of the browser,
@@ -85,9 +91,21 @@ const logIn = async (page: Page, email: string) => {
 	}
 };
 
-for (const [size, viewport] of Object.entries(viewports)) {
-	test.describe(size, () => {
-		test.use({ viewport });
+for (const [look, { theme, ...use }] of Object.entries<{
+	viewport: { width: number; height: number };
+	colorScheme?: "dark";
+	theme?: string;
+}>(looks)) {
+	test.describe(look, () => {
+		test.use(use);
+
+		test.beforeEach(async ({ context, baseURL }) => {
+			if (theme) {
+				await context.addCookies([
+					{ name: "theme", value: theme, url: baseURL },
+				]);
+			}
+		});
 
 		// Soft: a page that changed does not hide the ones after it.
 		const shoot = async (page: Page, name: string) => {
@@ -97,11 +115,11 @@ for (const [size, viewport] of Object.entries(viewports)) {
 			// Away from the button it clicked last: no hover style in the picture.
 			await page.mouse.move(0, 0);
 			await page.evaluate(() => document.fonts.ready);
-			// The two selects of the desktop footer are masked: Chromium does not
+			// The selects of the desktop footer are masked: Chromium does not
 			// draw the text of a native select the same way on each run (seen in
-			// CI: the same 228 pixels, on every page). The same two switches are
+			// CI: the same 228 pixels, on every page). The same switches are
 			// in the picture of the welcome page, unmasked.
-			await expect.soft(page).toHaveScreenshot(`${name}-${size}.png`, {
+			await expect.soft(page).toHaveScreenshot(`${name}-${look}.png`, {
 				mask: [page.locator("footer select")],
 			});
 		};

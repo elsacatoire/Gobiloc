@@ -56,6 +56,7 @@ Words are given in sentence case, as in a title or a button.
 | The privacy text | politique de confidentialité | privacy policy | fr: politique de vie privée, RGPD · en: privacy notice | |
 | The app | Gobiloc, l’application | Gobiloc, the app | fr: le site, la plateforme, l’appli · en: the site, the platform, the application | |
 | What a person can adjust in their account (language, writing style, optional profile items) | réglages | settings | fr: paramètres, options, préférences · en: options, preferences | |
+| The colours of the app, light or dark | thème (automatique, clair, sombre) | theme (automatic, light, dark) | fr: mode sombre, apparence, système · en: dark mode, appearance, system | "automatique" follows the device |
 | The style of French writing | écriture (standard, inclusive) | writing style (standard, inclusive) | | |
 
 ## Actions
