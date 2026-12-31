@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
 
 from api.models import (
     Budget,
@@ -13,7 +14,6 @@ from api.models import (
     User,
 )
 
-admin.site.register(User)
 admin.site.register(FlatShare)
 admin.site.register(Todo)
 admin.site.register(Task)
@@ -22,6 +22,38 @@ admin.site.register(Expense)
 admin.site.register(Repayment)
 admin.site.register(Invitation)
 admin.site.register(Document)
+
+
+@admin.register(User)
+class AccountAdmin(UserAdmin):
+    """Django's own page for accounts: a password is hashed, and never shown.
+
+    The profile (gender, diet, allergies…) is left out: helping someone with their
+    account does not need it.
+    """
+
+    list_display = ("email", "username", "flat_share", "is_staff")
+    list_select_related = ("flat_share",)
+    ordering = ("email",)
+    fieldsets = (
+        (None, {"fields": ("email", "username", "password", "flat_share")}),
+        (
+            "Permissions",
+            {
+                "fields": (
+                    "is_active",
+                    "is_staff",
+                    "is_superuser",
+                    "groups",
+                    "user_permissions",
+                )
+            },
+        ),
+        ("Dates", {"fields": ("last_login", "date_joined")}),
+    )
+    add_fieldsets = (
+        (None, {"fields": ("email", "username", "password1", "password2")}),
+    )
 
 
 @admin.register(ProfileSuggestion)
