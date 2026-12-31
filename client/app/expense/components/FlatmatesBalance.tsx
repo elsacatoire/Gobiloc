@@ -16,7 +16,6 @@ import { useId } from "react";
 type FlatmatesBalanceProps = {
 	// The expenses of one budget: the balance never counts another one.
 	expenses: Expense[];
-	// The currency of the budget (ISO 4217 code).
 	currency: string;
 };
 

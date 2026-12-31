@@ -27,8 +27,7 @@ type DocumentFormProps = {
 	onCancel: () => void;
 };
 
-// The form that adds or changes a link to a document. It checks the link the
-// way the API does, so that the user reads what to fix before sending.
+// The link is checked the way the API does, so that the user knows before sending.
 const DocumentForm = ({ document, onSaved, onCancel }: DocumentFormProps) => {
 	const t = useTranslations("documents");
 	const id = useId();

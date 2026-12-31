@@ -7,8 +7,7 @@ import {
 	isWritingStyle,
 } from "./config";
 
-// The two choices of the interface, as the account keeps them (the user
-// route of the API). Null or missing: the user has not chosen yet.
+// As the account keeps them. Null: the user has not chosen yet.
 export type AccountPreferences = {
 	language?: string | null;
 	writing_style?: string | null;
@@ -16,11 +15,9 @@ export type AccountPreferences = {
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
-// Set in sessionStorage once the choices of the account have been read: the
-// account is then not asked again until the tab is closed or the user logs out.
+// In sessionStorage: the account is read again once the tab is closed.
 const READ_FLAG = "accountPreferencesRead";
 
-// True when this browser session already read the choices of the account.
 export const accountPreferencesWereRead = (): boolean => {
 	try {
 		return sessionStorage.getItem(READ_FLAG) === "1";
@@ -52,11 +49,8 @@ const readCookie = (name: string): string | undefined =>
 		.find((entry) => entry.startsWith(`${name}=`))
 		?.slice(name.length + 1);
 
-// A cookie of the interface, as document.cookie takes it. SameSite=Lax: the
-// cookie is not sent with requests made from another site, but it is when a
-// link brings the user here, so the first page is in the right language. On an
-// HTTPS page it is marked Secure, so it never travels in clear text. It
-// cannot be HttpOnly: the browser writes it, and it holds no secret.
+// Lax: sent when a link brings the user here, so that the first page is in the right
+// language. Not HttpOnly: the browser writes it, and it holds no secret.
 export const preferenceCookie = (
 	name: string,
 	value: string,
@@ -72,20 +66,14 @@ const writeCookie = (name: string, value: string) => {
 	);
 };
 
-// The cookies the server layout reads to render the pages (app/layout.tsx).
 export const writeLocaleCookie = (locale: Locale) =>
 	writeCookie(LOCALE_COOKIE, locale);
 
 export const writeWritingStyleCookie = (writingStyle: WritingStyle) =>
 	writeCookie(WRITING_COOKIE, writingStyle);
 
-// For a logged-in user the account is the source of truth and the cookies are
-// its copy, which the server needs to render the pages. Copies the choices of
-// the account to the cookies, so that a user finds their language and writing
-// style on every device. A choice the account does
-// not have (null) or that this client does not know leaves its cookie alone:
-// the browser keeps deciding. Returns true when a cookie changed, which means
-// the page must be asked again to be rendered in the saved choices.
+// Copies the choices of the account to the cookies. A choice the account does not have
+// leaves its cookie alone. True when a cookie changed.
 export const applyAccountPreferences = (
 	account: AccountPreferences,
 ): boolean => {

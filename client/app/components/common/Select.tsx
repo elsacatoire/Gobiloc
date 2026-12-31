@@ -1,9 +1,7 @@
 import { cn } from "@/app/lib/utils";
 import type React from "react";
 
-// A list to choose from, with the look of `Input`. It is the select of the
-// browser: a phone opens its own picker, and the keyboard works by itself.
-// `className` is for its width or its height, not for its colours.
+// The select of the browser: a phone opens its own picker, the keyboard just works.
 const Select = ({ className, ...props }: React.ComponentProps<"select">) => (
 	<select
 		className={cn(

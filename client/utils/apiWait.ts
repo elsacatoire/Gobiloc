@@ -1,15 +1,10 @@
-// The wait for the API. The host stops the API when nobody uses the app, and
-// it needs about a minute to start again: a request sent meanwhile gets its
-// answer late, not an error. This module is the one place that knows a
-// request is slow. The API clients (utils/api.ts) tell it when a request
-// starts and ends; WakeUpNotice shows what it says.
+// The host stops an API that nobody uses, and it needs about a minute to start again: a
+// request sent meanwhile gets its answer late, not an error.
 
-// A request with no answer after this delay shows the notice.
 export const WAKE_UP_NOTICE_DELAY_MS = 4_000;
-// A request with no answer after this delay fails: the timeout of the clients.
+// The timeout of the clients.
 export const API_TIMEOUT_MS = 90_000;
-// Once shown, the notice stays at least this long, so it can be read. It sits
-// above the page and never holds it back.
+// So that it can be read.
 export const WAKE_UP_NOTICE_MIN_DISPLAY_MS = 2_000;
 
 type Listener = () => void;
@@ -42,9 +37,7 @@ const hide = (immediately: boolean) => {
 	hideTimer = setTimeout(() => setWaking(false), rest);
 };
 
-// Called when a request is sent. Returns the function to call once when it
-// ends: `answered` is false when the API gave no answer (timeout, network),
-// so the notice leaves at once and the error takes its place.
+// Returns what to call at the end: `answered` is false for a timeout or a network error.
 export const trackRequest = (): ((answered: boolean) => void) => {
 	let isSlow = false;
 	let isDone = false;
@@ -70,5 +63,4 @@ export const subscribeToApiWait = (listener: Listener): (() => void) => {
 	return () => listeners.delete(listener);
 };
 
-// True while the notice is to be shown.
 export const isApiWaking = (): boolean => isWaking;

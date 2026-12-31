@@ -49,9 +49,8 @@ const ProfilePage = () => {
 		error,
 	} = useQuery({ ...currentUserQuery(), enabled: Boolean(user) });
 
-	// After an edit: the account the API answered goes in the page and in the
-	// session. The flatmates read a part of it with the flat, which is asked
-	// again by the next page that shows it.
+	// The flatmates read a part of the account with the flat: the next page that shows it asks
+	// again.
 	const handleProfileSaved = (saved: User) => {
 		queryClient.setQueryData(currentUserQuery().queryKey, saved);
 		updateUser({ username: saved.username, avatar: saved.avatar });

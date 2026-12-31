@@ -2,9 +2,7 @@ import { cn } from "@/app/lib/utils";
 import Link from "next/link";
 import type React from "react";
 
-// A link in a text, or alone on its line: the same colour before and after the
-// visit, always underlined. `className` is for its place and its weight. A link
-// that looks like a button is `<Button asChild><Link …/></Button>`.
+// A link that looks like a button is `<Button asChild><Link …/></Button>`.
 const TextLink = ({
 	className,
 	...props

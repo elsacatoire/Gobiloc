@@ -8,10 +8,8 @@ export type ApiErrorBody = {
 	errors: { field: string | null; code: string; detail: string }[];
 };
 
-// API code → key of the "errors" namespace. The API sends codes, never texts
-// to show: this table is where a code gets its text, in every language and
-// writing style. Every code of the API has an entry (a test checks it); a
-// code that is not here is shown with the message of the HTTP status.
+// API code → key of the "errors" namespace. A code that is not here is shown with
+// the message of its HTTP status.
 export const apiErrorKeys = {
 	// Kinds of error (the top-level code).
 	validation_error: "invalidInput",
@@ -72,9 +70,7 @@ const keyOf = (code: unknown): ErrorKey | undefined =>
 		? apiErrorKeys[code as keyof typeof apiErrorKeys]
 		: undefined;
 
-// The key of the message for an error answer of the API: the first reason it
-// gives (errors[].code) that has a text, else its kind (code). Null when the
-// error is not an answer of the API, or when none of its codes is known here.
+// The first reason that has a text, else the kind of error.
 export const apiErrorKey = (error: unknown): ErrorKey | null => {
 	if (!isAxiosError(error) || !isApiErrorBody(error.response?.data)) {
 		return null;
@@ -89,7 +85,7 @@ export const apiErrorKey = (error: unknown): ErrorKey | null => {
 	return keyOf(code) ?? null;
 };
 
-// The key of the message of an HTTP status, for an answer with no known code.
+// For an answer with no known code.
 export const statusErrorKey = (status: number): ErrorKey | null => {
 	if (status === 403) {
 		return "forbidden";

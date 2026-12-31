@@ -6,9 +6,7 @@ import type React from "react";
 import { useEffect } from "react";
 import { useAuth } from "./useAuth";
 
-// Guard for private pages: shows the page to a logged-in user, sends anyone
-// else to /login. It waits until the stored session has been read, so that a
-// reload does not log the user out.
+// Waits until the stored session has been read, or a reload would log the user out.
 const withAuth = <P extends object>(
 	WrappedComponent: React.ComponentType<P>,
 ) => {

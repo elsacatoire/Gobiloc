@@ -16,9 +16,8 @@ import { useId, useState } from "react";
 import NewBudgetForm from "./NewBudgetForm";
 
 type BudgetPickerProps = {
-	// The budgets of the flat, the main one first.
+	// The main one first.
 	budgets: Budget[];
-	// The budget shown on the page.
 	selected: Budget;
 	onSelect: (budgetId: number) => void;
 	onCreated: (budget: Budget) => void;
@@ -26,9 +25,7 @@ type BudgetPickerProps = {
 	onDeleted: (budgetId: number) => void;
 };
 
-// Which budget of the flat the page shows, with the ways to rename it, to open
-// an additional budget and to delete one. The main budget is never deleted, and
-// a budget that has expenses neither (the API refuses both).
+// The API never deletes the main budget, nor a budget that has expenses.
 const BudgetPicker = ({
 	budgets,
 	selected,
@@ -46,7 +43,6 @@ const BudgetPicker = ({
 	const [isDeleting, setIsDeleting] = useState(false);
 	const [error, setError] = useState<ErrorKey | null>(null);
 	const expenseCount = selected.expenses.length;
-	// Why the budget shown cannot be deleted, when it cannot.
 	let hint: string | null = null;
 	if (selected.is_main) {
 		hint = t("mainHint");

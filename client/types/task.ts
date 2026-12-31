@@ -5,5 +5,5 @@ export type Task = {
 	content: string;
 };
 
-// What the API accepts to change a task. The checklist is the one of the URL.
+// The checklist is the one of the URL.
 export type TaskChanges = Partial<Pick<Task, "content" | "done">>;

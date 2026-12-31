@@ -4,7 +4,7 @@ import Image from "next/image";
 type AvatarProps = {
 	src: string;
 	alt: string;
-	// Its size, 40 pixels when left out.
+	// In pixels.
 	className?: string;
 };
 

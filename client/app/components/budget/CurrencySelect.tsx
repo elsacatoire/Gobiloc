@@ -13,7 +13,6 @@ type CurrencySelectProps = Omit<
 	onChange: (currency: Currency) => void;
 };
 
-// The currencies a budget can have, each with its code and its name.
 const CurrencySelect = ({ onChange, ...props }: CurrencySelectProps) => {
 	const t = useTranslations("budget.currency");
 	const locale = useLocale();

@@ -10,9 +10,7 @@ type FlatmateDetailsProps = {
 	className?: string;
 };
 
-// What a flatmate shares about themself: pronouns, gender, diet, food
-// allergies. Only the items the API sent, so neither the empty ones nor the
-// hidden ones.
+// Only what the API sent: neither the empty items nor the hidden ones.
 const FlatmateDetails = ({
 	flatmate,
 	className = "",

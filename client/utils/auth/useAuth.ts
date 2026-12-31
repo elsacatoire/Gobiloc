@@ -1,7 +1,6 @@
 import AuthContext from "@/context/AuthContext";
 import { useContext } from "react";
 
-// The only way to the session from a component: the user and what changes it.
 export const useAuth = () => {
 	const { user, login, logoutUser, updateUser, isReady } =
 		useContext(AuthContext);

@@ -22,7 +22,6 @@ type UserProfileCardProps = {
 	email?: string;
 	avatar?: string;
 	joinedDate?: string;
-	// Called with the profile the API answers after it was saved.
 	onProfileSaved: (saved: User) => void;
 };
 

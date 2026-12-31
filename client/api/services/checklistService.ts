@@ -3,7 +3,6 @@ import { AppError } from "@/i18n/errors";
 import type { Checklist, ChecklistDTO } from "@/types/checklist";
 import { apiFlatClient } from "@/utils/api";
 
-// The checklists of the flat, each with its tasks.
 export const fetchChecklists = async (): Promise<Checklist[]> => {
 	const checklists = await request<Checklist[]>(
 		apiFlatClient.get("/todo/"),

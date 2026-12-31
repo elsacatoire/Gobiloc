@@ -36,14 +36,12 @@ const RegisterCard = () => {
 	const router = useRouter();
 	const t = useTranslations("auth");
 
-	// Local inputs's states
 	const [username, setUsername] = useState("");
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [consent, setConsent] = useState(false);
 	const { login } = useAuth();
-	// The optional part of the form, closed at first. A language or a writing
-	// style is kept for the account only once the user chose it here.
+	// A language or a writing style is kept only once the user chose it here.
 	const [optionsOpen, setOptionsOpen] = useState(false);
 	const [items, setItems] = useState<ProfileItems>(emptyProfileItems);
 	const [language, setLanguage] = useState<Locale | null>(null);
@@ -52,7 +50,6 @@ const RegisterCard = () => {
 	const [optionsNotSaved, setOptionsNotSaved] = useState(false);
 	const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-	// Handeling input's changes
 	const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setUsername(e.target.value);
 	};
@@ -63,7 +60,6 @@ const RegisterCard = () => {
 		setPassword(e.target.value);
 	};
 
-	// The account exists: log in with it. On success the app opens.
 	const openApp = async () => {
 		setIsLoggingIn(true);
 		const loginFailure = await login(email.trim(), password);
@@ -84,7 +80,6 @@ const RegisterCard = () => {
 				registrationOptions(items, language, writingStyle),
 			);
 			if (!optionsSaved) {
-				// The account exists without its optional fields: the user is told.
 				setOptionsNotSaved(true);
 				return;
 			}

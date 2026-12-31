@@ -6,8 +6,7 @@ import { useTranslations } from "next-intl";
 
 const devices = ["iphone", "android", "computer"] as const;
 
-// How to install Gobiloc, for each kind of device. Hidden by CSS inside the
-// installed app.
+// Hidden by CSS inside the installed app.
 const InstallHelp = () => {
 	const t = useTranslations("profile.install");
 	return (

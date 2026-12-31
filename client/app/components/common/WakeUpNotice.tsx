@@ -4,10 +4,8 @@ import { isApiWaking, subscribeToApiWait } from "@/utils/apiWait";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
-// Says that the API is starting, while a request waits for it
-// (utils/apiWait.ts). Mounted once, in AppShell: no page shows it itself.
-// <output> has the role "status": a screen reader announces the text when it
-// comes, and the region is always there for that.
+// <output> has the role "status": it is always there, so a screen reader announces the
+// text when it comes.
 const WakeUpNotice = () => {
 	const t = useTranslations("common");
 	const isWaking = useSyncExternalStore(

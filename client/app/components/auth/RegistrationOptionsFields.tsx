@@ -15,15 +15,11 @@ type RegistrationOptionsFieldsProps = {
 	onOpenChange: (open: boolean) => void;
 	items: ProfileItems;
 	onItemsChange: (changes: Partial<ProfileItems>) => void;
-	// Called when the user changes a switch: only then is the choice saved in
-	// the new account.
 	onLanguageChosen: (locale: Locale) => void;
 	onWritingStyleChosen: (writingStyle: WritingStyle) => void;
 };
 
-// The optional part of the registration form, closed at first: the language,
-// the writing style and the optional items of the profile. The help text is
-// always shown, so that it is read before the part is opened.
+// The help text is always shown, to be read before the part is opened.
 const RegistrationOptionsFields = ({
 	open,
 	onOpenChange,

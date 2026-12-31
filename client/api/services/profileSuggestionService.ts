@@ -2,8 +2,7 @@ import { request } from "@/api/request";
 import type { ProfileSuggestion } from "@/types/profileSuggestion";
 import apiClient from "@/utils/api";
 
-// Sends a suggestion for a list of the profile to the maintainers. The API
-// keeps it without its author and never gives it back.
+// The API keeps it without its author.
 export const sendProfileSuggestion = async (
 	suggestion: ProfileSuggestion,
 ): Promise<void> => {

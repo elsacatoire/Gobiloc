@@ -15,8 +15,6 @@ type DocumentListProps = {
 	onDelete: (document: FlatDocument) => void;
 };
 
-// The documents of the flat, grouped by category. Each one is a link to
-// another site, opened in a new tab; the site is named under the link.
 const DocumentList = ({ documents, onEdit, onDelete }: DocumentListProps) => {
 	const t = useTranslations("documents");
 

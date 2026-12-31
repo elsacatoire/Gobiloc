@@ -1,7 +1,6 @@
 import type { Allergen, Diet, UserStatus } from "./user";
 
-// What the members of a flat read about each other. An item the flatmate has
-// not given, or hides, is not there at all.
+// An item the flatmate has not given, or hides, is not there at all.
 export type Flatmate = {
 	id: number;
 	username: string;
@@ -12,8 +11,7 @@ export type Flatmate = {
 	diet?: Diet;
 	allergens?: Allergen[];
 	status?: UserStatus;
-	// The last day the flatmate is away (YYYY-MM-DD), with the status "away".
-	// The API leaves the status out once that day is over.
+	// YYYY-MM-DD, with the status "away". The API leaves both out once that day is over.
 	away_until?: string;
 };
 
@@ -24,7 +22,7 @@ export type Flat = {
 	users: Flatmate[];
 };
 
-// An invitation as the API sends it (`InvitationSerializer`).
+// `InvitationSerializer`.
 export type FlatInvite = {
 	// The username of the flatmate who invites.
 	invited_by: string;

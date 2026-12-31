@@ -19,7 +19,6 @@ type NewBudgetFormProps = {
 	onCancel: () => void;
 };
 
-// Opens an additional budget: a name and a currency of its own.
 const NewBudgetForm = ({ onCreated, onCancel }: NewBudgetFormProps) => {
 	const t = useTranslations("budget.create");
 	const id = useId();

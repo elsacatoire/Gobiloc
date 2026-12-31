@@ -15,7 +15,6 @@ type AppShellProps = {
 	children: ReactNode;
 };
 
-// The frame around every page: headers, menus and the title of the tab.
 const AppShell = ({ children }: AppShellProps) => {
 	const pathname = usePathname();
 	const t = useTranslations("common.titles");

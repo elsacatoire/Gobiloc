@@ -23,9 +23,8 @@ type ChangePasswordProps = {
 
 const empty = { current: "", next: "", repeated: "" };
 
-// Changes the password of the logged-in user. The new one is typed twice:
-// Gobiloc has no way to recover a password, so a typing mistake would lock the
-// user out. The other devices are logged out; this one gets new tokens.
+// Typed twice: Gobiloc cannot recover a password, so a typing mistake would lock the user
+// out.
 const ChangePassword = ({ userId, email }: ChangePasswordProps) => {
 	const t = useTranslations("profile.password");
 	const id = useId();

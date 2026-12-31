@@ -10,14 +10,11 @@ import {
 	queryOptions,
 } from "@tanstack/react-query";
 
-// Everything the app reads from the API, each with its place in the shared
-// cache (api/queryClient.ts): `useQuery(checklistsQuery(flatId))` in a page,
-// and `changeData(queryClient, checklistsQuery(flatId), …)` after a change made
-// by the user.
+// Everything the app reads from the API, for `useQuery`. After a change made by the
+// user, `changeData` puts it in the cache.
 
 type FlatId = number | null | undefined;
 
-// The account of the logged-in user.
 export const currentUserQuery = () =>
 	queryOptions({
 		queryKey: ["currentUser"],
@@ -27,22 +24,20 @@ export const currentUserQuery = () =>
 // The start of the key of everything that belongs to one flat.
 export const flatKey = (flatId: FlatId) => ["flat", flatId ?? null] as const;
 
-// The flat and its flatmates.
 export const flatshareQuery = (flatId: FlatId) =>
 	queryOptions({
 		queryKey: [...flatKey(flatId), "flatshare"],
 		queryFn: () => fetchFlatshare(),
 	});
 
-// The checklists of the flat, each with its tasks: the page of one checklist
-// reads it here too.
+// Each with its tasks.
 export const checklistsQuery = (flatId: FlatId) =>
 	queryOptions({
 		queryKey: [...flatKey(flatId), "checklists"],
 		queryFn: () => fetchChecklists(),
 	});
 
-// The budgets of the flat, each with its expenses.
+// Each with its expenses.
 export const budgetsQuery = (flatId: FlatId) =>
 	queryOptions({
 		queryKey: [...flatKey(flatId), "budgets"],
@@ -55,9 +50,8 @@ export const documentsQuery = (flatId: FlatId) =>
 		queryFn: () => fetchDocuments(),
 	});
 
-// Puts in the cache a change the API has just accepted, instead of reading
-// everything again. Nothing happens when the data was never read. A read in
-// progress may have left before the change: it is dropped and made again.
+// Puts a change the API accepted in the cache. A read in progress may have left
+// before that change: it is made again.
 export const changeData = <T>(
 	queryClient: QueryClient,
 	{ queryKey }: { queryKey: DataTag<QueryKey, T, Error> },

@@ -23,14 +23,11 @@ import { useSubmit } from "@/utils/useSubmit";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
-// The suggestion box of the profile: the user asks the team for a diet, a
-// food allergy, a gender or pronouns that the lists do not offer. Sending one
-// changes nothing in the profile; the team reads it later.
+// A suggestion changes nothing in the profile: the team reads it later.
 const ProfileSuggestionCard = () => {
 	const t = useTranslations("profile.suggestion");
 	const locale = useLocale();
 	const id = useId();
-	// Nothing is preselected.
 	const [kind, setKind] = useState<SuggestionKind | "">("");
 	const [text, setText] = useState("");
 	const [isSent, setIsSent] = useState(false);

@@ -1,5 +1,4 @@
-// The names of the categories, by the id they have in the API. A name is the key
-// of its text: t(`categories.${name}`) in the "lists" namespace.
+// By the id they have in the API. A name is the key of its text: t(`categories.${name}`).
 export const checklistCategories = {
 	1: "grocery",
 	2: "cleaning",

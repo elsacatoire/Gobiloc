@@ -2,9 +2,7 @@ import { forgetAccountPreferencesRead } from "@/i18n/preferences";
 import type { AuthTokens, DecodedToken } from "@/types/token";
 import { jwtDecode } from "jwt-decode";
 
-// The session of the browser: the only module that reads and writes
-// localStorage. Two keys: the tokens, and the user decoded from the access
-// token (docs/architecture.md, "On the client").
+// The only module that reads and writes localStorage (docs/architecture.md, "On the client").
 const TOKENS_KEY = "authTokens";
 const USER_KEY = "user";
 
@@ -32,7 +30,6 @@ export const saveUser = (user: DecodedToken) => {
 	localStorage.setItem(USER_KEY, JSON.stringify(user));
 };
 
-// At login: keeps the tokens and the user they describe, and returns that user.
 export const saveSession = (tokens: AuthTokens): DecodedToken => {
 	const user = jwtDecode<DecodedToken>(tokens.access);
 	saveTokens(tokens.access, tokens.refresh);
@@ -40,7 +37,7 @@ export const saveSession = (tokens: AuthTokens): DecodedToken => {
 	return user;
 };
 
-// The flat of the stored user, or null: no session, no flat, unreadable data.
+// Null: no session, no flat, or unreadable data.
 export const getFlatId = (): number | null => {
 	if (!hasStorage()) return null;
 	try {
@@ -53,10 +50,8 @@ export const getFlatId = (): number | null => {
 	}
 };
 
-// Everything the browser keeps for a session, removed together when it ends
-// (logout, expired or unreadable session): the tokens, the user, and the flag
-// of the account settings. The language and writing style cookies stay: they
-// are the choices of the visitor (docs/design/browser-storage.md).
+// The language and writing style cookies stay: they are the choices of the visitor
+// (docs/design/browser-storage.md).
 export const removeStoredSession = () => {
 	if (!hasStorage()) return;
 	localStorage.removeItem(TOKENS_KEY);
@@ -64,8 +59,7 @@ export const removeStoredSession = () => {
 	forgetAccountPreferencesRead();
 };
 
-// After a reload: the stored user, as long as the refresh token is not
-// expired. A session that is expired or cannot be read is removed.
+// A session that is expired or cannot be read is removed.
 export const restoreSession = (): DecodedToken | null => {
 	if (!hasStorage()) return null;
 	try {
@@ -79,14 +73,13 @@ export const restoreSession = (): DecodedToken | null => {
 			return JSON.parse(user) as DecodedToken;
 		}
 	} catch {
-		// Unreadable stored data: start logged out.
+		// Unreadable data: start logged out.
 	}
 	removeStoredSession();
 	return null;
 };
 
-// End the local session and go back to the login page. Called from outside
-// React (the API client), so it cannot use the router hook.
+// Called from outside React (the API client), so it cannot use the router hook.
 export const clearSession = () => {
 	if (!hasStorage()) return;
 	removeStoredSession();

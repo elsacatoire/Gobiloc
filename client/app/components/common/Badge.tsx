@@ -11,7 +11,6 @@ type BadgeProps = React.ComponentProps<"span"> & {
 	look?: keyof typeof looks;
 };
 
-// A word or two in a small rounded shape: a status, an allergy.
 const Badge = ({ look = "quiet", className, ...props }: BadgeProps) => (
 	<span
 		className={cn(

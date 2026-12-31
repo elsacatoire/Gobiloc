@@ -24,7 +24,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { createContext, useEffect, useState } from "react";
 
-// What the user can change of their session without a new token.
 type UserChanges = Partial<
 	Pick<DecodedToken, "username" | "avatar" | "flat_id">
 >;
@@ -43,7 +42,6 @@ const AuthContext = createContext<{
 	isReady: false,
 });
 
-// /--- Component AuthProvider to wrap the app ---
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const router = useRouter();
 	const queryClient = useQueryClient();
@@ -51,11 +49,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	// False until the stored session has been read: guards wait for it.
 	const [isReady, setIsReady] = useState(false);
 
-	// Copy the language and the writing style of the account, the source of
-	// truth for a logged-in user, to the cookies the server layout reads. True
-	// when a cookie changed: the page must then be asked again. A failure
-	// leaves the cookies as they are, and the account is read again at the
-	// next load.
+	// The account is the source of truth for the language and the writing style; the server
+	// reads them in cookies. True when a cookie changed: the page must be asked again.
 	const applyAccountChoices = async (): Promise<boolean> => {
 		try {
 			const account = await queryClient.query(currentUserQuery());
@@ -66,17 +61,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		}
 	};
 
-	// Restore the session after a reload, as long as its refresh token is not
-	// expired. The state is set from an effect on purpose: the storage does
-	// not exist while the server renders the page.
+	// In an effect: the storage does not exist while the server renders the page.
 	/* eslint-disable react-hooks/set-state-in-effect */
 	// biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the page loads
 	useEffect(() => {
 		const restoredUser = restoreSession();
 		if (restoredUser) {
 			setUser(restoredUser);
-			// The choices may have changed on another device: the account
-			// is read once per browser session, not at every page load.
+			// The choices may have changed on another device: read once per browser session.
 			if (!accountPreferencesWereRead()) {
 				void applyAccountChoices().then((changed) => {
 					if (changed) {
@@ -90,7 +82,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	}, []);
 	/* eslint-enable react-hooks/set-state-in-effect */
 
-	// Log a user in. Returns null on success, or the key of the message to show.
+	// Null on success, or the key of the message to show.
 	const login = async (
 		email: string,
 		password: string,
@@ -108,13 +100,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		const choicesChanged = await applyAccountChoices();
 		router.push("/");
 		if (choicesChanged) {
-			// After the navigation: renders the app in the choices of the account.
+			// After the navigation, to render the app in the choices of the account.
 			router.refresh();
 		}
 		return null;
 	};
 
-	// Change the user of the session with what the API has just answered.
 	const updateUser = (changes: UserChanges) => {
 		if (!user) return;
 		const changed = { ...user, ...changes };
@@ -122,10 +113,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		saveUser(changed);
 	};
 
-	// Method to logout the user
 	const logoutUser = () => {
-		// Revoke the refresh token on the server. The local logout does not wait
-		// for the answer and happens even when the request fails.
+		// The local logout does not wait for the server, and happens even when it fails.
 		const refreshToken = getRefreshToken();
 		if (refreshToken) {
 			revokeToken(refreshToken).catch(() => undefined);

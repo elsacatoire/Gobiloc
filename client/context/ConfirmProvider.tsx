@@ -21,9 +21,7 @@ import {
 } from "react";
 
 type Question = {
-	// What is about to happen, as a question.
 	title: string;
-	// What follows from it.
 	text: string;
 	// The button that says yes, with the verb of the action ("Delete").
 	action: string;
@@ -40,8 +38,7 @@ export const useConfirm = (): Confirm => {
 	return confirm;
 };
 
-// The one dialog that asks these questions, for the whole app. The focus starts
-// on "Cancel", Escape says no, and the focus goes back to where it was.
+// The focus starts on "Cancel", Escape says no, and the focus goes back to where it was.
 export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
 	const t = useTranslations("common.confirm");
 	const [isOpen, setIsOpen] = useState(false);
@@ -71,8 +68,7 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
 			<AlertDialog open={isOpen} onOpenChange={(next) => !next && close()}>
 				<AlertDialogContent
 					onCloseAutoFocus={(event) => {
-						// Opened by a call, not by a trigger the dialog knows: give the
-						// focus back, or a keyboard user starts again from the top.
+						// Radix knows no trigger here: without this, a keyboard user starts again from the top.
 						event.preventDefault();
 						askedFrom.current?.focus();
 					}}

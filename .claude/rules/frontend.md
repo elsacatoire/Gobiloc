@@ -29,14 +29,14 @@
 ## TypeScript
 
 - ESLint runs the recommended preset of typescript-eslint, with the types
-  (`client/eslint.config.mjs`), and refuses what a library marks as deprecated. A new exception goes
-  there with its reason, not in a comment in the code.
+  (`client/eslint.config.mjs`), and refuses what a library marks as deprecated. An exception has its
+  reason written next to it.
 - What comes from outside (an answer of the API, the storage of the browser) gets its type where it
   enters: `apiClient.post<AuthTokens>(…)`. No `any` goes further.
 - A promise nobody waits for says so with `void`, and only when a failure has nothing to say to the
   user (`void queryClient.invalidateQueries(…)`).
 
-## Names and components
+## Names, components and comments
 
 - A component is an arrow function (ESLint checks it) and the default export of its file, with its
   props in a type named after it: `const ExpenseForm = ({ onAdded }: ExpenseFormProps) => …`. No
@@ -48,6 +48,9 @@
 - A type of `types/` has the name of the thing (`Budget`, `Flatmate`), with no `Type` at the end.
   What the API accepts ends with `DTO` (`ExpenseDTO`). A document is a `FlatDocument`: `Document` is
   the page, for a browser.
+- A comment says why, in one or two lines, when a good name is not enough: a rule of the product, a
+  trap, what the API does. It does not repeat the name of the function, nor tell what the next line
+  does. A longer reason goes in `docs/`, with its path in the comment.
 - A list of fixed values is an object or an array `as const`, with its type taken from it
   (`utils/currency.ts`), not an `enum`.
 

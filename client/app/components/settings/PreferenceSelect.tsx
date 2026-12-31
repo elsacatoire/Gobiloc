@@ -19,14 +19,11 @@ type PreferenceSelectProps<Value extends string> = {
 	// The choice, as the account keeps it.
 	toPreferences: (value: Value) => Parameters<typeof savePreferences>[1];
 	className?: string;
-	// Called with the choice of the user (the registration form keeps it for the
-	// new account).
 	onChosen?: (value: Value) => void;
 };
 
-// A choice about how the interface speaks. It is kept in a cookie, which the
-// server reads to render the pages, and in the account of a logged-in user, who
-// finds it on their other devices.
+// Kept in a cookie, which the server reads to render the pages, and in the account, for
+// the other devices of the user.
 const PreferenceSelect = <Value extends string>({
 	label,
 	value,

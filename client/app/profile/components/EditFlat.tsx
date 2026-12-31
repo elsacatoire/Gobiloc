@@ -17,11 +17,9 @@ import { useId, useState } from "react";
 
 type EditFlatProps = {
 	flat: Flat;
-	// Called with the flat the API answers once it has saved it.
 	onSaved: (flat: Flat) => void;
 };
 
-// Changes the name and the description of the flat, for all its members.
 const EditFlat = ({ flat, onSaved }: EditFlatProps) => {
 	const t = useTranslations("profile.editFlat");
 	const id = useId();

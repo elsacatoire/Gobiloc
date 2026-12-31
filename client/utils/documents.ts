@@ -1,4 +1,3 @@
-// The categories of a document of the flat, in the order the page shows them.
 // Same list as `DocumentCategory` in server/api/models/document_model.py.
 export const documentCategories = [
 	"lease",
@@ -13,11 +12,9 @@ export type DocumentCategory = (typeof documentCategories)[number];
 
 export const defaultDocumentCategory: DocumentCategory = "other";
 
-// The longest link the API accepts.
 export const DOCUMENT_URL_MAX_LENGTH = 2000;
 
-// The parsed link when it is one the API accepts and the page may put in an
-// `href`: https only, with a host, no username or password. Null otherwise.
+// Https only, with a host, no username or password: what the page may put in an `href`.
 const parseHttpsUrl = (value: string): URL | null => {
 	if (!/^https:\/\//i.test(value) || /[\s\\]/.test(value)) {
 		return null;
@@ -38,7 +35,6 @@ const parseHttpsUrl = (value: string): URL | null => {
 export const isHttpsUrl = (value: string): boolean =>
 	parseHttpsUrl(value) !== null;
 
-// The site a link leads to ("drive.example.com"), shown next to the link so
-// that the user sees where it goes. Null for a link that is not https.
+// Shown next to the link, so that the user sees where it goes.
 export const linkHost = (value: string): string | null =>
 	parseHttpsUrl(value)?.hostname ?? null;

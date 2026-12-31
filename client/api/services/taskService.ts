@@ -18,8 +18,7 @@ export const createTask = (idChecklist: number, data: string): Promise<Task> =>
 		"createFailed",
 	);
 
-// Deletes tasks of one checklist in one call: all of them, or none when it
-// fails. A task that is already gone is not an error.
+// All of them, or none when it fails. A task that is already gone is not an error.
 export const deleteTasks = (
 	idChecklist: number,
 	idTasks: number[],

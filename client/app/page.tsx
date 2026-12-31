@@ -28,11 +28,9 @@ const HomePage = () => {
 		name: user?.username ?? "",
 		user: (chunks) => <span>{chunks}</span>,
 	});
-	// The code of an invitation link opened in this tab (the /join page), if any.
 	const [linkCode] = useState<string | null>(readPendingInvite);
 	const [inviteCode, setInviteCode] = useState<string | null>(linkCode);
-	// What the flat form has just created; kept here because the form goes
-	// away as soon as the user has a flat.
+	// Kept here: the form goes away as soon as the user has a flat.
 	const [setupResult, setSetupResult] = useState<FlatSetupResult | null>(null);
 
 	const handleFlatCreated = (result: FlatSetupResult) => {
@@ -52,8 +50,7 @@ const HomePage = () => {
 	const checklists = useQuery({ ...checklistsQuery(flatId), enabled });
 	const flatshare = useQuery({ ...flatshareQuery(flatId), enabled });
 
-	// No flat yet: create one, or join one with an invitation code. Someone who
-	// comes from an invitation link is shown the invitation first.
+	// Someone who comes from an invitation link sees the invitation first.
 	if (!user?.flat_id) {
 		const joinCard = (
 			<JoinFlatCard

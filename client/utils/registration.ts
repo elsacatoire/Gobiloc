@@ -4,8 +4,7 @@ import type { ErrorKey } from "@/i18n/errors";
 import { type ProfileItems, emptyProfileItems } from "@/types/user";
 import { isAxiosError } from "axios";
 
-// Checks made before the request. The server has the last word: it also
-// refuses common passwords and passwords close to the username or email.
+// The server has the last word: it also refuses common passwords.
 export const checkRegistration = (fields: {
 	username: string;
 	email: string;
@@ -30,8 +29,6 @@ export const checkRegistration = (fields: {
 	return null;
 };
 
-// The key of the message for a refused registration: the code sent by the
-// API, else the message of the status.
 export const registrationError = (error: unknown): ErrorKey => {
 	if (!isAxiosError(error) || !error.response) {
 		return "serverUnreachable";
@@ -43,16 +40,12 @@ export const registrationError = (error: unknown): ErrorKey => {
 	);
 };
 
-// What the optional part of the registration form adds to the new account.
 export type RegistrationOptions = Partial<ProfileItems> & {
 	language?: Locale;
 	writing_style?: WritingStyle;
 };
 
-// The optional fields to send with a registration: only what the user gave
-// or changed. An item left as the API creates it is not sent, and a language
-// or a writing style is sent only when the user chose it in the form (null:
-// the browser keeps deciding, and the account stays without a choice).
+// Only what the user gave or changed. A null language or style: the browser keeps deciding.
 export const registrationOptions = (
 	items: ProfileItems,
 	language: Locale | null,
@@ -78,8 +71,7 @@ export const registrationOptions = (
 	return options;
 };
 
-// True when the API refused a registration because of its optional fields
-// only: the account can then be created without them.
+// The account can then be created without them.
 export const onlyOptionsRefused = (
 	error: unknown,
 	options: RegistrationOptions,

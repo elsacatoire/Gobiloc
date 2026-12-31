@@ -1,11 +1,8 @@
 import type { Messages } from "./messages";
 
-// The key of an error message, in the "errors" namespace.
 export type ErrorKey = keyof Messages["errors"];
 
-// An error whose message is a key to translate, not a text. Code that runs
-// outside a component (services, helpers) cannot translate: it throws or
-// returns a key, and the component shows it with useTranslations("errors").
+// Code outside a component cannot translate: it throws a key, which the component shows.
 export class AppError extends Error {
 	readonly key: ErrorKey;
 
