@@ -53,7 +53,7 @@ to stand for a phone):
 | 5000 | 2.5 s | 150,200 |
 
 An expense makes 30 elements because the list is built twice, one for phones and one for wide
-screens, and one of the two is hidden (`client/app/expense/page.tsx`).
+screens, and one of the two is hidden (`client/app/budget/page.tsx`).
 
 ## Why pages would cost more here than elsewhere
 

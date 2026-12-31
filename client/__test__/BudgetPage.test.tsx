@@ -8,7 +8,7 @@ import {
 	renameBudget,
 } from "@/api/services/budgetService";
 import { fetchFlatshare } from "@/api/services/flatService";
-import ExpensePage from "@/app/expense/page";
+import BudgetPage from "@/app/budget/page";
 import { AppError } from "@/i18n/errors";
 import {
 	act,
@@ -92,7 +92,7 @@ afterEach(async () => {
 
 describe("the budget page", () => {
 	it("shows the main budget first, with its own total and balance", async () => {
-		renderWithIntl(<ExpensePage />);
+		renderWithIntl(<BudgetPage />);
 
 		expect(await picker()).toHaveValue("1");
 		expect(text()).toContain("Total des dépenses : 30,00 €");
@@ -101,7 +101,7 @@ describe("the budget page", () => {
 	});
 
 	it("switches to another budget: its expenses, its currency, its balance", async () => {
-		renderWithIntl(<ExpensePage />);
+		renderWithIntl(<BudgetPage />);
 
 		fireEvent.change(await picker(), { target: { value: "2" } });
 
@@ -116,7 +116,7 @@ describe("the budget page", () => {
 
 	it("adds an expense to the budget that is shown only", async () => {
 		addExpense.mockResolvedValue(expense(23, 2, "50.00"));
-		renderWithIntl(<ExpensePage />);
+		renderWithIntl(<BudgetPage />);
 		fireEvent.change(await picker(), { target: { value: "2" } });
 		// The balance of the budget now shown has loaded.
 		await act(async () => {});
@@ -156,7 +156,7 @@ describe("the budget page", () => {
 
 	it("deletes an expense: the total and the balance follow, without reading again", async () => {
 		removeExpense.mockResolvedValue(undefined);
-		renderWithIntl(<ExpensePage />);
+		renderWithIntl(<BudgetPage />);
 		fireEvent.change(await picker(), { target: { value: "2" } });
 		await waitFor(() => expect(balanceTotal()).toBe("1 000,00 SEK"));
 
@@ -174,7 +174,7 @@ describe("the budget page", () => {
 
 	it("unlocks the currency once the last expense is deleted", async () => {
 		removeExpense.mockResolvedValue(undefined);
-		renderWithIntl(<ExpensePage />);
+		renderWithIntl(<BudgetPage />);
 		await picker();
 		expect(screen.queryByLabelText("Devise du budget")).toBeNull();
 
@@ -186,7 +186,7 @@ describe("the budget page", () => {
 
 	it("reads the budgets again when a flatmate deleted the expense first", async () => {
 		removeExpense.mockRejectedValue(new AppError("notFound"));
-		renderWithIntl(<ExpensePage />);
+		renderWithIntl(<BudgetPage />);
 		await picker();
 		fetchBudgets.mockResolvedValue([{ ...main, expenses: [] }]);
 
@@ -208,7 +208,7 @@ describe("the budget page", () => {
 			is_main: false,
 			expenses: [],
 		});
-		renderWithIntl(<ExpensePage />);
+		renderWithIntl(<BudgetPage />);
 		await picker();
 
 		fireEvent.click(screen.getByRole("button", { name: "Créer un budget" }));
@@ -234,7 +234,7 @@ describe("the budget page", () => {
 
 	it("renames the budget that is shown", async () => {
 		(renameBudget as jest.Mock).mockResolvedValue({ ...trip, name: "Suède" });
-		renderWithIntl(<ExpensePage />);
+		renderWithIntl(<BudgetPage />);
 		fireEvent.change(await picker(), { target: { value: "2" } });
 
 		fireEvent.click(screen.getByRole("button", { name: "Renommer ce budget" }));
@@ -254,7 +254,7 @@ describe("the budget page", () => {
 	it("deletes an empty additional budget and goes back to the main one", async () => {
 		fetchBudgets.mockResolvedValue([main, { ...trip, expenses: [] }]);
 		remove.mockResolvedValue(undefined);
-		renderWithIntl(<ExpensePage />);
+		renderWithIntl(<BudgetPage />);
 		fireEvent.change(await picker(), { target: { value: "2" } });
 
 		fireEvent.click(
@@ -272,7 +272,7 @@ describe("the budget page", () => {
 
 	it("never offers to delete the main budget", async () => {
 		fetchBudgets.mockResolvedValue([{ ...main, expenses: [] }]);
-		renderWithIntl(<ExpensePage />);
+		renderWithIntl(<BudgetPage />);
 		await picker();
 
 		expect(
@@ -285,7 +285,7 @@ describe("the budget page", () => {
 
 	it("says so when the flat has no budget", async () => {
 		fetchBudgets.mockResolvedValue([]);
-		renderWithIntl(<ExpensePage />);
+		renderWithIntl(<BudgetPage />);
 
 		expect(
 			await screen.findByText("Cette colocation n’a pas encore de budget."),
@@ -295,7 +295,7 @@ describe("the budget page", () => {
 	it("says so when the budgets cannot be loaded", async () => {
 		const logged = jest.spyOn(console, "error").mockImplementation(() => {});
 		fetchBudgets.mockRejectedValue(new AppError("budgetFetchFailed"));
-		renderWithIntl(<ExpensePage />);
+		renderWithIntl(<BudgetPage />);
 
 		expect(
 			await screen.findByText(/Impossible de charger le budget. Réessaie./),

@@ -240,7 +240,7 @@ Pages in `client/app/`:
 | `/profile` | `app/profile/` | The user's own profile |
 | `/flatmate/<id>` | `app/flatmate/[id]/` | The profile of a flatmate |
 | `/list`, `/list/<id>` | `app/list/` | Checklists and their tasks |
-| `/expense` | `app/expense/` | Budget and expenses |
+| `/budget` | `app/budget/` | Budget and expenses |
 | `/agenda`, `/messages` | `app/agenda/`, `app/messages/` | Placeholders. See [roadmap.md](roadmap.md) |
 | `/gobiloc` and below | `app/gobiloc/` | Static pages: about, contact, privacy, terms, conformity |
 

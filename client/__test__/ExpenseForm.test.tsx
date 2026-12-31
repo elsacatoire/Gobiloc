@@ -1,6 +1,6 @@
 import { renderWithIntl } from "@/__test__/helpers/render";
 import { createExpense } from "@/api/services/budgetService";
-import ExpenseForm from "@/app/expense/components/ExpenseForm";
+import ExpenseForm from "@/app/budget/components/ExpenseForm";
 import { AppError } from "@/i18n/errors";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { anExpense } from "./fixtures/budget";

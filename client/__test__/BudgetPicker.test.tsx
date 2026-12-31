@@ -1,6 +1,6 @@
 import { answerConfirm } from "@/__test__/helpers/confirm";
 import { createBudget, deleteBudget } from "@/api/services/budgetService";
-import BudgetPicker from "@/app/expense/components/BudgetPicker";
+import BudgetPicker from "@/app/budget/components/BudgetPicker";
 import { AppError } from "@/i18n/errors";
 import type { Budget } from "@/types/budget";
 import type { Currency } from "@/utils/currency";

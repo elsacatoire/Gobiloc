@@ -128,7 +128,9 @@ test("register, share a flat, a list, an expense and a document between two acco
 	await otherContext.close();
 
 	// The first account sees the same balances on a fresh load of the page.
+	// The former address, kept in old links and bookmarks.
 	await page.goto("/expense");
+	await expect(page).toHaveURL("/budget");
 	await expectBalance(page, first.name, "30,00", "15,00");
 	await expectBalance(page, second.name, "0,00", "-15,00");
 });

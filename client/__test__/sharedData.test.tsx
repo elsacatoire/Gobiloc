@@ -8,7 +8,7 @@ import {
 	updateFlat,
 } from "@/api/services/flatService";
 import { fetchCurrentUser, updateProfile } from "@/api/services/userService";
-import ExpensePage from "@/app/expense/page";
+import BudgetPage from "@/app/budget/page";
 import FlatmatePage from "@/app/flatmate/[id]/page";
 import ChecklistsPage from "@/app/list/page";
 import HomePage from "@/app/page";
@@ -108,7 +108,7 @@ describe("a visit of the app", () => {
 		expect(screen.getByText("Courses")).toBeVisible();
 		open(<FlatmatePage />);
 		expect(screen.getByRole("heading", { name: "sam" })).toBeVisible();
-		open(<ExpensePage />);
+		open(<BudgetPage />);
 		await screen.findByLabelText("Budget affiché");
 		open(<ProfilePage />);
 		await screen.findByRole("heading", { name: "jane" });

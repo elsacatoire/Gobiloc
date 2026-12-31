@@ -1,6 +1,6 @@
 import { fetchFlatshare } from "@/api/services/flatService";
-import ExpenseSummary from "@/app/expense/components/ExpenseSummary";
-import FlatmatesBalance from "@/app/expense/components/FlatmatesBalance";
+import ExpenseSummary from "@/app/budget/components/ExpenseSummary";
+import FlatmatesBalance from "@/app/budget/components/FlatmatesBalance";
 import { AppError } from "@/i18n/errors";
 import { screen, within } from "@testing-library/react";
 import { anExpense } from "./fixtures/budget";
