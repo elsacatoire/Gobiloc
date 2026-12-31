@@ -48,3 +48,9 @@ Say which kind it is. They do not weigh the same, and an opinion must not pass f
 - When good sources disagree, say it, and say why one fits Gobiloc better.
 - A standard made for a big company may be too much for this project: say what is given up, and when
   it would become worth it.
+
+## Keep track of the answers
+
+`docs/decisions.md` lists what is decided, what waits and what is put off. Read it before asking a
+question. When the product owner answers, "later" and "I will think about it" included, update its
+line in the pull request that acts on it.
