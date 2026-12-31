@@ -10,7 +10,6 @@ does meanwhile**, so that nothing is blocked by silence.
 
 | Subject | Asked on | Waits for | Meanwhile |
 |---|---|---|---|
-| Who shares each expense, and what a departure does to the balances ([study, 4 questions](https://github.com/elsacatoire/Gobiloc/pull/302)) | 2026-12-31 | The product owner | The balances are right as long as nobody leaves or joins |
 | Accounts on Render and Neon, their access in Bitwarden | 2026-12-30 | The product owner creates them | The app is not online |
 | The address the app will keep ([installable app](design/installable-app.md)) | 2026-12-28 | The accounts above | Do not install it from a temporary address |
 | The icon: the letter "G" in a large size (1024 × 1024), and the yellow behind it | 2026-12-28 | The product owner looks for the file | The small picture, on yellow |
@@ -32,6 +31,7 @@ Put off on purpose. Each says what would bring it back.
 |---|---|---|---|
 | "Show more" on the expenses ([pagination](design/pagination.md)) | 2026-12-30 | Nobody has 500 expenses | The list gets slow or long |
 | Closing a period ("all is settled until June") | 2026-12-30 | The repayments may be enough | Flats ask for it once they use them |
+| Being in two flats at once ([study](design/leaving-a-flat.md#two-flats-at-once)) | 2026-12-31 | Nobody asks for it, and it touches the whole app | Someone needs it |
 | Limiting who can delete an expense ([#263](https://github.com/elsacatoire/Gobiloc/pull/263)) | 2026-12-29 | Anyone in the flat can. An idea to weigh first: tell the person who paid, inside the app | The notifications are decided |
 
 ## Decided
@@ -40,6 +40,9 @@ The latest first.
 
 | Date | Decision | Where |
 |---|---|---|
+| 2026-12-31 | Each expense says who shares it, so that a departure or an arrival does not change the past. To be done before going online | [study](design/leaving-a-flat.md#what-to-do-about-the-money) |
+| 2026-12-31 | Someone who leaves with a debt is warned, not blocked | [study](design/leaving-a-flat.md#what-to-do-about-the-departure) |
+| 2026-12-31 | Someone who left is shown as "Carol (ex-colocataire)", on the expenses and the documents, as long as the account exists | [study](design/leaving-a-flat.md#what-to-do-about-the-departure) |
 | 2026-12-30 | The titles "Listes" and "Budget" show on a computer too | [#289](https://github.com/elsacatoire/Gobiloc/pull/289) |
 | 2026-12-30 | Django stays, hosted on Render, with the database on Neon | [deployment](deployment.md#on-render) |
 | 2026-12-30 | There is a dark theme, which follows the device unless one is chosen | [#230](https://github.com/elsacatoire/Gobiloc/issues/230) |
