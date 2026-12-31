@@ -5,7 +5,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from api.models import Task, Todo
-from api.tests.helpers import make_flat, make_todo, make_user
+from api.tests.helpers import field_codes, make_flat, make_todo, make_user
 
 
 class TestTodoViewSet(APITestCase):
@@ -103,6 +103,19 @@ class TestTodoViewSet(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Todo.objects.count(), pre_existing_todos_nb + 1)
         self.assertEqual(todo.name, "New Todo")
+
+    def test_category_is_one_of_the_list(self):
+        url = reverse("flat-todo-list", kwargs={"flat_pk": self.flat_share.id})
+
+        chosen = self.client.post(url, {"name": "Food", "category": "grocery"})
+        left_out = self.client.post(url, {"name": "Food"})
+        unknown = self.client.post(url, {"name": "Food", "category": "1"})
+
+        self.assertEqual(chosen.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(chosen.data["category"], "grocery")
+        self.assertEqual(left_out.data["category"], "other")
+        self.assertEqual(unknown.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(field_codes(unknown), [("category", "invalid_choice")])
 
     def test_update_todo_success(self):
         # Given

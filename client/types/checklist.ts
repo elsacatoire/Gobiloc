@@ -1,9 +1,9 @@
+import type { ChecklistCategory } from "@/utils/checklistCategories";
 import type { Task } from "./task";
 
 // `TodoSerializer`. The flat is the one of the URL.
 export type Checklist = {
-	// The id of a category (utils/checklistCategories.ts), or null.
-	category: number | null;
+	category: ChecklistCategory;
 	id: number;
 	name: string;
 	updated_at: string;
@@ -12,5 +12,5 @@ export type Checklist = {
 
 export type ChecklistDTO = {
 	name: string;
-	category: number | null;
+	category?: ChecklistCategory;
 };

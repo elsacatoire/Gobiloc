@@ -7,7 +7,10 @@ import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import type { Checklist } from "@/types/checklist";
-import { checklistCategories } from "@/utils/checklistCategories";
+import {
+	type ChecklistCategory,
+	checklistCategories,
+} from "@/utils/checklistCategories";
 import { useSubmit } from "@/utils/useSubmit";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -18,7 +21,7 @@ type ChecklistFormProps = {
 
 const ChecklistForm = ({ onSuccess }: ChecklistFormProps) => {
 	const t = useTranslations("lists");
-	const [category, setCategory] = useState<number | null>(null);
+	const [category, setCategory] = useState<ChecklistCategory>();
 	const [name, setName] = useState("");
 
 	const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -42,15 +45,17 @@ const ChecklistForm = ({ onSuccess }: ChecklistFormProps) => {
 						value={category ?? ""}
 						onChange={(event) =>
 							setCategory(
-								event.target.value ? Number(event.target.value) : null,
+								event.target.value
+									? (event.target.value as ChecklistCategory)
+									: undefined,
 							)
 						}
 					>
 						<option value="">{t("form.typePlaceholder")}</option>
-						{Object.entries(checklistCategories).map(([id, name]) => {
-							const label = t(`categories.${name}`);
+						{checklistCategories.map((value) => {
+							const label = t(`categories.${value}`);
 							return (
-								<option key={id} value={id}>
+								<option key={value} value={value}>
 									{label.charAt(0).toUpperCase() + label.slice(1)}
 								</option>
 							);

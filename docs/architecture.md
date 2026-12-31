@@ -30,7 +30,6 @@ erDiagram
     FlatShare ||--o{ Budget : "has"
     FlatShare ||--o{ Invitation : "has"
     FlatShare ||--o{ Document : "has"
-    Category |o--o{ Todo : "labels"
     Todo ||--o{ Task : "contains"
     Budget ||--o{ Expense : "contains"
     User ||--o{ Expense : "paid"
@@ -74,15 +73,11 @@ erDiagram
         string code UK
         datetime created_at
     }
-    Category {
-        bigint id PK
-        string name
-    }
     Todo {
         bigint id PK
         bigint flat_share_id FK
-        bigint category_id FK "nullable"
         string name
+        string category "a choice"
         datetime updated_at
     }
     Task {
@@ -127,9 +122,8 @@ erDiagram
 | `User` | `user_model.py` | An account. Extends Django's `AbstractUser`, so it also has the usual Django fields (`is_staff`, `is_active`, `last_login`…) |
 | `Invitation` | `invitation_model.py` | A code that lets another user join a flat |
 | `ProfileSuggestion` | `profile_suggestion_model.py` | A value a user would like in a list of the profile. Linked to nothing, not even its author; read in the admin ([design](design/profile-suggestions.md)) |
-| `Todo` | `todo_model.py` | A checklist of a flat |
+| `Todo` | `todo_model.py` | A checklist of a flat, with a category of a closed list (`TodoCategory`) |
 | `Task` | `task_model.py` | A line of a checklist |
-| `Category` | `category_model.py` | A label for checklists |
 | `Budget` | `budget_model.py` | A budget of a flat |
 | `Expense` | `expense_model.py` | An amount paid by a user, in a budget |
 | `Document` | `document_model.py` | A link to a document of a flat, kept in a storage that is not Gobiloc |
@@ -157,7 +151,6 @@ Facts worth knowing:
 - **Deleting a flat** deletes its checklists, tasks, budgets, expenses and invitations
   (`CASCADE`), and its document links. Its users are kept, with an empty flat (`SET_NULL`).
 - **Deleting a user** deletes the expenses and invitations of that user (`CASCADE`).
-- **Deleting a category** keeps its checklists, with an empty category (`SET_NULL`).
 - **A flat can have several budgets**: its main budget, created with it (the oldest one, no
   column says so) and never deleted, and additional budgets that the members open and delete
   while they are empty (`docs/design/additional-budgets.md`). There is no exchange rate, so

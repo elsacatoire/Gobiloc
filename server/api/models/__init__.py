@@ -2,7 +2,6 @@
 
 from .budget_model import DEFAULT_BUDGET_NAME as DEFAULT_BUDGET_NAME
 from .budget_model import Budget as Budget
-from .category_model import Category as Category
 from .document_model import Document as Document
 from .document_model import DocumentCategory as DocumentCategory
 from .expense_model import Expense as Expense
@@ -11,6 +10,7 @@ from .invitation_model import Invitation as Invitation
 from .profile_suggestion_model import ProfileSuggestion as ProfileSuggestion
 from .task_model import Task as Task
 from .todo_model import Todo as Todo
+from .todo_model import TodoCategory as TodoCategory
 from .user_model import Allergen as Allergen
 from .user_model import User as User
 from .user_model import UserStatus as UserStatus

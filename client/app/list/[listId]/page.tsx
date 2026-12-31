@@ -21,7 +21,6 @@ import type { Checklist } from "@/types/checklist";
 import type { Task } from "@/types/task";
 import { useAuth } from "@/utils/auth/useAuth";
 import withAuth from "@/utils/auth/withAuth";
-import { categoryName } from "@/utils/checklistCategories";
 import { useSubmit } from "@/utils/useSubmit";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -157,7 +156,7 @@ const ChecklistPage = () => {
 				<CardHeader>
 					<ChecklistHeader
 						name={checklist.name}
-						category={t(`categories.${categoryName(checklist.category)}`)}
+						category={t(`categories.${checklist.category}`)}
 						onRename={handleRename}
 					/>
 					<TaskForm

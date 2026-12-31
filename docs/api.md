@@ -101,8 +101,8 @@ Reasons of a validation error (`errors[].code`):
 | `null` | any | The field is `null` |
 | `max_length`, `min_length` | any | The text is too long or too short |
 | `max_value`, `min_value` | any | The number is too big or too small (an expense `amount` under `0.01`) |
-| `invalid_choice` | any | The value is not one of the choices (`avatar`, `language`, `writing_style`, `diet`, `status`, an item of `allergens`) |
-| `does_not_exist` | any | The id names no object (`user`, `category`) |
+| `invalid_choice` | any | The value is not one of the choices (`avatar`, `category`, `language`, `writing_style`, `diet`, `status`, an item of `allergens`) |
+| `does_not_exist` | any | The id names no object (`user`) |
 | `unique` | any | The value is already used (see `email_taken` and `username_taken` for accounts) |
 | `invalid` | any | Any other refused value: wrong type, wrong format |
 | `empty_body` | `null` | `PATCH` of a task with an empty body |
@@ -718,7 +718,7 @@ Checklist fields in responses:
 |---|---|---|
 | `id` | integer | Read only |
 | `name` | string | 50 characters at most |
-| `category` | integer or `null` | Id of a `Category` |
+| `category` | `"grocery"`, `"cleaning"`, `"shopping"`, `"tasklist"` or `"other"` | Default `"other"` |
 | `tasks` | array of tasks | Read only. See [Tasks](#tasks) |
 | `updated_at` | datetime | Read only, set on each save |
 
@@ -726,7 +726,7 @@ Checklist fields in responses:
 {
   "id": 20,
   "name": "Courses",
-  "category": null,
+  "category": "grocery",
   "tasks": [
     { "id": 1, "todo": 20, "content": "Tofu", "done": false },
     { "id": 2, "todo": 20, "content": "Patate", "done": true }
@@ -751,11 +751,12 @@ Request:
 | Field | Type | Required |
 |---|---|---|
 | `name` | string | Yes |
-| `category` | integer or `null` | No. `null` when left out |
+| `category` | string | No. `"other"` when left out |
 
 Response, 201: the checklist fields, with an empty `tasks` array.
 
-Errors: 400 when `name` is missing or empty, plus the shared errors of the flat routes.
+Errors: 400 when `name` is missing or empty, or `category` is not in the list
+(`category: invalid_choice`), plus the shared errors of the flat routes.
 
 ### GET, PUT, PATCH, DELETE /api/v1/flat/{flat_id}/todo/{id}/
 
@@ -966,7 +967,6 @@ Errors, on top of the shared errors of the flat routes:
 
 - **No Swagger or OpenAPI route.**
 - **No password reset** (a forgotten password cannot be recovered).
-- **No route for categories.** `Category` rows are managed in the admin site.
 
 ## Documents
 
