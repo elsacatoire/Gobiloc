@@ -14,6 +14,8 @@ does meanwhile**, so that nothing is blocked by silence.
 | The address the app will keep ([installable app](design/installable-app.md)) | 2026-12-28 | The accounts above | Do not install it from a temporary address |
 | The icon: the letter "G" in a large size (1024 × 1024), and the yellow behind it | 2026-12-28 | The product owner looks for the file | The small picture, on yellow |
 | Notifications: which ones are worth it, at what cost ([#250](https://github.com/elsacatoire/Gobiloc/pull/250)) | 2026-12-28 | The product owner thinks about it: a feature of its own | None |
+| The header in the dark theme: yellow, or darker ([#301](https://github.com/elsacatoire/Gobiloc/pull/301)) | 2026-12-31 | The product owner | Yellow |
+| The full logo with a transparent background, for the dark theme ([#301](https://github.com/elsacatoire/Gobiloc/pull/301)) | 2026-12-31 | The product owner looks for the file | On a white plate |
 | A red "delete" button, or the dark one ([theme](theme.md#decision-the-destructive-button-stays-dark)) | 2026-12-27 | The product owner | Dark |
 | A try on a real iPhone and a real Android phone ([#256](https://github.com/elsacatoire/Gobiloc/issues/256)) | 2026-12-28 | The app being online | Tried in browsers only |
 
