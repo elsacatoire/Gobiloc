@@ -69,18 +69,11 @@ describe("the tokens", () => {
 		expect(Object.keys(dark).sort()).toEqual(Object.keys(colours).sort());
 	});
 
-	// The header is yellow in both themes, and keeps the light tokens.
-	it("have the same brand in both themes", () => {
-		for (const name of ["brand", "brand-soft", "brand-foreground"]) {
-			expect(dark[name]).toBe(light[name]);
-		}
-	});
-
-	it("keep the ring of the open profile at 3:1 or more on the header", () => {
+	it("make the header less bright in the dark theme", () => {
 		for (const side of ["brand-soft", "brand"]) {
-			expect(
-				contrast(hslToRgb(light.primary), hslToRgb(light[side])),
-			).toBeGreaterThanOrEqual(3);
+			expect(luminance(hslToRgb(dark[side]))).toBeLessThan(
+				luminance(hslToRgb(light[side])),
+			);
 		}
 	});
 
@@ -117,6 +110,14 @@ describe.each([
 			}
 		},
 	);
+
+	it("shows the ring of the open profile at 3:1 or more on the header", () => {
+		for (const side of ["brand-soft", "brand"]) {
+			expect(contrast(color("brand-ring"), color(side))).toBeGreaterThanOrEqual(
+				3,
+			);
+		}
+	});
 
 	it.each(["background", "card", "popover"])(
 		"keeps every text at 4.5:1 or more on %s",
