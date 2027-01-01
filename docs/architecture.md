@@ -189,7 +189,8 @@ Facts worth knowing:
   for information, and emptied when the account is deleted
   ([design/flat-documents.md](design/flat-documents.md)).
 
-All models are registered in the Django admin site (`server/api/admin.py`).
+All models are registered in the Django admin site (`server/api/admin.py`). Accounts use Django's own
+page there (`UserAdmin`): a password can be set, never read, and the profile is not shown.
 
 ## Authentication
 
