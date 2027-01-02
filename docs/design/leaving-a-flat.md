@@ -8,6 +8,11 @@ leaves or joins, the app shares all the past expenses again between the people w
 so the others owe a wrong amount. The fix is to write, with each expense, who shares it. It is easy
 now, while there is no real data, and hard once the app is online. Two flats at once can wait.
 
+**Since then.** The product owner said yes to the four questions on 2026-12-31. The first ticket,
+[#309](https://github.com/elsacatoire/Gobiloc/issues/309), is done: an expense says who shares it. The
+next ones are [#310](https://github.com/elsacatoire/Gobiloc/issues/310) and
+[#311](https://github.com/elsacatoire/Gobiloc/issues/311). What follows describes the app before them.
+
 Read at `main@3b1b7a7`, with the repayments of #300. Web pages read on 2026-12-30.
 
 ## The problem, with numbers

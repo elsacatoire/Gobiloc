@@ -5,6 +5,7 @@ from api.models import (
     Budget,
     Document,
     Expense,
+    ExpenseShare,
     FlatShare,
     Invitation,
     ProfileSuggestion,
@@ -18,10 +19,26 @@ admin.site.register(FlatShare)
 admin.site.register(Todo)
 admin.site.register(Task)
 admin.site.register(Budget)
-admin.site.register(Expense)
 admin.site.register(Repayment)
 admin.site.register(Invitation)
 admin.site.register(Document)
+
+
+class ExpenseShareInline(admin.TabularInline):
+    """Who shares the expense: without anyone, nobody would owe it."""
+
+    model = ExpenseShare
+    extra = 0
+    min_num = 1
+
+    def get_formset(self, request, obj=None, **kwargs):
+        # `min_num` alone shows a row, and does not ask for it.
+        return super().get_formset(request, obj, validate_min=True, **kwargs)
+
+
+@admin.register(Expense)
+class ExpenseAdmin(admin.ModelAdmin):
+    inlines = (ExpenseShareInline,)
 
 
 @admin.register(User)

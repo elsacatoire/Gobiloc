@@ -5,6 +5,7 @@ from .budget_model import Budget as Budget
 from .document_model import Document as Document
 from .document_model import DocumentCategory as DocumentCategory
 from .expense_model import Expense as Expense
+from .expense_model import ExpenseShare as ExpenseShare
 from .flat_share_model import FlatShare as FlatShare
 from .invitation_model import Invitation as Invitation
 from .profile_suggestion_model import ProfileSuggestion as ProfileSuggestion

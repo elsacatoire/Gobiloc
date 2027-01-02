@@ -37,6 +37,7 @@
   "repayment_to_oneself",
   "required",
   "server_error",
+  "sharer_not_in_flat",
   "suggestion_limit_reached",
   "throttled",
   "token_not_valid",

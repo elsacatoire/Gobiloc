@@ -1,3 +1,4 @@
+import type { Expense } from "@/types/expense";
 import { computeBalance, settleUp } from "@/utils/balance";
 import { aRepayment, anExpense } from "./fixtures/budget";
 import { aFlatmate } from "./fixtures/flat";
@@ -5,8 +6,15 @@ import { aFlatmate } from "./fixtures/flat";
 const alice = aFlatmate({ id: 1, username: "Alice" });
 const bob = aFlatmate({ id: 2, username: "Bob" });
 const carol = aFlatmate({ id: 3, username: "Carol" });
-const paid = (user: number | null, amount: string) =>
-	anExpense({ user, amount });
+const dave = aFlatmate({ id: 4, username: "Dave" });
+// Shared by Alice, Bob and Carol, unless the test says otherwise.
+const paid = (
+	user: number | null,
+	amount: string,
+	shared_by: Expense["shared_by"] = [1, 2, 3],
+) => anExpense({ user, amount, shared_by });
+const balances = (...args: Parameters<typeof computeBalance>) =>
+	computeBalance(...args).rows.map((row) => row.balance);
 
 describe("computeBalance", () => {
 	it("shares the total equally between the flatmates", () => {
@@ -33,7 +41,7 @@ describe("computeBalance", () => {
 	});
 
 	// Like the route users_with_expenses of the API.
-	it("counts neither someone who left the flat nor a deleted account", () => {
+	it("adds up what the people of the flat paid, not those who left", () => {
 		const summary = computeBalance(
 			[alice, bob],
 			[paid(1, "10.00"), paid(9, "500.00"), paid(null, "500.00")],
@@ -41,7 +49,7 @@ describe("computeBalance", () => {
 		);
 
 		expect(summary.total).toBe(10);
-		expect(summary.rows).toHaveLength(2);
+		expect(summary.rows.map((row) => row.paid)).toEqual([10, 0]);
 	});
 
 	it("keeps the flatmates in the same order, whatever the API sends", () => {
@@ -76,7 +84,7 @@ describe("computeBalance", () => {
 	it("moves the balances with a repayment, not what was paid", () => {
 		const summary = computeBalance(
 			[alice, bob],
-			[paid(1, "30.00")],
+			[paid(1, "30.00", [1, 2])],
 			[aRepayment({ amount: "10.00" })],
 		);
 
@@ -85,17 +93,83 @@ describe("computeBalance", () => {
 		expect(summary.total).toBe(30);
 	});
 
-	it.each([
-		["left the flat", { payer: 9 }],
-		["deleted their account", { receiver: null }],
-	])("does not count a repayment with someone who %s", (_case, person) => {
-		const { rows } = computeBalance(
-			[alice, bob],
-			[paid(1, "30.00")],
-			[aRepayment(person)],
+	it("counts a repayment for the one who stays, even if the other has left", () => {
+		const expenses = [paid(1, "30.00", [1, 2])];
+
+		expect(
+			balances([alice, bob], expenses, [aRepayment({ payer: 9 })]),
+		).toEqual([5, -15]);
+		expect(
+			balances([alice, bob], expenses, [aRepayment({ receiver: null })]),
+		).toEqual([15, -5]);
+	});
+
+	it("gives the cents left once, not once per expense", () => {
+		const expenses = Array.from({ length: 30 }, () => paid(1, "1.00"));
+
+		expect(balances([alice, bob, carol], expenses, [])).toEqual([20, -10, -10]);
+	});
+
+	it("shares an expense between some of the flatmates only", () => {
+		const summary = computeBalance(
+			[alice, bob, carol],
+			[paid(1, "30.00"), paid(1, "20.00", [2, 3])],
+			[],
 		);
 
-		expect(rows.map((row) => row.balance)).toEqual([15, -15]);
+		expect(summary.rows.map((row) => row.balance)).toEqual([40, -20, -20]);
+		// 16.67 each would not explain these balances.
+		expect(summary.average).toBeNull();
+	});
+
+	// The five cases of docs/design/leaving-a-flat.md: Alice pays 90 for three.
+	describe("when someone moves", () => {
+		const groceries = paid(1, "90.00");
+
+		it("shares in three while the three are here", () => {
+			expect(balances([alice, bob, carol], [groceries], [])).toEqual([
+				60, -30, -30,
+			]);
+		});
+
+		it("asks the same to those who stay when someone repays and leaves", () => {
+			const repaid = aRepayment({ payer: 3, receiver: 1, amount: "30.00" });
+
+			expect(balances([alice, bob], [groceries], [repaid])).toEqual([30, -30]);
+		});
+
+		it("asks the same to those who stay when someone leaves without paying", () => {
+			expect(balances([alice, bob], [groceries], [])).toEqual([60, -30]);
+		});
+
+		it("counts what the one who left had paid", () => {
+			const { rows } = computeBalance(
+				[alice, bob],
+				[groceries, paid(3, "60.00")],
+				[],
+			);
+
+			expect(rows.map((row) => row.balance)).toEqual([40, -50]);
+			expect(settleUp(rows)).toEqual([expect.objectContaining({ amount: 40 })]);
+		});
+
+		it("asks nothing to someone who arrives later", () => {
+			expect(
+				balances(
+					[alice, bob, carol, dave],
+					[groceries, paid(2, "40.00", [1, 2, 3, 4])],
+					[],
+				),
+			).toEqual([50, 0, -40, -10]);
+		});
+
+		it("does not move a cent when an account is deleted", () => {
+			const before = balances([alice, bob, carol], [paid(2, "0.05")], []);
+			const after = balances([bob, carol], [paid(2, "0.05", [null, 2, 3])], []);
+
+			expect(before).toEqual([-0.02, 0.03, -0.01]);
+			expect(after).toEqual([0.03, -0.01]);
+		});
 	});
 });
 
@@ -146,7 +220,13 @@ describe("settleUp", () => {
 			["0.05", "0.00"],
 		],
 	])("asks nothing more once everything is repaid", (flatmates, amounts) => {
-		const expenses = amounts.map((amount, index) => paid(index + 1, amount));
+		const expenses = amounts.map((amount, index) =>
+			paid(
+				index + 1,
+				amount,
+				flatmates.map(({ id }) => id),
+			),
+		);
 		const { rows } = computeBalance(flatmates, expenses, []);
 		const repayments = settleUp(rows).map(({ from, to, amount }) =>
 			aRepayment({

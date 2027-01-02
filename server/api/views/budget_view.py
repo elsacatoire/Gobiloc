@@ -25,7 +25,10 @@ class BudgetViewSet(ModelViewSet):
         return (
             Budget.objects.filter(flat_share_id=self.kwargs["flat_pk"])
             .prefetch_related(
-                "expenses__user", "repayments__payer", "repayments__receiver"
+                "expenses__user",
+                "expenses__shares",
+                "repayments__payer",
+                "repayments__receiver",
             )
             .order_by("id")
         )
