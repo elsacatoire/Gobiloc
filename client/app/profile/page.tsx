@@ -1,7 +1,12 @@
 "use client";
 
 import { handleError } from "@/api/handleError";
-import { currentUserQuery, flatKey, flatshareQuery } from "@/api/queries";
+import {
+	budgetsQuery,
+	currentUserQuery,
+	flatKey,
+	flatshareQuery,
+} from "@/api/queries";
 import { leaveFlat } from "@/api/services/flatService";
 import { deleteAccount } from "@/api/services/userService";
 import ErrorMessage from "@/app/components/common/ErrorMessage";
@@ -19,7 +24,7 @@ import ThemeSwitch from "@/app/components/settings/ThemeSwitch";
 import WritingStyleSwitch from "@/app/components/settings/WritingStyleSwitch";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
-import { useConfirm } from "@/context/ConfirmProvider";
+import { type Question, useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
 import type { User } from "@/types/user";
 import { useAuth } from "@/utils/auth/useAuth";
@@ -28,8 +33,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleAlertIcon, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import ChangePassword from "./components/ChangePassword";
+import OwedBeforeLeaving from "./components/OwedBeforeLeaving";
 import ProfileDetailsCard from "./components/ProfileDetailsCard";
 import ProfileSuggestionCard from "./components/ProfileSuggestionCard";
 import UserProfileCard from "./components/UserProfileCard";
@@ -66,9 +72,30 @@ const ProfilePage = () => {
 		logoutUser();
 	};
 
+	// Reading the budgets can take a moment: a second click then asks nothing more.
+	const isReadingAccounts = useRef(false);
+	const askBeforeLeaving = async (question: Question): Promise<boolean> => {
+		if (!user?.flat_id) return confirm(question);
+		if (isReadingAccounts.current) return false;
+		isReadingAccounts.current = true;
+		// A failure does not keep anyone in the flat: the question says it does not know.
+		const accounts = await Promise.all([
+			queryClient.query(flatshareQuery(user.flat_id)),
+			queryClient.query(budgetsQuery(user.flat_id)),
+		]).then(
+			([flat, budgets]) => ({ flat, budgets }),
+			() => null,
+		);
+		isReadingAccounts.current = false;
+		return confirm({
+			...question,
+			details: <OwedBeforeLeaving userId={user.user_id} accounts={accounts} />,
+		});
+	};
+
 	const handleLeaveFlat = async () => {
 		if (
-			!(await confirm({
+			!(await askBeforeLeaving({
 				title: t("confirmLeaveFlat.title"),
 				text: t("confirmLeaveFlat.text"),
 				action: tConfirm("leave"),
@@ -91,7 +118,7 @@ const ProfilePage = () => {
 	const handleDeleteAccount = async () => {
 		if (!user) return;
 		if (
-			!(await confirm({
+			!(await askBeforeLeaving({
 				title: t("confirmDeleteAccount.title"),
 				text: t("confirmDeleteAccount.text"),
 				action: tConfirm("delete"),

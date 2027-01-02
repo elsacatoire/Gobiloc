@@ -35,7 +35,6 @@
 	"list": {
 		"title": "Expense details",
 		"empty": "No expenses yet.",
-		"formerFlatmate": "Former flatmate",
 		"deleteLabel": "Delete the expense {description}",
 		"deleteConfirm": {
 			"title": "Delete the expense “{description}” of {amount}?",
@@ -55,9 +54,6 @@
 		"fixedHint": "The currency can no longer be changed: the budget is already in use."
 	},
 	"balance": {
-		"formerFlatmate": "{name} (former flatmate)",
-		"nameless": "Former flatmate",
-		"namelessNumbered": "Former flatmate {number}",
 		"settleTitle": "To settle up",
 		"settled": "Nobody owes anything.",
 		"transfer": "{from} owes {to} {amount}",
@@ -80,7 +76,6 @@
 	"repayments": {
 		"title": "Repayments",
 		"line": "{payer} repaid {receiver} {amount}",
-		"formerFlatmate": "Former flatmate",
 		"deleteLabel": "Delete the repayment of {amount} from {payer} to {receiver}",
 		"deleteConfirm": {
 			"title": "Delete the repayment of {amount} from {payer} to {receiver}?",

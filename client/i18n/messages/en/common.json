@@ -10,6 +10,11 @@
 		"delete": "Delete",
 		"leave": "Leave"
 	},
+	"formerFlatmate": {
+		"named": "{name} (former flatmate)",
+		"nameless": "Former flatmate",
+		"numbered": "Former flatmate {number}"
+	},
 	"inlineEdit": {
 		"save": "Save",
 		"cancel": "Cancel"

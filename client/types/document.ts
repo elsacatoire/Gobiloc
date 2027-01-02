@@ -7,8 +7,8 @@ export type FlatDocument = {
 	// An https:// address. Gobiloc stores it and never opens it itself.
 	url: string;
 	note: string;
-	// The flatmate who added the link; null once they left the flat.
-	added_by: { id: number; username: string } | null;
+	// Who added the link; null once they have deleted their account.
+	added_by: { id: number; username: string; has_left: boolean } | null;
 	created_at: string;
 	updated_at: string;
 };
