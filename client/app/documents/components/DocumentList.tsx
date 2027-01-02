@@ -17,6 +17,12 @@ type DocumentListProps = {
 
 const DocumentList = ({ documents, onEdit, onDelete }: DocumentListProps) => {
 	const t = useTranslations("documents");
+	const tFormer = useTranslations("common.formerFlatmate");
+	const authorOf = ({ added_by }: FlatDocument) => {
+		if (!added_by) return tFormer("nameless");
+		const name = added_by.username;
+		return added_by.has_left ? tFormer("named", { name }) : name;
+	};
 
 	const groups = documentCategories
 		.map((category) => ({
@@ -67,13 +73,9 @@ const DocumentList = ({ documents, onEdit, onDelete }: DocumentListProps) => {
 											{document.note && (
 												<p className="text-sm break-words">{document.note}</p>
 											)}
-											{document.added_by && (
-												<p className="text-xs italic text-hint">
-													{t("list.addedBy", {
-														name: document.added_by.username,
-													})}
-												</p>
-											)}
+											<p className="text-xs italic text-hint">
+												{t("list.addedBy", { name: authorOf(document) })}
+											</p>
 										</div>
 										<Button
 											variant="outline"

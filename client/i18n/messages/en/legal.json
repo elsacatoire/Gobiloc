@@ -55,7 +55,8 @@
 			"rights": {
 				"title": "5. Your rights",
 				"p1": "In accordance with data protection regulations, you have the right to access, change or delete your personal data, or to withdraw your consent at any time.",
-				"p2": "You can delete your account from the Profile page (“Delete my account”). Your account and your personal data are then erased. Your expenses, your repayments and what is left to settle with you stay in the flat share’s budget, without your name."
+				"p2": "You can delete your account from the Profile page (“Delete my account”). Your account and your personal data are then erased. Your expenses, your repayments and what is left to settle with you stay in the flat share’s budget, without your name.",
+				"p3": "If you leave a flat share and keep your account, the people who live there still see your username on your expenses, your repayments, what is left to settle with you and the documents you added. They no longer see your profile."
 			},
 			"cookies": {
 				"title": "6. Cookies and browser storage",

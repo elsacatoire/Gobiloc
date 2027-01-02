@@ -51,8 +51,8 @@ class DocumentSerializer(serializers.ModelSerializer):
     url = serializers.CharField(
         max_length=URL_MAX_LENGTH, validators=[validate_document_url]
     )
-    # `{id, username}` of the flatmate who added the link; null once that
-    # person has left the flat or deleted their account.
+    # `{id, username, has_left}` of the person who added the link, `has_left` once they
+    # are no longer in the flat; null once they have deleted their account.
     added_by = serializers.SerializerMethodField()
 
     class Meta:
@@ -71,6 +71,10 @@ class DocumentSerializer(serializers.ModelSerializer):
 
     def get_added_by(self, document):
         author = document.added_by
-        if author is None or author.flat_share_id != document.flat_share_id:
+        if author is None:
             return None
-        return {"id": author.pk, "username": author.username}
+        return {
+            "id": author.pk,
+            "username": author.username,
+            "has_left": author.flat_share_id != document.flat_share_id,
+        }

@@ -30,8 +30,15 @@ export const saveUser = (user: DecodedToken) => {
 	localStorage.setItem(USER_KEY, JSON.stringify(user));
 };
 
+// The token holds the id as a text, everything else in the API as a number.
+type Claims = Omit<DecodedToken, "user_id"> & { user_id: string | number };
+const toUser = (claims: Claims): DecodedToken => ({
+	...claims,
+	user_id: Number(claims.user_id),
+});
+
 export const saveSession = (tokens: AuthTokens): DecodedToken => {
-	const user = jwtDecode<DecodedToken>(tokens.access);
+	const user = toUser(jwtDecode<Claims>(tokens.access));
 	saveTokens(tokens.access, tokens.refresh);
 	saveUser(user);
 	return user;
@@ -70,7 +77,7 @@ export const restoreSession = (): DecodedToken | null => {
 		}
 		const { refresh } = JSON.parse(tokens) as AuthTokens;
 		if (jwtDecode<{ exp: number }>(refresh).exp > Date.now() / 1000) {
-			return JSON.parse(user) as DecodedToken;
+			return toUser(JSON.parse(user) as Claims);
 		}
 	} catch {
 		// Unreadable data: start logged out.

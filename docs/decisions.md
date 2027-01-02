@@ -44,8 +44,8 @@ The latest first.
 |---|---|---|
 | 2026-12-31 | In the dark theme, the header is a less bright yellow, and the full logo is cut out of its white background | [dark theme](theme.md#dark-theme) |
 | 2026-12-31 | Each expense says who shares it, so that a departure or an arrival does not change the past. Done in [#309](https://github.com/elsacatoire/Gobiloc/issues/309); what someone who left owes stays until it is settled, [#310](https://github.com/elsacatoire/Gobiloc/issues/310) | [study](design/leaving-a-flat.md#what-to-do-about-the-money) |
-| 2026-12-31 | Someone who leaves with a debt is warned, not blocked | [study](design/leaving-a-flat.md#what-to-do-about-the-departure) |
-| 2026-12-31 | Someone who left is shown as "Carol (ex-colocataire)", on the expenses and the documents, as long as the account exists | [study](design/leaving-a-flat.md#what-to-do-about-the-departure) |
+| 2026-12-31 | Someone who leaves with a debt is warned, not blocked. Done in [#311](https://github.com/elsacatoire/Gobiloc/issues/311) | [study](design/leaving-a-flat.md#what-to-do-about-the-departure) |
+| 2026-12-31 | Someone who left is shown as "Carol (ex-colocataire)", on the expenses and the documents, as long as the account exists. Done in [#311](https://github.com/elsacatoire/Gobiloc/issues/311) | [study](design/leaving-a-flat.md#what-to-do-about-the-departure) |
 | 2026-12-30 | The titles "Listes" and "Budget" show on a computer too | [#289](https://github.com/elsacatoire/Gobiloc/pull/289) |
 | 2026-12-30 | Django stays, hosted on Render, with the database on Neon | [deployment](deployment.md#on-render) |
 | 2026-12-30 | There is a dark theme, which follows the device unless one is chosen | [#230](https://github.com/elsacatoire/Gobiloc/issues/230) |

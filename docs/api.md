@@ -220,7 +220,8 @@ Response, 200:
 | `refresh` | The refresh token |
 
 The access token carries these claims: `user_id`, `username`, `avatar`, `flat_id` (`null` when the user
-has no flat), plus the standard `token_type`, `exp`, `iat` and `jti`.
+has no flat), plus the standard `token_type`, `exp`, `iat` and `jti`. `user_id` is a text (`"7"`); the client
+turns it into a number when it reads the token.
 
 Errors:
 
@@ -1038,7 +1039,7 @@ Document fields in responses:
 | `category` | `"lease"`, `"inventory"`, `"insurance"`, `"bill"`, `"rules"` or `"other"` | Default `"other"` |
 | `url` | string | An `https://` address, 2000 characters at most. See the rules below |
 | `note` | string | 255 characters at most. `""` when there is none |
-| `added_by` | `{id, username}` or `null` | Read only: the flatmate who added the link. `null` once that person has left the flat or deleted their account |
+| `added_by` | `{id, username, has_left}` or `null` | Read only: who added the link. `has_left` is true once that person is no longer in the flat. `null` once they have deleted their account |
 | `created_at`, `updated_at` | datetime | Read only |
 
 ```json
@@ -1048,7 +1049,7 @@ Document fields in responses:
   "category": "lease",
   "url": "https://drive.example.com/file/d/abc123/view",
   "note": "Signed by everyone.",
-  "added_by": { "id": 7, "username": "Patrick" },
+  "added_by": { "id": 7, "username": "Patrick", "has_left": false },
   "created_at": "2026-12-20T17:45:00.786275Z",
   "updated_at": "2026-12-20T17:45:00.786275Z"
 }

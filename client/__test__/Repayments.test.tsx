@@ -154,6 +154,36 @@ describe("the repayments of a budget", () => {
 		expect(screen.queryByText("Remboursements")).not.toBeInTheDocument();
 	});
 
+	it("names someone who left, the same in the three lists", async () => {
+		await open({
+			expenses: [
+				anExpense({
+					amount: "30.00",
+					user: 9,
+					username: "Carol",
+					shared_by: [1, 2, 9],
+				}),
+			],
+			repayments: [
+				aRepayment({
+					payer: 1,
+					payer_username: "Alice",
+					receiver: 9,
+					receiver_username: "Carol",
+					amount: "10.00",
+				}),
+			],
+			former_flatmates: [{ id: 9, username: "Carol" }],
+		});
+
+		expect(text()).toContain("Bob doit 10,00 € à Carol (ex-colocataire)");
+		expect(text()).toContain(
+			"Alice a remboursé 10,00 € à Carol (ex-colocataire)",
+		);
+		// The balance, and the list of expenses built for phones and for computers.
+		expect(screen.getAllByText("Carol (ex-colocataire)")).toHaveLength(3);
+	});
+
 	it("names someone whose account is deleted a former flatmate", async () => {
 		await open({
 			repayments: [aRepayment({ payer: null, payer_username: null })],

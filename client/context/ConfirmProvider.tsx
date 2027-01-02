@@ -20,9 +20,11 @@ import {
 	useState,
 } from "react";
 
-type Question = {
+export type Question = {
 	title: string;
 	text: string;
+	// What to know before answering, below the text.
+	details?: ReactNode;
 	// The button that says yes, with the verb of the action ("Delete").
 	action: string;
 };
@@ -75,8 +77,12 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
 				>
 					<AlertDialogHeader>
 						<AlertDialogTitle>{asked?.title}</AlertDialogTitle>
-						<AlertDialogDescription className="text-hint">
-							{asked?.text}
+						{/* All of it describes the dialog: a screen reader reads it when it opens. */}
+						<AlertDialogDescription asChild className="text-hint">
+							<div className="flex flex-col gap-2">
+								<p>{asked?.text}</p>
+								{asked?.details}
+							</div>
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>

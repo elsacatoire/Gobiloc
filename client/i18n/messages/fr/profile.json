@@ -7,6 +7,16 @@
 		"title": "Supprimer ton compte\u00a0?",
 		"text": "Cette action est définitive\u00a0: ton compte et tes données personnelles sont supprimés."
 	},
+	"owed": {
+		"title": "Avant de partir, il reste à régler\u00a0:",
+		"owe": "Tu dois encore {amount} à {name}",
+		"owed": "{name} te doit encore {amount}",
+		"inBudget": "{budget}\u00a0: {line}",
+		"nothing": "Tu ne dois rien, et personne ne te doit rien.",
+		"stays": "Tu peux continuer quand même\u00a0: ces montants restent dans le budget jusqu’à leur règlement, mais tu n’y auras plus accès.",
+		"lost": "Il n’y a plus que toi dans la colocation\u00a0: ces montants seront supprimés avec elle.",
+		"unknown": "Impossible de vérifier s’il reste quelque chose à régler. Regarde la page Budget avant de continuer."
+	},
 	"flat": {
 		"title": "Gérer la colocation",
 		"leave": "Quitter la colocation"

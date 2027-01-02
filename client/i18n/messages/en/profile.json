@@ -7,6 +7,16 @@
 		"title": "Delete your account?",
 		"text": "This cannot be undone: your account and your personal data are deleted."
 	},
+	"owed": {
+		"title": "Before you leave, there is still something to settle:",
+		"owe": "You still owe {amount} to {name}",
+		"owed": "{name} still owes you {amount}",
+		"inBudget": "{budget}: {line}",
+		"nothing": "You owe nothing, and nobody owes you anything.",
+		"stays": "You can go on anyway: these amounts stay in the budget until they are settled, but you will no longer have access to it.",
+		"lost": "You are the only one left in the flat share: these amounts will be deleted with it.",
+		"unknown": "We could not check whether something is left to settle. Look at the Budget page before you go on."
+	},
 	"flat": {
 		"title": "Manage the flat share",
 		"leave": "Leave the flat share"

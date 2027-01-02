@@ -13,15 +13,18 @@ import {
 } from "@/app/components/ui/table";
 import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
+import type { FormerFlatmate } from "@/types/budget";
 import type { Expense } from "@/types/expense";
 import { formatAmount } from "@/utils/currency";
 import { formatDate } from "@/utils/formatDate";
+import { useFormerNames } from "@/utils/useFormerNames";
 import { Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 type ExpenseListProps = {
 	expenses: Expense[];
+	formerFlatmates: FormerFlatmate[];
 	currency: string;
 	// Deletes the expense for the whole flat; fails when the API refuses.
 	onDelete: (expenseId: number) => Promise<void>;
@@ -30,11 +33,13 @@ type ExpenseListProps = {
 // A component of its own: a new expense renders its row, not all the others.
 const ExpenseRow = ({
 	expense,
+	payer,
 	currency,
 	isDeleting,
 	onDelete,
 }: {
 	expense: Expense;
+	payer: string;
 	currency: string;
 	isDeleting: boolean;
 	onDelete: (expense: Expense) => void;
@@ -49,9 +54,7 @@ const ExpenseRow = ({
 			<TableCell>
 				<span className="text-hint">{formatDate(expense.date, locale)}</span>
 			</TableCell>
-			<TableCell className="italic">
-				{expense.username ?? t("formerFlatmate")}
-			</TableCell>
+			<TableCell className="italic">{payer}</TableCell>
 			<TableCell>{formatAmount(expense.amount, currency, locale)}</TableCell>
 			<TableCell className="p-0 text-right">
 				<Button
@@ -68,7 +71,13 @@ const ExpenseRow = ({
 	);
 };
 
-const ExpenseList = ({ expenses, currency, onDelete }: ExpenseListProps) => {
+const ExpenseList = ({
+	expenses,
+	formerFlatmates,
+	currency,
+	onDelete,
+}: ExpenseListProps) => {
+	const { nameOf } = useFormerNames()(formerFlatmates);
 	const t = useTranslations("budget.list");
 	const confirm = useConfirm();
 	const tConfirm = useTranslations("common.confirm");
@@ -115,6 +124,7 @@ const ExpenseList = ({ expenses, currency, onDelete }: ExpenseListProps) => {
 								<ExpenseRow
 									key={expense.id}
 									expense={expense}
+									payer={nameOf(expense.user, expense.username)}
 									currency={currency}
 									isDeleting={deletingId === expense.id}
 									onDelete={remove}

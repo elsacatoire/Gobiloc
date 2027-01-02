@@ -23,7 +23,12 @@ describe("ExpenseList", () => {
 		];
 
 		renderWithIntl(
-			<ExpenseList onDelete={onDelete} expenses={expenses} currency="EUR" />,
+			<ExpenseList
+				formerFlatmates={[]}
+				onDelete={onDelete}
+				expenses={expenses}
+				currency="EUR"
+			/>,
 		);
 
 		for (const expense of expenses) {
@@ -39,7 +44,12 @@ describe("ExpenseList", () => {
 		const expenses = [anExpense({ username: null, user: null })];
 
 		renderWithIntl(
-			<ExpenseList onDelete={onDelete} expenses={expenses} currency="EUR" />,
+			<ExpenseList
+				formerFlatmates={[]}
+				onDelete={onDelete}
+				expenses={expenses}
+				currency="EUR"
+			/>,
 		);
 
 		expect(screen.getByText("Ex-colocataire")).toBeInTheDocument();
@@ -49,7 +59,12 @@ describe("ExpenseList", () => {
 		const expenses = [anExpense({ amount: "1300.50" })];
 
 		renderWithIntl(
-			<ExpenseList onDelete={onDelete} expenses={expenses} currency="GBP" />,
+			<ExpenseList
+				formerFlatmates={[]}
+				onDelete={onDelete}
+				expenses={expenses}
+				currency="GBP"
+			/>,
 			{
 				locale: "en",
 			},
@@ -69,6 +84,7 @@ describe("ExpenseList", () => {
 			renderWithIntl(
 				<ExpenseList
 					expenses={[anExpense({ id: 9 })]}
+					formerFlatmates={[]}
 					currency="EUR"
 					onDelete={onDelete}
 				/>,
