@@ -1,4 +1,3 @@
-from django.db import transaction
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -44,15 +43,7 @@ class UserViewSet(ModelViewSet):
         return Response({"user": serializer.data}, status=status.HTTP_201_CREATED)
 
     def perform_destroy(self, instance):
-        """Delete the account, and its flat when nobody is left in it.
-
-        The expenses it paid stay in the budget, without a payer.
-        """
-        flat_share = instance.flat_share
-        with transaction.atomic():
-            instance.delete()
-            if flat_share is not None:
-                flat_share.delete_if_empty()
+        instance.delete_account()
 
     @action(detail=True, methods=["post"], url_path="change-password")
     def change_password(self, request, pk=None):

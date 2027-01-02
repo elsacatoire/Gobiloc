@@ -2,10 +2,11 @@ import { fetchFlatshare } from "@/api/services/flatService";
 import ExpenseSummary from "@/app/budget/components/ExpenseSummary";
 import FlatmatesBalance from "@/app/budget/components/FlatmatesBalance";
 import { AppError } from "@/i18n/errors";
+import type { Budget } from "@/types/budget";
 import type { Expense } from "@/types/expense";
 import type { Currency } from "@/utils/currency";
 import { screen, within } from "@testing-library/react";
-import { aBudget, anExpense } from "./fixtures/budget";
+import { aBudget, aRepayment, anExpense } from "./fixtures/budget";
 import { aFlat, aFlatmate } from "./fixtures/flat";
 import { renderWithIntl } from "./helpers/render";
 import { plainSpaces } from "./helpers/spaces";
@@ -143,21 +144,60 @@ describe("FlatmatesBalance", () => {
 		expect(await screen.findByText("Personne ne doit rien.")).toBeVisible();
 	});
 
-	// 60 for three, paid by someone who has left: Bob owes them 20, and so does Alice.
-	it("does not say that all is settled when someone who left is owed money", async () => {
-		renderWithIntl(
-			balances(
-				[anExpense({ amount: "60.00", user: 9, shared_by: [1, 2, 9] })],
-				"EUR",
-			),
-		);
+	describe("with people who are no longer in the flat", () => {
+		// Alice paid 80 for the four of them.
+		const shared = anExpense({ amount: "80.00", shared_by: [1, 2, 8, 9] });
+		const show = async (budget: Partial<Budget>) => {
+			renderWithIntl(
+				<FlatmatesBalance
+					budget={aBudget({ expenses: [shared], ...budget })}
+					onRepaymentAdded={jest.fn()}
+				/>,
+			);
+			await screen.findByText("Bob");
+			return plainSpaces(
+				screen.getByRole("region", { name: "Pour équilibrer les comptes" })
+					.textContent ?? "",
+			);
+		};
 
-		const bob = (await screen.findByText("Bob")).closest("tr");
-		const total = screen.getByText("Total").closest("tr");
+		it("keeps what they owe, with their name, and hides the average", async () => {
+			const text = await show({
+				former_flatmates: [
+					{ id: 8, username: "Carol" },
+					{ id: 9, username: null },
+				],
+			});
 
-		expect(cells(bob as HTMLElement)).toEqual(["Bob", "0,00 €", "-20,00 €"]);
-		expect(cells(total as HTMLElement)).toEqual(["Total", "0,00 €", ""]);
-		expect(screen.queryByText("Personne ne doit rien.")).toBeNull();
+			expect(text).toContain("Carol (ex-colocataire) doit 20,00 € à Alice");
+			expect(text).toContain("Ex-colocataire doit 20,00 € à Alice");
+			expect(screen.queryByText(/^Moy/)).toBeNull();
+		});
+
+		it("does not mix up two deleted accounts", async () => {
+			const text = await show({
+				former_flatmates: [
+					{ id: 8, username: null },
+					{ id: 9, username: null },
+				],
+			});
+
+			expect(text).toContain("Ex-colocataire 1 doit 20,00 € à Alice");
+			expect(text).toContain("Ex-colocataire 2 doit 20,00 € à Alice");
+		});
+
+		it("takes them out once they have settled", async () => {
+			await show({
+				former_flatmates: [
+					{ id: 8, username: "Carol" },
+					{ id: 9, username: "Dave" },
+				],
+				repayments: [aRepayment({ payer: 8, receiver: 1, amount: "20.00" })],
+			});
+
+			expect(screen.queryByText(/^Carol/)).toBeNull();
+			expect(screen.getByText("Dave (ex-colocataire)")).toBeVisible();
+		});
 	});
 
 	it("shows the error when the balances cannot be loaded", async () => {

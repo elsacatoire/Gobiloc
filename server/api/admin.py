@@ -72,6 +72,18 @@ class AccountAdmin(UserAdmin):
         (None, {"fields": ("email", "username", "password1", "password2")}),
     )
 
+    def get_queryset(self, request):
+        # The placeholders are nobody's account.
+        return super().get_queryset(request).filter(is_placeholder=False)
+
+    # Like in the app: the amounts of the budgets stay.
+    def delete_model(self, request, obj):
+        obj.delete_account()
+
+    def delete_queryset(self, request, queryset):
+        for user in queryset:
+            user.delete_account()
+
 
 @admin.register(ProfileSuggestion)
 class ProfileSuggestionAdmin(admin.ModelAdmin):

@@ -36,5 +36,6 @@ export const aBudget = (overrides: Partial<Budget> = {}): Budget => ({
 	is_main: true,
 	expenses: [],
 	repayments: [],
+	former_flatmates: [],
 	...overrides,
 });

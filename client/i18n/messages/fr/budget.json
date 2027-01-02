@@ -55,6 +55,9 @@
 		"fixedHint": "La devise ne peut plus être modifiée\u00a0: le budget est déjà utilisé."
 	},
 	"balance": {
+		"formerFlatmate": "{name} (ex-colocataire)",
+		"nameless": "Ex-colocataire",
+		"namelessNumbered": "Ex-colocataire {number}",
 		"settleTitle": "Pour équilibrer les comptes",
 		"settled": "Personne ne doit rien.",
 		"transfer": "{from} doit {amount} à {to}",
