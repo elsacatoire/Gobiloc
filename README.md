@@ -32,13 +32,10 @@ Gobiloc started as a learning project by the Gobisoft team (see [Team](#team)).
 | Profile: username, avatar, gender, pronouns, diet, allergens, status; change them, delete the account | Works |
 | A flatmate's profile, in a popover and on a page | Works |
 | Interface in French or English, inclusive writing as an option in French | Works |
-| Agenda | Planned: placeholder page |
-| Messages between flatmates | Planned: placeholder page |
-| Shared documents | Planned |
-| Version for owners (rent, contracts, reminders) | Planned |
+| Agenda, messages between flatmates | Not built: placeholder pages, out of the menus |
 
-This is the one feature table; the [roadmap](docs/roadmap.md) details what is planned. The app
-is not deployed: [what is left before going live](docs/deployment.md#before-going-live). Work
+This is the one table of what works. What could come next, with its size and its cost, is in the
+[roadmap](docs/roadmap.md). The app is not deployed: [what is left before going live](docs/deployment.md#before-going-live). Work
 is tracked in the [tracking issue #114](https://github.com/elsacatoire/Gobiloc/issues/114).
 
 ## Quick start
@@ -77,7 +74,7 @@ The details are in [`docs/`](docs/README.md):
 - [Architecture](docs/architecture.md): data model, JWT authentication, per-flat isolation rule.
 - [API reference](docs/api.md): every route, with its fields and errors.
 - [Deployment](docs/deployment.md): CI, environment variables, Docker, what is missing before going live.
-- [Roadmap](docs/roadmap.md): planned features.
+- [Roadmap](docs/roadmap.md): what could be built next, and what each idea costs.
 - [First audit](docs/audit/2026-12-security-and-upgrade.md) (December 2026, security and upgrade) and its
   [plan](docs/audit/2026-12-security-and-upgrade-plan.md): a closed record of an older commit.
 
