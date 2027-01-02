@@ -9,12 +9,12 @@ calls to the API would bring.
 - What was decided, or put off, is in [decisions.md](decisions.md).
 - A feature gets an issue once it is chosen, not before.
 
-**Short answer.** Before going online: finish the shares of the expenses, and add a "forgotten
-password", which is missing. Then the contacts, the chores in turn and the agenda: useful every week,
+**Short answer.** Before going online: add a "forgotten password", which is missing. The shares of
+the expenses, the other thing to do before, are [done](design/leaving-a-flat.md). Then the contacts, the chores in turn and the agenda: useful every week,
 and free to run. The app for landlords is a second product: possible, but start with
 [a small step](design/landlord-app.md).
 
-Read at `main@33bc4c7`. Prices and web pages read on 2026-12-31.
+Read at `main@2cc5987`. Prices and web pages read on 2026-12-31.
 
 ## How to read the table
 
@@ -33,7 +33,6 @@ Sizes are my estimates. The value is a judgment too: nobody uses the app yet, so
 
 | Feature | Why | Size | API | Cost | Needs |
 |---|---|---|---|---|---|
-| **An expense says who shares it**, then the balance of someone who left, then the warning before leaving | Decided ([study](design/leaving-a-flat.md)). Hard to add once there is real data | M, S, S | A table | 0 | |
 | **Forgotten password** | Someone who forgets it loses the account today | S | 2 routes | 0 | E-mails |
 
 ### Next: used every week, free to run
@@ -45,7 +44,7 @@ Sizes are my estimates. The value is a judgment too: nobody uses the app yet, so
 | **Agenda 1**: the events of the flat, and who is away | One place for the visit of the plumber and the party. The absences are already in the profiles | M | New routes | 0 | |
 | **Agenda 2**: see it in Google, Apple or Outlook | People will not open a second calendar | S | 1 route | 0 | Agenda 1, the app online |
 | **From the shopping list to the expense**: the list is done, "Add the expense" opens the form already filled in | Two features that exist and do not know each other | S | Nothing | 0 | |
-| **An expense that comes back**: rent, internet, electricity | Typed again every month today | S | A table | 0 | Shares of the expenses |
+| **An expense that comes back**: rent, internet, electricity | Typed again every month today | S | A table | 0 | |
 
 ### Later: when people ask
 

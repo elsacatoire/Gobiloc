@@ -16,7 +16,7 @@ does meanwhile**, so that nothing is blocked by silence.
 | Notifications: which ones are worth it, at what cost ([#250](https://github.com/elsacatoire/Gobiloc/pull/250)) | 2026-12-28 | The product owner thinks about it: a feature of its own | None |
 | A red "delete" button, or the dark one ([theme](theme.md#decision-the-destructive-button-stays-dark)) | 2026-12-27 | The product owner | Dark |
 | A try on a real iPhone and a real Android phone ([#256](https://github.com/elsacatoire/Gobiloc/issues/256)) | 2026-12-28 | The app being online | Tried in browsers only |
-| What to build next, and in which order ([roadmap](roadmap.md#questions-for-the-product-owner)) | 2026-12-31 | The product owner | The shares of the expenses, already decided |
+| What to build next, and in which order ([roadmap](roadmap.md#questions-for-the-product-owner)) | 2026-12-31 | The product owner | Nothing: what was decided before is done |
 | The app for landlords: what for, for whom ([study](design/landlord-app.md#questions-for-the-product-owner)) | 2026-12-31 | The product owner | Nothing is built |
 
 Smaller questions stay in the notes of each feature, with a choice already in force:
