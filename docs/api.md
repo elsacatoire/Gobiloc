@@ -119,6 +119,7 @@ Reasons of a validation error (`errors[].code`):
 | `invitation_expired` | `invitation_code` | The invitation is older than 7 days |
 | `payer_not_in_flat` | `user`, `payer` | The payer of an expense or of a repayment is not a member of the flat |
 | `receiver_not_in_flat` | `receiver` | The person repaid is not a member of the flat |
+| `sharer_not_in_flat` | `shared_by` | Someone who shares an expense is not a member of the flat |
 | `repayment_to_oneself` | `receiver` | The payer and the receiver of a repayment are the same person |
 | `currency_not_changeable` | `currency` | Another currency sent for a budget that has at least one expense or repayment, or a currency sent in an update of a flat (it is a field of the budget) |
 | `main_budget_not_deletable` | `null` | `DELETE` of the main budget of a flat |
@@ -447,7 +448,8 @@ list (`language: invalid_choice`, `allergens.1: invalid_choice` for the second i
 (`gender: max_length`), and when `away_until` is not a date (`away_until: invalid`).
 
 `DELETE` removes the account and answers 204. The expenses it paid stay in the budget of the
-flat, with `user` and `username` set to `null`. A flat left with no member is deleted, with
+flat, with `user` and `username` set to `null`, and so does their part of the expenses they shared
+(`null` in `shared_by`). A flat left with no member is deleted, with
 its checklists and budgets.
 
 ### POST /api/v1/user/{id}/change-password/
@@ -605,7 +607,7 @@ Errors: 404 as for `GET`, 400 on validation errors. A `currency` sent here retur
 
 The current user leaves the flat. No body. Answers 204; 404 when the user is not a member.
 
-- The expenses of the user stay in the budget, with their name.
+- The expenses of the user stay in the budget, with their name. Those they share stay shared by them.
 - The invitations the user sent for this flat are deleted.
 - When the last member leaves, the flat is deleted, with its checklists and budgets.
 
@@ -905,8 +907,8 @@ of the flat routes.
 
 ### GET /api/v1/flat/{flat_id}/budget/{id}/users_with_expenses/
 
-Total amount of expenses per member of the flat in this budget, ordered by user id: what the
-balance of the budget is computed from. The amounts are in the currency of the budget.
+Total amount of expenses per member of the flat in this budget, ordered by user id: what each
+one paid, not what they owe (`shared_by` of each [expense](#expenses) says who shares it). The amounts are in the currency of the budget.
 
 Response, 200: an array, with the fields of
 [`flat/{id}/users_with_expenses/`](#get-apiv1flatidusers_with_expenses). Every member of the
@@ -931,6 +933,7 @@ Expense fields:
 | `amount` | string | Decimal with 2 places, 10 digits at most, at least `0.01`, for example `"12.50"` |
 | `user` | integer | Id of the user who paid. A member of the flat |
 | `username` | string | Read only. Username of `user` |
+| `shared_by` | array of integers | Ids of the people who share it, in equal parts. Always in the same order, with `null` in the place of a deleted account. Someone who has left the flat stays in it |
 | `date` | datetime | |
 
 ### POST /api/v1/flat/{flat_id}/budget/{budget_id}/expense/
@@ -943,6 +946,7 @@ Request:
 | `amount` | decimal | Yes. At least `0.01` |
 | `date` | datetime | Yes |
 | `user` | integer | No. The current user when left out |
+| `shared_by` | array of integers | No. Every member of the flat when left out. The payer may be absent from it; an id sent twice counts once |
 
 A `budget` sent in the body is ignored.
 
@@ -955,6 +959,8 @@ Errors, on top of the shared errors of the flat routes:
 | A required field is missing or invalid | 400 | One entry per field (`description: required`, `date: invalid`) |
 | `amount` is zero or negative | 400 | `amount: min_value` |
 | `user` is not a member of this flat | 400 | `user: payer_not_in_flat` |
+| Someone of `shared_by` is not a member of this flat | 400 | `shared_by: sharer_not_in_flat` |
+| `shared_by` is an empty list | 400 | `shared_by: invalid` |
 | The budget does not exist, or is not in this flat | 404 | `not_found` |
 
 ### DELETE /api/v1/flat/{flat_id}/budget/{budget_id}/expense/{id}/

@@ -48,6 +48,7 @@
 	"expenseInvalid": "Enter a description, a positive amount and a date.",
 	"payerNotInFlat": "The person who paid is not in the flat share.",
 	"receiverNotInFlat": "The person repaid is not in the flat share.",
+	"sharerNotInFlat": "One of the people sharing the expense is not in the flat share.",
 	"repaymentToOneself": "A repayment is between two different people.",
 	"repaymentCreateFailed": "Could not save the repayment. Please try again.",
 	"repaymentDeleteFailed": "Could not delete the repayment. Please try again.",

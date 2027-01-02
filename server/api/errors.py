@@ -82,6 +82,7 @@ class ErrorCode(StrEnum):
     # Budget.
     PAYER_NOT_IN_FLAT = "payer_not_in_flat"
     RECEIVER_NOT_IN_FLAT = "receiver_not_in_flat"
+    SHARER_NOT_IN_FLAT = "sharer_not_in_flat"
     REPAYMENT_TO_ONESELF = "repayment_to_oneself"
     CURRENCY_NOT_CHANGEABLE = "currency_not_changeable"
     MAIN_BUDGET_NOT_DELETABLE = "main_budget_not_deletable"

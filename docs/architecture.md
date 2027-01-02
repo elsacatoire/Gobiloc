@@ -33,6 +33,8 @@ erDiagram
     Todo ||--o{ Task : "contains"
     Budget ||--o{ Expense : "contains"
     User |o--o{ Expense : "paid"
+    Expense ||--|{ ExpenseShare : "is shared by"
+    User |o--o{ ExpenseShare : "shares"
     Budget ||--o{ Repayment : "contains"
     User |o--o{ Repayment : "gave"
     User |o--o{ Repayment : "received"
@@ -104,6 +106,11 @@ erDiagram
         decimal amount
         datetime date
     }
+    ExpenseShare {
+        bigint id PK
+        bigint expense_id FK
+        bigint user_id FK "nullable"
+    }
     Repayment {
         bigint id PK
         bigint budget_id FK
@@ -137,6 +144,7 @@ erDiagram
 | `Task` | `task_model.py` | A line of a checklist |
 | `Budget` | `budget_model.py` | A budget of a flat |
 | `Expense` | `expense_model.py` | An amount paid by a user, in a budget |
+| `ExpenseShare` | `expense_model.py` | One of the people who share an expense, in equal parts |
 | `Repayment` | `repayment_model.py` | What a flatmate gave back to another, in a budget |
 | `Document` | `document_model.py` | A link to a document of a flat, kept in a storage that is not Gobiloc |
 
@@ -162,12 +170,18 @@ Facts worth knowing:
   the row.
 - **Deleting a flat** deletes its checklists, tasks, budgets, expenses, repayments and invitations
   (`CASCADE`), and its document links. Its users are kept, with an empty flat (`SET_NULL`).
-- **Deleting a user** deletes the invitations they sent (`CASCADE`). Their expenses, repayments
-  and document links stay, without their name (`SET_NULL`).
+- **Deleting a user** deletes the invitations they sent (`CASCADE`). Their expenses, their part
+  of the expenses they shared, their repayments and their document links stay, without their name
+  (`SET_NULL`).
+- **An expense says who shares it** (`ExpenseShare`): everyone in the flat on the day it is added, or
+  the people given. It never changes after, so a departure or an arrival does not touch the past
+  ([study](design/leaving-a-flat.md#what-to-do-about-the-money)). The parts are equal and not
+  stored: the client works them out.
 - **A repayment is not an expense.** It moves the balances of two flatmates, and changes neither
   the total of the budget nor what each one paid. The client works out the balances
-  (`client/utils/balance.ts`), from the people who are in the flat today: the expenses of someone
-  who left do not count, nor the repayments they made or received. Nothing is deleted.
+  (`client/utils/balance.ts`): what each one paid, less their part of the expenses they share, and
+  the repayments. It shows the people who are in the flat today; what someone who left still owes or
+  is owed is not shown yet ([#310](https://github.com/elsacatoire/Gobiloc/issues/310)).
 - **A flat can have several budgets**: its main budget, created with it (the oldest one, no
   column says so) and never deleted, and additional budgets that the members open and delete
   while they are empty (`docs/design/additional-budgets.md`). There is no exchange rate, so
@@ -415,10 +429,11 @@ The serializers close the other door, the request body:
 - `flat_share` (budget), `todo` (task) and `budget` (expense) are read-only. A value sent in
   the body is ignored; the view sets them from the URL.
 - The payer of an expense (`user`) may come from the body, and `ExpenseSerializer` checks
-  that this user is a member of the flat of the URL. Left out, it is the logged-in user.
+  that this user is a member of the flat of the URL. Left out, it is the logged-in user. The same
+  goes for the people who share it (`shared_by`); left out, they are all the members.
 
 The tests for this rule are in `server/api/tests/flat_share/test_flat_isolation.py`,
-`server/api/tests/budget/test_expense_rules.py` and `server/api/tests/todo/test_task_rules.py`.
+`server/api/tests/budget/test_expense_rules.py`, `test_expense_shares.py` next to it, and `server/api/tests/todo/test_task_rules.py`.
 `make -C server probe` replays, on every route under
 `/flat/<id>/`, each method as a member of another flat, and lists any route that answers.
 

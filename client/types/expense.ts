@@ -10,6 +10,9 @@ export type Expense = {
 	user: number | null;
 	id: number;
 	username: string | null;
+	// The ids of the people who share it, always in the same order; null for each
+	// account that has been deleted.
+	shared_by: (number | null)[];
 };
 
 // The budget is the one of the URL.
@@ -20,4 +23,6 @@ export type ExpenseDTO = {
 	date: string;
 	// The payer; the logged-in user when left out.
 	user?: number;
+	// Members of the flat; all of them when left out.
+	shared_by?: number[];
 };

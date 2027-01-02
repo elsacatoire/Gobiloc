@@ -13,7 +13,8 @@ export type BalanceRow = Member & {
 export type BalanceSummary = {
 	rows: BalanceRow[];
 	total: number;
-	average: number;
+	// Null when it would not explain the balances: an expense that not everyone shares.
+	average: number | null;
 };
 
 const toCents = (amount: string) => Math.round(Number(amount) * 100);
@@ -21,19 +22,31 @@ const toCents = (amount: string) => Math.round(Number(amount) * 100);
 const sum = (values: number[]) =>
 	values.reduce((total, value) => total + value, 0);
 
-// Counted in cents. Only the people who are in the flat today count: an expense
-// by its payer, like in the route `users_with_expenses`, a repayment by both.
+// Who shares the expenses, and how much in all. Those shared by the same people are
+// added up first: the cents that cannot be shared are then given once, not once per expense.
+const groupBySharers = (expenses: Pick<Expense, "amount" | "shared_by">[]) => {
+	const groups = new Map<
+		string,
+		{ sharers: Expense["shared_by"]; cents: number }
+	>();
+	for (const { amount, shared_by } of expenses) {
+		const key = JSON.stringify(shared_by);
+		const cents = (groups.get(key)?.cents ?? 0) + toCents(amount);
+		groups.set(key, { sharers: shared_by, cents });
+	}
+	return [...groups.values()];
+};
+
+// Counted in cents. The rows are the people who are in the flat today. Each one owes a
+// part of the expenses they share, whoever has come or left since.
 export const computeBalance = (
 	flatmates: Member[],
-	expenses: Pick<Expense, "user" | "amount">[],
+	expenses: Pick<Expense, "user" | "amount" | "shared_by">[],
 	repayments: Pick<Repayment, "payer" | "receiver" | "amount">[],
 ): BalanceSummary => {
 	const members = [...flatmates].sort((a, b) => a.id - b.id);
 	const isMember = (id: number | null) =>
 		members.some((member) => member.id === id);
-	const counted = repayments.filter(
-		({ payer, receiver }) => isMember(payer) && isMember(receiver),
-	);
 	const paid = members.map(({ id }) =>
 		sum(
 			expenses
@@ -43,28 +56,42 @@ export const computeBalance = (
 	);
 	const repaid = members.map(({ id }) =>
 		sum(
-			counted.map(
+			repayments.map(
 				({ payer, receiver, amount }) =>
 					toCents(amount) * (Number(payer === id) - Number(receiver === id)),
 			),
 		),
 	);
+	const groups = groupBySharers(expenses);
+	const owed = members.map(({ id }) =>
+		sum(
+			groups.map(({ sharers, cents }) => {
+				const index = sharers.indexOf(id);
+				if (index < 0) return 0;
+				// A total that cannot be shared equally: the first ones pay one more cent, so
+				// that the balances add up to zero.
+				const centsLeft = cents % sharers.length;
+				return (cents - centsLeft) / sharers.length + Number(index < centsLeft);
+			}),
+		),
+	);
 	const total = sum(paid);
-	// A total that cannot be shared equally: the first flatmates pay one more cent, so
-	// that the balances add up to zero.
-	const share = Math.floor(total / members.length);
-	const centsLeft = total - share * members.length;
+	const isSharedByAll = expenses.every(
+		({ user, shared_by }) =>
+			isMember(user) &&
+			shared_by.length === members.length &&
+			shared_by.every(isMember),
+	);
 
 	return {
 		rows: members.map(({ id, username }, index) => ({
 			id,
 			username,
 			paid: paid[index] / 100,
-			balance:
-				(paid[index] + repaid[index] - share - Number(index < centsLeft)) / 100,
+			balance: (paid[index] + repaid[index] - owed[index]) / 100,
 		})),
 		total: total / 100,
-		average: members.length ? total / members.length / 100 : 0,
+		average: isSharedByAll ? total / Math.max(members.length, 1) / 100 : null,
 	};
 };
 

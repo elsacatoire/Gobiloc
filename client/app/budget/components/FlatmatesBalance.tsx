@@ -38,6 +38,9 @@ const FlatmatesBalance = ({
 		expenses,
 		repayments,
 	);
+	const transfers = settleUp(rows);
+	// Without a transfer, something may still be owed to someone who has left.
+	const isSettled = rows.every((row) => row.balance === 0);
 
 	return (
 		<Card>
@@ -66,16 +69,16 @@ const FlatmatesBalance = ({
 							<td className="px-4 py-2 font-bold">{t("total")}</td>
 							<td className="px-4 py-2 font-bold">{amount(total)}</td>
 							<td className="px-4 py-2 font-bold">
-								{t("average", { amount: amount(average) })}
+								{average !== null && t("average", { amount: amount(average) })}
 							</td>
 						</tr>
 					</tfoot>
 				</table>
-				{rows.length > 1 && (
+				{rows.length > 1 && (transfers.length > 0 || isSettled) && (
 					<SettleUp
 						budgetId={budget.id}
 						currency={currency}
-						transfers={settleUp(rows)}
+						transfers={transfers}
 						onRepaymentAdded={onRepaymentAdded}
 					/>
 				)}

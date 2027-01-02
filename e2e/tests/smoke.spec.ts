@@ -16,6 +16,14 @@ const register = (page: Page, who: typeof first) =>
 const visibleText = (page: Page, text: string) =>
 	page.getByText(text, { exact: true }).filter({ visible: true }).first();
 
+const addExpense = async (page: Page, description: string, amount: string) => {
+	await page.getByLabel("Description de la dépense").fill(description);
+	await page.getByLabel("Montant (EUR)").fill(amount);
+	await page.getByLabel("Date de la dépense").fill("2026-12-24");
+	await page.getByRole("button", { name: "Ajouter une dépense" }).click();
+	await expect(visibleText(page, description)).toBeVisible();
+};
+
 // A row of the balance table: what the flatmate paid, and what they are owed
 // (positive) or owe (negative). Amounts are written the French way, in the
 // currency of the budget, with a non-breaking space before the sign (\s).
@@ -64,11 +72,7 @@ test("register, share a flat, a list, an expense and a document between two acco
 	await expect(page.getByText("Acheter du pain")).toBeVisible();
 
 	await page.getByRole("link", { name: "Budget" }).first().click();
-	await page.getByLabel("Description de la dépense").fill("Courses du mois");
-	await page.getByLabel("Montant (EUR)").fill("30");
-	await page.getByLabel("Date de la dépense").fill("2026-12-24");
-	await page.getByRole("button", { name: "Ajouter une dépense" }).click();
-	await expect(visibleText(page, "Courses du mois")).toBeVisible();
+	await addExpense(page, "Courses du mois", "30");
 	// Alone in the flat: paid 30, owed nothing.
 	await expectBalance(page, first.name, "30,00", "0,00");
 
@@ -122,15 +126,20 @@ test("register, share a flat, a list, an expense and a document between two acco
 	await expect(documentLink).toHaveAttribute("rel", "noopener noreferrer");
 	await other.getByRole("link", { name: "Budget" }).first().click();
 
-	// 30 for two: the payer is owed 15, the newcomer owes 15.
-	await expectBalance(other, first.name, "30,00", "15,00");
-	await expectBalance(other, second.name, "0,00", "-15,00");
+	// The 30 were spent before the newcomer came: nothing is owed.
+	await expectBalance(other, first.name, "30,00", "0,00");
+	await expectBalance(other, second.name, "0,00", "0,00");
+
+	// The next expense is for the two of them: 10 each.
+	await addExpense(other, "Ampoules", "20");
+	await expectBalance(other, first.name, "30,00", "-10,00");
+	await expectBalance(other, second.name, "20,00", "10,00");
 	await otherContext.close();
 
 	// The first account sees the same balances on a fresh load of the page.
 	// The former address, kept in old links and bookmarks.
 	await page.goto("/expense");
 	await expect(page).toHaveURL("/budget");
-	await expectBalance(page, first.name, "30,00", "15,00");
-	await expectBalance(page, second.name, "0,00", "-15,00");
+	await expectBalance(page, first.name, "30,00", "-10,00");
+	await expectBalance(page, second.name, "20,00", "10,00");
 });

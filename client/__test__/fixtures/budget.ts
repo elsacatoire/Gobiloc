@@ -10,6 +10,7 @@ export const anExpense = (overrides: Partial<Expense> = {}): Expense => ({
 	date: "2024-11-01T00:00:00Z",
 	user: 1,
 	username: "Alice",
+	shared_by: [1, 2],
 	...overrides,
 });
 
