@@ -208,7 +208,7 @@ class Command(BaseCommand):
             )
             created += new
             for description, amount, username, date in EXPENSES:
-                _, new = first_or_create(
+                expense, new = first_or_create(
                     Expense,
                     budget=budget,
                     description=description,
@@ -218,6 +218,8 @@ class Command(BaseCommand):
                         "date": date,
                     },
                 )
+                if new:
+                    expense.share_between(user.pk for user in flats[0].users.all())
                 created += new
 
             _, new = first_or_create(

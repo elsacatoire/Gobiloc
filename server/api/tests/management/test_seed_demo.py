@@ -40,6 +40,9 @@ class SeedDemoCommandTest(TestCase):
         self.assertEqual(Task.objects.filter(todo__flat_share=flat_a).count(), 3)
         self.assertEqual(Budget.objects.filter(flat_share=flat_a).count(), 1)
         self.assertEqual(Expense.objects.filter(budget__flat_share=flat_a).count(), 3)
+        members = list(flat_a.users.order_by("pk").values_list("pk", flat=True))
+        for expense in Expense.objects.all():
+            self.assertEqual(expense.shared_by, members)
         self.assertEqual(Repayment.objects.filter(budget__flat_share=flat_a).count(), 1)
         self.assertEqual(Document.objects.filter(flat_share=flat_a).count(), 4)
         self.assertFalse(Document.objects.filter(flat_share=flat_b).exists())

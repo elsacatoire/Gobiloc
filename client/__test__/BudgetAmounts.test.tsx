@@ -143,6 +143,23 @@ describe("FlatmatesBalance", () => {
 		expect(await screen.findByText("Personne ne doit rien.")).toBeVisible();
 	});
 
+	// 60 for three, paid by someone who has left: Bob owes them 20, and so does Alice.
+	it("does not say that all is settled when someone who left is owed money", async () => {
+		renderWithIntl(
+			balances(
+				[anExpense({ amount: "60.00", user: 9, shared_by: [1, 2, 9] })],
+				"EUR",
+			),
+		);
+
+		const bob = (await screen.findByText("Bob")).closest("tr");
+		const total = screen.getByText("Total").closest("tr");
+
+		expect(cells(bob as HTMLElement)).toEqual(["Bob", "0,00 €", "-20,00 €"]);
+		expect(cells(total as HTMLElement)).toEqual(["Total", "0,00 €", ""]);
+		expect(screen.queryByText("Personne ne doit rien.")).toBeNull();
+	});
+
 	it("shows the error when the balances cannot be loaded", async () => {
 		(fetchFlatshare as jest.Mock).mockRejectedValue(
 			new AppError("flatFetchFailed"),
