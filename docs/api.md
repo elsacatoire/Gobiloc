@@ -117,8 +117,8 @@ Reasons of a validation error (`errors[].code`):
 | `already_in_flat` | `null` | The user creates or joins a flat while being in one |
 | `invitation_invalid` | `invitation_code` | No invitation with this code, or no code sent |
 | `invitation_expired` | `invitation_code` | The invitation is older than 7 days |
-| `payer_not_in_flat` | `user`, `payer` | The payer of an expense or of a repayment is not a member of the flat |
-| `receiver_not_in_flat` | `receiver` | The person repaid is not a member of the flat |
+| `payer_not_in_flat` | `user`, `payer` | The payer of an expense is not a member of the flat, or the payer of a repayment is neither a member nor a former flatmate of the budget |
+| `receiver_not_in_flat` | `receiver` | The person repaid is neither a member of the flat nor a former flatmate of the budget |
 | `sharer_not_in_flat` | `shared_by` | Someone who shares an expense is not a member of the flat |
 | `repayment_to_oneself` | `receiver` | The payer and the receiver of a repayment are the same person |
 | `currency_not_changeable` | `currency` | Another currency sent for a budget that has at least one expense or repayment, or a currency sent in an update of a flat (it is a field of the budget) |
@@ -448,8 +448,8 @@ list (`language: invalid_choice`, `allergens.1: invalid_choice` for the second i
 (`gender: max_length`), and when `away_until` is not a date (`away_until: invalid`).
 
 `DELETE` removes the account and answers 204. The expenses it paid stay in the budget of the
-flat, with `user` and `username` set to `null`, and so does their part of the expenses they shared
-(`null` in `shared_by`). A flat left with no member is deleted, with
+flat, and so do their part of the expenses they shared and their repayments. The id is replaced by the
+id of a placeholder, one per flat, and `username` is `null`. A flat left with no member is deleted, with
 its checklists and budgets.
 
 ### POST /api/v1/user/{id}/change-password/
@@ -852,6 +852,7 @@ Budget fields:
 | `is_main` | boolean | Read only. `true` for the main budget of the flat, which cannot be deleted |
 | `expenses` | array of expenses | Read only. See [Expenses](#expenses) |
 | `repayments` | array of repayments | Read only. See [Repayments](#repayments) |
+| `former_flatmates` | array | Read only. Who has left the flat and has an amount in this budget, ordered by id: `{"id": 8, "username": "carol"}`. `username` is `null` once the account has been deleted |
 
 **Currencies.** `currency` is an ISO 4217 code. The supported currencies are the
 European ones and the US and Canadian dollars: `EUR`, `GBP`, `CHF`, `SEK`, `NOK`, `DKK`, `PLN`,
@@ -933,7 +934,7 @@ Expense fields:
 | `amount` | string | Decimal with 2 places, 10 digits at most, at least `0.01`, for example `"12.50"` |
 | `user` | integer | Id of the user who paid. A member of the flat |
 | `username` | string | Read only. Username of `user` |
-| `shared_by` | array of integers | Ids of the people who share it, in equal parts. Always in the same order, with `null` in the place of a deleted account. Someone who has left the flat stays in it |
+| `shared_by` | array of integers | Ids of the people who share it, in equal parts. Always in the same order. Someone who has left the flat stays in it, and so does a deleted account, under the id of its placeholder (`former_flatmates` of the budget) |
 | `date` | datetime | |
 
 ### POST /api/v1/flat/{flat_id}/budget/{budget_id}/expense/
@@ -1005,7 +1006,7 @@ Errors, on top of the shared errors of the flat routes:
 
 | Case | Status | `errors` (`field: code`) |
 |---|---|---|
-| Someone is not a member of the flat | 400 | `payer: payer_not_in_flat`, `receiver: receiver_not_in_flat` |
+| Someone is neither a member of the flat nor in the `former_flatmates` of this budget | 400 | `payer: payer_not_in_flat`, `receiver: receiver_not_in_flat` |
 | The payer is the receiver | 400 | `receiver: repayment_to_oneself` |
 | The amount is under `0.01` | 400 | `amount: min_value` |
 | The budget does not exist, or is not in this flat | 404 | None |

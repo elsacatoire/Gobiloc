@@ -18,7 +18,7 @@ def check_is_flatmate(serializer, user, code):
 class ExpenseSerializer(serializers.ModelSerializer):
     # None once the account of the payer has been deleted.
     username = serializers.CharField(
-        source="user.username", read_only=True, default=None
+        source="user.public_name", read_only=True, default=None
     )
     amount = serializers.DecimalField(
         max_digits=10, decimal_places=2, min_value=Decimal("0.01")
@@ -27,7 +27,7 @@ class ExpenseSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(), default=serializers.CurrentUserDefault()
     )
-    # Members of the flat, all of them when left out. None for a deleted account.
+    # Members of the flat, all of them when left out.
     shared_by = serializers.ListField(
         child=serializers.IntegerField(), allow_empty=False, required=False
     )

@@ -112,11 +112,8 @@ class DeleteAccountTest(LeaveAndDeleteTestCase):
         self.client.force_authenticate(user=self.bob)
         budgets = self.client.get(f"/api/v1/flat/{self.flat.pk}/budget/").data
         self.assertEqual(
-            [
-                (e["description"], e["user"], e["username"])
-                for e in budgets[0]["expenses"]
-            ],
-            [("Groceries", None, None)],
+            [(e["description"], e["username"]) for e in budgets[0]["expenses"]],
+            [("Groceries", None)],
         )
 
     def test_flat_is_deleted_with_its_last_member(self):

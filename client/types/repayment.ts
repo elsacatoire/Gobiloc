@@ -2,7 +2,7 @@
 export type Repayment = {
 	id: number;
 	budget: number;
-	// Both null when the account of the person has been deleted.
+	// A username is null when the account has been deleted.
 	payer: number | null;
 	payer_username: string | null;
 	receiver: number | null;

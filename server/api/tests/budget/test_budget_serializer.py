@@ -29,6 +29,7 @@ class BudgetSerializerTest(TestCase):
             "is_main": True,
             "expenses": [],
             "repayments": [],
+            "former_flatmates": [],
         }
         self.assertEqual(serializer.data, expected_data)
 

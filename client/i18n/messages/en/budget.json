@@ -55,6 +55,9 @@
 		"fixedHint": "The currency can no longer be changed: the budget is already in use."
 	},
 	"balance": {
+		"formerFlatmate": "{name} (former flatmate)",
+		"nameless": "Former flatmate",
+		"namelessNumbered": "Former flatmate {number}",
 		"settleTitle": "To settle up",
 		"settled": "Nobody owes anything.",
 		"transfer": "{from} owes {to} {amount}",

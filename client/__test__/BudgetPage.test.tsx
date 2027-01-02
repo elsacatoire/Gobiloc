@@ -200,15 +200,9 @@ describe("the budget page", () => {
 	});
 
 	it("opens an additional budget and shows it", async () => {
-		create.mockResolvedValue({
-			id: 3,
-			name: "Fêtes",
-			currency: "CHF",
-			flat_share: 1,
-			is_main: false,
-			expenses: [],
-			repayments: [],
-		});
+		create.mockResolvedValue(
+			aBudget({ id: 3, name: "Fêtes", currency: "CHF", is_main: false }),
+		);
 		renderWithIntl(<BudgetPage />);
 		await picker();
 

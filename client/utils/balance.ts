@@ -37,24 +37,29 @@ const groupBySharers = (expenses: Pick<Expense, "amount" | "shared_by">[]) => {
 	return [...groups.values()];
 };
 
-// Counted in cents. The rows are the people who are in the flat today. Each one owes a
-// part of the expenses they share, whoever has come or left since.
+// Counted in cents. Each one owes a part of the expenses they share, whoever has come or
+// left since. The rows are the people of the flat, then those who left and have not settled.
 export const computeBalance = (
 	flatmates: Member[],
 	expenses: Pick<Expense, "user" | "amount" | "shared_by">[],
 	repayments: Pick<Repayment, "payer" | "receiver" | "amount">[],
+	formerFlatmates: Member[] = [],
 ): BalanceSummary => {
 	const members = [...flatmates].sort((a, b) => a.id - b.id);
 	const isMember = (id: number | null) =>
 		members.some((member) => member.id === id);
-	const paid = members.map(({ id }) =>
+	const people = [
+		...members,
+		...formerFlatmates.filter(({ id }) => !isMember(id)),
+	];
+	const paid = people.map(({ id }) =>
 		sum(
 			expenses
 				.filter((expense) => expense.user === id)
 				.map((expense) => toCents(expense.amount)),
 		),
 	);
-	const repaid = members.map(({ id }) =>
+	const repaid = people.map(({ id }) =>
 		sum(
 			repayments.map(
 				({ payer, receiver, amount }) =>
@@ -63,7 +68,7 @@ export const computeBalance = (
 		),
 	);
 	const groups = groupBySharers(expenses);
-	const owed = members.map(({ id }) =>
+	const owed = people.map(({ id }) =>
 		sum(
 			groups.map(({ sharers, cents }) => {
 				const index = sharers.indexOf(id);
@@ -75,7 +80,15 @@ export const computeBalance = (
 			}),
 		),
 	);
-	const total = sum(paid);
+	const rows = people
+		.map(({ id, username }, index) => ({
+			id,
+			username,
+			paid: paid[index] / 100,
+			balance: (paid[index] + repaid[index] - owed[index]) / 100,
+		}))
+		.filter(({ id, balance }) => isMember(id) || balance !== 0);
+	const total = sum(rows.map((row) => Math.round(row.paid * 100)));
 	const isSharedByAll = expenses.every(
 		({ user, shared_by }) =>
 			isMember(user) &&
@@ -84,12 +97,7 @@ export const computeBalance = (
 	);
 
 	return {
-		rows: members.map(({ id, username }, index) => ({
-			id,
-			username,
-			paid: paid[index] / 100,
-			balance: (paid[index] + repaid[index] - owed[index]) / 100,
-		})),
+		rows,
 		total: total / 100,
 		average: isSharedByAll ? total / Math.max(members.length, 1) / 100 : null,
 	};

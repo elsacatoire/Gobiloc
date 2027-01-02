@@ -1,14 +1,29 @@
-from rest_framework.serializers import BooleanField, ModelSerializer, ValidationError
+from rest_framework.serializers import (
+    BooleanField,
+    CharField,
+    ModelSerializer,
+    ValidationError,
+)
 
 from api.errors import ErrorCode
-from api.models import Budget
+from api.models import Budget, User
 from api.serializers.expense_serializer import ExpenseSerializer
 from api.serializers.repayment_serializer import RepaymentSerializer
+
+
+class FormerFlatmateSerializer(ModelSerializer):
+    # None once the account has been deleted.
+    username = CharField(source="public_name", read_only=True)
+
+    class Meta:
+        model = User
+        fields = ["id", "username"]
 
 
 class BudgetSerializer(ModelSerializer):
     expenses = ExpenseSerializer(many=True, read_only=True)
     repayments = RepaymentSerializer(many=True, read_only=True)
+    former_flatmates = FormerFlatmateSerializer(many=True, read_only=True)
     is_main = BooleanField(read_only=True)
 
     class Meta:
@@ -21,6 +36,7 @@ class BudgetSerializer(ModelSerializer):
             "is_main",
             "expenses",
             "repayments",
+            "former_flatmates",
         ]
         # The flat comes from the URL, never from the request body.
         read_only_fields = ["flat_share"]

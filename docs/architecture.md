@@ -170,9 +170,12 @@ Facts worth knowing:
   the row.
 - **Deleting a flat** deletes its checklists, tasks, budgets, expenses, repayments and invitations
   (`CASCADE`), and its document links. Its users are kept, with an empty flat (`SET_NULL`).
-- **Deleting a user** deletes the invitations they sent (`CASCADE`). Their expenses, their part
-  of the expenses they shared, their repayments and their document links stay, without their name
-  (`SET_NULL`).
+- **Deleting a user** deletes the invitations they sent (`CASCADE`). Their document
+  links stay, without their name (`SET_NULL`). Their expenses, their part of the expenses they shared
+  and their repayments stay too, under a **placeholder** (`User.delete_account`): a new row of `User`
+  without any personal data, that nobody can log in with (`is_placeholder`), one per flat. So the
+  others can still settle with that person, two deleted accounts are not mixed up, and two flats
+  cannot tell that it was the same person. The placeholders go with the flat.
 - **An expense says who shares it** (`ExpenseShare`): everyone in the flat on the day it is added, or
   the people given. It never changes after, so a departure or an arrival does not touch the past
   ([study](design/leaving-a-flat.md#what-to-do-about-the-money)). The parts are equal and not
@@ -180,8 +183,8 @@ Facts worth knowing:
 - **A repayment is not an expense.** It moves the balances of two flatmates, and changes neither
   the total of the budget nor what each one paid. The client works out the balances
   (`client/utils/balance.ts`): what each one paid, less their part of the expenses they share, and
-  the repayments. It shows the people who are in the flat today; what someone who left still owes or
-  is owed is not shown yet ([#310](https://github.com/elsacatoire/Gobiloc/issues/310)).
+  the repayments. It shows the people who are in the flat today, then those who left and have not
+  settled (`former_flatmates` of the budget). A flatmate can record their repayment.
 - **A flat can have several budgets**: its main budget, created with it (the oldest one, no
   column says so) and never deleted, and additional budgets that the members open and delete
   while they are empty (`docs/design/additional-budgets.md`). There is no exchange rate, so
@@ -430,7 +433,8 @@ The serializers close the other door, the request body:
   the body is ignored; the view sets them from the URL.
 - The payer of an expense (`user`) may come from the body, and `ExpenseSerializer` checks
   that this user is a member of the flat of the URL. Left out, it is the logged-in user. The same
-  goes for the people who share it (`shared_by`); left out, they are all the members.
+  goes for the people who share it (`shared_by`); left out, they are all the members. A repayment
+  also accepts someone who left the flat, when the budget names them (`User.has_amount_in`).
 
 The tests for this rule are in `server/api/tests/flat_share/test_flat_isolation.py`,
 `server/api/tests/budget/test_expense_rules.py`, `test_expense_shares.py` next to it, and `server/api/tests/todo/test_task_rules.py`.

@@ -1,7 +1,8 @@
 from django.contrib.auth.models import AbstractUser
 from django.contrib.postgres.fields import ArrayField
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
+from django.utils.crypto import get_random_string
 
 # The lists below are kept by the client too: a client test compares them with this
 # file (client/__test__/sharedLists.test.ts).
@@ -63,6 +64,15 @@ class UserStatus(models.TextChoices):
 # a `<name>_hidden` flag.
 HIDEABLE_PROFILE_FIELDS = ("gender", "pronouns", "diet", "allergens")
 
+# The rows that link a user to the amounts of a budget: the field that holds the user,
+# and the way to the budget. They outlive the account (`User.delete_account`).
+AMOUNTS = {
+    "expenses": ("user", "budget"),
+    "expense_shares": ("user", "expense__budget"),
+    "repayments_made": ("payer", "budget"),
+    "repayments_received": ("receiver", "budget"),
+}
+
 
 class User(AbstractUser):
     """A person with an account, a member of one flat at most.
@@ -117,12 +127,69 @@ class User(AbstractUser):
 
     date_updated = models.DateTimeField(auto_now=True)
 
+    # Stands for a deleted account in the budgets of one flat: nobody's, without any
+    # personal data, and nobody can log in with it.
+    is_placeholder = models.BooleanField(default=False, editable=False)
+
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]
 
     @property
     def has_flat(self):
         return self.flat_share_id is not None
+
+    @property
+    def public_name(self):
+        """The name the flatmates see, None once the account has been deleted."""
+        return None if self.is_placeholder else self.username
+
+    def has_amount_in(self, budget_id):
+        """True when a budget names the user, who may have something to settle."""
+        return any(
+            getattr(self, rows).filter(**{budget: budget_id}).exists()
+            for rows, (_, budget) in AMOUNTS.items()
+        )
+
+    @transaction.atomic
+    def delete_account(self):
+        """Delete the account, and its flat when nobody is left in it.
+
+        The amounts stay, each flat with a placeholder of its own in the place of the
+        person: the others can still settle. A new row rather than this one emptied: a
+        field added later cannot be forgotten.
+        """
+        flat_share = self.flat_share
+        flat_ids = set()
+        for rows, (_, budget) in AMOUNTS.items():
+            flats = getattr(self, rows).values_list(f"{budget}__flat_share", flat=True)
+            flat_ids.update(flats)
+        for flat_id in flat_ids:
+            placeholder = User._create_placeholder()
+            for rows, (field, budget) in AMOUNTS.items():
+                in_flat = {f"{budget}__flat_share": flat_id}
+                getattr(self, rows).filter(**in_flat).update(**{field: placeholder})
+        self.delete()
+        if flat_share is not None:
+            flat_share.delete_if_empty()
+
+    @classmethod
+    def _create_placeholder(cls):
+        name = f"deleted-{get_random_string(20)}"
+        # `.invalid` is reserved: no such address can exist (RFC 2606).
+        placeholder = cls(
+            username=name,
+            email=f"{name.lower()}@gobiloc.invalid",
+            is_active=False,
+            is_placeholder=True,
+        )
+        placeholder.set_unusable_password()
+        placeholder.save()
+        return placeholder
+
+    @classmethod
+    def delete_unused_placeholders(cls):
+        unused = dict.fromkeys(AMOUNTS)
+        cls.objects.filter(is_placeholder=True, **unused).delete()
 
     @property
     def status_has_ended(self):
