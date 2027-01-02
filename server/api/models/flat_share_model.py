@@ -14,3 +14,4 @@ class FlatShare(Model):
         """Delete a flat that has no member left, with everything it holds."""
         if not self.users.exists():
             self.delete()
+            self.users.model.delete_unused_placeholders()

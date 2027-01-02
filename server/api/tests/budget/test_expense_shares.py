@@ -94,11 +94,14 @@ class ExpenseSharesTest(APITestCase):
     def test_the_part_of_a_deleted_account_stays_without_the_person(self):
         self._add()
 
-        self.alice.delete()
-        self.carol.delete()
+        self.alice.delete_account()
+        self.carol.delete_account()
 
         self.client.force_authenticate(user=self.bob)
-        self.assertEqual(self._read(), [[None, self.bob.pk, None]])
+        ((first, second, third),) = self._read()
+        self.assertEqual(second, self.bob.pk)
+        # Two people, and neither is the account that was deleted.
+        self.assertEqual(len({first, third, *self.everyone}), 5)
 
     def test_the_shares_go_with_the_expense(self):
         self._add()

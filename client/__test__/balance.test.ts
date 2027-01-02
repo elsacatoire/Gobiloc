@@ -153,6 +153,35 @@ describe("computeBalance", () => {
 			expect(settleUp(rows)).toEqual([expect.objectContaining({ amount: 40 })]);
 		});
 
+		it("keeps those who left and have not settled, after the people of the flat", () => {
+			const { rows, total } = computeBalance(
+				[bob, dave],
+				[groceries, paid(3, "60.00"), paid(2, "10.00", [2, 4])],
+				[aRepayment({ payer: 2, receiver: 3, amount: "10.00" })],
+				[alice, carol],
+			);
+
+			// Carol is owed 10 and got them from Bob: nothing left.
+			expect(rows.map((row) => [row.username, row.balance])).toEqual([
+				["Bob", -35],
+				["Dave", -5],
+				["Alice", 40],
+			]);
+			expect(settleUp(rows).map(({ amount }) => amount)).toEqual([35, 5]);
+			expect(total).toBe(100);
+		});
+
+		it("counts once someone who is given as here and as gone", () => {
+			const { rows } = computeBalance(
+				[alice, bob, carol],
+				[groceries],
+				[],
+				[carol],
+			);
+
+			expect(rows).toHaveLength(3);
+		});
+
 		it("asks nothing to someone who arrives later", () => {
 			expect(
 				balances(

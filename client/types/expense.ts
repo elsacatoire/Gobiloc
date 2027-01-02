@@ -6,12 +6,11 @@ export type Expense = {
 	amount: string;
 	// A date and time in ISO 8601 ("2026-12-24T00:00:00Z").
 	date: string;
-	// Both null when the account of the payer has been deleted.
 	user: number | null;
 	id: number;
+	// Null when the account of the payer has been deleted.
 	username: string | null;
-	// The ids of the people who share it, always in the same order; null for each
-	// account that has been deleted.
+	// The ids of the people who share it, always in the same order.
 	shared_by: (number | null)[];
 };
 
