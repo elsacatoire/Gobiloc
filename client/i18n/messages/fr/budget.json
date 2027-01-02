@@ -35,7 +35,6 @@
 	"list": {
 		"title": "Détail des dépenses",
 		"empty": "Aucune dépense pour le moment.",
-		"formerFlatmate": "Ex-colocataire",
 		"deleteLabel": "Supprimer la dépense {description}",
 		"deleteConfirm": {
 			"title": "Supprimer la dépense «\u00a0{description}\u00a0» de {amount}\u00a0?",
@@ -55,9 +54,6 @@
 		"fixedHint": "La devise ne peut plus être modifiée\u00a0: le budget est déjà utilisé."
 	},
 	"balance": {
-		"formerFlatmate": "{name} (ex-colocataire)",
-		"nameless": "Ex-colocataire",
-		"namelessNumbered": "Ex-colocataire {number}",
 		"settleTitle": "Pour équilibrer les comptes",
 		"settled": "Personne ne doit rien.",
 		"transfer": "{from} doit {amount} à {to}",
@@ -80,7 +76,6 @@
 	"repayments": {
 		"title": "Remboursements",
 		"line": "{payer} a remboursé {amount} à {receiver}",
-		"formerFlatmate": "Ex-colocataire",
 		"deleteLabel": "Supprimer le remboursement de {amount}, de {payer} à {receiver}",
 		"deleteConfirm": {
 			"title": "Supprimer le remboursement de {amount}, de {payer} à {receiver}\u00a0?",

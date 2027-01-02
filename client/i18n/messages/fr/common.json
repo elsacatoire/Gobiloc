@@ -10,6 +10,11 @@
 		"delete": "Supprimer",
 		"leave": "Quitter"
 	},
+	"formerFlatmate": {
+		"named": "{name} (ex-colocataire)",
+		"nameless": "Ex-colocataire",
+		"numbered": "Ex-colocataire {number}"
+	},
 	"inlineEdit": {
 		"save": "Enregistrer",
 		"cancel": "Annuler"

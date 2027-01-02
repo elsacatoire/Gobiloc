@@ -36,7 +36,8 @@ describe("tokens in localStorage", () => {
 describe("saveSession", () => {
 	it("keeps the tokens and the user of the access token", () => {
 		const tokens = {
-			access: makeToken(jane),
+			// The API writes the id as a text in the token.
+			access: makeToken({ ...jane, user_id: String(jane.user_id) }),
 			refresh: makeToken({ exp: inOneHour() }),
 		};
 
@@ -79,6 +80,16 @@ describe("restoreSession", () => {
 
 	it("returns the stored user while the refresh token is valid", () => {
 		store(inOneHour());
+
+		expect(restoreSession()).toEqual(jane);
+	});
+
+	it("turns into a number the id of a session stored as a text", () => {
+		saveTokens("access", makeToken({ exp: inOneHour() }));
+		localStorage.setItem(
+			"user",
+			JSON.stringify({ ...jane, user_id: String(jane.user_id) }),
+		);
 
 		expect(restoreSession()).toEqual(jane);
 	});

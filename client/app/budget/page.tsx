@@ -146,6 +146,7 @@ const BudgetPage = () => {
 						<div className="md:hidden">
 							<ExpenseList
 								expenses={expenses}
+								formerFlatmates={budget.former_flatmates}
 								currency={budget.currency}
 								onDelete={(id) => handleDeleteExpense(budget.id, id)}
 							/>
@@ -160,6 +161,7 @@ const BudgetPage = () => {
 						{repayments.length > 0 && (
 							<RepaymentList
 								repayments={repayments}
+								formerFlatmates={budget.former_flatmates}
 								currency={budget.currency}
 								onDelete={(id) => handleDeleteRepayment(budget.id, id)}
 							/>
@@ -176,6 +178,7 @@ const BudgetPage = () => {
 					<div className="hidden md:block w-full">
 						<ExpenseList
 							expenses={expenses}
+							formerFlatmates={budget.former_flatmates}
 							currency={budget.currency}
 							onDelete={(id) => handleDeleteExpense(budget.id, id)}
 						/>

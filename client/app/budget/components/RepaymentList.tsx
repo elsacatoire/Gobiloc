@@ -7,15 +7,18 @@ import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { useConfirm } from "@/context/ConfirmProvider";
 import type { ErrorKey } from "@/i18n/errors";
+import type { FormerFlatmate } from "@/types/budget";
 import type { Repayment } from "@/types/repayment";
 import { formatAmount } from "@/utils/currency";
 import { formatDate } from "@/utils/formatDate";
+import { useFormerNames } from "@/utils/useFormerNames";
 import { Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 type RepaymentListProps = {
 	repayments: Repayment[];
+	formerFlatmates: FormerFlatmate[];
 	currency: string;
 	// Deletes the repayment for the whole flat; fails when the API refuses.
 	onDelete: (repaymentId: number) => Promise<void>;
@@ -23,10 +26,12 @@ type RepaymentListProps = {
 
 const RepaymentList = ({
 	repayments,
+	formerFlatmates,
 	currency,
 	onDelete,
 }: RepaymentListProps) => {
 	const t = useTranslations("budget.repayments");
+	const { nameOf } = useFormerNames()(formerFlatmates);
 	const tConfirm = useTranslations("common.confirm");
 	const confirm = useConfirm();
 	const locale = useLocale();
@@ -36,8 +41,8 @@ const RepaymentList = ({
 		(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
 	);
 	const values = (repayment: Repayment) => ({
-		payer: repayment.payer_username ?? t("formerFlatmate"),
-		receiver: repayment.receiver_username ?? t("formerFlatmate"),
+		payer: nameOf(repayment.payer, repayment.payer_username),
+		receiver: nameOf(repayment.receiver, repayment.receiver_username),
 		amount: formatAmount(repayment.amount, currency, locale),
 	});
 

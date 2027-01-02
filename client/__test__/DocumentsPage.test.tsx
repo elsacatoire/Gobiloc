@@ -39,7 +39,7 @@ const lease = {
 	category: "lease",
 	url: "https://drive.example.com/lease",
 	note: "Signé par tout le monde",
-	added_by: { id: 7, username: "sam" },
+	added_by: { id: 7, username: "sam", has_left: false },
 	created_at: "2026-12-20T10:00:00Z",
 	updated_at: "2026-12-20T10:00:00Z",
 };
@@ -100,13 +100,19 @@ describe("DocumentsPage", () => {
 		expect(text(item)).toContain("Ajouté par sam");
 	});
 
-	it("does not name an author who left the flat", async () => {
+	it("names an author who left the flat, or whose account is deleted", async () => {
+		const author = { ...lease.added_by, has_left: true };
+		fetchMock.mockResolvedValue([bill, { ...lease, added_by: author }]);
 		await renderPage();
 
 		const item = screen
 			.getByRole("link", { name: /Facture internet/ })
 			.closest("li") as HTMLElement;
-		expect(text(item)).not.toContain("Ajouté par");
+		expect(text(item)).toContain("Ajouté par Ex-colocataire");
+		const other = screen
+			.getByRole("link", { name: /Bail/ })
+			.closest("li") as HTMLElement;
+		expect(text(other)).toContain("Ajouté par sam (ex-colocataire)");
 	});
 
 	it("never makes a link of an address that is not https", async () => {

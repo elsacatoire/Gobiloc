@@ -44,9 +44,10 @@ checklists: list, create, read, update, delete ([api.md](../api.md#documents)).
 - **Any member can add, change and delete any link**, not only its author. The flat has no
   roles today, a lease belongs to everyone, and a link whose author left must stay editable.
   `added_by` is information, not ownership.
-- **The author is named to the members only while they are one.** The API answers
-  `added_by: null` once the author has left the flat or deleted the account: a flat does not
-  keep showing the username of someone who is gone.
+- **The author is named as long as the account exists.** Once they have left the flat, the page shows
+  "Carol (ex-colocataire)", like on the expenses, then "Ex-colocataire" once the account is deleted
+  (`added_by: null`). Decided on 2026-12-31 ([decisions](../decisions.md)): before, the name was hidden
+  after a departure.
 - **The link is checked as text, strictly.** It must start with `https://` and name a host.
   `http:` is refused (the address of a private document would travel in clear), and so is any
   other scheme (`javascript:`, `data:`, `file:`…), since the link ends in an `href`. Also

@@ -41,6 +41,7 @@ const PrivacyPage = () => {
 					<SectionTitle>{t("sections.rights.title")}</SectionTitle>
 					<p>{t("sections.rights.p1")}</p>
 					<p>{t("sections.rights.p2")}</p>
+					<p>{t("sections.rights.p3")}</p>
 				</section>
 
 				<section className="flex flex-col gap-2">

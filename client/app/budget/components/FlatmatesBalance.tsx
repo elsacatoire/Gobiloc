@@ -10,6 +10,7 @@ import type { Repayment } from "@/types/repayment";
 import { useAuth } from "@/utils/auth/useAuth";
 import { computeBalance, settleUp } from "@/utils/balance";
 import { formatAmount } from "@/utils/currency";
+import { useFormerNames } from "@/utils/useFormerNames";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import SettleUp from "./SettleUp";
@@ -23,7 +24,7 @@ const FlatmatesBalance = ({
 	budget,
 	onRepaymentAdded,
 }: FlatmatesBalanceProps) => {
-	const { expenses, repayments, former_flatmates, currency } = budget;
+	const { expenses, repayments, currency } = budget;
 	const isUsed = expenses.length > 0 || repayments.length > 0;
 	const t = useTranslations("budget.balance");
 	const locale = useLocale();
@@ -33,17 +34,7 @@ const FlatmatesBalance = ({
 		...flatshareQuery(user?.flat_id),
 		enabled: isUsed,
 	});
-	// Numbered when several accounts have been deleted: they are not the same person.
-	const nameless = former_flatmates.filter(({ username }) => username === null);
-	const formerFlatmates = former_flatmates.map((person) => ({
-		id: person.id,
-		username:
-			person.username !== null
-				? t("formerFlatmate", { name: person.username })
-				: nameless.length > 1
-					? t("namelessNumbered", { number: nameless.indexOf(person) + 1 })
-					: t("nameless"),
-	}));
+	const { formerFlatmates } = useFormerNames()(budget.former_flatmates);
 	const { rows, total, average } = computeBalance(
 		isUsed && flat ? flat.users : [],
 		expenses,

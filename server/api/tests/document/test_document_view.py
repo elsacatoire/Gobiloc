@@ -73,7 +73,7 @@ class DocumentCrudTest(DocumentTestCase):
         )
         self.assertEqual(
             response.data[0]["added_by"],
-            {"id": self.member.pk, "username": "member"},
+            {"id": self.member.pk, "username": "member", "has_left": False},
         )
 
     def test_lists_nothing_for_a_flat_without_document(self):
@@ -133,7 +133,7 @@ class DocumentCrudTest(DocumentTestCase):
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(Document.objects.exists())
 
-    def test_the_author_is_not_named_once_they_left_the_flat(self):
+    def test_the_author_is_still_named_once_they_left_the_flat(self):
         document = self._document()
         self.member.flat_share = None
         self.member.save()
@@ -141,7 +141,14 @@ class DocumentCrudTest(DocumentTestCase):
 
         response = self.client.get(self.detail_url(document))
 
-        self.assertIsNone(response.data["added_by"])
+        self.assertEqual(
+            response.data["added_by"],
+            {
+                "id": self.member.pk,
+                "username": self.member.username,
+                "has_left": True,
+            },
+        )
 
     def test_a_document_stays_when_the_account_of_its_author_is_deleted(self):
         document = self._document(added_by=self.flatmate)
